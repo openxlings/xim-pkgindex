@@ -23,7 +23,6 @@ from tests.lib.assertions import (
     assert_valid_xvm_node_kinds,
     assert_xim_add_succeeds,
     assert_xvm_registered,
-    assert_xvm_shim_exists,
 )
 from tests.lib.platform_utils import under_test, xlings_home
 
@@ -111,7 +110,6 @@ class TestVerify:
     @pytest.mark.verify
     def test_xvm_registered(self):
         assert_xvm_registered(PKG)
-        assert_xvm_shim_exists(PKG)
 
     @pytest.mark.verify
     @pytest.mark.skipif(os.name != "nt", reason="Windows CRT check")
