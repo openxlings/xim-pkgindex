@@ -78,8 +78,8 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.pkgindex.shell")
 
 local function is_windows()
     local dir = tostring(pkginfo.install_dir() or "")
@@ -149,7 +149,7 @@ function install()
             os.cp(dll, dir .. "/" .. name)
         end
     else
-        system.exec(string.format('chmod +x "%s"', target))
+        shell.exec({ "chmod", "+x", target })
     end
 
     if not installed() then
