@@ -34,7 +34,16 @@ jobs:
           # Shell policy checks below have their own explicit scope.
           "$TOOLROOT/actionlint" -color -shellcheck= -pyflakes=
 
+      - uses: actions/checkout@v4
+        with:
+          repository: openxlings/xpkgindex-update
+          ref: c60835a1f00f902dd02f85739d5be9680cd52754
+          path: .updater
+          persist-credentials: false
+
       - name: CI architecture regression tests
+        env:
+          PYTHONPATH: .updater/src
         run: |
           python3 -m pip install pytest pyyaml # host-dep-ok: CI test harness
           python3 -m pytest tests/test_ci_architecture.py tests/test_autoupdate_dispatch.py tests/test_autoupdate_state.py tests/test_autoupdate_workflow.py -q
