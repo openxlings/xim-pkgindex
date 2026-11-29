@@ -117,6 +117,7 @@ assert(package.xpm.macosx.source:find("macOS", 1, true))
         (False, "x86_64", True), (False, "aarch64", True),
         (True, "x86_64", True), (True, "aarch64", True),
         (True, "x86_64", False), (True, "aarch64", False),
+        (True, "unsupported", False),
     ])
     def test_payload_and_registration_contract(self, windows, arch, extracted):
         _lua('''
@@ -139,7 +140,13 @@ local function populate(base)
     for _, file in ipairs(data) do files[base .. "/" .. file] = "data" end
 end
 os.isfile = function(path) return files[path] ~= nil end
-os.arch = function() return arch end
+os.arch = nil
+os.getenv = function(name)
+    assert(name == "PROCESSOR_ARCHITECTURE")
+    if arch == "aarch64" then return "ARM64" end
+    if arch == "x86_64" then return "AMD64" end
+    return arch
+end
 os.tryrm = function() end
 os.mv = function(src, dst)
     moved[src:match("[^/]+$")] = true
@@ -164,6 +171,11 @@ local unpacked = false
 payload.unpack = function() unpacked = true; populate("/payload") end
 if extracted then populate("/cache") end
 dofile(arg[1])
+if arch == "unsupported" then
+    local ok, err = pcall(install)
+    assert(not ok and tostring(err):find("cannot select a portable Windows binary", 1, true))
+    return
+end
 assert(install())
 assert(installed())
 if extracted then

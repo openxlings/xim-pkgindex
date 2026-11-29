@@ -70,7 +70,6 @@ package = {
             source = "https://github.com/drakkan/sftpgo/releases/download/v${version}/sftpgo_v${version}_windows_portable.zip",
             ["latest"] = { ref = "2.7.6" },
             ["2.7.6"] = {
-                min_client = "2026.10.16.2",
                 sha256 = {
                     x86_64 = "af3994bb690962c7575858aee368a4c1d6fd4748b35770bb0773eb06408d504d",
                     aarch64 = "af3994bb690962c7575858aee368a4c1d6fd4748b35770bb0773eb06408d504d",
@@ -140,11 +139,13 @@ function install()
     end
     if windows then
         -- The portable ZIP contains x86_64 at its root and ARM64 in arm64/.
-        local arch = os.arch and os.arch()
-        if arch == "aarch64" or arch == "arm64" then
+        -- This Windows process variable describes the process ABI, not the
+        -- machine's emulation capabilities. os.arch() is not bound in hooks.
+        local arch = (os.getenv("PROCESSOR_ARCHITECTURE") or ""):lower()
+        if arch == "arm64" then
             payload.require({ "arm64/sftpgo.exe" })
             os.cp(dir .. "/arm64/sftpgo.exe", dir .. "/sftpgo.exe")
-        elseif arch ~= "x86_64" and arch ~= "x64" and arch ~= "amd64" then
+        elseif arch ~= "amd64" then
             error("sftpgo: cannot select a portable Windows binary for " .. tostring(arch))
         end
     end
