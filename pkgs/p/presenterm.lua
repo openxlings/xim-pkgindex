@@ -60,7 +60,15 @@ import("xim.pkgindex.payload")
 
 local function required_files()
     if tostring(pkginfo.install_file()):match("%.zip$") then
-        return { "presenterm.exe", "LICENSE", "README.md", "vcruntime140.dll" }
+        local files = { "presenterm.exe", "LICENSE", "README.md" }
+        local crt = assert(pkginfo.dep_install_dir("xim:vcruntime"),
+                           "presenterm: xim:vcruntime payload directory is missing")
+        local dlls = fs.files(crt .. "/bin") or {}
+        assert(#dlls > 0, "presenterm: xim:vcruntime contains no runtime files")
+        for _, dll in ipairs(dlls) do
+            files[#files + 1] = dll:gsub("\\", "/"):match("([^/]+)$")
+        end
+        return files
     end
     return { "presenterm", "LICENSE", "README.md" }
 end
