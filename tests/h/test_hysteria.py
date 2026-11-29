@@ -12,7 +12,7 @@ from tests.lib.assertions import (
     assert_no_exec_xvm, assert_no_bashrc_modification,
     assert_no_direct_path_modification, assert_uses_new_api,
     assert_no_direct_pkg_manager, assert_xim_add_succeeds,
-    assert_install_succeeds, assert_command_output, assert_xvm_registered,
+    assert_install_succeeds, assert_xvm_registered,
 )
 from tests.lib.platform_utils import under_test
 from tests.lib.xpkg_parser import parse_xpkg
@@ -164,11 +164,17 @@ class TestLifecycle:
 class TestVerify:
     @pytest.mark.verify
     def test_version(self):
-        assert_command_output("hysteria version", contains="v2.14.0")
+        proc = subprocess.run(["hysteria", "version"], text=True,
+                              capture_output=True, timeout=10)
+        assert proc.returncode == 0, proc.stdout + proc.stderr
+        assert "v2.14.0" in proc.stdout + proc.stderr
 
     @pytest.mark.verify
     def test_help(self):
-        assert_command_output("hysteria --help", contains="Available Commands:")
+        proc = subprocess.run(["hysteria", "--help"], text=True,
+                              capture_output=True, timeout=10)
+        assert proc.returncode == 0, proc.stdout + proc.stderr
+        assert "Available Commands:" in proc.stdout + proc.stderr
 
     @pytest.mark.verify
     def test_registered(self):
