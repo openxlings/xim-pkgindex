@@ -79,9 +79,23 @@ import("xim.pkgindex.payload")
 import("xim.pkgindex.selfcontain")
 import("xim.pkgindex.shell")
 
+local function windows_payload()
+    local crt = pkginfo.dep_install_dir("xim:vcruntime")
+    if not crt then return nil, nil end
+    local dlls = fs.files(crt .. "/bin")
+    if not dlls or #dlls == 0 then return nil, nil end
+    local required = {"bin/monolith.exe"}
+    for _, dll in ipairs(dlls) do
+        required[#required + 1] = "bin/" .. dll:gsub("\\", "/"):match("([^/]+)$")
+    end
+    return dlls, required
+end
+
 function installed()
-    return payload.present({"bin/monolith"})
-        or payload.present({"bin/monolith.exe", "bin/vcruntime140.dll"})
+    if payload.present({"bin/monolith"}) then return true end
+    if not payload.present({"bin/monolith.exe"}) then return false end
+    local _, required = windows_payload()
+    return required ~= nil and payload.present(required)
 end
 
 function install()
@@ -93,12 +107,12 @@ function install()
     fs.mkdir_p(dir .. "/bin")
     os.mv(source, target)
     if is_win then
-        local crt = assert(pkginfo.dep_install_dir("xim:vcruntime"),
-                           "monolith: xim:vcruntime payload directory is missing")
-        for _, dll in ipairs(fs.files(crt .. "/bin") or {}) do
+        local dlls, required = windows_payload()
+        assert(dlls, "monolith: xim:vcruntime payload or its DLLs are missing")
+        for _, dll in ipairs(dlls) do
             os.cp(dll, dir .. "/bin")
         end
-        payload.require({"bin/monolith.exe", "bin/vcruntime140.dll"})
+        payload.require(required)
     else
         payload.require({"bin/monolith"})
         shell.exec({"chmod", "+x", target})
