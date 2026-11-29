@@ -76,29 +76,40 @@ import("xim.pkgindex.shell")
 
 local function required_files()
     if os.getenv("OS") == "Windows_NT" then
-        return {"erd.exe", "vcruntime140.dll"}
+        local crt = pkginfo.dep_install_dir("xim:vcruntime")
+        if not crt then return nil end
+        local files = {"erd.exe"}
+        -- The runtime provider owns the DLL set; never pin its filenames here.
+        for _, dll in ipairs(fs.files(crt .. "/bin") or {}) do
+            files[#files + 1] = dll:gsub("\\", "/"):match("([^/]+)$")
+        end
+        if #files == 1 then return nil end
+        return files, crt
     end
     return {"erd"}
 end
 
 function installed()
-    return payload.present(required_files())
+    local files = required_files()
+    return files ~= nil and payload.present(files)
 end
 
 function install()
     local archive = pkginfo.install_file()
     local dir = pkginfo.install_dir()
+    local required, crt = required_files()
+    if not required then error("erdtree: xim:vcruntime payload is missing or empty") end
     fs.mkdir_p(dir)
     if os.getenv("OS") == "Windows_NT" then
         os.cp(archive, dir .. "/erd.exe")
-        local crt = pkginfo.dep_install_dir("xim:vcruntime")
-        if not crt then error("erdtree: missing xim:vcruntime dependency") end
-        os.cp(crt .. "/bin/vcruntime140.dll", dir .. "/vcruntime140.dll")
+        for i = 2, #required do
+            os.cp(crt .. "/bin/" .. required[i], dir .. "/" .. required[i])
+        end
     else
         shell.exec({"tar", "-xzf", archive, "-C", dir})
         shell.exec({"chmod", "+x", dir .. "/erd"})
     end
-    payload.require(required_files())
+    payload.require(required)
     return true
 end
 

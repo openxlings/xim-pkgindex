@@ -109,6 +109,7 @@ local dir = win and "C:/pkg dir/erdtree" or "/pkg dir/erdtree"
 local source = win and "C:/cache/erd.exe" or "/cache/erd.tar.gz"
 local exe = dir .. (win and "/erd.exe" or "/erd")
 local emit_payload = true
+local crt_files = {"C:/crt/bin/vcruntime140.dll", "C:/crt/bin/msvcp140.dll"}
 os.getenv = function(key) if win and key == "OS" then return "Windows_NT" end end
 os.isfile = function(path) return files[path] == true end
 pkginfo = {
@@ -117,7 +118,10 @@ pkginfo = {
     install_file = function() return source end,
     dep_install_dir = function(name) assert(name == "xim:vcruntime"); return "C:/crt" end,
 }
-fs = { mkdir_p = function(path) assert(path == dir) end }
+fs = {
+    mkdir_p = function(path) assert(path == dir) end,
+    files = function(path) assert(path == "C:/crt/bin"); return crt_files end,
+}
 os.cp = function(from, to)
     table.insert(calls, {from, to})
     if emit_payload then files[to] = true end
@@ -138,11 +142,19 @@ xvm = {
 assert(not installed())
 assert(install())
 assert(installed())
-assert(#calls == 2)
+assert(#calls == (win and 3 or 2))
 if win then
     assert(calls[1][1] == source and calls[1][2] == exe)
     assert(calls[2][1] == "C:/crt/bin/vcruntime140.dll")
     assert(calls[2][2] == dir .. "/vcruntime140.dll")
+    assert(calls[3][1] == "C:/crt/bin/msvcp140.dll")
+    assert(calls[3][2] == dir .. "/msvcp140.dll")
+    local saved = crt_files
+    crt_files = {}
+    assert(not installed(), "an empty runtime provider is not usable")
+    local ok, err = pcall(install)
+    assert(not ok and err:find("missing or empty", 1, true))
+    crt_files = saved
     files[dir .. "/vcruntime140.dll"] = nil
     assert(not installed(), "runtime DLL is part of the installed contract")
 end
