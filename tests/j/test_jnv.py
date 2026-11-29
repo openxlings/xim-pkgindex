@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import subprocess
 import time
 
@@ -174,9 +175,23 @@ class TestVerify:
                     break
             assert b"42" in text, output.decode(errors="replace")
             os.write(master, b"\x03")
-            assert process.wait(timeout=3) == 0
+            # The terminal must keep consuming redraw/cleanup output while the
+            # program exits; a full PTY buffer otherwise blocks macOS shutdown.
+            deadline = time.monotonic() + 5
+            while process.poll() is None and time.monotonic() < deadline:
+                if select.select([master], [], [], 0.1)[0]:
+                    try:
+                        chunk = os.read(master, 65536)
+                    except OSError as error:
+                        if error.errno != errno.EIO:
+                            raise
+                        break
+                    output.extend(chunk)
+                    if b"\x1b[6n" in chunk:
+                        os.write(master, b"\x1b[1;1R")
+            assert process.wait(timeout=1) == 0, output.decode(errors="replace")
         finally:
             if process.poll() is None:
-                process.kill()
+                os.killpg(process.pid, signal.SIGKILL)
                 process.wait(timeout=3)
             os.close(master)
