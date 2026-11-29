@@ -8,7 +8,6 @@ import xml.etree.ElementTree as ET
 import pytest
 
 from tests.lib.assertions import (
-    assert_command_output,
     assert_config_registers_package_name,
     assert_install_succeeds,
     assert_no_bashrc_modification,
@@ -196,7 +195,11 @@ class TestLifecycle:
 class TestVerify:
     @pytest.mark.verify
     def test_version(self):
-        assert_command_output("d2 --version", contains="0.10.0")
+        result = subprocess.run(
+            ["d2", "--version"], check=True, capture_output=True,
+            text=True, timeout=10,
+        )
+        assert "0.10.0" in result.stdout + result.stderr
 
     @pytest.mark.verify
     def test_offline_svg(self, tmp_path):
