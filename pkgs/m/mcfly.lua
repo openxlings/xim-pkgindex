@@ -1,6 +1,7 @@
 -- Official v0.9.4 archives contain only mcfly[.exe] at their root.
--- Linux musl binaries are static; macOS links only system libraries.
--- Windows imports VCRUNTIME140.dll, staged beside the executable from xim:vcruntime.
+-- Linux musl binaries are static; Windows imports VCRUNTIME140.dll, staged
+-- beside the executable from xim:vcruntime. Upstream publishes no macOS ARM64
+-- build, and the macOS CI runner is arm64, so macosx is not declared here.
 -- Shell integration is opt-in: users evaluate `mcfly init <shell>` themselves.
 package = {
     spec = "2",
@@ -28,9 +29,6 @@ package = {
                         x86_64 = "https://github.com/cantino/mcfly/releases/download/${tag}/mcfly-${tag}-x86_64-unknown-linux-musl.tar.gz",
                         aarch64 = "https://github.com/cantino/mcfly/releases/download/${tag}/mcfly-${tag}-aarch64-unknown-linux-musl.tar.gz",
                     },
-                    macosx = {
-                        x86_64 = "https://github.com/cantino/mcfly/releases/download/${tag}/mcfly-${tag}-x86_64-apple-darwin.tar.gz",
-                    },
                     windows = {
                         x86_64 = "https://github.com/cantino/mcfly/releases/download/${tag}/mcfly-${tag}-x86_64-pc-windows-msvc.zip",
                     },
@@ -49,15 +47,9 @@ package = {
                 },
             },
         },
-        macosx = {
-            source = "https://github.com/cantino/mcfly/releases/download/v${version}/mcfly-v${version}-${arch}-apple-darwin.tar.gz",
-            ["latest"] = { ref = "0.9.4" },
-            ["0.9.4"] = {
-                sha256 = {
-                    x86_64 = "5ab584300dc6405a4730feb08f44ac4a7cd4a3308a1f9dc28813aa2d36782c7f",
-                },
-            },
-        },
+        -- Upstream publishes no macOS ARM64 build (x86_64-apple-darwin only);
+        -- the macOS CI runner is arm64, so an x86_64-only macosx platform
+        -- fails fail-closed there. Omit macosx until upstream ships an ARM build.
         windows = {
             deps = { runtime = { "xim:vcruntime" } },
             source = "https://github.com/cantino/mcfly/releases/download/v${version}/mcfly-v${version}-${arch}-pc-windows-msvc.zip",

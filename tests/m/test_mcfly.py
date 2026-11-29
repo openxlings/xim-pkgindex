@@ -40,7 +40,7 @@ def test_metadata():
     assert_no_typos(PKG_FILE)
     assert meta.spec == "2"
     assert meta.programs == ["mcfly"]
-    assert set(meta.platforms) == {"linux", "macosx", "windows"}
+    assert set(meta.platforms) == {"linux", "windows"}
 
 
 @pytest.mark.static
@@ -56,14 +56,14 @@ dofile(arg[1])
 local version = arg[2]
 local expected = {
     linux = { "x86_64", "aarch64" },
-    macosx = { "x86_64" },
     windows = { "x86_64" },
 }
 local auto = package.extensions.autoupdate
 assert(auto.source == "https://github.com/cantino/mcfly/releases")
 assert(not auto.resources.CN)
-assert(not package.xpm.linux.deps and not package.xpm.macosx.deps)
+assert(not package.xpm.linux.deps)
 assert(package.xpm.windows.deps.runtime[1] == "xim:vcruntime")
+assert(package.xpm.macosx == nil, "upstream ships no macOS ARM64 build")
 local count = 0
 for platform, arches in pairs(expected) do
     local section = assert(package.xpm[platform])
@@ -83,7 +83,7 @@ for platform, arches in pairs(expected) do
     for arch in pairs(hashes) do assert(archset[arch]) end
     for arch in pairs(urls) do assert(archset[arch]) end
 end
-assert(count == 4)
+assert(count == 3)
 ''',
         text=True,
         capture_output=True,
