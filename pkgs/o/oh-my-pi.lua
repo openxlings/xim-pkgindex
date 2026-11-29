@@ -15,6 +15,13 @@ package = {
     -- The xvm-launched OMP disables startup update checks; an explicit
     -- `omp update` is still user-controlled and is not intercepted here.
 
+    -- 19.3.0 carries a CN leg (gitcode.com/xlings-res/oh-my-pi), serving the
+    -- same upstream bytes from the maintainers' mirror group; ci.mirror stays
+    -- on so later releases keep flowing to xlings-res. Add a later version's
+    -- CN leg only once its GitCode assets really exist, and keep autoupdate
+    -- GLOBAL-only: per-arch entries are materialized x86_64-only by the mirror,
+    -- so a required CN template would stall the updater.
+
     type = "package",
     archs = {"x86_64", "aarch64"},
     status = "stable",
@@ -53,7 +60,23 @@ package = {
     xpm = {
         linux = {
             source = "https://github.com/can1357/oh-my-pi/releases/download/v${version}/omp-linux-${arch_alias}",
-            ["latest"] = { ref = "19.2.1" },
+            ["latest"] = { ref = "19.3.0" },
+            ["19.3.0"] = {
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/can1357/oh-my-pi/releases/download/v19.3.0/omp-linux-x64",
+                        CN     = "https://gitcode.com/xlings-res/oh-my-pi/releases/download/19.3.0/omp-linux-x64",
+                    },
+                    sha256 = "426c08121237d300912ae86359bc3d5c56feb52e0b8b2159d7ec782468faed96",
+                },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/can1357/oh-my-pi/releases/download/v19.3.0/omp-linux-arm64",
+                        CN     = "https://gitcode.com/xlings-res/oh-my-pi/releases/download/19.3.0/omp-linux-arm64",
+                    },
+                    sha256 = "4cd48a025a55673ea93d9d041697eed52d8805822a856b50b8e7d0261ed8a7a5",
+                },
+            },
             ["19.2.1"] = {
                 x86_64 = {
                     url = "https://github.com/can1357/oh-my-pi/releases/download/v19.2.1/omp-linux-x64",
@@ -129,7 +152,23 @@ package = {
         },
         macosx = {
             source = "https://github.com/can1357/oh-my-pi/releases/download/v${version}/omp-darwin-${arch_alias}",
-            ["latest"] = { ref = "19.2.1" },
+            ["latest"] = { ref = "19.3.0" },
+            ["19.3.0"] = {
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/can1357/oh-my-pi/releases/download/v19.3.0/omp-darwin-x64",
+                        CN     = "https://gitcode.com/xlings-res/oh-my-pi/releases/download/19.3.0/omp-darwin-x64",
+                    },
+                    sha256 = "5ff95f2bda3798c1c2e341f2b201ca9d5a87a9a7b4085adfdad1c9a3b959301d",
+                },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/can1357/oh-my-pi/releases/download/v19.3.0/omp-darwin-arm64",
+                        CN     = "https://gitcode.com/xlings-res/oh-my-pi/releases/download/19.3.0/omp-darwin-arm64",
+                    },
+                    sha256 = "4272ebfb50198999c5dce3789f431d680d7be53ca782abe3d08da8e186366d83",
+                },
+            },
             ["19.2.1"] = {
                 x86_64 = {
                     url = "https://github.com/can1357/oh-my-pi/releases/download/v19.2.1/omp-darwin-x64",
@@ -205,7 +244,23 @@ package = {
         },
         windows = {
             source = "https://github.com/can1357/oh-my-pi/releases/download/v${version}/omp-windows-${arch_alias}.exe",
-            ["latest"] = { ref = "19.2.1" },
+            ["latest"] = { ref = "19.3.0" },
+            ["19.3.0"] = {
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/can1357/oh-my-pi/releases/download/v19.3.0/omp-windows-x64.exe",
+                        CN     = "https://gitcode.com/xlings-res/oh-my-pi/releases/download/19.3.0/omp-windows-x64.exe",
+                    },
+                    sha256 = "b8361858a0232c01dd852e51ed2be313990b6b68cdf8253760cb9a78cd0c4931",
+                },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/can1357/oh-my-pi/releases/download/v19.3.0/omp-windows-arm64.exe",
+                        CN     = "https://gitcode.com/xlings-res/oh-my-pi/releases/download/19.3.0/omp-windows-arm64.exe",
+                    },
+                    sha256 = "99dab6672eacae43dbd8d37e47ec6ea424abf821a76b824995630fed6cf5b02f",
+                },
+            },
             ["19.2.1"] = {
                 x86_64 = {
                     url = "https://github.com/can1357/oh-my-pi/releases/download/v19.2.1/omp-windows-x64.exe",
