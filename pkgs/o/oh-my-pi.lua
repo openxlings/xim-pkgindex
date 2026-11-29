@@ -17,10 +17,11 @@ package = {
 
     -- 19.3.0 carries a CN leg (gitcode.com/xlings-res/oh-my-pi), serving the
     -- same upstream bytes from the maintainers' mirror group; ci.mirror stays
-    -- on so later releases keep flowing to xlings-res. Add a later version's
-    -- CN leg only once its GitCode assets really exist, and keep autoupdate
-    -- GLOBAL-only: per-arch entries are materialized x86_64-only by the mirror,
-    -- so a required CN template would stall the updater.
+    -- on so later releases keep flowing to xlings-res. autoupdate declares the
+    -- CN target as `required = false`: candidates propose as soon as GLOBAL is
+    -- ready, the optional GitCode assets are adopted automatically once they
+    -- exist, and their absence never stalls a version. Every region named in a
+    -- version entry must also be declared here (updater candidate gate).
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -52,6 +53,23 @@ package = {
                         },
                     },
                     required = true,
+                },
+                CN = {
+                    url = {
+                        linux = {
+                            x86_64 = "https://gitcode.com/xlings-res/oh-my-pi/releases/download/${version}/omp-linux-x64",
+                            aarch64 = "https://gitcode.com/xlings-res/oh-my-pi/releases/download/${version}/omp-linux-arm64",
+                        },
+                        macosx = {
+                            x86_64 = "https://gitcode.com/xlings-res/oh-my-pi/releases/download/${version}/omp-darwin-x64",
+                            aarch64 = "https://gitcode.com/xlings-res/oh-my-pi/releases/download/${version}/omp-darwin-arm64",
+                        },
+                        windows = {
+                            x86_64 = "https://gitcode.com/xlings-res/oh-my-pi/releases/download/${version}/omp-windows-x64.exe",
+                            aarch64 = "https://gitcode.com/xlings-res/oh-my-pi/releases/download/${version}/omp-windows-arm64.exe",
+                        },
+                    },
+                    required = false,
                 },
             },
         },
