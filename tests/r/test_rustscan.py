@@ -117,7 +117,10 @@ end
         source = (ROOT / PKG_FILE).read_text()
         assert 'payload.present(required_files())' in source
         assert 'payload.require(files)' in source
-        assert '{"rustscan.exe", "vcruntime140.dll"}' in source
+        assert 'local dlls = fs.files(crt .. "/bin")' in source
+        assert 'assert(#dlls > 0' in source
+        assert 'for i = 2, #files do' in source
+        assert 'os.cp(crt .. "/bin/" .. files[i], dir)' in source
         assert 'payload.unpack()' in source
         assert 'xvm.remove("rustscan")' in source
         assert "tar -xzf" in source

@@ -74,10 +74,24 @@ import("xim.pkgindex.payload")
 local function required_files()
     local windows = os.getenv("OS") == "Windows_NT"
         or tostring(pkginfo.install_file() or ""):match("%-windows%-rustscan%.exe%.zip$") ~= nil
-    return windows and {"rustscan.exe", "vcruntime140.dll"} or {"rustscan"}
+    if not windows then return {"rustscan"} end
+    -- The runtime provider owns its file set; do not pin a second DLL list.
+    local crt = assert(pkginfo.dep_install_dir("xim:vcruntime"),
+                       "rustscan: xim:vcruntime payload directory is missing")
+    local dlls = fs.files(crt .. "/bin")
+    assert(#dlls > 0, "rustscan: xim:vcruntime has no runtime files")
+    local files = {"rustscan.exe"}
+    for _, dll in ipairs(dlls) do
+        files[#files + 1] = dll:gsub("\\", "/"):match("([^/]+)$")
+    end
+    return files, crt
 end
 
 function installed()
+    local dir = pkginfo.install_dir()
+    if not os.isfile(dir .. "/rustscan") and not os.isfile(dir .. "/rustscan.exe") then
+        return false
+    end
     return payload.present(required_files())
 end
 
@@ -85,13 +99,11 @@ function install()
     local archive = tostring(pkginfo.install_file()):gsub("\\", "/")
     local dir = pkginfo.install_dir()
     local parent = archive:match("^(.*)/[^/]+$") or "."
-    local files = required_files()
+    local files, crt = required_files()
     if files[1] == "rustscan.exe" then
         payload.unpack()
-        local crt = assert(pkginfo.dep_install_dir("xim:vcruntime"),
-                           "rustscan: xim:vcruntime payload directory is missing")
-        for _, dll in ipairs(fs.files(crt .. "/bin")) do
-            os.cp(dll, dir)
+        for i = 2, #files do
+            os.cp(crt .. "/bin/" .. files[i], dir)
         end
     else
         os.tryrm(dir)
