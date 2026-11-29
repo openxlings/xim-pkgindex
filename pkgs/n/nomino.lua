@@ -52,10 +52,21 @@ import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 
+local function runtime_files()
+    local crt = pkginfo.dep_install_dir("xim:vcruntime")
+    return crt and fs.files(crt .. "/bin") or {}
+end
+
 function installed()
     local dir = pkginfo.install_dir()
     if os.isfile(dir .. "/nomino.exe") then
-        return os.isfile(dir .. "/vcruntime140.dll")
+        local dlls = runtime_files()
+        if #dlls == 0 then return false end
+        for _, dll in ipairs(dlls) do
+            local name = dll:gsub("\\", "/"):match("([^/]+)$")
+            if not os.isfile(dir .. "/" .. name) then return false end
+        end
+        return true
     end
     return os.isfile(dir .. "/nomino")
 end
@@ -69,9 +80,11 @@ function install()
     fs.mkdir_p(dir)
     os.mv(src, target)
     if windows then
-        local crt = assert(pkginfo.dep_install_dir("xim:vcruntime"),
-                           "nomino: xim:vcruntime payload is missing")
-        os.cp(crt .. "/bin/vcruntime140.dll", dir .. "/vcruntime140.dll")
+        local dlls = runtime_files()
+        assert(#dlls > 0, "nomino: xim:vcruntime DLL inventory is missing")
+        for _, dll in ipairs(dlls) do
+            os.cp(dll, dir)
+        end
     else
         system.exec(string.format('chmod +x "%s"', target))
     end

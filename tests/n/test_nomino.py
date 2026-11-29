@@ -104,18 +104,33 @@ assert(package.xpm.macosx.deps == nil)
 ''')
 
     @pytest.mark.static
-    def test_windows_payload_requires_runtime_dll(self):
+    def test_windows_payload_requires_complete_runtime(self):
         run_lua('''
 function import() end
 assert(loadfile(arg[1]))()
-pkginfo = {install_dir = function() return "/pkg" end}
+pkginfo = {
+    install_dir = function() return "/pkg" end,
+    dep_install_dir = function(dep)
+        assert(dep == "xim:vcruntime")
+        return "/crt"
+    end,
+}
+local dlls = {"/crt/bin/vcruntime140.dll", "/crt/bin/msvcp140.dll"}
+fs = {files = function(dir)
+    assert(dir == "/crt/bin")
+    return dlls
+end}
 local files = {}
 os.isfile = function(p) return files[p] == true end
 assert(not installed())
 files["/pkg/nomino.exe"] = true
 assert(not installed(), "A bare Windows executable is not a usable installation")
 files["/pkg/vcruntime140.dll"] = true
+assert(not installed(), "Every runtime DLL must be present, not just one")
+files["/pkg/msvcp140.dll"] = true
 assert(installed())
+dlls = {}
+assert(not installed(), "An empty dependency inventory must not pass")
 files = {["/pkg/nomino"] = true}
 assert(installed())
 ''')
@@ -134,7 +149,8 @@ class TestIsolation:
                    re.findall(r'import\("([^"]+)"\)', source))
         assert not re.search(r'\b(?:path\.|is_host\(|os\.(?:host|curdir|execv)\(|raise\()', source)
         assert 'pkginfo.dep_install_dir("xim:vcruntime")' in source
-        assert 'os.cp(crt .. "/bin/vcruntime140.dll"' in source
+        assert 'fs.files(crt .. "/bin")' in source
+        assert 'os.cp(dll, dir)' in source
         assert 'xvm.remove("nomino")' in source
 
 
