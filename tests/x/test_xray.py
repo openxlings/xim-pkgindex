@@ -72,8 +72,8 @@ class TestIsolation:
     @pytest.mark.isolation
     def test_portable_hooks(self, meta):
         assert set(meta.imports) <= {
-            "xim.libxpkg.fs", "xim.libxpkg.pkginfo", "xim.libxpkg.system",
-            "xim.libxpkg.xvm", "xim.pkgindex.payload",
+            "xim.libxpkg.fs", "xim.libxpkg.pkginfo", "xim.libxpkg.xvm",
+            "xim.pkgindex.payload", "xim.pkgindex.shell",
         }
         assert not re.search(r"\b(?:path\.|is_host\(|os\.host\(|raise\()", meta.raw_content)
 

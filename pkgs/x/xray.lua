@@ -85,9 +85,9 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
+import("xim.pkgindex.shell")
 
 local function required_files(exe)
     local files = { exe, "LICENSE", "README.md", "geoip.dat", "geosite.dat" }
@@ -115,8 +115,8 @@ function install()
         payload.unpack{}
     else
         -- POSIX release archives are ZIPs too, with no enclosing directory.
-        system.exec(string.format('unzip -q -o "%s" -d "%s"', archive, dir))
-        system.exec(string.format('chmod +x "%s/%s"', dir, exe))
+        shell.exec({ "unzip", "-q", "-o", archive, "-d", dir })
+        shell.exec({ "chmod", "+x", dir .. "/" .. exe })
     end
     payload.require(required_files(exe))
     return true
