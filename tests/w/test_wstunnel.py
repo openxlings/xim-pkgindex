@@ -156,6 +156,14 @@ def sandbox(tmp_path_factory):
             shutil.copy2(source, runtime / source.name)
         yield executable, env, bindir
     finally:
+        if os.name == "nt":
+            # The shim dispatcher can briefly outlive its completed payload.
+            # Join only this sandbox's entry processes before deleting the EXE.
+            _run(["powershell", "-NoProfile", "-NonInteractive", "-Command",
+                  "$ErrorActionPreference = 'Stop'; Get-Process | "
+                  "Where-Object { $_.Path -eq $env:XLINGS_TEST_ENTRY } | "
+                  "Wait-Process -Timeout 15"],
+                 {**env, "XLINGS_TEST_ENTRY": str(executable)}, timeout=30)
         shutil.rmtree(root)
 
 
