@@ -1,13 +1,10 @@
 """Tests for the peco interactive terminal filter package."""
 import errno
-import fcntl
 import os
-import pty
 import select
 import shutil
 import struct
 import subprocess
-import termios
 import time
 
 import pytest
@@ -134,6 +131,10 @@ class TestVerify:
 
     def test_interactive_selection_writes_selected_line(self, tmp_path):
         """Peco has no non-interactive filter mode: drive its real terminal UI."""
+        import fcntl
+        import pty
+        import termios
+
         binary = shutil.which("peco")
         assert binary, "peco shim is not on PATH"
         input_file = tmp_path / "choices.txt"
