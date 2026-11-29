@@ -105,10 +105,13 @@ end
     def test_payload_assertions_and_runtime_copy(self):
         code = (ROOT / PKG_FILE).read_text()
         assert 'payload.present(required_files("rustic"))' in code
-        assert 'payload.present(required_files("rustic.exe"))' in code
-        assert 'payload.require(required_files(exe))' in code
+        assert 'local windows = required_files("rustic.exe")' in code
+        assert 'return windows ~= nil and payload.present(windows)' in code
+        assert 'payload.require(assert(required_files(exe)' in code
         assert '"docs/rustic-user-docs.pdf"' in code
-        assert '"vcruntime140.dll"' in code
+        assert 'if #dlls == 0 then return nil end' in code
+        assert 'files[#files + 1] = dll:gsub(' in code
+        assert not re.search(r'"(?:vcruntime140\w*|msvcp140\w*|concrt140|vccorlib140)\.dll"', code, re.I)
         assert 'pkginfo.dep_install_dir("xim:vcruntime")' in code
         assert 'fs.files(crt .. "/bin")' in code
         assert 'os.cp(dll, dir)' in code

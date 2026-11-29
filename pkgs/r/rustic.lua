@@ -53,13 +53,24 @@ import("xim.pkgindex.payload")
 
 local function required_files(exe)
     local files = { exe, "docs/rustic-user-docs.pdf" }
-    if exe == "rustic.exe" then files[#files + 1] = "vcruntime140.dll" end
+    if exe == "rustic.exe" then
+        local crt = pkginfo.dep_install_dir("xim:vcruntime")
+        if not crt then return nil end
+        local dlls = fs.files(crt .. "/bin") or {}
+        if #dlls == 0 then return nil end
+        -- The runtime package owns its filenames; validate its entire set,
+        -- rather than pinning a particular compiler runtime in this recipe.
+        for _, dll in ipairs(dlls) do
+            files[#files + 1] = dll:gsub("\\", "/"):match("([^/]+)$")
+        end
+    end
     return files
 end
 
 function installed()
-    return payload.present(required_files("rustic"))
-        or payload.present(required_files("rustic.exe"))
+    if payload.present(required_files("rustic")) then return true end
+    local windows = required_files("rustic.exe")
+    return windows ~= nil and payload.present(windows)
 end
 
 function install()
@@ -80,7 +91,7 @@ function install()
             os.cp(dll, dir)
         end
     end
-    payload.require(required_files(exe))
+    payload.require(assert(required_files(exe), "rustic: dependency runtime files are missing"))
     return true
 end
 
