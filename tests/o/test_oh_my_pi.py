@@ -62,6 +62,20 @@ for _, platform in ipairs({"linux", "macosx", "windows"}) do
                     for key in pairs(resource) do
                         assert(key == "url" or key == "sha256", "unexpected resource field")
                     end
+                    if type(url) == "table" then
+                        local cn
+                        for region, address in pairs(url) do
+                            assert(region == "GLOBAL" or region == "CN", "unexpected URL region " .. region)
+                            assert(type(address) == "string", "URL region must be a string")
+                            if region == "GLOBAL" then url = address else cn = address end
+                        end
+                        assert(type(url) == "string", "region map has no GLOBAL")
+                        assert(type(cn) == "string", "region map has no CN")
+                        local asset = "omp-" .. prefixes[platform] .. "-" .. alias ..
+                            (platform == "windows" and ".exe" or "")
+                        assert(cn == "https://gitcode.com/xlings-res/oh-my-pi/releases/download/" ..
+                            version .. "/" .. asset, "incorrect CN mirror URL or asset architecture")
+                    end
                 end
                 local expected = "https://github.com/can1357/oh-my-pi/releases/download/v" .. version ..
                     "/omp-" .. prefixes[platform] .. "-" .. alias .. (platform == "windows" and ".exe" or "")
