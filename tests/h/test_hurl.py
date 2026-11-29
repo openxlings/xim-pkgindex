@@ -7,7 +7,6 @@ import subprocess
 import pytest
 
 from tests.lib.assertions import (
-    assert_command_output,
     assert_install_succeeds,
     assert_no_bashrc_modification,
     assert_no_direct_path_modification,
@@ -183,6 +182,22 @@ assert(config() and #added == 2 and added[1] == "hurl" and added[2] == "hurlfmt"
 assert(uninstall() and #removed == 2 and removed[1] == "hurl" and removed[2] == "hurlfmt")
 '''.replace("ARCHIVE", archive).replace("BINDIR", bindir))
 
+    @pytest.mark.static
+    def test_verification_executes_native_programs(self, monkeypatch):
+        commands, registered = [], []
+
+        def run_native(args, **kwargs):
+            assert args in (["hurl", "--version"], ["hurlfmt", "--version"])
+            assert not kwargs.get("shell", False)
+            commands.append(args)
+            return subprocess.CompletedProcess(args, 0, f"{args[0]} 8.1.0\n", "")
+
+        monkeypatch.setattr(subprocess, "run", run_native)
+        monkeypatch.setitem(globals(), "assert_xvm_registered", registered.append)
+        TestVerify().test_programs()
+        assert commands == [["hurl", "--version"], ["hurlfmt", "--version"]]
+        assert registered == ["hurl", "hurlfmt"]
+
 
 class TestIsolation:
     @pytest.mark.isolation
@@ -215,7 +230,12 @@ class TestVerify:
     @pytest.mark.verify
     @pytest.mark.skipif(current_platform() not in ("macosx", "windows"), reason="No Linux runtime provider")
     def test_programs(self):
-        assert_command_output("hurl --version", contains="hurl 8.1.0")
-        assert_command_output("hurlfmt --version", contains="hurlfmt 8.1.0")
-        assert_xvm_registered("hurl")
-        assert_xvm_registered("hurlfmt")
+        for program in ("hurl", "hurlfmt"):
+            # Launch the native shim directly: Windows bash may be WSL's launcher.
+            result = subprocess.run(
+                [program, "--version"], capture_output=True, text=True, timeout=15,
+            )
+            output = result.stdout + result.stderr
+            assert result.returncode == 0, f"{program} failed (exit={result.returncode}): {output}"
+            assert f"{program} 8.1.0" in output
+            assert_xvm_registered(program)
