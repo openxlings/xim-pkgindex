@@ -83,24 +83,37 @@ local function is_windows()
 end
 
 local function required_files()
-    if is_windows() then return { "mcfly.exe", "vcruntime140.dll" } end
-    return { "mcfly" }
+    if not is_windows() then return { "mcfly" } end
+    local crt = pkginfo.dep_install_dir and pkginfo.dep_install_dir("xim:vcruntime")
+    if not crt then return nil end
+    local files = { "mcfly.exe" }
+    for _, file in ipairs(fs.files(crt .. "/bin") or {}) do
+        if file:lower():match("%.dll$") then
+            files[#files + 1] = file:gsub("\\", "/"):match("([^/]+)$")
+        end
+    end
+    if #files == 1 then return nil end
+    return files, crt
 end
 
 function installed()
-    return payload.present(required_files())
+    local files = required_files()
+    return files ~= nil and payload.present(files)
 end
 
 function install()
     local archive = tostring(pkginfo.install_file() or "")
     local dir = pkginfo.install_dir()
+    local files, crt = required_files()
+    if not files then error("mcfly: xim:vcruntime DLL payload is missing") end
     if is_windows() then
         payload.unpack{}
-        local crt = assert(pkginfo.dep_install_dir("xim:vcruntime"),
-                           "mcfly: xim:vcruntime payload directory is missing")
-        local dll = crt .. "/bin/vcruntime140.dll"
-        if not os.isfile(dll) then error("mcfly: missing " .. dll) end
-        os.cp(dll, dir .. "/vcruntime140.dll")
+        -- Copy the dependency's runtime set without pinning a toolset's filenames.
+        for i = 2, #files do
+            local dll = crt .. "/bin/" .. files[i]
+            if not os.isfile(dll) then error("mcfly: missing " .. dll) end
+            os.cp(dll, dir .. "/" .. files[i])
+        end
     else
         os.tryrm(dir)
         fs.mkdir_p(dir)
@@ -115,7 +128,7 @@ function install()
         end
         shell.exec({ "chmod", "+x", dir .. "/mcfly" })
     end
-    return payload.require(required_files())
+    return payload.require(files)
 end
 
 function config()

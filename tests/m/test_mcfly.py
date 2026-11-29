@@ -127,6 +127,9 @@ def _shim():
 def _run(args, tmp_path):
     home = tmp_path / "home"
     home.mkdir()
+    # Windows Known Folder lookup verifies these conventional profile directories.
+    for directory in ("AppData/Roaming", "AppData/Local"):
+        (home / directory).mkdir(parents=True)
     history = home / "history"
     history.write_text("echo untouched-history\n", encoding="utf-8")
     profiles = [home / p for p in (".bashrc", ".zshrc", ".profile", ".config/fish/config.fish")]
@@ -136,8 +139,8 @@ def _run(args, tmp_path):
     before = {p.relative_to(home): p.read_bytes() for p in home.rglob("*") if p.is_file()}
     env = dict(os.environ, HOME=str(home), USERPROFILE=str(home), HISTFILE=str(history),
                XDG_DATA_HOME=str(home / "data"), XDG_CONFIG_HOME=str(home / "config"),
-               XDG_CACHE_HOME=str(home / "cache"), APPDATA=str(home / "appdata"),
-               LOCALAPPDATA=str(home / "localappdata"))
+               XDG_CACHE_HOME=str(home / "cache"), APPDATA=str(home / "AppData/Roaming"),
+               LOCALAPPDATA=str(home / "AppData/Local"))
     env.pop("MCFLY_HISTORY", None)
     env.pop("MCFLY_SESSION_ID", None)
     result = subprocess.run([str(_shim()), *args], env=env, stdin=subprocess.DEVNULL,
