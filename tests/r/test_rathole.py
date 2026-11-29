@@ -65,6 +65,13 @@ def executable():
     pytest.fail("Installed rathole shim is missing from the isolated home")
 
 
+def payload_binary():
+    version = os.environ.get("XLINGS_TEST_VERSION", VERSION)
+    roots = list((isolated_home() / "data" / "xpkgs").glob(f"*-x-rathole/{version}"))
+    assert len(roots) == 1, roots
+    return roots[0] / ("rathole.exe" if os.name == "nt" else PKG)
+
+
 @pytest.mark.static
 class TestStatic:
     def test_metadata(self):
@@ -165,17 +172,14 @@ class TestVerify:
         assert os.environ.get("XLINGS_TEST_VERSION", VERSION) in result.stdout
 
     def test_installed_payload(self):
-        version = os.environ.get("XLINGS_TEST_VERSION", VERSION)
-        roots = list((isolated_home() / "data" / "xpkgs").glob(f"*-x-rathole/{version}"))
-        assert len(roots) == 1, roots
-        binary = roots[0] / ("rathole.exe" if os.name == "nt" else PKG)
+        binary = payload_binary()
         with binary.open("rb") as stream:
             header = stream.read(512)
         assert header.startswith((b"\x7fELF", b"MZ", b"\xcf\xfa\xed\xfe"))
         if header.startswith(b"\x7fELF"):
             assert b"UPX!" not in header, "Packed ELF must be unpacked before relocation"
         if os.name == "nt":
-            assert (roots[0] / "vcruntime140.dll").is_file()
+            assert (binary.parent / "vcruntime140.dll").is_file()
 
     def test_loopback_forwarding(self, tmp_path):
         message = b"rathole-isolated-forwarding\n"
@@ -186,7 +190,10 @@ class TestVerify:
                 self.wfile.write(self.rfile.readline(1024))
 
         processes = []
-        command = executable()
+        # Own the native processes directly: terminating a Windows xlings shim
+        # only terminates its waiting parent, leaving the actual server alive.
+        # The separate version test above exercises the installed shim.
+        command = str(payload_binary())
         with socketserver.ThreadingTCPServer(("127.0.0.1", 0), Echo) as echo:
             echo.daemon_threads = True
             thread = threading.Thread(target=echo.serve_forever, daemon=True)

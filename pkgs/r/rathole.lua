@@ -85,13 +85,24 @@ import("xim.pkgindex.payload")
 import("xim.pkgindex.shell")
 
 local function required_files()
-    if os.getenv("OS") == "Windows_NT" then
-        return {"rathole.exe", "vcruntime140.dll"}
+    if os.getenv("OS") ~= "Windows_NT" then return {"rathole"} end
+    -- The runtime provider owns the file set; do not maintain a second DLL list.
+    local crt = assert(pkginfo.dep_install_dir("xim:vcruntime"),
+                       "rathole: xim:vcruntime payload is missing")
+    local dlls = fs.files(crt .. "/bin")
+    assert(#dlls > 0, "rathole: xim:vcruntime has no runtime files")
+    local files = {"rathole.exe"}
+    for _, dll in ipairs(dlls) do
+        files[#files + 1] = dll:gsub("\\", "/"):match("([^/]+)$")
     end
-    return {"rathole"}
+    return files, crt
 end
 
 function installed()
+    local dir = pkginfo.install_dir()
+    if not os.isfile(dir .. "/rathole") and not os.isfile(dir .. "/rathole.exe") then
+        return false
+    end
     local files = required_files()
     if not payload.present(files) then return false end
     local f = io.open(pkginfo.install_dir() .. "/" .. files[1], "rb")
@@ -105,17 +116,18 @@ end
 function install()
     local archive = tostring(pkginfo.install_file()):gsub("\\", "/")
     local dir = pkginfo.install_dir()
+    local files, crt = required_files()
     if os.getenv("OS") == "Windows_NT" then
         payload.unpack()
-        local crt = assert(pkginfo.dep_install_dir("xim:vcruntime"),
-                           "rathole: xim:vcruntime payload is missing")
-        os.cp(crt .. "/bin/vcruntime140.dll", dir .. "/vcruntime140.dll")
+        for i = 2, #files do
+            os.cp(crt .. "/bin/" .. files[i], dir .. "/" .. files[i])
+        end
     else
         local parent = archive:match("^(.*)/[^/]+$") or "."
         os.tryrm(dir)
         fs.mkdir_p(dir)
         os.mv(parent .. "/rathole", dir .. "/rathole")
-        payload.require(required_files())
+        payload.require(files)
         shell.exec{"chmod", "+x", dir .. "/rathole"}
         if archive:find("linux", 1, true) then
             local upx = assert(pkginfo.build_dep("upx"),
@@ -123,7 +135,7 @@ function install()
             shell.exec{upx.path .. "/upx", "-d", dir .. "/rathole"}
         end
     end
-    payload.require(required_files())
+    payload.require(files)
     if not installed() then error("rathole: executable is missing or still UPX-packed") end
     return true
 end
