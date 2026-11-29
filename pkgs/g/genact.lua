@@ -1,11 +1,9 @@
 -- genact - a nonsense activity generator (svenstaro/genact).
 --
--- v1.6.0 upstream publishes flat, extensionless executables for Linux and
--- macOS plus a .exe for Windows.  The four resources below were downloaded
--- from the signed v1.6.0 release and checked with sha256sum.  Linux builds
--- are static musl ELF files; the macOS build is x86_64 Mach-O.  The Windows
--- PE imports VCRUNTIME140.dll, so the package copies the x86_64 CRT supplied
--- by xim:vcruntime beside genact.exe rather than changing the host system.
+-- v1.6.0 provides static musl Linux executables and a Windows PE importing
+-- the CRT supplied app-locally by xim:vcruntime. The three declared assets
+-- were downloaded from the official release and SHA-256 verified.
+-- macOS is omitted: upstream only ships Intel, while native CI uses ARM.
 --
 -- The upstream binaries do not carry a separate licence file.  The project
 -- declares MIT in Cargo.toml and LICENSE at the tagged source tree; those
@@ -45,9 +43,6 @@ package = {
                             x86_64 = "https://github.com/svenstaro/genact/releases/download/${tag}/genact-${version}-x86_64-unknown-linux-musl",
                             aarch64 = "https://github.com/svenstaro/genact/releases/download/${tag}/genact-${version}-aarch64-unknown-linux-musl",
                         },
-                        macosx = {
-                            x86_64 = "https://github.com/svenstaro/genact/releases/download/${tag}/genact-${version}-x86_64-apple-darwin",
-                        },
                         windows = {
                             x86_64 = "https://github.com/svenstaro/genact/releases/download/${tag}/genact-${version}-x86_64-pc-windows-msvc.exe",
                         },
@@ -65,16 +60,6 @@ package = {
                 sha256 = {
                     x86_64 = "ce6ad0615dc0b767194ffa86aeae78d04bfdda42909e465ce69b846e81903a48",
                     aarch64 = "aff55a2adcfff6cafe530d1629d4a7d58332682b2b7bc7f8f405e7d9e44d7e1a",
-                },
-            },
-        },
-        macosx = {
-            source = "https://github.com/svenstaro/genact/releases/download/v${version}/genact-${version}-${arch}-apple-darwin",
-            ["latest"] = { ref = "1.6.0" },
-            ["1.6.0"] = {
-                -- Upstream v1.6.0 has no native aarch64 macOS asset.
-                sha256 = {
-                    x86_64 = "4b02f8f2d7383d41a07aa96b9c48ee6556fa61f5f457c90ee5980ebcee8686c6",
                 },
             },
         },
@@ -122,7 +107,7 @@ local function runtime_installed()
         return false
     end
     for _, dll in ipairs(runtime_files) do
-        local name = dll:gsub("\\\\", "/"):match("([^/]+)$")
+        local name = dll:gsub("\\", "/"):match("([^/]+)$")
         if not name or not os.isfile(pkginfo.install_dir() .. "/" .. name) then
             return false
         end
@@ -160,7 +145,7 @@ function install()
             if not os.isfile(dll) then
                 error("genact: missing CRT file " .. dll)
             end
-            local name = dll:gsub("\\\\", "/"):match("([^/]+)$")
+            local name = dll:gsub("\\", "/"):match("([^/]+)$")
             os.cp(dll, dir .. "/" .. name)
         end
     else
