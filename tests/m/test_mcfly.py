@@ -167,5 +167,11 @@ def test_opt_in_shell_init(shell, marker, tmp_path):
     assert marker in script
     assert "mcfly" in script
     assert len(script) > 100
-    if shell == "bash" and shutil.which("bash"):
-        subprocess.run(["bash", "-n"], input=script, text=True, check=True, timeout=5)
+    bash = shutil.which("bash")
+    if os.name == "nt":
+        # System32/bash.exe launches WSL, not a Windows Bash interpreter.
+        git = shutil.which("git")
+        git_bash = Path(git).resolve().parents[1] / "bin/bash.exe" if git else None
+        bash = str(git_bash) if git_bash and git_bash.is_file() else None
+    if shell == "bash" and bash:
+        subprocess.run([bash, "-n"], input=script, text=True, check=True, timeout=5)
