@@ -56,7 +56,17 @@ import("xim.pkgindex.shell")
 
 local function required_files()
     if tostring(pkginfo.install_file()):match("%.zip$") then
-        return {"bin/htmlq.exe", "bin/vcruntime140.dll"}
+        local crt = assert(pkginfo.dep_install_dir("xim:vcruntime"),
+                           "htmlq: vcruntime dependency is unavailable")
+        local runtime_files = fs.files(crt .. "/bin")
+        assert(#runtime_files > 0, "htmlq: vcruntime file inventory is empty")
+        local files = {"bin/htmlq.exe"}
+        for _, source in ipairs(runtime_files) do
+            assert(os.isfile(source), "htmlq: runtime provider file is missing: " .. source)
+            local name = assert(source:gsub("\\", "/"):match("([^/]+)$"))
+            files[#files + 1] = "bin/" .. name
+        end
+        return files, runtime_files
     end
     return {"bin/htmlq"}
 end
@@ -66,6 +76,7 @@ function installed()
 end
 
 function install()
+    local files, runtime_files = required_files()
     local archive = tostring(pkginfo.install_file()):gsub("\\", "/")
     local dir = pkginfo.install_dir()
     local windows = archive:match("%.zip$") ~= nil
@@ -76,9 +87,9 @@ function install()
         payload.unpack{}
         fs.mkdir_p(dir .. "/bin")
         os.mv(dir .. "/htmlq.exe", dir .. "/bin/htmlq.exe")
-        local crt = assert(pkginfo.dep_install_dir("xim:vcruntime"),
-                           "htmlq: vcruntime dependency is unavailable")
-        os.cp(crt .. "/bin/vcruntime140.dll", dir .. "/bin/vcruntime140.dll")
+        for i, source in ipairs(runtime_files) do
+            os.cp(source, dir .. "/" .. files[i + 1])
+        end
     elseif archive:find("-darwin.tar.gz", 1, true) then
         -- Apple's bsdtar reconstructs the sparse file, including its real name.
         shell.exec({"/usr/bin/tar", "-xzf", archive, "-C", dir .. "/bin"})
@@ -88,7 +99,7 @@ function install()
         assert(os.isfile(source), "htmlq: extracted executable is missing beside " .. archive)
         os.mv(source, dir .. "/bin/htmlq")
     end
-    payload.require(required_files())
+    payload.require(files)
     if not windows then
         shell.exec({"chmod", "+x", dir .. "/bin/htmlq"})
     end

@@ -96,14 +96,24 @@ assert(package.xpm.windows.deps.runtime[1] == "xim:vcruntime")
 function import() end
 local suffix = platform == "windows" and ".zip" or ".tar.gz"
 local archive = "/downloads/htmlq-x86_64-" .. platform .. suffix
-local files = {["/downloads/htmlq"] = true}
+local files = {
+    ["/downloads/htmlq"] = true,
+    ["/crt/bin/vcruntime140.dll"] = true,
+    ["/crt/bin/msvcp140.dll"] = true,
+}
 local removed, registered, sealed, tarred = false, false, false, false
 pkginfo = {
     install_file = function() return archive end,
     install_dir = function() return "/payload" end,
     dep_install_dir = function(name) assert(name == "xim:vcruntime"); return "/crt" end,
 }
-fs = {mkdir_p = function() end}
+fs = {
+    mkdir_p = function() end,
+    files = function(dir)
+        assert(dir == "/crt/bin")
+        return {"/crt/bin/vcruntime140.dll", "/crt/bin/msvcp140.dll"}
+    end,
+}
 os.isfile = function(p) return files[p] == true end
 os.tryrm = function(p)
     assert(p == "/payload")
@@ -111,8 +121,8 @@ os.tryrm = function(p)
 end
 os.mv = function(src, dst) assert(files[src], src); files[src] = nil; files[dst] = true end
 os.cp = function(src, dst)
-    assert(src == "/crt/bin/vcruntime140.dll")
-    assert(dst == "/payload/bin/vcruntime140.dll")
+    assert(files[src], "runtime provider file missing: " .. src)
+    assert(dst == "/payload/bin/" .. src:match("([^/]+)$"))
     files[dst] = true
 end
 payload = {
@@ -147,10 +157,14 @@ assert(loadfile(arg[1]))()
 assert(not installed())
 assert(install())
 assert(installed())
+if platform == "windows" then
+    assert(files["/payload/bin/vcruntime140.dll"])
+    assert(files["/payload/bin/msvcp140.dll"])
+end
 assert(sealed == (platform == "linux"))
 assert(tarred == (platform == "darwin"))
 if platform == "windows" then
-    files["/payload/bin/vcruntime140.dll"] = nil
+    files["/payload/bin/msvcp140.dll"] = nil
 else
     files["/payload/bin/htmlq"] = nil
 end
