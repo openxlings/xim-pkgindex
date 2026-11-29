@@ -231,8 +231,7 @@ class TestVerify:
         run_air("init", cwd=tmp_path)
         config = tomllib.loads((tmp_path / ".air.toml").read_text(encoding="utf-8"))
         assert config["root"] == "."
-        binary = "main.exe" if os.name == "nt" else "main"
-        assert config["build"]["cmd"] == f"go build -o ./tmp/{binary} ."
+        assert config["build"]["cmd"] == "go build -o ./tmp/main ."
         assert "go" in config["build"]["include_ext"]
         assert not (tmp_path / "tmp").exists(), "init must not start a watcher or build"
 
