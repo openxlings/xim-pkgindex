@@ -1,4 +1,5 @@
 """Xplr release metadata, isolation, lifecycle, and CLI coverage."""
+import os
 from pathlib import Path
 import re
 import shutil
@@ -166,7 +167,8 @@ class TestLifecycle:
 class TestVerify:
     def _run(self, *args):
         subos = Path(xlings_home()) / "subos"
-        bindir = next((subos / name / "bin" for name in ("current", "default")
+        names = (os.environ.get("XLINGS_TEST_SUBOS", "current"), "current", "default")
+        bindir = next((subos / name / "bin" for name in names
                        if (subos / name / "bin" / PKG).is_file()), None)
         assert bindir, "Missing installed xplr shim"
         return subprocess.run([str(bindir / PKG), *args], capture_output=True, text=True, timeout=15)
