@@ -184,4 +184,5 @@ class TestVerify:
         assert shim is not None, f"No nexttrace shim under {subos}"
         result = subprocess.run([str(shim), flag], capture_output=True, text=True, timeout=15)
         assert result.returncode == 0, result.stdout + result.stderr
-        assert expected in result.stdout + result.stderr
+        output = re.sub(r"\x1b\[[0-9;]*m", "", result.stdout + result.stderr)
+        assert expected in output
