@@ -82,7 +82,10 @@ import = function() end
 dofile(arg[1])
 assert(package.spec == "2")
 assert(package.name == "bottom")
-assert(package.ci and package.ci.mirror == true)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true)
 assert(package.programs and #package.programs == 1 and package.programs[1] == "btm")
 local auto = assert(package.extensions and package.extensions.autoupdate)
