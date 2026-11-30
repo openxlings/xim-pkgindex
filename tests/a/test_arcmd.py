@@ -29,7 +29,7 @@ from tests.lib.platform_utils import skip_if_not, under_test, xlings_home
 
 PKG = "arcmd"
 PKG_FILE = "pkgs/a/arcmd.lua"
-VERSION = "0.5.2"
+VERSION = "0.5.4"
 REPO = Path(__file__).resolve().parents[2]
 
 
