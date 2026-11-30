@@ -27,7 +27,6 @@ package = {
     licenses = {"Apache-2.0"},
     repo = "https://github.com/lsd-rs/lsd",
     docs = "https://github.com/lsd-rs/lsd#readme",
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -64,35 +63,50 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/lsd-rs/lsd/releases/download/v${version}/lsd-v${version}-${arch}-unknown-linux-musl.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/lsd
+                GLOBAL = "https://github.com/lsd-rs/lsd/releases/download/v${version}/lsd-v${version}-${arch}-unknown-linux-musl.tar.gz",
+                CN = "https://gitcode.com/xlings-res/lsd/releases/download/${version}/lsd-v${version}-${arch}-unknown-linux-musl.tar.gz",
+            },
             ["latest"] = { ref = "1.2.0" },
             ["1.2.0"] = {
                 sha256 = {
                     x86_64 = "77849da1210336534258551a581401ba19ae6b8d7b66a2a1feff148ad41e3814",
                     aarch64 = "642ecb1a763b9f790a99c83a1445c117a6813ed4edb5d498d4420423c6353eb8",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/lsd-rs/lsd/releases/download/v${version}/lsd-v${version}-${arch}-apple-darwin.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/lsd
+                GLOBAL = "https://github.com/lsd-rs/lsd/releases/download/v${version}/lsd-v${version}-${arch}-apple-darwin.tar.gz",
+                CN = "https://gitcode.com/xlings-res/lsd/releases/download/${version}/lsd-v${version}-${arch}-apple-darwin.tar.gz",
+            },
             ["latest"] = { ref = "1.2.0" },
             ["1.2.0"] = {
                 sha256 = {
                     x86_64 = "00d3c50551b270bbdf7da97816e5ba7f5fd10294cd310165f7f8b5523e738b9c",
                     aarch64 = "9e34a5d392ff913302098aad0543dafa1883c531eaf229b82f086c3fca675e3e",
                 },
+                revision = 1,
             },
         },
         windows = {
             deps = {
                 runtime = { "xim:vcruntime" },
             },
-            source = "https://github.com/lsd-rs/lsd/releases/download/v${version}/lsd-v${version}-${arch}-pc-windows-msvc.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/lsd
+                GLOBAL = "https://github.com/lsd-rs/lsd/releases/download/v${version}/lsd-v${version}-${arch}-pc-windows-msvc.zip",
+                CN = "https://gitcode.com/xlings-res/lsd/releases/download/${version}/lsd-v${version}-${arch}-pc-windows-msvc.zip",
+            },
             ["latest"] = { ref = "1.2.0" },
             ["1.2.0"] = {
                 sha256 = {
                     x86_64 = "a65b9f457153934a7ce1f7e0fe1c4922a95bb2822222126e4fbaa6ee9c0d78e5",
                 },
+                revision = 1,
             },
         },
     },
