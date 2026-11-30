@@ -89,7 +89,7 @@ for platform, upstream in pairs({linux="Linux", macosx="Darwin", windows="Window
         hashes[hash] = true
         local expected = package.repo .. "/releases/download/v" .. arg[2]
             .. "/reviewdog_" .. arg[2] .. "_" .. upstream .. "_" .. alias .. ".tar.gz"
-        local resolved = section.source:gsub("%${version}", arg[2]):gsub("%${arch_alias}", alias)
+        local resolved = section.source.GLOBAL:gsub("%${version}", arg[2]):gsub("%${arch_alias}", alias)
         assert(resolved == expected)
         assert(auto.resources.GLOBAL.url[platform][arch]:gsub("%${tag}", "v" .. arg[2]):gsub("%${version}", arg[2]) == expected)
         count = count + 1

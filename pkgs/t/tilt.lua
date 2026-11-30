@@ -30,7 +30,6 @@ package = {
     repo = "https://github.com/tilt-dev/tilt",
     docs = "https://docs.tilt.dev/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -67,7 +66,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/tilt-dev/tilt/releases/download/v${version}/tilt.${version}.linux-alpine.${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/tilt
+                GLOBAL = "https://github.com/tilt-dev/tilt/releases/download/v${version}/tilt.${version}.linux-alpine.${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/tilt/releases/download/${version}/tilt.${version}.linux-alpine.${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.37.9" },
             ["0.37.9"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -75,10 +78,15 @@ package = {
                     x86_64 = "a56e5deb260be3c0a463584e4518e883800b523bc04617328c59bed4e43ce3a5",
                     aarch64 = "75ecb4d838b4094330b7316095cd5173299cd07087a3dde4bec6efbdfad63498",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/tilt-dev/tilt/releases/download/v${version}/tilt.${version}.mac.${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/tilt
+                GLOBAL = "https://github.com/tilt-dev/tilt/releases/download/v${version}/tilt.${version}.mac.${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/tilt/releases/download/${version}/tilt.${version}.mac.${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.37.9" },
             ["0.37.9"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -86,16 +94,22 @@ package = {
                     x86_64 = "e8d6a3bddf0118fa1d46e1090608762d07b33cb0dab8578b17bf001979172ced",
                     aarch64 = "b3a3ad44f6c2d92abb49191a2e0dfa16dd1d84a367c97d83074e46af347a0426",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/tilt-dev/tilt/releases/download/v${version}/tilt.${version}.windows.${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/tilt
+                GLOBAL = "https://github.com/tilt-dev/tilt/releases/download/v${version}/tilt.${version}.windows.${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/tilt/releases/download/${version}/tilt.${version}.windows.${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.37.9" },
             ["0.37.9"] = {
                 arch_alias = { x86_64 = "x86_64" },
                 sha256 = {
                     x86_64 = "ca0f6531ad5930da8a12214de22b83e1757d412ed78c86950c0e8ee9d946cca9",
                 },
+                revision = 1,
             },
         },
     },
