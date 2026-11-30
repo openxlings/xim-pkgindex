@@ -57,7 +57,11 @@ class TestStatic:
 function import() end
 assert(loadfile(arg[1]))()
 assert(package.name == "llmfit" and package.spec == "2")
-assert(package.ci.mirror == true and package.xvm_enable == true)
+assert(package.ci == nil and package.xvm_enable == true, "ci.mirror superseded by explicit CN legs")
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(#package.programs == 1 and package.programs[1] == "llmfit")
 assert(#package.archs == 2 and package.archs[1] == "x86_64" and package.archs[2] == "aarch64")
 local auto = assert(package.extensions.autoupdate)
@@ -81,7 +85,7 @@ for platform, target in pairs(targets) do
         assert(#hash == 64 and hash:match("^[0-9a-f]+$"))
         local expected = "https://github.com/AlexsJones/llmfit/releases/download/v" .. version
             .. "/llmfit-v" .. version .. "-" .. arch .. "-" .. target
-        local url = p.source:gsub("%${version}", version):gsub("%${arch}", arch)
+        local url = p.source.GLOBAL:gsub("%${version}", version):gsub("%${arch}", arch)
         assert(url == expected, url)
         local update = assert(auto.resources.GLOBAL.url[platform][arch])
         update = update:gsub("%${tag}", "v" .. version):gsub("%${version}", version)
