@@ -26,7 +26,6 @@ package = {
     repo = "https://github.com/kubernetes-sigs/kind",
     docs = "https://kind.sigs.k8s.io/docs/user/quick-start/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -64,7 +63,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/kubernetes-sigs/kind/releases/download/v${version}/kind-linux-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/kind
+                GLOBAL = "https://github.com/kubernetes-sigs/kind/releases/download/v${version}/kind-linux-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/kind/releases/download/${version}/kind-linux-${arch_alias}",
+            },
             ["latest"] = { ref = "0.33.0" },
             ["0.33.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -72,10 +75,15 @@ package = {
                     x86_64 = "aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d",
                     aarch64 = "20022bee6cfcd5086cb7234d218e3454e6090022f2a8f55d1fa7fcf42c3867a2",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/kubernetes-sigs/kind/releases/download/v${version}/kind-darwin-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/kind
+                GLOBAL = "https://github.com/kubernetes-sigs/kind/releases/download/v${version}/kind-darwin-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/kind/releases/download/${version}/kind-darwin-${arch_alias}",
+            },
             ["latest"] = { ref = "0.33.0" },
             ["0.33.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -83,17 +91,23 @@ package = {
                     x86_64 = "5a99f26f57246dc9319dd294803313197a0f34d33c525b3ea8b655db5916ece0",
                     aarch64 = "0c8c7dbe5e23594a198b786c4bc13dacc101fa6196b0cb0b23a1ca44e61f4b4f",
                 },
+                revision = 1,
             },
         },
         windows = {
             -- Upstream publishes only kind-windows-amd64 (without .exe suffix; no windows-arm64 asset).
-            source = "https://github.com/kubernetes-sigs/kind/releases/download/v${version}/kind-windows-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/kind
+                GLOBAL = "https://github.com/kubernetes-sigs/kind/releases/download/v${version}/kind-windows-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/kind/releases/download/${version}/kind-windows-${arch_alias}",
+            },
             ["latest"] = { ref = "0.33.0" },
             ["0.33.0"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "4b22adaa135368c5a465d56bbd8e520cbea87272a06ca00b6078e7b81515c9fc",
                 },
+                revision = 1,
             },
         },
     },
