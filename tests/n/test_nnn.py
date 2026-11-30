@@ -177,4 +177,3 @@ def test_uninstall_removes_xvm_shim():
     assert not (subos / active / "bin" / "nnn").exists()
     registry = json.loads((subos / active / ".xlings.json").read_text(encoding="utf-8"))
     assert "nnn" not in (registry.get("workspace") or {})
-    _xlings("config", "--remove-xpkg", PACKAGE)
