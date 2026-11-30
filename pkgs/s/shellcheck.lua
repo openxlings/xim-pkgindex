@@ -59,7 +59,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/koalaman/shellcheck/releases/download/v${version}/shellcheck-v${version}.linux.${arch}.tar.xz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/shellcheck
+                GLOBAL = "https://github.com/koalaman/shellcheck/releases/download/v${version}/shellcheck-v${version}.linux.${arch}.tar.xz",
+                CN = "https://gitcode.com/xlings-res/shellcheck/releases/download/${version}/shellcheck-v${version}.linux.${arch}.tar.xz",
+            },
             ["latest"] = { ref = "0.11.0" },
             ["0.11.0"] = {
                 sha256 = {
@@ -69,7 +73,11 @@ package = {
             },
         },
         macosx = {
-            source = "https://github.com/koalaman/shellcheck/releases/download/v${version}/shellcheck-v${version}.darwin.${arch}.tar.xz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/shellcheck
+                GLOBAL = "https://github.com/koalaman/shellcheck/releases/download/v${version}/shellcheck-v${version}.darwin.${arch}.tar.xz",
+                CN = "https://gitcode.com/xlings-res/shellcheck/releases/download/${version}/shellcheck-v${version}.darwin.${arch}.tar.xz",
+            },
             ["latest"] = { ref = "0.11.0" },
             ["0.11.0"] = {
                 sha256 = {

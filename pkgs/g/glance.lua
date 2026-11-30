@@ -21,7 +21,6 @@ package = {
     licenses = {"AGPL-3.0"},
     repo = "https://github.com/glanceapp/glance",
     docs = "https://github.com/glanceapp/glance/blob/main/docs/configuration.md",
-    ci = { mirror = true },
     type = "package",
     archs = {"x86_64", "aarch64"},
     status = "stable",
@@ -57,7 +56,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/glanceapp/glance/releases/download/v${version}/glance-linux-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/glance
+                GLOBAL = "https://github.com/glanceapp/glance/releases/download/v${version}/glance-linux-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/glance/releases/download/${version}/glance-linux-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.8.8" },
             ["0.8.8"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -65,10 +68,15 @@ package = {
                     x86_64 = "396b1ee30337afd5cac8d2e744dd449674d9691156536363096c1b92d96b291b",
                     aarch64 = "3aee9fee61b9c5ce9a2b68f415db0806a5e0096e335d0bb4f1fee064932d2124",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/glanceapp/glance/releases/download/v${version}/glance-darwin-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/glance
+                GLOBAL = "https://github.com/glanceapp/glance/releases/download/v${version}/glance-darwin-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/glance/releases/download/${version}/glance-darwin-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.8.8" },
             ["0.8.8"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -76,10 +84,15 @@ package = {
                     x86_64 = "0ad5d935975bdbcd049d110444f6ade47835eec286efe060665d8b30e4d7fd21",
                     aarch64 = "03e295be98e1f70cc8a6a2aa1900de37ebc2a09700412f95e80a668c19b45c1b",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/glanceapp/glance/releases/download/v${version}/glance-windows-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/glance
+                GLOBAL = "https://github.com/glanceapp/glance/releases/download/v${version}/glance-windows-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/glance/releases/download/${version}/glance-windows-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.8.8" },
             ["0.8.8"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -87,6 +100,7 @@ package = {
                     x86_64 = "e14a9efccb845e9f6abce363302eafdc915a8cb348be1d8423269b75ef66bfe7",
                     aarch64 = "d27ab0982c52c0e0d8d8922332d72a99a5c1b6a6a329367ce832dd9cf7663514",
                 },
+                revision = 1,
             },
         },
     },
