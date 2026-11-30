@@ -81,7 +81,10 @@ class TestStatic:
 import = function() end
 dofile(arg[1])
 assert(package.spec == "2")
-assert(package.ci and package.ci.mirror == true)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true)
 assert(package.programs and #package.programs == 1 and package.programs[1] == "nats")
 
@@ -105,7 +108,7 @@ for plat, os_tag in pairs(expected_os) do
         local au_tmpl = assert(global_url[plat] and global_url[plat][arch])
         assert(au_tmpl:find("${tag}", 1, true) and au_tmpl:find("${version}", 1, true))
         local au_resolved = au_tmpl:gsub("%${tag}", "v" .. version):gsub("%${version}", version)
-        local xpm_resolved = section.source:gsub("%${version}", version):gsub("%${arch_alias}", alias)
+        local xpm_resolved = section.source.GLOBAL:gsub("%${version}", version):gsub("%${arch_alias}", alias)
         assert(au_resolved == xpm_resolved, "URL mismatch on " .. plat .. "/" .. arch)
         assert(xpm_resolved:find("nats%-" .. version .. "%-" .. os_tag .. "%-" .. alias .. "%.zip$"))
         count = count + 1

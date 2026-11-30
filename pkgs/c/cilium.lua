@@ -28,7 +28,6 @@ package = {
     repo = "https://github.com/cilium/cilium-cli",
     docs = "https://docs.cilium.io/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -66,7 +65,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/cilium/cilium-cli/releases/download/v${version}/cilium-linux-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/cilium
+                GLOBAL = "https://github.com/cilium/cilium-cli/releases/download/v${version}/cilium-linux-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/cilium/releases/download/${version}/cilium-linux-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.20.3" },
             ["0.20.3"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -74,10 +77,15 @@ package = {
                     x86_64 = "b987ad0d195310d3fc96553aa7bcd41d1e97b64713ecdfee3eb48dd27e1ec7d7",
                     aarch64 = "fa1bd66b407ec205e88746fc0b17590a247f255bf71bb9dfb0008b14d158f68d",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/cilium/cilium-cli/releases/download/v${version}/cilium-darwin-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/cilium
+                GLOBAL = "https://github.com/cilium/cilium-cli/releases/download/v${version}/cilium-darwin-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/cilium/releases/download/${version}/cilium-darwin-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.20.3" },
             ["0.20.3"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -85,10 +93,15 @@ package = {
                     x86_64 = "6141f85d8ddb9c2b26fb0ab7eb2ed7a5d0e9efe1fe59006419f30d8c2434b60c",
                     aarch64 = "5a53acbe09f1515f52b7e625517872dd0d0e02e2f6082c919527cc507b110a15",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/cilium/cilium-cli/releases/download/v${version}/cilium-windows-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/cilium
+                GLOBAL = "https://github.com/cilium/cilium-cli/releases/download/v${version}/cilium-windows-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/cilium/releases/download/${version}/cilium-windows-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.20.3" },
             ["0.20.3"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -96,6 +109,7 @@ package = {
                     x86_64 = "3fe0df6fbf6471b958863106e23e46cc6339c86b74bf28b805e8a4113f7a2cde",
                     aarch64 = "8804ede2eaa054d28ba1f6772256f584c3f6ce7e3e836b5c7c1b714a2a2366fb",
                 },
+                revision = 1,
             },
         },
     },
