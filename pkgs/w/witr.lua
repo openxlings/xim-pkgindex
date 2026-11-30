@@ -15,11 +15,14 @@ package = {
     keywords = {"witr", "process", "ancestry", "diagnostics"},
     programs = {"witr"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     xpm = {
         linux = {
-            source = "https://github.com/pranshuparmar/witr/releases/download/v${version}/witr-linux-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/witr
+                GLOBAL = "https://github.com/pranshuparmar/witr/releases/download/v${version}/witr-linux-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/witr/releases/download/${version}/witr-linux-${arch_alias}",
+            },
             ["latest"] = { ref = "0.3.4" },
             ["0.3.4"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -27,10 +30,15 @@ package = {
                     x86_64 = "d99098c61002f9b8a5337977d527dbe8ee29453f2a62c531038ea2749ea738eb",
                     aarch64 = "ecd737fcca418026514ed45a6ad06ecc2e02997e1b75ed6e7100ac8cc69eee54",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/pranshuparmar/witr/releases/download/v${version}/witr-darwin-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/witr
+                GLOBAL = "https://github.com/pranshuparmar/witr/releases/download/v${version}/witr-darwin-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/witr/releases/download/${version}/witr-darwin-${arch_alias}",
+            },
             ["latest"] = { ref = "0.3.4" },
             ["0.3.4"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -38,10 +46,15 @@ package = {
                     x86_64 = "e8dae6b77e71826805fb1e27a22ca2ec90d85cb50809044dab3a3232269b5f74",
                     aarch64 = "731b7ed07b07e4c413bfcfae7e4865b5020f7f2379c7f1cdea09c235c5280515",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/pranshuparmar/witr/releases/download/v${version}/witr-windows-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/witr
+                GLOBAL = "https://github.com/pranshuparmar/witr/releases/download/v${version}/witr-windows-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/witr/releases/download/${version}/witr-windows-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.3.4" },
             ["0.3.4"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -49,6 +62,7 @@ package = {
                     x86_64 = "34ef930e6f53c026e952f5952442281640bae551e59477137a045f9a2141188f",
                     aarch64 = "c1db651220bc8a86433fba7e680c87f9db868a41c0fb144427f37750ec62a7ce",
                 },
+                revision = 1,
             },
         },
     },

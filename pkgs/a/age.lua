@@ -26,7 +26,6 @@ package = {
     licenses = {"BSD-3-Clause"},
     repo = "https://github.com/FiloSottile/age",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -72,7 +71,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/FiloSottile/age/releases/download/v${version}/age-v${version}-linux-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/age
+                GLOBAL = "https://github.com/FiloSottile/age/releases/download/v${version}/age-v${version}-linux-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/age/releases/download/${version}/age-v${version}-linux-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.3.2" },
             ["1.3.2"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -80,10 +83,15 @@ package = {
                     x86_64 = "cbe24006683f8eb669266162894b9a522a1af52f2665fbc63a4bb032ed26ac10",
                     aarch64 = "6b8dc4333c53a5a57c9e5834e3a48f92605d7154014cd07269ff3327db5d37f4",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/FiloSottile/age/releases/download/v${version}/age-v${version}-darwin-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/age
+                GLOBAL = "https://github.com/FiloSottile/age/releases/download/v${version}/age-v${version}-darwin-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/age/releases/download/${version}/age-v${version}-darwin-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.3.2" },
             ["1.3.2"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -91,10 +99,15 @@ package = {
                     x86_64 = "1d1e4bc66e1427edad7739ae7616157de0e79db8b6d2a1497d7d9925fb06a539",
                     aarch64 = "e2020b073c44f692685a24d6abc378817eb81ffaaf49fd0531ef8565f767f2f5",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/FiloSottile/age/releases/download/v${version}/age-v${version}-windows-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/age
+                GLOBAL = "https://github.com/FiloSottile/age/releases/download/v${version}/age-v${version}-windows-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/age/releases/download/${version}/age-v${version}-windows-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "1.3.2" },
             ["1.3.2"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -102,6 +115,7 @@ package = {
                     x86_64 = "f48d8f8f9ebe903ab5027ed067652f2cc1db94bc206976430133b905dcd8e8c7",
                     aarch64 = "fae351336c8d5f30f93cc3ccdec16d1ed7851d68cdd6656d41955cc31a447c9d",
                 },
+                revision = 1,
             },
         },
     },
