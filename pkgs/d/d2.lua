@@ -21,7 +21,6 @@ package = {
     keywords = {"d2", "diagram", "svg", "graph", "documentation"},
     programs = {"d2"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -47,7 +46,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/d2lang/d2/releases/download/v${version}/d2-v${version}-linux-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/d2
+                GLOBAL = "https://github.com/d2lang/d2/releases/download/v${version}/d2-v${version}-linux-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/d2/releases/download/${version}/d2-v${version}-linux-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.10.0" },
             ["0.10.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -55,10 +58,15 @@ package = {
                     x86_64 = "8d0431301a1c2cccb73e4895dc8144113b37fdc56d00c7666f6177b9ec90cd9a",
                     aarch64 = "65e7b3a287fc97a49ffe3dc7762a570db978024127b1cd257f8f17f48c76f3df",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/d2lang/d2/releases/download/v${version}/d2-v${version}-macos-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/d2
+                GLOBAL = "https://github.com/d2lang/d2/releases/download/v${version}/d2-v${version}-macos-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/d2/releases/download/${version}/d2-v${version}-macos-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.10.0" },
             ["0.10.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -66,10 +74,15 @@ package = {
                     x86_64 = "5e5411a7ccb7e16d1625a287ae462f41f9108e9c5d200e16029adabcc3406c02",
                     aarch64 = "69dd590f9723d85013f3af23a014acd73cd86ebe3bac665fed7add1c5c457c09",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/d2lang/d2/releases/download/v${version}/d2-v${version}-windows-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/d2
+                GLOBAL = "https://github.com/d2lang/d2/releases/download/v${version}/d2-v${version}-windows-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/d2/releases/download/${version}/d2-v${version}-windows-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.10.0" },
             ["0.10.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -77,6 +90,7 @@ package = {
                     x86_64 = "cf82cb391dc88acd670efe41f468a6807b01296906f1f92ec6c9c1c6da797435",
                     aarch64 = "d4d992af47246b3d3c893a9027c5042006ad4814bf8cf60d7e4cc2b425b070ec",
                 },
+                revision = 1,
             },
         },
     },
