@@ -19,6 +19,7 @@ package = {
     repo = "https://github.com/yt-dlp/yt-dlp",
     docs = "https://github.com/yt-dlp/yt-dlp#readme",
 
+    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -63,14 +64,8 @@ package = {
             ["latest"] = { ref = "2026.11.23" },
             ["2026.11.23"] = {
                 url = {
-                    x86_64 = {
-                        GLOBAL = "https://github.com/yt-dlp/yt-dlp/releases/download/2026.11.23/yt-dlp_linux",
-                        CN = "https://gitcode.com/xlings-res/yt-dlp/releases/download/2026.11.23/yt-dlp_linux",
-                    },
-                    aarch64 = {
-                        GLOBAL = "https://github.com/yt-dlp/yt-dlp/releases/download/2026.11.23/yt-dlp_linux_aarch64",
-                        CN = "https://gitcode.com/xlings-res/yt-dlp/releases/download/2026.11.23/yt-dlp_linux_aarch64",
-                    },
+                    x86_64 = "https://github.com/yt-dlp/yt-dlp/releases/download/2026.11.23/yt-dlp_linux",
+                    aarch64 = "https://github.com/yt-dlp/yt-dlp/releases/download/2026.11.23/yt-dlp_linux_aarch64",
                 },
                 sha256 = {
                     x86_64 = "249ddb058234276bc449b9cd9492aad9f133bda5923c61a9e39983ae114ef17d",
@@ -96,14 +91,8 @@ package = {
             ["latest"] = { ref = "2026.11.23" },
             ["2026.11.23"] = {
                 url = {
-                    x86_64 = {
-                        GLOBAL = "https://github.com/yt-dlp/yt-dlp/releases/download/2026.11.23/yt-dlp.exe",
-                        CN = "https://gitcode.com/xlings-res/yt-dlp/releases/download/2026.11.23/yt-dlp.exe",
-                    },
-                    aarch64 = {
-                        GLOBAL = "https://github.com/yt-dlp/yt-dlp/releases/download/2026.11.23/yt-dlp_arm64.exe",
-                        CN = "https://gitcode.com/xlings-res/yt-dlp/releases/download/2026.11.23/yt-dlp_arm64.exe",
-                    },
+                    x86_64 = "https://github.com/yt-dlp/yt-dlp/releases/download/2026.11.23/yt-dlp.exe",
+                    aarch64 = "https://github.com/yt-dlp/yt-dlp/releases/download/2026.11.23/yt-dlp_arm64.exe",
                 },
                 sha256 = {
                     x86_64 = "622ed48023cac1daa52a3bf3a6ac38f03514de214b5f0fa069389fd0f6d17e5c",

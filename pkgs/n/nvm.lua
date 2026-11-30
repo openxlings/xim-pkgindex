@@ -55,6 +55,7 @@ package = {
     -- version line, so both the version checker and the mirror stay on the
     -- linux/macosx pair -- opting windows in would trip "per-platform 'latest'
     -- refs disagree" the moment the two upstreams released independently.
+    ci = { mirror = true,  platforms = {"linux", "macosx"} },
 
     xpm = {
         linux = {
@@ -62,10 +63,7 @@ package = {
 
             ["latest"] = { ref = "0.40.7" },
             ["0.40.7"] = {
-                url = {
-                    GLOBAL = "https://github.com/nvm-sh/nvm/archive/refs/tags/v0.40.7.tar.gz",
-                    CN = "https://gitcode.com/xlings-res/nvm/releases/download/0.40.7/v0.40.7.tar.gz",
-                },
+                url = "https://github.com/nvm-sh/nvm/archive/refs/tags/v0.40.7.tar.gz",
                 sha256 = "d2fb84dba9914b02cd69b97df35dfca8695b8f22df6128667034d85b69b52d57",
             },
             ["0.40.6"] = {
@@ -88,10 +86,7 @@ package = {
 
             ["latest"] = { ref = "0.40.7" },
             ["0.40.7"] = {
-                url = {
-                    GLOBAL = "https://github.com/nvm-sh/nvm/archive/refs/tags/v0.40.7.tar.gz",
-                    CN = "https://gitcode.com/xlings-res/nvm/releases/download/0.40.7/v0.40.7.tar.gz",
-                },
+                url = "https://github.com/nvm-sh/nvm/archive/refs/tags/v0.40.7.tar.gz",
                 sha256 = "d2fb84dba9914b02cd69b97df35dfca8695b8f22df6128667034d85b69b52d57",
             },
             ["0.40.6"] = {
