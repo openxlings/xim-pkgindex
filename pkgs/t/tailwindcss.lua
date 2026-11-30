@@ -24,7 +24,6 @@ package = {
     keywords = {"tailwindcss", "tailwind", "css", "standalone"},
     programs = {"tailwindcss"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -56,7 +55,11 @@ package = {
             deps = {
                 runtime = { "xim:glibc@>=2.39", "xim:gcc-runtime@15.1.0" },
             },
-            source = "https://github.com/tailwindlabs/tailwindcss/releases/download/v${version}/tailwindcss-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/tailwindcss
+                GLOBAL = "https://github.com/tailwindlabs/tailwindcss/releases/download/v${version}/tailwindcss-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/tailwindcss/releases/download/${version}/tailwindcss-${arch_alias}",
+            },
             ["latest"] = { ref = "4.3.5" },
             ["4.3.5"] = {
                 arch_alias = { x86_64 = "linux-x64", aarch64 = "linux-arm64" },
@@ -67,7 +70,11 @@ package = {
             },
         },
         macosx = {
-            source = "https://github.com/tailwindlabs/tailwindcss/releases/download/v${version}/tailwindcss-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/tailwindcss
+                GLOBAL = "https://github.com/tailwindlabs/tailwindcss/releases/download/v${version}/tailwindcss-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/tailwindcss/releases/download/${version}/tailwindcss-${arch_alias}",
+            },
             ["latest"] = { ref = "4.3.5" },
             ["4.3.5"] = {
                 arch_alias = { x86_64 = "macos-x64", aarch64 = "macos-arm64" },
@@ -78,7 +85,11 @@ package = {
             },
         },
         windows = {
-            source = "https://github.com/tailwindlabs/tailwindcss/releases/download/v${version}/tailwindcss-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/tailwindcss
+                GLOBAL = "https://github.com/tailwindlabs/tailwindcss/releases/download/v${version}/tailwindcss-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/tailwindcss/releases/download/${version}/tailwindcss-${arch_alias}",
+            },
             ["latest"] = { ref = "4.3.5" },
             ["4.3.5"] = {
                 arch_alias = { x86_64 = "windows-x64.exe" },

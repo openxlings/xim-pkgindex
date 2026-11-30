@@ -34,7 +34,6 @@ package = {
     licenses = {"MIT"},
     repo = "https://github.com/denoland/deno",
     docs = "https://docs.deno.com",
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -78,11 +77,17 @@ package = {
             ["latest"] = { ref = "2.9.8" },
             ["2.9.8"] = {
                 x86_64 = {
-                    url = "https://github.com/denoland/deno/releases/download/v2.9.8/deno-x86_64-unknown-linux-gnu.zip",
+                    url = {
+                        GLOBAL = "https://github.com/denoland/deno/releases/download/v2.9.8/deno-x86_64-unknown-linux-gnu.zip",
+                        CN = "https://gitcode.com/xlings-res/deno/releases/download/2.9.8/deno-x86_64-unknown-linux-gnu.zip",
+                    },
                     sha256 = "e890975bc2549807bbcc0b584ffafda72cc7c93349dd99c80483dd784f6c4609",
                 },
                 aarch64 = {
-                    url = "https://github.com/denoland/deno/releases/download/v2.9.8/deno-aarch64-unknown-linux-gnu.zip",
+                    url = {
+                        GLOBAL = "https://github.com/denoland/deno/releases/download/v2.9.8/deno-aarch64-unknown-linux-gnu.zip",
+                        CN = "https://gitcode.com/xlings-res/deno/releases/download/2.9.8/deno-aarch64-unknown-linux-gnu.zip",
+                    },
                     sha256 = "d49596c20b9788cf8f5d8ddf644103d4bde56ed239753f0bdb92ba9361d51905",
                 },
             },
@@ -91,11 +96,17 @@ package = {
             ["latest"] = { ref = "2.9.8" },
             ["2.9.8"] = {
                 x86_64 = {
-                    url = "https://github.com/denoland/deno/releases/download/v2.9.8/deno-x86_64-apple-darwin.zip",
+                    url = {
+                        GLOBAL = "https://github.com/denoland/deno/releases/download/v2.9.8/deno-x86_64-apple-darwin.zip",
+                        CN = "https://gitcode.com/xlings-res/deno/releases/download/2.9.8/deno-x86_64-apple-darwin.zip",
+                    },
                     sha256 = "4b2f5edd2639b7470f034238b321d7002d8dfb4726d8558f52c17afac370eb2c",
                 },
                 aarch64 = {
-                    url = "https://github.com/denoland/deno/releases/download/v2.9.8/deno-aarch64-apple-darwin.zip",
+                    url = {
+                        GLOBAL = "https://github.com/denoland/deno/releases/download/v2.9.8/deno-aarch64-apple-darwin.zip",
+                        CN = "https://gitcode.com/xlings-res/deno/releases/download/2.9.8/deno-aarch64-apple-darwin.zip",
+                    },
                     sha256 = "9f0bf660393da2eaff044cdc7444cb08c73f235849b61d224d825a194ce7c98e",
                 },
             },
@@ -104,11 +115,17 @@ package = {
             ["latest"] = { ref = "2.9.8" },
             ["2.9.8"] = {
                 x86_64 = {
-                    url = "https://github.com/denoland/deno/releases/download/v2.9.8/deno-x86_64-pc-windows-msvc.zip",
+                    url = {
+                        GLOBAL = "https://github.com/denoland/deno/releases/download/v2.9.8/deno-x86_64-pc-windows-msvc.zip",
+                        CN = "https://gitcode.com/xlings-res/deno/releases/download/2.9.8/deno-x86_64-pc-windows-msvc.zip",
+                    },
                     sha256 = "cba84b26e0df5ae7f74fc66b86a95b866872a86292ebd84fa1e959927edd93bf",
                 },
                 aarch64 = {
-                    url = "https://github.com/denoland/deno/releases/download/v2.9.8/deno-aarch64-pc-windows-msvc.zip",
+                    url = {
+                        GLOBAL = "https://github.com/denoland/deno/releases/download/v2.9.8/deno-aarch64-pc-windows-msvc.zip",
+                        CN = "https://gitcode.com/xlings-res/deno/releases/download/2.9.8/deno-aarch64-pc-windows-msvc.zip",
+                    },
                     sha256 = "b413b92b735b50c198e8fe3b85af1aa50e29d5f72e229aab701d132286e14cef",
                 },
             },

@@ -19,7 +19,6 @@ package = {
     repo = "https://github.com/flutter/flutter",
     docs = "https://docs.flutter.dev",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -36,7 +35,10 @@ package = {
             ["latest"] = { ref = "3.50.1" },
             ["3.50.1"] = {
                 x86_64 = {
-                    url = "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.50.1-stable.tar.xz",
+                    url = {
+                        GLOBAL = "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.50.1-stable.tar.xz",
+                        CN = "https://gitcode.com/xlings-res/flutter/releases/download/3.50.1/flutter_linux_3.50.1-stable.tar.xz",
+                    },
                     sha256 = "4ad17fc8462fbcef2ba19ff4a78c0a16b7147fde1add8578e267ea62cdb92678",
                 },
             },
@@ -45,11 +47,17 @@ package = {
             ["latest"] = { ref = "3.50.1" },
             ["3.50.1"] = {
                 x86_64 = {
-                    url = "https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/flutter_macos_3.50.1-stable.zip",
+                    url = {
+                        GLOBAL = "https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/flutter_macos_3.50.1-stable.zip",
+                        CN = "https://gitcode.com/xlings-res/flutter/releases/download/3.50.1/flutter_macos_3.50.1-stable.zip",
+                    },
                     sha256 = "5c3d3bbabc8edd58eb98605047c59c31a82895cfe7d119318d0f62cdbd5d47ed",
                 },
                 aarch64 = {
-                    url = "https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/flutter_macos_arm64_3.50.1-stable.zip",
+                    url = {
+                        GLOBAL = "https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/flutter_macos_arm64_3.50.1-stable.zip",
+                        CN = "https://gitcode.com/xlings-res/flutter/releases/download/3.50.1/flutter_macos_arm64_3.50.1-stable.zip",
+                    },
                     sha256 = "872883d49965e0cc1d8e477d2d87f2f45930d13f94b34889e53783586f04c715",
                 },
             },
@@ -59,7 +67,10 @@ package = {
             ["latest"] = { ref = "3.50.1" },
             ["3.50.1"] = {
                 x86_64 = {
-                    url = "https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_3.50.1-stable.zip",
+                    url = {
+                        GLOBAL = "https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_3.50.1-stable.zip",
+                        CN = "https://gitcode.com/xlings-res/flutter/releases/download/3.50.1/flutter_windows_3.50.1-stable.zip",
+                    },
                     sha256 = "33c1e3d4dd08f1136ddb9c7976cfd2b0ab20296f1565b78ba176a4cbb4e140eb",
                 },
             },

@@ -23,7 +23,6 @@ package = {
     licenses = {"MIT"},
     repo = "https://github.com/ggml-org/llama.cpp",
     docs = "https://github.com/ggml-org/llama.cpp/blob/master/README.md",
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -64,7 +63,11 @@ package = {
                 runtime = { "xim:glibc@>=2.39", "xim:gcc-runtime", "xim:openssl@3.1.5" },
                 build = { "xim:patchelf@0.18.0" },
             },
-            source = "https://github.com/ggml-org/llama.cpp/releases/download/${version}/llama-${version}-bin-ubuntu-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/llama.cpp
+                GLOBAL = "https://github.com/ggml-org/llama.cpp/releases/download/${version}/llama-${version}-bin-ubuntu-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/llama.cpp/releases/download/${version}/llama-${version}-bin-ubuntu-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "b12720" },
             ["b12720"] = {
                 arch_alias = { x86_64 = "x64", aarch64 = "arm64" },
@@ -75,7 +78,11 @@ package = {
             },
         },
         macosx = {
-            source = "https://github.com/ggml-org/llama.cpp/releases/download/${version}/llama-${version}-bin-macos-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/llama.cpp
+                GLOBAL = "https://github.com/ggml-org/llama.cpp/releases/download/${version}/llama-${version}-bin-macos-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/llama.cpp/releases/download/${version}/llama-${version}-bin-macos-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "b12720" },
             ["b12720"] = {
                 arch_alias = { x86_64 = "x64", aarch64 = "arm64" },
@@ -89,7 +96,11 @@ package = {
             deps = {
                 runtime = { "xim:vcruntime" },
             },
-            source = "https://github.com/ggml-org/llama.cpp/releases/download/${version}/llama-${version}-bin-win-cpu-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/llama.cpp
+                GLOBAL = "https://github.com/ggml-org/llama.cpp/releases/download/${version}/llama-${version}-bin-win-cpu-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/llama.cpp/releases/download/${version}/llama-${version}-bin-win-cpu-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "b12720" },
             ["b12720"] = {
                 arch_alias = { x86_64 = "x64" },

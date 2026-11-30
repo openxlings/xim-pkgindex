@@ -22,7 +22,6 @@ package = {
     repo = "https://github.com/gohugoio/hugo",
     docs = "https://gohugo.io/documentation/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -60,7 +59,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/gohugoio/hugo/releases/download/v${version}/hugo_${version}_linux-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/hugo
+                GLOBAL = "https://github.com/gohugoio/hugo/releases/download/v${version}/hugo_${version}_linux-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/hugo/releases/download/${version}/hugo_${version}_linux-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.170.1" },
             ["0.170.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -71,7 +74,11 @@ package = {
             },
         },
         macosx = {
-            source = "https://github.com/gohugoio/hugo/releases/download/v${version}/hugo_${version}_darwin-universal.pkg",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/hugo
+                GLOBAL = "https://github.com/gohugoio/hugo/releases/download/v${version}/hugo_${version}_darwin-universal.pkg",
+                CN = "https://gitcode.com/xlings-res/hugo/releases/download/${version}/hugo_${version}_darwin-universal.pkg",
+            },
             ["latest"] = { ref = "0.170.1" },
             ["0.170.1"] = {
                 sha256 = {
@@ -81,7 +88,11 @@ package = {
             },
         },
         windows = {
-            source = "https://github.com/gohugoio/hugo/releases/download/v${version}/hugo_${version}_windows-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/hugo
+                GLOBAL = "https://github.com/gohugoio/hugo/releases/download/v${version}/hugo_${version}_windows-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/hugo/releases/download/${version}/hugo_${version}_windows-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.170.1" },
             ["0.170.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },

@@ -25,7 +25,6 @@ package = {
     repo = "https://github.com/syncthing/syncthing",
     docs = "https://docs.syncthing.net/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -63,7 +62,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/syncthing/syncthing/releases/download/v${version}/syncthing-linux-${arch_alias}-v${version}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/syncthing
+                GLOBAL = "https://github.com/syncthing/syncthing/releases/download/v${version}/syncthing-linux-${arch_alias}-v${version}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/syncthing/releases/download/${version}/syncthing-linux-${arch_alias}-v${version}.tar.gz",
+            },
             ["latest"] = { ref = "2.1.7" },
             ["2.1.7"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -74,7 +77,11 @@ package = {
             },
         },
         macosx = {
-            source = "https://github.com/syncthing/syncthing/releases/download/v${version}/syncthing-macos-${arch_alias}-v${version}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/syncthing
+                GLOBAL = "https://github.com/syncthing/syncthing/releases/download/v${version}/syncthing-macos-${arch_alias}-v${version}.zip",
+                CN = "https://gitcode.com/xlings-res/syncthing/releases/download/${version}/syncthing-macos-${arch_alias}-v${version}.zip",
+            },
             ["latest"] = { ref = "2.1.7" },
             ["2.1.7"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -85,7 +92,11 @@ package = {
             },
         },
         windows = {
-            source = "https://github.com/syncthing/syncthing/releases/download/v${version}/syncthing-windows-${arch_alias}-v${version}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/syncthing
+                GLOBAL = "https://github.com/syncthing/syncthing/releases/download/v${version}/syncthing-windows-${arch_alias}-v${version}.zip",
+                CN = "https://gitcode.com/xlings-res/syncthing/releases/download/${version}/syncthing-windows-${arch_alias}-v${version}.zip",
+            },
             ["latest"] = { ref = "2.1.7" },
             ["2.1.7"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
