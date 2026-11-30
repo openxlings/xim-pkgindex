@@ -47,7 +47,7 @@ package = {
     xpm = {
         source = "https://github.com/tstack/lnav/releases/download/v${version}/lnav-${version}-${arch_alias}.zip",
         linux = {
-            latest = { ref = "0.14.1" },
+            ["latest"] = { ref = "0.14.1" },
             ["0.14.1"] = {
                 arch_alias = { x86_64 = "linux-musl-x86_64", aarch64 = "linux-musl-arm64" },
                 sha256 = {
@@ -57,7 +57,7 @@ package = {
             },
         },
         macosx = {
-            latest = { ref = "0.14.1" },
+            ["latest"] = { ref = "0.14.1" },
             ["0.14.1"] = {
                 arch_alias = { aarch64 = "aarch64-macos" },
                 sha256 = {
@@ -66,7 +66,7 @@ package = {
             },
         },
         windows = {
-            latest = { ref = "0.14.1" },
+            ["latest"] = { ref = "0.14.1" },
             ["0.14.1"] = {
                 arch_alias = { x86_64 = "windows-x86_64" },
                 sha256 = {
