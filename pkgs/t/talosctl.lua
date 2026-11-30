@@ -42,26 +42,35 @@ package = {
         linux = {
             source = "https://github.com/siderolabs/talos/releases/download/v${version}/talosctl-linux-${arch_alias}",
             ["latest"] = { ref = "1.14.7" },
-            ["1.14.7"] = { sha256 = {
-                x86_64 = "823deb86e20d79f08d000b266e63e4bffc772ee80364ce405bad5659bcacfb18",
-                aarch64 = "b5537c9e59ab60c763bee9ab476bf936ecd400799ff670e1f1e8e19182f8233a",
-            } },
+            ["1.14.7"] = {
+                arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
+                sha256 = {
+                    x86_64 = "823deb86e20d79f08d000b266e63e4bffc772ee80364ce405bad5659bcacfb18",
+                    aarch64 = "b5537c9e59ab60c763bee9ab476bf936ecd400799ff670e1f1e8e19182f8233a",
+                },
+            },
         },
         macosx = {
             source = "https://github.com/siderolabs/talos/releases/download/v${version}/talosctl-darwin-${arch_alias}",
             ["latest"] = { ref = "1.14.7" },
-            ["1.14.7"] = { sha256 = {
-                x86_64 = "a3e375d001ea04e9b4161eb9976ab14abd4e77957e9b6d33e894a41a7c6152eb",
-                aarch64 = "7eb6696ead7f6b1a2451fc50f022f4634cdaf7298af963e13c290c5583e185b9",
-            } },
+            ["1.14.7"] = {
+                arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
+                sha256 = {
+                    x86_64 = "a3e375d001ea04e9b4161eb9976ab14abd4e77957e9b6d33e894a41a7c6152eb",
+                    aarch64 = "7eb6696ead7f6b1a2451fc50f022f4634cdaf7298af963e13c290c5583e185b9",
+                },
+            },
         },
         windows = {
             source = "https://github.com/siderolabs/talos/releases/download/v${version}/talosctl-windows-${arch_alias}.exe",
             ["latest"] = { ref = "1.14.7" },
-            ["1.14.7"] = { sha256 = {
-                x86_64 = "7dcc418ffbd8a42a340a469c092ada4df38a0c980ec89e41fbc2009da3634743",
-                aarch64 = "2ee3d3bb8c91237f818dd178ef51a378ab80f4c0b75fb8d67c5f2233706af6ae",
-            } },
+            ["1.14.7"] = {
+                arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
+                sha256 = {
+                    x86_64 = "7dcc418ffbd8a42a340a469c092ada4df38a0c980ec89e41fbc2009da3634743",
+                    aarch64 = "2ee3d3bb8c91237f818dd178ef51a378ab80f4c0b75fb8d67c5f2233706af6ae",
+                },
+            },
         },
     },
 }

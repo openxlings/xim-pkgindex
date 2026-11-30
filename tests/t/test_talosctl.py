@@ -80,8 +80,8 @@ for plat, sec in pairs(package.xpm) do
     count = count + 1
     assert(sec.latest.ref == arg[2] and sec.deps == nil)
     for arch, hash in pairs(sec[arg[2]].sha256) do
-        local alias = ({x86_64 = "amd64", aarch64 = "arm64"})[arch]
-        assert(alias)
+        local alias = assert(sec[arg[2]].arch_alias[arch])
+        assert(alias == ({x86_64 = "amd64", aarch64 = "arm64"})[arch])
         local url = sec.source:gsub("%${version}", arg[2]):gsub("%${arch_alias}", alias)
         local template = assert(auto.resources.GLOBAL.url[plat][arch])
         assert(template:gsub("%${tag}", "v" .. arg[2]) == url)
