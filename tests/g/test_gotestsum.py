@@ -131,7 +131,7 @@ class TestIndex:
 class TestLifecycle:
     @pytest.mark.lifecycle
     def test_install_payload(self):
-        _xlings("install", under_test(PKG), "-y", "--agent")
+        _xlings("install", under_test(PKG), "-y")
         expected = os.environ.get("XLINGS_TEST_VERSION", VERSION)
         namespace = under_test(PKG).split(":", 1)[0]
         payload = Path(xlings_home()) / "data" / "xpkgs" / f"{namespace}-x-{PKG}" / expected
