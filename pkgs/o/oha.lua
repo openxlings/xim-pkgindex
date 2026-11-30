@@ -27,7 +27,6 @@ package = {
     repo = "https://github.com/hatoo/oha",
     docs = "https://github.com/hatoo/oha#readme",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -65,7 +64,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/hatoo/oha/releases/download/v${version}/oha-linux-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/oha
+                GLOBAL = "https://github.com/hatoo/oha/releases/download/v${version}/oha-linux-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/oha/releases/download/${version}/oha-linux-${arch_alias}",
+            },
             ["latest"] = { ref = "1.17.0" },
             ["1.17.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -73,10 +76,15 @@ package = {
                     x86_64 = "85c6eb98066b8c8bd513b2dd96fafd8f9863249ea653606bae1ca2e3a75c43d2",
                     aarch64 = "0b360c858f6277a5fca691d38adbd2dbc8c344d049ddf1a12fee8a762351ea24",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/hatoo/oha/releases/download/v${version}/oha-macos-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/oha
+                GLOBAL = "https://github.com/hatoo/oha/releases/download/v${version}/oha-macos-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/oha/releases/download/${version}/oha-macos-${arch_alias}",
+            },
             ["latest"] = { ref = "1.17.0" },
             ["1.17.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -84,19 +92,25 @@ package = {
                     x86_64 = "c372c87b3273d60aeeb0516f026672bdbcf234638e06ce43a752142c54651ca3",
                     aarch64 = "2c58f2bac11ae23a12f6188a6723fd1882fa82f73d9874c2141eb78c222752c7",
                 },
+                revision = 1,
             },
         },
         windows = {
             deps = {
                 runtime = { "xim:vcruntime" },
             },
-            source = "https://github.com/hatoo/oha/releases/download/v${version}/oha-windows-${arch_alias}.exe",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/oha
+                GLOBAL = "https://github.com/hatoo/oha/releases/download/v${version}/oha-windows-${arch_alias}.exe",
+                CN = "https://gitcode.com/xlings-res/oha/releases/download/${version}/oha-windows-${arch_alias}.exe",
+            },
             ["latest"] = { ref = "1.17.0" },
             ["1.17.0"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "3971644690672523c5d998874bef397cbc5d800cb1ba7164882eb7fe8f6027ac",
                 },
+                revision = 1,
             },
         },
     },
