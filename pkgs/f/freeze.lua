@@ -19,6 +19,7 @@ package = {
     licenses = { "MIT", "OFL-1.1" },
     repo = "https://github.com/charmbracelet/freeze",
     docs = "https://github.com/charmbracelet/freeze/tree/v0.2.2#readme",
+    ci = { mirror = true },
     type = "package",
     archs = { "x86_64", "aarch64" },
     status = "stable",
@@ -53,11 +54,7 @@ package = {
 
     xpm = {
         linux = {
-            source = {
-                -- CN = the same bytes at gitcode.com/xlings-res/freeze
-                GLOBAL = "https://github.com/charmbracelet/freeze/releases/download/v${version}/freeze_${version}_Linux_${arch_alias}.tar.gz",
-                CN = "https://gitcode.com/xlings-res/freeze/releases/download/${version}/freeze_${version}_Linux_${arch_alias}.tar.gz",
-            },
+            source = "https://github.com/charmbracelet/freeze/releases/download/v${version}/freeze_${version}_Linux_${arch_alias}.tar.gz",
             ["latest"] = { ref = "0.2.2" },
             ["0.2.2"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -65,15 +62,10 @@ package = {
                     x86_64 = "012fdbdd16c0c19570f9052aac34d16d93d7d0d3b565b05374cc59492f53539b",
                     aarch64 = "ba1164c2e6d573af32df13ddc5868f7cdfc8b9992f26f53695787ca5f4274023",
                 },
-                revision = 1,
             },
         },
         macosx = {
-            source = {
-                -- CN = the same bytes at gitcode.com/xlings-res/freeze
-                GLOBAL = "https://github.com/charmbracelet/freeze/releases/download/v${version}/freeze_${version}_Darwin_${arch_alias}.tar.gz",
-                CN = "https://gitcode.com/xlings-res/freeze/releases/download/${version}/freeze_${version}_Darwin_${arch_alias}.tar.gz",
-            },
+            source = "https://github.com/charmbracelet/freeze/releases/download/v${version}/freeze_${version}_Darwin_${arch_alias}.tar.gz",
             ["latest"] = { ref = "0.2.2" },
             ["0.2.2"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -81,22 +73,16 @@ package = {
                     x86_64 = "7ba01bc3f7f255bee2fe84847e8beeb1caa84914a49f4cf32e0147693d5e385f",
                     aarch64 = "6936ebad96dda73a6c952d7e945106916c4d4345334828109b4db6ddbb9aabee",
                 },
-                revision = 1,
             },
         },
         windows = {
-            source = {
-                -- CN = the same bytes at gitcode.com/xlings-res/freeze
-                GLOBAL = "https://github.com/charmbracelet/freeze/releases/download/v${version}/freeze_${version}_Windows_${arch_alias}.zip",
-                CN = "https://gitcode.com/xlings-res/freeze/releases/download/${version}/freeze_${version}_Windows_${arch_alias}.zip",
-            },
+            source = "https://github.com/charmbracelet/freeze/releases/download/v${version}/freeze_${version}_Windows_${arch_alias}.zip",
             ["latest"] = { ref = "0.2.2" },
             ["0.2.2"] = {
                 arch_alias = { x86_64 = "x86_64" },
                 sha256 = {
                     x86_64 = "971fc4b83ca797835505929620012db39a9c5aa849dccca369e852575fb1d344",
                 },
-                revision = 1,
             },
         },
     },

@@ -33,6 +33,7 @@ package = {
     licenses = {"MIT", "Apache-2.0"},
     repo = "https://github.com/lycheeverse/lychee",
     docs = "https://lychee.cli.rs/",
+    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -71,41 +72,27 @@ package = {
 
     xpm = {
         linux = {
-            source = {
-                -- CN = the same bytes at gitcode.com/xlings-res/lychee
-                GLOBAL = "https://github.com/lycheeverse/lychee/releases/download/lychee-v${version}/lychee-${arch}-unknown-linux-musl.${ext}",
-                CN = "https://gitcode.com/xlings-res/lychee/releases/download/${version}/lychee-${arch}-unknown-linux-musl.${ext}",
-            },
+            source = "https://github.com/lycheeverse/lychee/releases/download/lychee-v${version}/lychee-${arch}-unknown-linux-musl.${ext}",
             ["latest"] = { ref = "0.24.2" },
             ["0.24.2"] = {
                 sha256 = {
                     x86_64 = "73657a111819a30c47c08352896796f23d64e4eb2b3ed39b6d32149241566fc5",
                     aarch64 = "5d0b0e3aeab240f41920c633a6eaf97599be6eedda034b36e858ede7dba5e535",
                 },
-                revision = 1,
             },
         },
         macosx = {
-            source = {
-                -- CN = the same bytes at gitcode.com/xlings-res/lychee
-                GLOBAL = "https://github.com/lycheeverse/lychee/releases/download/lychee-v${version}/lychee-${arch}-apple-darwin.${ext}",
-                CN = "https://gitcode.com/xlings-res/lychee/releases/download/${version}/lychee-${arch}-apple-darwin.${ext}",
-            },
+            source = "https://github.com/lycheeverse/lychee/releases/download/lychee-v${version}/lychee-${arch}-apple-darwin.${ext}",
             ["latest"] = { ref = "0.24.2" },
             ["0.24.2"] = {
                 sha256 = {
                     x86_64 = "887503a9cff667d322b8d0892b40bf49976eb9507af8483220a3706cdad55978",
                     aarch64 = "c9d3740ea2d891854d37116c9fba840f37b6e7c89d330e7db84ac333631c4977",
                 },
-                revision = 1,
             },
         },
         windows = {
-            source = {
-                -- CN = the same bytes at gitcode.com/xlings-res/lychee
-                GLOBAL = "https://github.com/lycheeverse/lychee/releases/download/lychee-v${version}/lychee-${arch}-pc-windows-msvc.${ext}",
-                CN = "https://gitcode.com/xlings-res/lychee/releases/download/${version}/lychee-${arch}-pc-windows-msvc.${ext}",
-            },
+            source = "https://github.com/lycheeverse/lychee/releases/download/lychee-v${version}/lychee-${arch}-pc-windows-msvc.${ext}",
             deps = {
                 runtime = { "xim:vcruntime" },
             },
@@ -114,7 +101,6 @@ package = {
                 sha256 = {
                     x86_64 = "32975d1493ee1a975d6bb41e4fb56fe419cb442ded628bb772ba2e614acfacad",
                 },
-                revision = 1,
             },
         },
     },

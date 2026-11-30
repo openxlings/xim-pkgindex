@@ -101,10 +101,7 @@ class TestStatic:
 import = function() end
 assert(loadfile(arg[1]))()
 assert(package.spec == "2", "spec must be 2")
-assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
-for _, p in ipairs({"linux", "macosx", "windows"}) do
-    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
-end
+assert(package.ci and package.ci.mirror == true, "ci.mirror must be true")
 assert(package.xvm_enable == true, "xvm_enable must be true")
 assert(package.programs and #package.programs == 1 and package.programs[1] == "lychee")
 

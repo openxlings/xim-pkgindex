@@ -32,6 +32,7 @@ package = {
 
     programs = {"doggo"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     -- Verified upstream release assets; no CN mirror has been verified.
     extensions = {
@@ -62,47 +63,32 @@ package = {
     -- Windows PE imports only kernel32.dll, so no runtime deps are needed.
     xpm = {
         linux = {
-            source = {
-                -- CN = the same bytes at gitcode.com/xlings-res/doggo
-                GLOBAL = "https://github.com/mr-karan/doggo/releases/download/v${version}/doggo-linux-${arch}.tar.gz",
-                CN = "https://gitcode.com/xlings-res/doggo/releases/download/${version}/doggo-linux-${arch}.tar.gz",
-            },
+            source = "https://github.com/mr-karan/doggo/releases/download/v${version}/doggo-linux-${arch}.tar.gz",
             ["latest"] = { ref = "1.4.2" },
             ["1.4.2"] = {
                 sha256 = {
                     x86_64 = "634d88c92e1e98a8e5f6bc9758ca39a797f4237e4c542156e48c441be702742c",
                     aarch64 = "87f876e7c7f78282b4ceb5cfef119a82f9bfa54ef7e6ab916e5a6edb5f1cb878",
                 },
-                revision = 1,
             },
         },
         macosx = {
-            source = {
-                -- CN = the same bytes at gitcode.com/xlings-res/doggo
-                GLOBAL = "https://github.com/mr-karan/doggo/releases/download/v${version}/doggo-darwin-${arch}.tar.gz",
-                CN = "https://gitcode.com/xlings-res/doggo/releases/download/${version}/doggo-darwin-${arch}.tar.gz",
-            },
+            source = "https://github.com/mr-karan/doggo/releases/download/v${version}/doggo-darwin-${arch}.tar.gz",
             ["latest"] = { ref = "1.4.2" },
             ["1.4.2"] = {
                 sha256 = {
                     x86_64 = "0e83bfb39d1a8ace355b6f2e49544d19bfd17f738be5f0fe929889df3604ecec",
                     aarch64 = "31c1c765a61fad93f8b616bcafca69f4a9c701ad7911850865760c82bffa6532",
                 },
-                revision = 1,
             },
         },
         windows = {
-            source = {
-                -- CN = the same bytes at gitcode.com/xlings-res/doggo
-                GLOBAL = "https://github.com/mr-karan/doggo/releases/download/v${version}/doggo-windows-${arch}.zip",
-                CN = "https://gitcode.com/xlings-res/doggo/releases/download/${version}/doggo-windows-${arch}.zip",
-            },
+            source = "https://github.com/mr-karan/doggo/releases/download/v${version}/doggo-windows-${arch}.zip",
             ["latest"] = { ref = "1.4.2" },
             ["1.4.2"] = {
                 sha256 = {
                     x86_64 = "d3dcf3e3ff233acca443027f4cf072be6b331f0301f0ac3674d4de8802438791",
                 },
-                revision = 1,
             },
         },
     },
