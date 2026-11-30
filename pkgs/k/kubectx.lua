@@ -10,7 +10,6 @@ package = {
     status = "stable",
     programs = {"kubectx"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -36,7 +35,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/ahmetb/kubectx/releases/download/v${version}/kubectx_v${version}_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/kubectx
+                GLOBAL = "https://github.com/ahmetb/kubectx/releases/download/v${version}/kubectx_v${version}_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/kubectx/releases/download/${version}/kubectx_v${version}_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.11.0" },
             ["0.11.0"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -44,10 +47,15 @@ package = {
                     x86_64 = "08e031c54fbffb3f100e904e4eae94bba2730fedf4869921fda79e4d7a8f5d4c",
                     aarch64 = "1dac2072216689e773325cb7587b858ea7415706ebcf04e23bf80e7e70555340",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/ahmetb/kubectx/releases/download/v${version}/kubectx_v${version}_darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/kubectx
+                GLOBAL = "https://github.com/ahmetb/kubectx/releases/download/v${version}/kubectx_v${version}_darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/kubectx/releases/download/${version}/kubectx_v${version}_darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.11.0" },
             ["0.11.0"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -55,10 +63,15 @@ package = {
                     x86_64 = "80097893b478c55be51ffe826c172f0fd5095d23cca02adbcbcabc412700a689",
                     aarch64 = "b8c9b5150ca6d902474a115cf7e535831081b9ae10cbe561ea36c82bb3823d02",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/ahmetb/kubectx/releases/download/v${version}/kubectx_v${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/kubectx
+                GLOBAL = "https://github.com/ahmetb/kubectx/releases/download/v${version}/kubectx_v${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/kubectx/releases/download/${version}/kubectx_v${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.11.0" },
             ["0.11.0"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -66,6 +79,7 @@ package = {
                     x86_64 = "a28fc2f0c69e715c34ea6d7520b9a17aa00cea642ff6fab0c64614d436d47a5d",
                     aarch64 = "b195c4e6aaa65585df35b5f4cde8516b844d961026517198a7da9d631442417f",
                 },
+                revision = 1,
             },
         },
     },

@@ -22,7 +22,6 @@ package = {
     keywords = {"air", "go", "golang", "live-reload", "watch"},
     programs = {"air"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -48,7 +47,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/air-verse/air/releases/download/v${version}/air_${version}_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/air
+                GLOBAL = "https://github.com/air-verse/air/releases/download/v${version}/air_${version}_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/air/releases/download/${version}/air_${version}_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.67.4" },
             ["1.67.4"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -56,10 +59,15 @@ package = {
                     x86_64 = "c8cc405210e557e2681275688ce700441eac53db9fb42bb58764874ee9aa783d",
                     aarch64 = "3b138e3cc01c6f1f077f555baa1db45215c02f1aa57db8ab0b5b082a76a45743",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/air-verse/air/releases/download/v${version}/air_${version}_darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/air
+                GLOBAL = "https://github.com/air-verse/air/releases/download/v${version}/air_${version}_darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/air/releases/download/${version}/air_${version}_darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.67.4" },
             ["1.67.4"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -67,10 +75,15 @@ package = {
                     x86_64 = "a6eccc0afea79497d74edb2f0fc603fd518ac9825a83e487d9e419ee5786035c",
                     aarch64 = "377e3f6ad87dc27a1fe665a78229c619188cf70d05ddc24d62ba065ee0824934",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/air-verse/air/releases/download/v${version}/air_${version}_windows_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/air
+                GLOBAL = "https://github.com/air-verse/air/releases/download/v${version}/air_${version}_windows_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/air/releases/download/${version}/air_${version}_windows_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.67.4" },
             ["1.67.4"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -78,6 +91,7 @@ package = {
                     x86_64 = "c35dbd568cff98055cc382d003bfda06bcdae82389568fb5e60ce5da278fa79d",
                     aarch64 = "112652a568f645486c6701db7a99c81cf404b4d4b066826903b02642c926e8a2",
                 },
+                revision = 1,
             },
         },
     },

@@ -16,7 +16,6 @@ package = {
     keywords = {"kops", "kubernetes", "cluster", "devops"},
     programs = {"kops"},
     xvm_enable = true,
-    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/kubernetes/kops/releases",
@@ -42,7 +41,11 @@ package = {
     },
     xpm = {
         linux = {
-            source = "https://github.com/kubernetes/kops/releases/download/v${version}/kops-linux-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/kops
+                GLOBAL = "https://github.com/kubernetes/kops/releases/download/v${version}/kops-linux-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/kops/releases/download/${version}/kops-linux-${arch_alias}",
+            },
             ["latest"] = { ref = "1.37.0" },
             ["1.37.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -50,10 +53,15 @@ package = {
                     x86_64 = "5a76fc85ab2adae61c6331cbbcb1f3ad459584dfc34e80969ea6c7851a723c84",
                     aarch64 = "03bb4be7831cbd210279abaa36daca2701882a9d95cfa97434427ac38ccb17e9",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/kubernetes/kops/releases/download/v${version}/kops-darwin-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/kops
+                GLOBAL = "https://github.com/kubernetes/kops/releases/download/v${version}/kops-darwin-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/kops/releases/download/${version}/kops-darwin-${arch_alias}",
+            },
             ["latest"] = { ref = "1.37.0" },
             ["1.37.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -61,17 +69,23 @@ package = {
                     x86_64 = "fe78f0150d182021b7d2ee3b9b410f68d6797fc072ccd6c96ac88d32ce089c46",
                     aarch64 = "01c021cdf007ae8de8102c067dc3c5eb35d26e5b6f4fd639e4e3f4b2d64746a0",
                 },
+                revision = 1,
             },
         },
         windows = {
             -- Upstream has no Windows arm64 binary; its amd64 asset has no .exe suffix.
-            source = "https://github.com/kubernetes/kops/releases/download/v${version}/kops-windows-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/kops
+                GLOBAL = "https://github.com/kubernetes/kops/releases/download/v${version}/kops-windows-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/kops/releases/download/${version}/kops-windows-${arch_alias}",
+            },
             ["latest"] = { ref = "1.37.0" },
             ["1.37.0"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "0e8ffb18be138fb720d6b9eb414547c3e1d33cbe38e47d8b62ac3b80d0f12d04",
                 },
+                revision = 1,
             },
         },
     },
