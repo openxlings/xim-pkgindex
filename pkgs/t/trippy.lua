@@ -37,7 +37,6 @@ package = {
     repo = "https://github.com/fujiapple852/trippy",
     docs = "https://trippy.rs",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -74,36 +73,51 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/fujiapple852/trippy/releases/download/${version}/trippy-${version}-${arch}-unknown-linux-musl.${ext}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/trippy
+                GLOBAL = "https://github.com/fujiapple852/trippy/releases/download/${version}/trippy-${version}-${arch}-unknown-linux-musl.${ext}",
+                CN = "https://gitcode.com/xlings-res/trippy/releases/download/${version}/trippy-${version}-${arch}-unknown-linux-musl.${ext}",
+            },
             ["latest"] = { ref = "0.13.0" },
             ["0.13.0"] = {
                 sha256 = {
                     x86_64 = "aa2b7b2a0773f3cc04da691100419049950b690fe3736d25e24ac955b63d6056",
                     aarch64 = "73af939aa94e9e0f07cac2b3c8177e02a6b1c3be88299d85988e02be81ae7004",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/fujiapple852/trippy/releases/download/${version}/trippy-${version}-${arch}-apple-darwin.${ext}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/trippy
+                GLOBAL = "https://github.com/fujiapple852/trippy/releases/download/${version}/trippy-${version}-${arch}-apple-darwin.${ext}",
+                CN = "https://gitcode.com/xlings-res/trippy/releases/download/${version}/trippy-${version}-${arch}-apple-darwin.${ext}",
+            },
             ["latest"] = { ref = "0.13.0" },
             ["0.13.0"] = {
                 sha256 = {
                     x86_64 = "26e7000df77a52fd8462040ebee1ebde9ada2e8d853b97838321b484928d9ea3",
                     aarch64 = "5bb2c22822a8d301bd462dc35bec865b9eae1737e9180406b6eacdd46d44adf2",
                 },
+                revision = 1,
             },
         },
         windows = {
             deps = {
                 runtime = { "xim:vcruntime" },
             },
-            source = "https://github.com/fujiapple852/trippy/releases/download/${version}/trippy-${version}-${arch}-pc-windows-msvc.${ext}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/trippy
+                GLOBAL = "https://github.com/fujiapple852/trippy/releases/download/${version}/trippy-${version}-${arch}-pc-windows-msvc.${ext}",
+                CN = "https://gitcode.com/xlings-res/trippy/releases/download/${version}/trippy-${version}-${arch}-pc-windows-msvc.${ext}",
+            },
             -- Windows ARM64 imports VCRUNTIME140.dll and awaits `xim:vcruntime` ARM64 CRT support.
             ["latest"] = { ref = "0.13.0" },
             ["0.13.0"] = {
                 sha256 = {
                     x86_64 = "74a184434d96eec6c7f8e4b467147c40fa8841fa3722a3ddf51267208fcbbbe6",
                 },
+                revision = 1,
             },
         },
     },

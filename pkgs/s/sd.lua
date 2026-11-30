@@ -26,7 +26,6 @@ package = {
     licenses = {"MIT"},
     repo = "https://github.com/chmln/sd",
     docs = "https://github.com/chmln/sd#readme",
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -63,7 +62,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/chmln/sd/releases/download/v${version}/sd-v${version}-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/sd
+                GLOBAL = "https://github.com/chmln/sd/releases/download/v${version}/sd-v${version}-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/sd/releases/download/${version}/sd-v${version}-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.1.0" },
             ["1.1.0"] = {
                 arch_alias = {
@@ -74,28 +77,39 @@ package = {
                     x86_64 = "02f00f4777d43e8e95b7b8d49e1a0d6e502fed4b8e79c1c8b8063857a30caa2e",
                     aarch64 = "ec8c93c0533ff21f4851d11566808d4082544baf063d9b96ea77c27e98b7cd99",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/chmln/sd/releases/download/v${version}/sd-v${version}-${arch}-apple-darwin.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/sd
+                GLOBAL = "https://github.com/chmln/sd/releases/download/v${version}/sd-v${version}-${arch}-apple-darwin.tar.gz",
+                CN = "https://gitcode.com/xlings-res/sd/releases/download/${version}/sd-v${version}-${arch}-apple-darwin.tar.gz",
+            },
             ["latest"] = { ref = "1.1.0" },
             ["1.1.0"] = {
                 sha256 = {
                     x86_64 = "1fca1e9c91813a8aac6821063c923107ba0f66a83309e095edcd3b202f67f97e",
                     aarch64 = "4bd3c09226376ca0a1d69589c91e86276fae36c5fbaaee669afce583f6682030",
                 },
+                revision = 1,
             },
         },
         windows = {
             deps = {
                 runtime = { "xim:vcruntime" },
             },
-            source = "https://github.com/chmln/sd/releases/download/v${version}/sd-v${version}-${arch}-pc-windows-msvc.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/sd
+                GLOBAL = "https://github.com/chmln/sd/releases/download/v${version}/sd-v${version}-${arch}-pc-windows-msvc.zip",
+                CN = "https://gitcode.com/xlings-res/sd/releases/download/${version}/sd-v${version}-${arch}-pc-windows-msvc.zip",
+            },
             ["latest"] = { ref = "1.1.0" },
             ["1.1.0"] = {
                 sha256 = {
                     x86_64 = "59837c2e7c911099aca1cc46b663bcdc5a949fd3e9fbbaf34fc73e5d5d71007c",
                 },
+                revision = 1,
             },
         },
     },

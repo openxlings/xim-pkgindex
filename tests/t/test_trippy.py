@@ -92,7 +92,10 @@ import = function() end
 dofile(arg[1])
 assert(package.spec == "2")
 assert(package.name == "trippy")
-assert(package.ci and package.ci.mirror == true)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true)
 assert(package.programs and #package.programs == 1 and package.programs[1] == "trip")
 
@@ -124,7 +127,7 @@ for plat, spec in pairs(expected) do
         assert(not seen_hashes[h], "duplicate sha256: " .. h)
         seen_hashes[h] = true
 
-        local xpm_resolved = section.source
+        local xpm_resolved = section.source.GLOBAL
             :gsub("%${version}", "''' + VERSION + '''")
             :gsub("%${arch}", arch)
             :gsub("%${ext}", spec.ext)
