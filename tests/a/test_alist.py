@@ -124,12 +124,11 @@ end
 
 
 @pytest.mark.static
-def test_binary_only_archive_install_and_xvm_hooks(meta):
+def test_flat_archive_install_and_xvm_hooks(meta):
     source = meta.raw_content
-    assert 'local archive = pkginfo.install_file()' in source
     assert 'local dir = pkginfo.install_dir()' in source
-    assert 'os.mv(extracted .. "/alist", dir .. "/alist")' in source
-    assert 'assert(os.isfile(extracted .. "/alist")' in source
+    assert 'assert(os.isfile("alist")' in source
+    assert 'os.mv("alist", dir .. "/alist")' in source
     assert 'assert(os.isfile(dir .. "/alist")' in source
     assert 'xvm.add("alist", { bindir = dir })' in source
     assert 'xvm.remove("alist")' in source

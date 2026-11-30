@@ -58,14 +58,12 @@ function installed()
 end
 
 function install()
-    local archive = pkginfo.install_file()
-    local extracted = archive:gsub("%.tar%.gz$", "")
     local dir = pkginfo.install_dir()
     os.tryrm(dir)
     os.mkdir(dir)
-    assert(os.isfile(extracted .. "/alist"), "alist: archive is missing the executable")
-    os.mv(extracted .. "/alist", dir .. "/alist")
-    os.tryrm(extracted)
+    -- xlings extracts this single-file archive flat into the hook working directory.
+    assert(os.isfile("alist"), "alist: archive is missing the executable")
+    os.mv("alist", dir .. "/alist")
     assert(os.isfile(dir .. "/alist"), "alist: executable is missing after installation")
     return true
 end
