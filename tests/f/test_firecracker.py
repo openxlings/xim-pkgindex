@@ -18,6 +18,7 @@ from tests.lib.assertions import (
     assert_valid_spec,
     assert_valid_type,
     assert_valid_xvm_node_kinds,
+    assert_xim_add_succeeds,
 )
 from tests.lib.xpkg_parser import parse_xpkg
 
@@ -133,6 +134,10 @@ def test_subos_isolation():
     assert_no_direct_pkg_manager(PKG_FILE)
     assert_uses_new_api(PKG_FILE)
 
+
+@pytest.mark.index
+def test_index_registration():
+    assert_xim_add_succeeds(PKG_FILE)
 
 @pytest.mark.isolation
 def test_runtime_api_boundary(meta):

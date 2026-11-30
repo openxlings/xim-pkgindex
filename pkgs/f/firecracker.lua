@@ -1,10 +1,3 @@
-local programs = {
-    "firecracker", "jailer", "cpu-template-helper", "rebase-snap",
-    "seccompiler-bin", "snapshot-editor",
-}
-
-local cpu_templates = {"C3", "T2", "T2A", "T2CL", "T2S", "V1N1"}
-
 package = {
     spec = "2",
     name = "firecracker",
@@ -18,7 +11,10 @@ package = {
     status = "stable",
     categories = {"virtualization", "cli", "tools"},
     keywords = {"firecracker", "microvm", "kvm", "serverless"},
-    programs = programs,
+    programs = {
+        "firecracker", "jailer", "cpu-template-helper", "rebase-snap",
+        "seccompiler-bin", "snapshot-editor",
+    },
     xvm_enable = true,
 
     extensions = {
@@ -48,6 +44,12 @@ package = {
         },
     },
 }
+local programs = {
+    "firecracker", "jailer", "cpu-template-helper", "rebase-snap",
+    "seccompiler-bin", "snapshot-editor",
+}
+
+local cpu_templates = {"C3", "T2", "T2A", "T2CL", "T2S", "V1N1"}
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
