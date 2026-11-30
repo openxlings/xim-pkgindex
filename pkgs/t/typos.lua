@@ -90,6 +90,7 @@ package = {
                     url = "https://github.com/crate-ci/typos/releases/download/v1.52.2/typos-v1.52.2-aarch64-unknown-linux-musl.tar.gz",
                     sha256 = "f2f54b567f5f4688f000f1bf85c585ee22cce3b55befc9418bcdd4c5adc16595",
                 },
+                revision = 1,
             },
         },
         macosx = {
@@ -103,6 +104,7 @@ package = {
                     url = "https://github.com/crate-ci/typos/releases/download/v1.52.2/typos-v1.52.2-aarch64-apple-darwin.tar.gz",
                     sha256 = "b8e7b8b81f28cc808fd763b6d935536e15ba1ef72613bbb6d628b58a891da7ef",
                 },
+                revision = 1,
             },
         },
         windows = {
@@ -112,6 +114,7 @@ package = {
                     url = "https://github.com/crate-ci/typos/releases/download/v1.52.2/typos-v1.52.2-x86_64-pc-windows-msvc.zip",
                     sha256 = "ab79036832cea0f2a21aa947731d39512250cc0f7a6a2f6add26262738a8cc11",
                 },
+                revision = 1,
             },
         },
     },
