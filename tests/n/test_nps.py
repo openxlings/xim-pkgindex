@@ -17,6 +17,7 @@ from tests.lib.assertions import (
     assert_uses_new_api,
     assert_valid_spec,
     assert_valid_type,
+    assert_xim_add_succeeds,
 )
 from tests.lib.xpkg_parser import parse_xpkg
 
@@ -142,6 +143,12 @@ end
             )
             assert re.fullmatch(r"[0-9a-f]{64}", checksum)
             assert checksum == expected_checksum
+
+
+class TestIndex:
+    @pytest.mark.index
+    def test_xim_add(self):
+        assert_xim_add_succeeds(PKG_FILE)
 
 
 HOOK_HARNESS = r'''
