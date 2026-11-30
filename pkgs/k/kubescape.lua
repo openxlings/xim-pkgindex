@@ -81,7 +81,7 @@ function install()
         local sysroot = winpath.native(os.getenv("SystemRoot") or "C:/Windows"):gsub("\\+$", "")
         local systar = sysroot .. "\\System32\\tar.exe"
         fs.mkdir_p(dir)
-        system.exec(string.format('%s -xzf "%s" -C "%s"', systar, winpath.native(archive), winpath.native(dir)))
+        system.exec(string.format('"%s" -xzf "%s" -C "%s"', systar, winpath.native(archive), winpath.native(dir)))
     else
         fs.mkdir_p(dir)
         system.exec(string.format('tar -xzf "%s" -C "%s"', normalized, dir))
