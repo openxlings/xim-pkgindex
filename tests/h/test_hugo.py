@@ -106,7 +106,7 @@ for platform, arches in pairs(expected) do
         local sha = assert(entry.sha256[arch], "missing sha256: " .. platform .. "/" .. arch)
         assert(type(sha) == "string" and #sha == 64 and sha:match("^%x+$"), platform .. "/" .. arch)
         local auto = package.extensions.autoupdate.resources.GLOBAL.url[platform][arch]
-        local resolved = p.source:gsub("%${version}", version):gsub("%${arch_alias}", alias)
+        local resolved = p.source.GLOBAL:gsub("%${version}", version):gsub("%${arch_alias}", alias)
         local expanded_auto = auto:gsub("%${tag}", "v" .. version):gsub("%${version}", version)
         assert(expanded_auto == resolved, "installer/updater URLs disagree: " .. platform .. "/" .. arch)
         count = count + 1

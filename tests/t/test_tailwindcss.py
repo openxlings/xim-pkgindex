@@ -119,7 +119,7 @@ for platform, arches in pairs(expected) do
     for arch, asset in pairs(arches) do
         local digest = assert(entry.sha256[arch])
         assert(#digest == 64 and digest:match("^[0-9a-f]+$"))
-        local url = resource.source:gsub("%${version}", "4.3.5")
+        local url = resource.source.GLOBAL:gsub("%${version}", "4.3.5")
             :gsub("%${arch_alias}", assert(entry.arch_alias[arch]))
         assert(url == "https://github.com/tailwindlabs/tailwindcss/releases/download/v4.3.5/tailwindcss-" .. asset)
         local template = assert(auto.resources.GLOBAL.url[platform][arch])
