@@ -19,7 +19,6 @@ package = {
     repo = "https://github.com/prometheus/node_exporter",
     docs = "https://github.com/prometheus/node_exporter/blob/master/README.md",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -55,7 +54,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/prometheus/node_exporter/releases/download/v${version}/node_exporter-${version}.linux-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/node-exporter
+                GLOBAL = "https://github.com/prometheus/node_exporter/releases/download/v${version}/node_exporter-${version}.linux-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/node-exporter/releases/download/${version}/node_exporter-${version}.linux-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.13.1" },
             ["1.13.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -63,10 +66,15 @@ package = {
                     x86_64 = "5c00c5234f1ee45900b25539a5a0ab82146a098c15c16a4ec3bc855b597a6477",
                     aarch64 = "96d82b3b261803f89815b325601cbbc58f49cd8265617bfde1527211934bdd48",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/prometheus/node_exporter/releases/download/v${version}/node_exporter-${version}.darwin-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/node-exporter
+                GLOBAL = "https://github.com/prometheus/node_exporter/releases/download/v${version}/node_exporter-${version}.darwin-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/node-exporter/releases/download/${version}/node_exporter-${version}.darwin-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.13.1" },
             ["1.13.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -74,6 +82,7 @@ package = {
                     x86_64 = "1357fc8860ac45263678965876dd2827ab5d0a60d7ba41f086cdf102387810f1",
                     aarch64 = "41e8a4bd89901f4da6d31780a126ee7e128c93de09346dcbd7baa4ae168b1f32",
                 },
+                revision = 1,
             },
         },
     },

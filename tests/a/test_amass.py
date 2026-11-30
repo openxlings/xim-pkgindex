@@ -79,7 +79,7 @@ for plat, arches in pairs(expected) do
             assert(version.sha256[arch] == hash)
             local alias = arch == "x86_64" and "amd64" or "arm64"
             assert(version.arch_alias[arch] == alias)
-            url = section.source:gsub("%${version}", "5.1.3"):gsub("%${arch_alias}", alias)
+            url = section.source.GLOBAL:gsub("%${version}", "5.1.3"):gsub("%${arch_alias}", alias)
         else
             assert(version[arch].sha256 == hash)
             url = version[arch].url
