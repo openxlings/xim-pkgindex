@@ -25,7 +25,6 @@ package = {
     repo = "https://github.com/golang-migrate/migrate",
     docs = "https://github.com/golang-migrate/migrate#readme",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -63,7 +62,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/golang-migrate/migrate/releases/download/v${version}/migrate.linux-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/migrate
+                GLOBAL = "https://github.com/golang-migrate/migrate/releases/download/v${version}/migrate.linux-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/migrate/releases/download/${version}/migrate.linux-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "4.20.1" },
             ["4.20.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -71,10 +74,15 @@ package = {
                     x86_64 = "b1e13121d4178b7804a9fb29dca62d57b732390f7e5ae33f2cd65e9b192e1bd4",
                     aarch64 = "03ea70d9ba535b68fe03602120d1856a567cd0fa2fbca3748ba8070e9d4b8f60",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/golang-migrate/migrate/releases/download/v${version}/migrate.darwin-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/migrate
+                GLOBAL = "https://github.com/golang-migrate/migrate/releases/download/v${version}/migrate.darwin-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/migrate/releases/download/${version}/migrate.darwin-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "4.20.1" },
             ["4.20.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -82,10 +90,15 @@ package = {
                     x86_64 = "acb7c3756fbfea5ae2985eaeb5aa7769ecfdd43bd179a7240f9bebf4b45fee89",
                     aarch64 = "d66f87e41eb6beda9328f0ef99a34c1c51411a0663a782111fb519f3652506c2",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/golang-migrate/migrate/releases/download/v${version}/migrate.windows-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/migrate
+                GLOBAL = "https://github.com/golang-migrate/migrate/releases/download/v${version}/migrate.windows-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/migrate/releases/download/${version}/migrate.windows-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "4.20.1" },
             ["4.20.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -93,6 +106,7 @@ package = {
                     x86_64 = "bf68e2fdd1c8efd3cac59c6cb4cddca51546c402e3fc616172329d7686875ce8",
                     aarch64 = "7e7bf6db821e35831f4a36a57a8b64dd8f897a2a5e9d5c7921355fff3676032f",
                 },
+                revision = 1,
             },
         },
     },
