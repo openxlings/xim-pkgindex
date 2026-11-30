@@ -28,7 +28,6 @@ package = {
 
     programs = {"caddy"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -59,7 +58,11 @@ package = {
     -- with zero external shared-library dependencies.
     xpm = {
         linux = {
-            source = "https://github.com/caddyserver/caddy/releases/download/v${version}/caddy_${version}_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/caddy
+                GLOBAL = "https://github.com/caddyserver/caddy/releases/download/v${version}/caddy_${version}_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/caddy/releases/download/${version}/caddy_${version}_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "2.11.9" },
             ["2.11.9"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -70,7 +73,11 @@ package = {
             },
         },
         macosx = {
-            source = "https://github.com/caddyserver/caddy/releases/download/v${version}/caddy_${version}_mac_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/caddy
+                GLOBAL = "https://github.com/caddyserver/caddy/releases/download/v${version}/caddy_${version}_mac_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/caddy/releases/download/${version}/caddy_${version}_mac_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "2.11.9" },
             ["2.11.9"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -81,7 +88,11 @@ package = {
             },
         },
         windows = {
-            source = "https://github.com/caddyserver/caddy/releases/download/v${version}/caddy_${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/caddy
+                GLOBAL = "https://github.com/caddyserver/caddy/releases/download/v${version}/caddy_${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/caddy/releases/download/${version}/caddy_${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "2.11.9" },
             ["2.11.9"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },

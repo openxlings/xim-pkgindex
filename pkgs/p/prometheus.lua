@@ -18,7 +18,6 @@ package = {
     repo = "https://github.com/prometheus/prometheus",
     docs = "https://prometheus.io/docs/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -56,7 +55,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/prometheus/prometheus/releases/download/v${version}/prometheus-${version}.linux-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/prometheus
+                GLOBAL = "https://github.com/prometheus/prometheus/releases/download/v${version}/prometheus-${version}.linux-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/prometheus/releases/download/${version}/prometheus-${version}.linux-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "3.16.0" },
             ["3.16.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -67,7 +70,11 @@ package = {
             },
         },
         macosx = {
-            source = "https://github.com/prometheus/prometheus/releases/download/v${version}/prometheus-${version}.darwin-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/prometheus
+                GLOBAL = "https://github.com/prometheus/prometheus/releases/download/v${version}/prometheus-${version}.darwin-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/prometheus/releases/download/${version}/prometheus-${version}.darwin-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "3.16.0" },
             ["3.16.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -78,7 +85,11 @@ package = {
             },
         },
         windows = {
-            source = "https://github.com/prometheus/prometheus/releases/download/v${version}/prometheus-${version}.windows-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/prometheus
+                GLOBAL = "https://github.com/prometheus/prometheus/releases/download/v${version}/prometheus-${version}.windows-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/prometheus/releases/download/${version}/prometheus-${version}.windows-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "3.16.0" },
             ["3.16.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },

@@ -30,7 +30,6 @@ package = {
 
     programs = {"traefik"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -61,7 +60,11 @@ package = {
     -- with zero external shared-library dependencies.
     xpm = {
         linux = {
-            source = "https://github.com/traefik/traefik/releases/download/v${version}/traefik_v${version}_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/traefik
+                GLOBAL = "https://github.com/traefik/traefik/releases/download/v${version}/traefik_v${version}_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/traefik/releases/download/${version}/traefik_v${version}_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "3.8.0" },
             ["3.8.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -72,7 +75,11 @@ package = {
             },
         },
         macosx = {
-            source = "https://github.com/traefik/traefik/releases/download/v${version}/traefik_v${version}_darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/traefik
+                GLOBAL = "https://github.com/traefik/traefik/releases/download/v${version}/traefik_v${version}_darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/traefik/releases/download/${version}/traefik_v${version}_darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "3.8.0" },
             ["3.8.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -83,7 +90,11 @@ package = {
             },
         },
         windows = {
-            source = "https://github.com/traefik/traefik/releases/download/v${version}/traefik_v${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/traefik
+                GLOBAL = "https://github.com/traefik/traefik/releases/download/v${version}/traefik_v${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/traefik/releases/download/${version}/traefik_v${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "3.8.0" },
             ["3.8.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
