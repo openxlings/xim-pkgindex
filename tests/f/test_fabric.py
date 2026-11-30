@@ -83,7 +83,7 @@ for platform, upstream in pairs(platforms) do
         local ext = platform == "windows" and "zip" or "tar.gz"
         local expected = "https://github.com/danielmiessler/Fabric/releases/download/v1.4.585/fabric_"
             .. upstream .. "_" .. alias .. "." .. ext
-        assert(section.source:gsub("%${version}", "1.4.585"):gsub("%${arch_alias}", alias) == expected)
+        assert(section.source.GLOBAL:gsub("%${version}", "1.4.585"):gsub("%${arch_alias}", alias) == expected)
         assert(au.resources.GLOBAL.url[platform][arch]:gsub("%${tag}", "v1.4.585") == expected)
         count = count + 1
     end
