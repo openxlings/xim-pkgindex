@@ -74,7 +74,7 @@ for _, platform in ipairs({"linux", "macosx"}) do
     for _, arch in ipairs({"x86_64", "aarch64"}) do
         local hash = assert(entry.sha256[arch])
         assert(#hash == 64 and hash:match("^%x+$"))
-        local runtime = matrix.source:gsub("%${version}", version)
+        local runtime = matrix.source.GLOBAL:gsub("%${version}", version)
             :gsub("%${arch_alias}", entry.arch_alias[arch])
         local future = update.resources.GLOBAL.url[platform][arch]
             :gsub("%${tag}", "v" .. version)

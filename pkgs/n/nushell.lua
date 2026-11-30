@@ -30,7 +30,6 @@ package = {
     repo = "https://github.com/nushell/nushell",
     docs = "https://www.nushell.sh/book/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -67,34 +66,49 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/nushell/nushell/releases/download/${version}/nu-${version}-${arch}-unknown-linux-musl.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/nushell
+                GLOBAL = "https://github.com/nushell/nushell/releases/download/${version}/nu-${version}-${arch}-unknown-linux-musl.tar.gz",
+                CN = "https://gitcode.com/xlings-res/nushell/releases/download/${version}/nu-${version}-${arch}-unknown-linux-musl.tar.gz",
+            },
             ["latest"] = { ref = "0.117.0" },
             ["0.117.0"] = {
                 sha256 = {
                     x86_64 = "2b808786d44af41170a29f8b9a15b5113bb6ea5dda9221098eca932f8a149924",
                     aarch64 = "19966b94ae19f52e2cf0402cb99844ddfa06e2361cf6c77b1b2e29abd17e9188",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/nushell/nushell/releases/download/${version}/nu-${version}-${arch}-apple-darwin.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/nushell
+                GLOBAL = "https://github.com/nushell/nushell/releases/download/${version}/nu-${version}-${arch}-apple-darwin.tar.gz",
+                CN = "https://gitcode.com/xlings-res/nushell/releases/download/${version}/nu-${version}-${arch}-apple-darwin.tar.gz",
+            },
             ["latest"] = { ref = "0.117.0" },
             ["0.117.0"] = {
                 sha256 = {
                     x86_64 = "f44a99227d1fd19d7da9b4a60adbe32bf45700dc25f1a3cb08e4979dee0c1b2f",
                     aarch64 = "1d0e642ef3bff22113a82749a0fa24a0126f4fea0db46a5909e56e94a4b57527",
                 },
+                revision = 1,
             },
         },
         windows = {
             -- Upstream `aarch64-pc-windows-msvc` imports `VCRUNTIME140.dll` and
             -- awaits `xim:vcruntime` ARM64 CRT support; `x86_64` uses static CRT.
-            source = "https://github.com/nushell/nushell/releases/download/${version}/nu-${version}-${arch}-pc-windows-msvc.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/nushell
+                GLOBAL = "https://github.com/nushell/nushell/releases/download/${version}/nu-${version}-${arch}-pc-windows-msvc.zip",
+                CN = "https://gitcode.com/xlings-res/nushell/releases/download/${version}/nu-${version}-${arch}-pc-windows-msvc.zip",
+            },
             ["latest"] = { ref = "0.117.0" },
             ["0.117.0"] = {
                 sha256 = {
                     x86_64 = "8a135f25d3f22f1542107eb117e94628af35ce65402cbc098bfb26914227d3b2",
                 },
+                revision = 1,
             },
         },
     },

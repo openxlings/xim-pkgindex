@@ -63,7 +63,10 @@ class TestStatic:
 import = function() end
 dofile(arg[1])
 assert(package.spec == "2")
-assert(package.ci and package.ci.mirror == true)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true)
 assert(package.programs and package.programs[1] == "julia")
 assert(not (package.extensions and package.extensions.autoupdate),
@@ -80,7 +83,7 @@ local expected_arches = {
 for plat, arches in pairs(expected_arches) do
     local p = assert(package.xpm[plat], "missing platform: " .. plat)
     assert(p.latest and p.latest.ref == "1.13.4", plat .. " latest must ref 1.13.4")
-    assert(type(p.source) == "string" and p.source:match("^https://julialang%-s3%.julialang%.org/"),
+    assert(type(p.source) == "table" and type(p.source.GLOBAL) == "string" and p.source.GLOBAL:match("^https://julialang%-s3%.julialang%.org/"),
            plat .. " source must point to julialang-s3")
     local v = assert(p["1.13.4"], "missing 1.13.4 on " .. plat)
     for _, arch in ipairs(arches) do

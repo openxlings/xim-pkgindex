@@ -16,7 +16,6 @@ package = {
     keywords = {"fabric", "ai", "llm", "patterns", "prompts"},
     programs = {"fabric"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     -- Only verified upstream GLOBAL resources; no CN mirror is declared.
     extensions = {
@@ -46,7 +45,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/danielmiessler/Fabric/releases/download/v${version}/fabric_Linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/fabric
+                GLOBAL = "https://github.com/danielmiessler/Fabric/releases/download/v${version}/fabric_Linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/fabric/releases/download/${version}/fabric_Linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.4.585" },
             ["1.4.585"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -54,10 +57,15 @@ package = {
                     x86_64 = "badf1ff2e650a8e7ee6b30c240d04ede4e247bb665334a0c9e01d5e6350172c1",
                     aarch64 = "7555046fce1c982fe3bb740177c5151b5a98f3b42de199d9a2c0c69df905aba5",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/danielmiessler/Fabric/releases/download/v${version}/fabric_Darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/fabric
+                GLOBAL = "https://github.com/danielmiessler/Fabric/releases/download/v${version}/fabric_Darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/fabric/releases/download/${version}/fabric_Darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.4.585" },
             ["1.4.585"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -65,10 +73,15 @@ package = {
                     x86_64 = "1dd3d42217ba35724b7197afaa3cbad77a66b94b6d99f30842a163e37a7b7b3b",
                     aarch64 = "f120d65eebc17b242e44d1f29bbb98716d0f07f9c3b094e154a9009357fa7eef",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/danielmiessler/Fabric/releases/download/v${version}/fabric_Windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/fabric
+                GLOBAL = "https://github.com/danielmiessler/Fabric/releases/download/v${version}/fabric_Windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/fabric/releases/download/${version}/fabric_Windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "1.4.585" },
             ["1.4.585"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -76,6 +89,7 @@ package = {
                     x86_64 = "6a2d84596fff7ca299d452edf1771053ad5f3a90f276dd447f79fdc64e6936f6",
                     aarch64 = "666fd2fb0d200316f12b1b68193457f0171d27c5910a82e5a0a872ebcaa809d4",
                 },
+                revision = 1,
             },
         },
     },

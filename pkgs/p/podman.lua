@@ -46,7 +46,6 @@ package = {
     licenses = {"Apache-2.0"},
     repo = "https://github.com/podman-container-tools/podman",
     docs = "https://docs.podman.io/",
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -83,7 +82,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/mgoltzsche/podman-static/releases/download/v${version}/podman-linux-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/podman
+                GLOBAL = "https://github.com/mgoltzsche/podman-static/releases/download/v${version}/podman-linux-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/podman/releases/download/${version}/podman-linux-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "6.2.1" },
             ["6.2.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -91,20 +94,30 @@ package = {
                     x86_64 = "e95435d3ad37be41ec00a6b10ea5063563c9f8b485da47fbb1cbc21eb102464f",
                     aarch64 = "8379c337701ec827bc86916478ba8953aca9992d0a08bc6b85a9de72e352f857",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/podman-container-tools/podman/releases/download/v${version}/podman-remote-release-darwin_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/podman
+                GLOBAL = "https://github.com/podman-container-tools/podman/releases/download/v${version}/podman-remote-release-darwin_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/podman/releases/download/${version}/podman-remote-release-darwin_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "6.2.1" },
             ["6.2.1"] = {
                 arch_alias = { aarch64 = "arm64" },
                 sha256 = {
                     aarch64 = "c53ea525e5e902dd02bd0382299b6742c0ebc1955f38853e64a16290da9127ba",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/podman-container-tools/podman/releases/download/v${version}/podman-remote-release-windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/podman
+                GLOBAL = "https://github.com/podman-container-tools/podman/releases/download/v${version}/podman-remote-release-windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/podman/releases/download/${version}/podman-remote-release-windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "6.2.1" },
             ["6.2.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -112,6 +125,7 @@ package = {
                     x86_64 = "a42468966997bade4e161b8a5aac96f757f4f88e5d5aa8a4ccaa4e3c089bd55d",
                     aarch64 = "56fc19da947fbc62deaaf55ff09acb8607c017ee068f2cee879122a5d02bd15d",
                 },
+                revision = 1,
             },
         },
     },

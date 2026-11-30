@@ -61,7 +61,10 @@ def test_resource_matrix_and_updater_match():
 import = function() end
 dofile(arg[1])
 assert(package.licenses[1] == "MIT")
-assert(package.ci.mirror == true)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 local expected = {
     linux = {
         x86_64 = "9cb35bb2d6414be130e91e25962bbfdaa1905ddeba40467aa552ad2e04372ee4",
@@ -87,7 +90,7 @@ for platform, hashes in pairs(expected) do
         assert(entry.sha256[arch] == sha, platform .. "/" .. arch)
         local alias = arch == "aarch64" and "arm64" or "x86_64"
         assert(entry.arch_alias[arch] == alias)
-        local resolved = p.source:gsub("%${version}", "0.24.1"):gsub("%${arch_alias}", alias)
+        local resolved = p.source.GLOBAL:gsub("%${version}", "0.24.1"):gsub("%${arch_alias}", alias)
         local updater = auto.resources.GLOBAL.url[platform][arch]
             :gsub("%${tag}", "v0.24.1"):gsub("%${version}", "0.24.1")
         assert(resolved == updater)

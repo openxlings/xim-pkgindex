@@ -101,7 +101,7 @@ for _, platform in ipairs({"linux", "macosx", "windows"}) do
     local count = 0
     for arch, hash in pairs(entry.sha256) do
         assert(#hash == 64 and hash:match("^%x+$"))
-        local url = section.source:gsub("%${version}", version)
+        local url = section.source.GLOBAL:gsub("%${version}", version)
             :gsub("%${arch_alias}", assert(entry.arch_alias[arch]))
         local update = assert(auto.resources.GLOBAL.url[platform][arch])
             :gsub("%${tag}", "v" .. version):gsub("%${version}", version)

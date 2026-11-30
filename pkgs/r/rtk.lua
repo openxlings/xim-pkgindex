@@ -18,32 +18,49 @@ package = {
     keywords = {"rtk", "tokens", "cli", "filters", "llm"},
     programs = {"rtk"},
     xvm_enable = true,
-    ci = { mirror = true },
     xpm = {
         linux = {
-            source = "https://github.com/rtk-ai/rtk/releases/download/v${version}/rtk-oss-${arch}-unknown-linux-musl.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/rtk
+                GLOBAL = "https://github.com/rtk-ai/rtk/releases/download/v${version}/rtk-oss-${arch}-unknown-linux-musl.tar.gz",
+                CN = "https://gitcode.com/xlings-res/rtk/releases/download/${version}/rtk-oss-${arch}-unknown-linux-musl.tar.gz",
+            },
             ["latest"] = { ref = "1.2.1" },
             ["1.2.1"] = { sha256 = {
                 x86_64 = "44aa460c4827d206d11405c652832c9f7082edccfbc3a9f15a69a851e8a9e8b4",
                 aarch64 = "b01860ae2d3f44e0f7fc4431a95dd66b29b4bd87ec7f5e60aff13681b05db5dd",
-            } },
+            },
+            revision = 1,
+        },
         },
         macosx = {
-            source = "https://github.com/rtk-ai/rtk/releases/download/v${version}/rtk-oss-${arch}-apple-darwin.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/rtk
+                GLOBAL = "https://github.com/rtk-ai/rtk/releases/download/v${version}/rtk-oss-${arch}-apple-darwin.tar.gz",
+                CN = "https://gitcode.com/xlings-res/rtk/releases/download/${version}/rtk-oss-${arch}-apple-darwin.tar.gz",
+            },
             ["latest"] = { ref = "1.2.1" },
             ["1.2.1"] = { sha256 = {
                 x86_64 = "5e39ee8c4613c798f8d62868d4851bacca5aefcc134301052841e458ed71c797",
                 aarch64 = "5a37e5e8e016b559597024900e7b21cff7a0015aa189ac6ac80d461cbb4be65b",
-            } },
+            },
+            revision = 1,
+        },
         },
         windows = {
             deps = { runtime = { "xim:vcruntime" } },
-            source = "https://github.com/rtk-ai/rtk/releases/download/v${version}/rtk-oss-${arch}-pc-windows-msvc.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/rtk
+                GLOBAL = "https://github.com/rtk-ai/rtk/releases/download/v${version}/rtk-oss-${arch}-pc-windows-msvc.zip",
+                CN = "https://gitcode.com/xlings-res/rtk/releases/download/${version}/rtk-oss-${arch}-pc-windows-msvc.zip",
+            },
             ["latest"] = { ref = "1.2.1" },
             -- This upstream OSS release does not provide Windows ARM64.
             ["1.2.1"] = { sha256 = {
                 x86_64 = "43124168ec0733b50f7e9e1f1b994ced9b0693b9e92281428f64990c308bf1c8",
-            } },
+            },
+            revision = 1,
+        },
         },
     },
 }

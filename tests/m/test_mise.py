@@ -90,7 +90,10 @@ import = function() end
 dofile(arg[1])
 assert(package.spec == "2")
 assert(package.name == "mise")
-assert(package.ci and package.ci.mirror == true)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true)
 assert(package.programs and #package.programs == 1 and package.programs[1] == "mise")
 
@@ -103,7 +106,8 @@ local count = 0
 for _, plat in ipairs({"linux", "macosx", "windows"}) do
     local section = assert(package.xpm[plat], "missing xpm." .. plat)
     assert(not section.deps, plat .. " should not declare runtime deps for static binaries")
-    assert(type(section.source) == "string" and section.source:find("${version}", 1, true))
+    assert(type(section.source) == "table" and type(section.source.GLOBAL) == "string"
+           and section.source.GLOBAL:find("${version}", 1, true))
     assert(section.latest and section.latest.ref == "''' + VERSION + '''")
     local ver = assert(section["''' + VERSION + '''"], "missing version in " .. plat)
     assert(ver.arch_alias and ver.arch_alias.x86_64 == "x64" and ver.arch_alias.aarch64 == "arm64")
@@ -114,7 +118,7 @@ for _, plat in ipairs({"linux", "macosx", "windows"}) do
         local tpl = assert(global_url[plat] and global_url[plat][arch], "missing autoupdate url for " .. plat .. "/" .. arch)
         assert(tpl:find("${tag}", 1, true), "missing ${tag} in " .. tpl)
         local auto_resolved = tpl:gsub("%${tag}", "v''' + VERSION + '''")
-        local xpm_resolved = section.source
+        local xpm_resolved = section.source.GLOBAL
             :gsub("%${version}", "''' + VERSION + '''")
             :gsub("%${arch_alias}", ver.arch_alias[arch])
         assert(auto_resolved == xpm_resolved, "xpm and autoupdate URLs disagree for " .. plat .. "/" .. arch)

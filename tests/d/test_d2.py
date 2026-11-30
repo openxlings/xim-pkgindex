@@ -58,7 +58,10 @@ class TestStatic:
 import = function() end
 dofile(arg[1])
 assert(package.name == "d2" and package.xvm_enable)
-assert(package.ci.mirror)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(#package.programs == 1 and package.programs[1] == "d2")
 assert(#package.archs == 2 and package.archs[1] == "x86_64" and package.archs[2] == "aarch64")
 local expected = {
@@ -86,7 +89,7 @@ for platform, hashes in pairs(expected) do
     for i, arch in ipairs(package.archs) do
         assert(entry.sha256[arch] == hashes[i], platform .. "/" .. arch)
         assert(entry.arch_alias[arch] == aliases[arch])
-        local url = p.source:gsub("%${version}", "0.10.0"):gsub("%${arch_alias}", aliases[arch])
+        local url = p.source.GLOBAL:gsub("%${version}", "0.10.0"):gsub("%${arch_alias}", aliases[arch])
         assert(url == "https://github.com/d2lang/d2/releases/download/v0.10.0/d2-v0.10.0-" .. osname .. "-" .. aliases[arch] .. ".tar.gz")
         local auto = package.extensions.autoupdate.resources.GLOBAL.url[platform][arch]
         assert(auto:gsub("%${tag}", "v0.10.0") == url)

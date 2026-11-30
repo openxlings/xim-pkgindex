@@ -46,7 +46,6 @@ package = {
     repo = "https://github.com/JuliaLang/julia",
     docs = "https://docs.julialang.org",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -59,7 +58,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://julialang-s3.julialang.org/bin/linux/${arch_alias}/1.13/julia-${version}-linux-${arch}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/julia
+                GLOBAL = "https://julialang-s3.julialang.org/bin/linux/${arch_alias}/1.13/julia-${version}-linux-${arch}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/julia/releases/download/${version}/julia-${version}-linux-${arch}.tar.gz",
+            },
             ["latest"] = { ref = "1.13.4" },
             ["1.13.4"] = {
                 arch_alias = { x86_64 = "x64", aarch64 = "aarch64" },
@@ -67,10 +70,15 @@ package = {
                     x86_64  = "cf1658f13b91facccd57d41464d7125a0e48a1d24f49062d71532d04d4ec4130",
                     aarch64 = "d1814cb51e49a1ecd0c95ff0e4ac267ec5ddaba051f5eed2d866d55e40274de5",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://julialang-s3.julialang.org/bin/mac/${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/julia
+                GLOBAL = "https://julialang-s3.julialang.org/bin/mac/${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/julia/releases/download/${version}/${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.13.4" },
             ["1.13.4"] = {
                 arch_alias = {
@@ -81,16 +89,22 @@ package = {
                     x86_64  = "c84de0fcb4268841f296fd56c47c27383d81358033428389b0d1882b110b9bcd",
                     aarch64 = "8e58a1993ecbadb9a762a987eefa4e484b364a8560349609cc05e93287b9a8fe",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://julialang-s3.julialang.org/bin/winnt/${arch_alias}/1.13/julia-${version}-win64.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/julia
+                GLOBAL = "https://julialang-s3.julialang.org/bin/winnt/${arch_alias}/1.13/julia-${version}-win64.zip",
+                CN = "https://gitcode.com/xlings-res/julia/releases/download/${version}/julia-${version}-win64.zip",
+            },
             ["latest"] = { ref = "1.13.4" },
             ["1.13.4"] = {
                 arch_alias = { x86_64 = "x64" },
                 sha256 = {
                     x86_64 = "ce956aa7c158be0e87be8b0857d950afab3b54e061e1b08f868087731d81417c",
                 },
+                revision = 1,
             },
         },
     },

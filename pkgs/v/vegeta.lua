@@ -26,7 +26,6 @@ package = {
     repo = "https://github.com/tsenart/vegeta",
     docs = "https://github.com/tsenart/vegeta#readme",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -67,7 +66,11 @@ package = {
     -- Windows PE executables import only kernel32.dll, so no runtime deps are needed.
     xpm = {
         linux = {
-            source = "https://github.com/tsenart/vegeta/releases/download/v${version}/vegeta_${version}_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/vegeta
+                GLOBAL = "https://github.com/tsenart/vegeta/releases/download/v${version}/vegeta_${version}_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/vegeta/releases/download/${version}/vegeta_${version}_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "12.13.0" },
             ["12.13.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -75,10 +78,15 @@ package = {
                     x86_64 = "e8759ce45c14e18374bdccd3ba6068197bc3a9f9b7e484db3837f701b9d12e61",
                     aarch64 = "950381173a5575e25e8e086f36fc03bf65d61a2433329b48e41e1cb5e4133bba",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/tsenart/vegeta/releases/download/v${version}/vegeta_${version}_darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/vegeta
+                GLOBAL = "https://github.com/tsenart/vegeta/releases/download/v${version}/vegeta_${version}_darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/vegeta/releases/download/${version}/vegeta_${version}_darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "12.13.0" },
             ["12.13.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -86,10 +94,15 @@ package = {
                     x86_64 = "4e912c83ce07db4e1e394e1cbb657f2396dff2f7ed90f03869a184cc17d0f994",
                     aarch64 = "fc408e242c4f4839e6fe536dbf1130bb02f430134827f6d831bf367a0929a799",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/tsenart/vegeta/releases/download/v${version}/vegeta_${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/vegeta
+                GLOBAL = "https://github.com/tsenart/vegeta/releases/download/v${version}/vegeta_${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/vegeta/releases/download/${version}/vegeta_${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "12.13.0" },
             ["12.13.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -97,6 +110,7 @@ package = {
                     x86_64 = "421362edb7c8e1b97db9faf43806d2a8850067afc97c2f1bf9bc5cdcdfc9c0b6",
                     aarch64 = "d8852495569b006b5db920f437865756573a494123aa8ec5d7af166cf2ce1263",
                 },
+                revision = 1,
             },
         },
     },

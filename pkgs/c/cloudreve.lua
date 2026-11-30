@@ -17,7 +17,6 @@ package = {
     keywords = {"cloudreve", "cloud", "storage", "file-sharing"},
     programs = {"cloudreve"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -43,7 +42,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/cloudreve/cloudreve/releases/download/${version}/cloudreve_${version}_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/cloudreve
+                GLOBAL = "https://github.com/cloudreve/cloudreve/releases/download/${version}/cloudreve_${version}_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/cloudreve/releases/download/${version}/cloudreve_${version}_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "4.19.1" },
             ["4.19.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -51,10 +54,15 @@ package = {
                     x86_64 = "287a1f59adb1249af15cd550b191d2fa71132bfd125fead8578f20152c4b99de",
                     aarch64 = "f55d77e0e5eb8bc699a9a6bb1216b0ee3afa3bfe8d7c9d405ca9845339ae7b0e",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/cloudreve/cloudreve/releases/download/${version}/cloudreve_${version}_darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/cloudreve
+                GLOBAL = "https://github.com/cloudreve/cloudreve/releases/download/${version}/cloudreve_${version}_darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/cloudreve/releases/download/${version}/cloudreve_${version}_darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "4.19.1" },
             ["4.19.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -62,10 +70,15 @@ package = {
                     x86_64 = "f4dd69731ca52e39399a54dada5a8ec8a6bcb939ae70a70441f11882a6e270a0",
                     aarch64 = "a67577da69a77fd11246fc663604b6edabf3392149db764243bfcf496f581620",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/cloudreve/cloudreve/releases/download/${version}/cloudreve_${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/cloudreve
+                GLOBAL = "https://github.com/cloudreve/cloudreve/releases/download/${version}/cloudreve_${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/cloudreve/releases/download/${version}/cloudreve_${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "4.19.1" },
             ["4.19.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -73,6 +86,7 @@ package = {
                     x86_64 = "bdfdfcff0dca6dcfd800ddc817b505c64abf7d069de67e366cb6d4d0b3f8d6ab",
                     aarch64 = "9e3509611882bd8c01fc07eac13d32230c23e03c00c5c82e41d3f35012929538",
                 },
+                revision = 1,
             },
         },
     },
