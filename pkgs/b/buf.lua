@@ -23,7 +23,6 @@ package = {
     repo = "https://github.com/bufbuild/buf",
     docs = "https://buf.build/docs/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -61,7 +60,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/bufbuild/buf/releases/download/v${version}/buf-Linux-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/buf
+                GLOBAL = "https://github.com/bufbuild/buf/releases/download/v${version}/buf-Linux-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/buf/releases/download/${version}/buf-Linux-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.75.0" },
             ["1.75.0"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "aarch64" },
@@ -69,10 +72,15 @@ package = {
                     x86_64 = "7168a06e29bd5eb8d1530848f242264f7a86b9b8af3b2e811570fbea0c929a30",
                     aarch64 = "0fe2cf43cff973e27a09219e611d98101cb22b0fee398f10f2be2256dd7f892e",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/bufbuild/buf/releases/download/v${version}/buf-Darwin-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/buf
+                GLOBAL = "https://github.com/bufbuild/buf/releases/download/v${version}/buf-Darwin-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/buf/releases/download/${version}/buf-Darwin-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.75.0" },
             ["1.75.0"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -80,10 +88,15 @@ package = {
                     x86_64 = "d04292081e76c19c613d2411b2d0b3619d6d49d54ce6cbcf9e12f72edce0532b",
                     aarch64 = "5478531c4645c5b80866e87d76d73f0e8bf5a35644b12c92cbdcc408e7c8b9d3",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/bufbuild/buf/releases/download/v${version}/buf-Windows-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/buf
+                GLOBAL = "https://github.com/bufbuild/buf/releases/download/v${version}/buf-Windows-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/buf/releases/download/${version}/buf-Windows-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "1.75.0" },
             ["1.75.0"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -91,6 +104,7 @@ package = {
                     x86_64 = "3d580339622823a2ea48ec1f0a401b8c5686144ef51f88d19ce17af7c54588fc",
                     aarch64 = "925e977a031c6ff389cfac21c0363f0c0d3d6b0e81a5d6cf17691694bc68857b",
                 },
+                revision = 1,
             },
         },
     },

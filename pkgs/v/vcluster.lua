@@ -13,7 +13,6 @@ package = {
     repo = "https://github.com/loft-sh/vcluster",
     docs = "https://www.vcluster.com/docs",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -50,7 +49,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/loft-sh/vcluster/releases/download/v${version}/vcluster-linux-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/vcluster
+                GLOBAL = "https://github.com/loft-sh/vcluster/releases/download/v${version}/vcluster-linux-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/vcluster/releases/download/${version}/vcluster-linux-${arch_alias}",
+            },
             ["latest"] = { ref = "0.38.0" },
             ["0.38.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -58,10 +61,15 @@ package = {
                     x86_64 = "a27849d95f6565fb0eaf452f593b17628116201dd054cde6d83354afac6f89e5",
                     aarch64 = "84dd7a34b10d44c28bf48989c607e3bcb434042ca18bd62788f844f459d091d4",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/loft-sh/vcluster/releases/download/v${version}/vcluster-darwin-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/vcluster
+                GLOBAL = "https://github.com/loft-sh/vcluster/releases/download/v${version}/vcluster-darwin-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/vcluster/releases/download/${version}/vcluster-darwin-${arch_alias}",
+            },
             ["latest"] = { ref = "0.38.0" },
             ["0.38.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -69,16 +77,22 @@ package = {
                     x86_64 = "b73702c314324e97cfb1e6d6bcf3a7df1493cbd4f966c0baf4b565ea13189506",
                     aarch64 = "0847d70295fa360d08807b446eb2d85257151d838a1750d4959789ec43b5bed3",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/loft-sh/vcluster/releases/download/v${version}/vcluster-windows-${arch_alias}.exe",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/vcluster
+                GLOBAL = "https://github.com/loft-sh/vcluster/releases/download/v${version}/vcluster-windows-${arch_alias}.exe",
+                CN = "https://gitcode.com/xlings-res/vcluster/releases/download/${version}/vcluster-windows-${arch_alias}.exe",
+            },
             ["latest"] = { ref = "0.38.0" },
             ["0.38.0"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "99ed6f02d3c9503cc08712d28f88cc2fe9bd1845e39ff2704b4b446f7e049309",
                 },
+                revision = 1,
             },
         },
     },
