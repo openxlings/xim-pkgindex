@@ -17,7 +17,6 @@ package = {
     keywords = {"rga", "ripgrep", "search", "archives", "rust"},
     programs = {"rga", "rga-preproc"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -41,7 +40,11 @@ package = {
     },
 
     xpm = {
-        source = "https://github.com/phiresky/ripgrep-all/releases/download/v${version}/ripgrep_all-v${version}-${arch_alias}.tar.gz",
+        source = {
+            -- CN = the same bytes at gitcode.com/xlings-res/ripgrep-all
+            GLOBAL = "https://github.com/phiresky/ripgrep-all/releases/download/v${version}/ripgrep_all-v${version}-${arch_alias}.tar.gz",
+            CN = "https://gitcode.com/xlings-res/ripgrep-all/releases/download/${version}/ripgrep_all-v${version}-${arch_alias}.tar.gz",
+        },
         linux = {
             -- Both GNU executables need libgcc_s, pthread, m, dl, libc and the
             -- aarch64 loader; their highest required GLIBC symbol is 2.18.
@@ -59,6 +62,7 @@ package = {
                     x86_64 = "a969c25b182ac84aa672518313b5f741091decf7d93d03a020bcfe517b9ff4e8",
                     aarch64 = "2cd875ab6c78b27e4830b5bca92c570a8a8dcfb368bc71b189b65ac01fbc3020",
                 },
+                revision = 1,
             },
         },
         macosx = {
@@ -73,6 +77,7 @@ package = {
                     x86_64 = "3d9fe75878ddab6a8e7abb66ab13af1bdea2844a02c479fb293b7bfb258ab353",
                     aarch64 = "9deeaa927779078568832b5b69ae57986ca917f24974bb4976c062f632846856",
                 },
+                revision = 1,
             },
         },
     },
