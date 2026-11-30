@@ -221,8 +221,12 @@ def sandbox(tmp_path_factory):
     executable = xhome / "bin" / ("xlings" + suffix)
     shutil.copy2(manager, executable)
     bindir = xhome / "subos/default/bin"
+    inherited = {
+        key: value for key, value in os.environ.items()
+        if not key.startswith(("XLINGS_", "XVM_", "XIM_", "WOODPECKER_"))
+    }
     env = {
-        **os.environ, "HOME": str(home), "USERPROFILE": str(home),
+        **inherited, "HOME": str(home), "USERPROFILE": str(home),
         "XLINGS_HOME": str(xhome), "XLINGS_ACTIVE_SUBOS": "default",
         "XLINGS_BIN": str(bindir), "XLINGS_SUBOS_LIBS": str(bindir.parent / "lib"),
         "XLINGS_SUBOS_LIB": str(bindir.parent / "lib"),
