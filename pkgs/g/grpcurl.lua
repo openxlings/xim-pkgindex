@@ -23,7 +23,6 @@ package = {
     repo = "https://github.com/fullstorydev/grpcurl",
     docs = "https://github.com/fullstorydev/grpcurl#readme",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -64,7 +63,11 @@ package = {
     -- Windows PEs import only kernel32.dll, so no runtime deps are needed.
     xpm = {
         linux = {
-            source = "https://github.com/fullstorydev/grpcurl/releases/download/v${version}/grpcurl_${version}_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/grpcurl
+                GLOBAL = "https://github.com/fullstorydev/grpcurl/releases/download/v${version}/grpcurl_${version}_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/grpcurl/releases/download/${version}/grpcurl_${version}_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.9.4" },
             ["1.9.4"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -72,10 +75,15 @@ package = {
                     x86_64 = "97e13d58d2733a0e62cd2571d1d5f0c02823f0d25282f08bddedf1ad9c5d1736",
                     aarch64 = "ad66227d90631da5428b4a5ccf28d63846f0f15649d8b2367df044a59edbb617",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/fullstorydev/grpcurl/releases/download/v${version}/grpcurl_${version}_osx_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/grpcurl
+                GLOBAL = "https://github.com/fullstorydev/grpcurl/releases/download/v${version}/grpcurl_${version}_osx_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/grpcurl/releases/download/${version}/grpcurl_${version}_osx_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.9.4" },
             ["1.9.4"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -83,10 +91,15 @@ package = {
                     x86_64 = "0c1b24a82097862027af6abe88f362db73e4846859a3ceda2dd466e4dc971a06",
                     aarch64 = "e0df111350acf8ee38f453f4e97e0474cfe1a987ee0c368ebe5383e6a4bccf25",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/fullstorydev/grpcurl/releases/download/v${version}/grpcurl_${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/grpcurl
+                GLOBAL = "https://github.com/fullstorydev/grpcurl/releases/download/v${version}/grpcurl_${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/grpcurl/releases/download/${version}/grpcurl_${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "1.9.4" },
             ["1.9.4"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -94,6 +107,7 @@ package = {
                     x86_64 = "412dbe98dc6f3fddfbdc15db061768495d3b4c6ee24de998c83c36f79857680d",
                     aarch64 = "f42f6646bc259989cc8e8b7ecb3b987456ea24dd103361bcabb61534f2c77189",
                 },
+                revision = 1,
             },
         },
     },
