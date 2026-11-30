@@ -81,7 +81,7 @@ function config()
     xvm.add("sniffnet", { bindir = pkginfo.install_dir() .. "/bin" })
     -- Upstream requires administrator privileges for AppImage live capture.
     -- Do not grant capabilities, elevate privileges, or alter system policy.
-    log.info("Sniffnet requires native Linux desktop and ALSA libraries; see https://sniffnet.app/wiki/required-dependencies/")
+    log.info("Sniffnet requires native Linux runtime libraries: libpcap, ALSA, fontconfig, and GTK 3; see https://sniffnet.app/wiki/required-dependencies/")
     log.info("Sniffnet live capture requires administrator privileges; see https://sniffnet.app/wiki/required-dependencies/")
     return true
 end

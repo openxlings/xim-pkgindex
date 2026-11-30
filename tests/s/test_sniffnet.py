@@ -142,6 +142,7 @@ class TestIsolation:
             body = hook(meta.raw_content, name)
             assert not re.search(r"\b(?:sudo|setcap|pkexec|doas)\b", body)
         assert "https://sniffnet.app/wiki/required-dependencies/" in hook(meta.raw_content, "config")
+        assert "native Linux runtime libraries: libpcap, ALSA, fontconfig, and GTK 3" in hook(meta.raw_content, "config")
 
 
 class TestIndex:
