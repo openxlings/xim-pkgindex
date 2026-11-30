@@ -192,7 +192,7 @@ class TestVerify:
     @pytest.mark.verify
     def test_xvm_registered(self):
         assert_xvm_registered(PKG)
-        assert_xvm_shim_exists(PKG)
+        assert_xvm_shim_exists(PKG + (".exe" if os.name == "nt" else ""))
 
     @pytest.mark.verify
     def test_metrics_endpoint(self, tmp_path):
