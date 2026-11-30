@@ -85,6 +85,7 @@ package = {
                     x86_64 = "43fc87fc581f64b48c366ce20b9cacb9c2949cc1ac4b9eca56fe25ac52dbb63b",
                     aarch64 = "43fc87fc581f64b48c366ce20b9cacb9c2949cc1ac4b9eca56fe25ac52dbb63b",
                 },
+                revision = 1,
             },
         },
         windows = {

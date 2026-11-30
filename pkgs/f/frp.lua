@@ -74,6 +74,7 @@ package = {
                     x86_64 = "daf719b32ca2778770bb92955e231a07414d754378b9af328aa2642862479804",
                     aarch64 = "02180b857480302fd934e9ddbd50fe2f73229f99062f88756abc6de9df5e95cf",
                 },
+                revision = 1,
             },
         },
         macosx = {
@@ -89,6 +90,7 @@ package = {
                     x86_64 = "60439dc6bf794c4182a1a4cac147d642f839d55201607208979eb23aecd09be9",
                     aarch64 = "6e8576c5b6b9914a86850f6ff4fb81c5a09e706f91f70f64d5f398558bdc9db8",
                 },
+                revision = 1,
             },
         },
         windows = {
@@ -104,6 +106,7 @@ package = {
                     x86_64 = "5197c1b69564089cdc229fc1260a0e25db1e722b1b7db45fe1542c3c43edf9ae",
                     aarch64 = "e4b83b66c4045971dd9a47cdef16dd02af471aaa6667dd303e63b1a669162927",
                 },
+                revision = 1,
             },
         },
     },
