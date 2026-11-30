@@ -194,19 +194,30 @@ def isolated_client(tmp_path_factory):
         return result.stdout + result.stderr
 
     run("self", "init", "--home", str(home), "--agent")
-    run("config", "--add-xpkg", str(RECIPE))
+    added = run("config", "--add-xpkg", str(RECIPE))
+    # A recipe identical to the published copy registers nothing ("identical
+    # to xim:mailpit; nothing to add"); it answers as xim:mailpit instead of
+    # local:mailpit (see tests/lib/platform_utils.under_test).
+    local_recipe = "nothing to add" not in added
     shutil.copytree(ROOT / "libs", home / "data/xim-pkgindex-local/libs", dirs_exist_ok=True)
     archives = os.environ.get("MAILPIT_TEST_ARCHIVES")
     if archives:
         run("config", "--add-archives", archives)
     yield work, home, env, run
-    run("config", "--remove-xpkg", "mailpit")
+    if local_recipe:
+        run("config", "--remove-xpkg", "mailpit")
 
 
 @pytest.mark.index
 def test_index_registration_and_search(isolated_client):
-    _, _, _, run = isolated_client
-    assert "mailpit" in run("config", "--list-xpkg")
+    _, home, _, run = isolated_client
+    listed = run("config", "--list-xpkg")
+    if "mailpit" not in listed:
+        # The published xim:mailpit makes --add-xpkg a no-op ("identical ...
+        # nothing to add"); visibility through the synced primary index is
+        # the equivalent end state.
+        assert (home / "data/xim-pkgindex/pkgs/m/mailpit.lua").is_file(), \
+            "mailpit is neither a local recipe nor in the synced index"
     assert "mailpit" in run("search", "mailpit")
 
 
