@@ -26,7 +26,6 @@ package = {
     repo = "https://github.com/FiloSottile/mkcert",
     docs = "https://github.com/FiloSottile/mkcert#readme",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -65,7 +64,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/FiloSottile/mkcert/releases/download/v${version}/mkcert-v${version}-linux-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/mkcert
+                GLOBAL = "https://github.com/FiloSottile/mkcert/releases/download/v${version}/mkcert-v${version}-linux-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/mkcert/releases/download/${version}/mkcert-v${version}-linux-${arch_alias}",
+            },
             ["latest"] = { ref = "1.4.4" },
             ["1.4.4"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -73,10 +76,15 @@ package = {
                     x86_64 = "6d31c65b03972c6dc4a14ab429f2928300518b26503f58723e532d1b0a3bbb52",
                     aarch64 = "b98f2cc69fd9147fe4d405d859c57504571adec0d3611c3eefd04107c7ac00d0",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/FiloSottile/mkcert/releases/download/v${version}/mkcert-v${version}-darwin-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/mkcert
+                GLOBAL = "https://github.com/FiloSottile/mkcert/releases/download/v${version}/mkcert-v${version}-darwin-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/mkcert/releases/download/${version}/mkcert-v${version}-darwin-${arch_alias}",
+            },
             ["latest"] = { ref = "1.4.4" },
             ["1.4.4"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -84,10 +92,15 @@ package = {
                     x86_64 = "a32dfab51f1845d51e810db8e47dcf0e6b51ae3422426514bf5a2b8302e97d4e",
                     aarch64 = "c8af0df44bce04359794dad8ea28d750437411d632748049d08644ffb66a60c6",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/FiloSottile/mkcert/releases/download/v${version}/mkcert-v${version}-windows-${arch_alias}.exe",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/mkcert
+                GLOBAL = "https://github.com/FiloSottile/mkcert/releases/download/v${version}/mkcert-v${version}-windows-${arch_alias}.exe",
+                CN = "https://gitcode.com/xlings-res/mkcert/releases/download/${version}/mkcert-v${version}-windows-${arch_alias}.exe",
+            },
             ["latest"] = { ref = "1.4.4" },
             ["1.4.4"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -95,6 +108,7 @@ package = {
                     x86_64 = "d2660b50a9ed59eada480750561c96abc2ed4c9a38c6a24d93e30e0977631398",
                     aarch64 = "793747256c562622d40127c8080df26add2fb44c50906ce9db63b42a5280582e",
                 },
+                revision = 1,
             },
         },
     },
