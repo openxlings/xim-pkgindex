@@ -20,7 +20,6 @@ package = {
     keywords = {"asdf", "version-manager", "runtime"},
     programs = {"asdf"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -42,7 +41,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/asdf-vm/asdf/releases/download/v${version}/asdf-v${version}-linux-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/asdf
+                GLOBAL = "https://github.com/asdf-vm/asdf/releases/download/v${version}/asdf-v${version}-linux-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/asdf/releases/download/${version}/asdf-v${version}-linux-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.20.2" },
             ["0.20.2"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -50,10 +53,15 @@ package = {
                     x86_64 = "6d45e6fab12f50a259b5643adf06a2e77af30a87300b4402440eda09af467a6d",
                     aarch64 = "356e135a608bdfba34038c1f18c4b82434d7b6d546e30dbf372c61baaa2f442c",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/asdf-vm/asdf/releases/download/v${version}/asdf-v${version}-darwin-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/asdf
+                GLOBAL = "https://github.com/asdf-vm/asdf/releases/download/v${version}/asdf-v${version}-darwin-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/asdf/releases/download/${version}/asdf-v${version}-darwin-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.20.2" },
             ["0.20.2"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -61,6 +69,7 @@ package = {
                     x86_64 = "fc5574d5dba4a324337952e0f023fe91a2fefa8a7c86af012eb7cb62094e9900",
                     aarch64 = "81638f812ec0e6bf8fe6f446f92a270f5682d001d1b15aa93e87fe6805e4ab3c",
                 },
+                revision = 1,
             },
         },
     },
