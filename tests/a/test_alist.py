@@ -18,6 +18,7 @@ from tests.lib.assertions import (
     assert_valid_spec,
     assert_valid_type,
     assert_valid_xvm_node_kinds,
+    assert_xim_add_succeeds,
 )
 from tests.lib.xpkg_parser import parse_xpkg
 
@@ -34,6 +35,11 @@ SHA256 = {
 @pytest.fixture(scope="module")
 def meta():
     return parse_xpkg(PKG_FILE)
+
+
+@pytest.mark.index
+def test_index_registration():
+    assert_xim_add_succeeds(PKG_FILE)
 
 
 @pytest.fixture(scope="module")
