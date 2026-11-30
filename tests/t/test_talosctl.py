@@ -69,7 +69,12 @@ class TestStatic:
             input='''
 import = function() end
 dofile(arg[1])
-assert(package.ci.mirror == true and package.xvm_enable == true)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+assert(package.xvm_enable == true)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({", l, i, n, u, x, ", ,,  , ", m, a, c, o, s, x, ", ,,  , ", w, i, n, d, o, w, s, "}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(#package.archs == 2)
 assert(package.archs[1] == "x86_64" and package.archs[2] == "aarch64")
 local auto = package.extensions.autoupdate
@@ -82,7 +87,7 @@ for plat, sec in pairs(package.xpm) do
     for arch, hash in pairs(sec[arg[2]].sha256) do
         local alias = assert(sec[arg[2]].arch_alias[arch])
         assert(alias == ({x86_64 = "amd64", aarch64 = "arm64"})[arch])
-        local url = sec.source:gsub("%${version}", arg[2]):gsub("%${arch_alias}", alias)
+        local url = sec.source.GLOBAL:gsub("%${version}", arg[2]):gsub("%${arch_alias}", alias)
         local template = assert(auto.resources.GLOBAL.url[plat][arch])
         assert(template:gsub("%${tag}", "v" .. arg[2]) == url)
         print(plat .. "\\t" .. arch .. "\\t" .. url .. "\\t" .. hash)
