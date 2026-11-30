@@ -96,7 +96,10 @@ class TestStatic:
 import = function() end
 assert(loadfile(arg[1]))()
 assert(package.name == "tailwindcss")
-assert(package.ci.mirror == true and package.xvm_enable == true)
+assert(package.ci == nil and package.xvm_enable == true, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(#package.programs == 1 and package.programs[1] == "tailwindcss")
 assert(package.licenses[1] == "MIT")
 local auto = assert(package.extensions.autoupdate)
