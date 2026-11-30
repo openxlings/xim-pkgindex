@@ -87,7 +87,7 @@ end
 assert(package.licenses[1] == "Apache-2.0")
 for _, platform in ipairs({"linux", "macosx", "windows"}) do
     local p = package.xpm[platform]
-    assert(p.source:match("github.com/rtk%-ai/rtk/releases/") and p.source:match("rtk%-oss%-"))
+    assert(p.source.GLOBAL:match("github.com/rtk%-ai/rtk/releases/") and p.source.GLOBAL:match("rtk%-oss%-"))
     local entry = p[p.latest.ref]
     for arch, hash in pairs(entry.sha256) do
         assert(arch == "x86_64" or arch == "aarch64")

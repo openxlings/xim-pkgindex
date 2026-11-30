@@ -108,7 +108,7 @@ for plat, arches in pairs(expected) do
         assert(#h == 64 and h:match("^%x+$"), "invalid sha256 for " .. plat .. "/" .. arch)
         local tmpl = assert(global_url[plat] and global_url[plat][arch])
         local resolved_au = tmpl:gsub("%${tag}", "v3.8.0"):gsub("%${version}", "3.8.0")
-        local resolved_xpm = section.source:gsub("%${version}", "3.8.0"):gsub("%${arch_alias}", alias)
+        local resolved_xpm = section.source.GLOBAL:gsub("%${version}", "3.8.0"):gsub("%${arch_alias}", alias)
         assert(resolved_au == resolved_xpm, "autoupdate/xpm URL mismatch for " .. plat .. "/" .. arch)
         count = count + 1
     end
