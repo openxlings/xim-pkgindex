@@ -129,7 +129,7 @@ for plat, arches in pairs(expected) do
         local tag = auto.tag:gsub("%${version}", "''' + VERSION + '''")
         local resolved_au = tmpl:gsub("%${tag}", tag):gsub("%${version}", "''' + VERSION + '''")
         local alias = (ver.arch_alias and ver.arch_alias[arch]) or arch
-        local resolved_xpm = section.source
+        local resolved_xpm = section.source.GLOBAL
             :gsub("%${version}", "''' + VERSION + '''")
             :gsub("%${arch_alias}", alias)
             :gsub("%${arch}", arch)
