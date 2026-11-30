@@ -28,7 +28,6 @@ package = {
     repo = "https://github.com/yannh/kubeconform",
     docs = "https://github.com/yannh/kubeconform#usage",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -66,7 +65,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/yannh/kubeconform/releases/download/v${version}/kubeconform-linux-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/kubeconform
+                GLOBAL = "https://github.com/yannh/kubeconform/releases/download/v${version}/kubeconform-linux-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/kubeconform/releases/download/${version}/kubeconform-linux-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.8.0" },
             ["0.8.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -74,10 +77,15 @@ package = {
                     x86_64 = "9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883",
                     aarch64 = "1f53fc8e81258197a35e8603054162a5af1de8c5af13746c71ab680d9534ed87",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/yannh/kubeconform/releases/download/v${version}/kubeconform-darwin-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/kubeconform
+                GLOBAL = "https://github.com/yannh/kubeconform/releases/download/v${version}/kubeconform-darwin-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/kubeconform/releases/download/${version}/kubeconform-darwin-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.8.0" },
             ["0.8.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -85,10 +93,15 @@ package = {
                     x86_64 = "71dbc87ac9f24099a62b93570e65aa06312ba6ac8aea63b7f86e9d999edf5a92",
                     aarch64 = "f84f4dfbebf4a6b0b230385fa065a39ea35e02608c2b50d025dcf64775a69d67",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/yannh/kubeconform/releases/download/v${version}/kubeconform-windows-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/kubeconform
+                GLOBAL = "https://github.com/yannh/kubeconform/releases/download/v${version}/kubeconform-windows-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/kubeconform/releases/download/${version}/kubeconform-windows-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.8.0" },
             ["0.8.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -96,6 +109,7 @@ package = {
                     x86_64 = "e3f56102bcf4f50b034a567e2482a1c5330799983ddd655952310211aef73d93",
                     aarch64 = "4f3c9889f5f3a1e4aba84f9212f599ad3164d1fb32175fba3a53b505b0fffd0f",
                 },
+                revision = 1,
             },
         },
     },
