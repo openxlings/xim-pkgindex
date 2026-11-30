@@ -19,7 +19,6 @@ package = {
     keywords = {"lux", "video", "downloader", "media"},
     programs = {"lux"},
     xvm_enable = true,
-    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/iawia002/lux/releases",
@@ -46,7 +45,11 @@ package = {
     },
     xpm = {
         linux = {
-            source = "https://github.com/iawia002/lux/releases/download/v${version}/lux_${version}_Linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/lux
+                GLOBAL = "https://github.com/iawia002/lux/releases/download/v${version}/lux_${version}_Linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/lux/releases/download/${version}/lux_${version}_Linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.24.1" },
             ["0.24.1"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -54,10 +57,15 @@ package = {
                     x86_64 = "9cb35bb2d6414be130e91e25962bbfdaa1905ddeba40467aa552ad2e04372ee4",
                     aarch64 = "479b09290b8ddda43c994ec5685649eb4635f4bd24ff24e494eddaae473879d7",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/iawia002/lux/releases/download/v${version}/lux_${version}_Darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/lux
+                GLOBAL = "https://github.com/iawia002/lux/releases/download/v${version}/lux_${version}_Darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/lux/releases/download/${version}/lux_${version}_Darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.24.1" },
             ["0.24.1"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -65,10 +73,15 @@ package = {
                     x86_64 = "fdaae939f0f9196626f76bfa4a8e1c7ff5592d2c5b206ddae8d849c09c720614",
                     aarch64 = "550433a17a3f4c18329be525828c4707fab4de8f5d4b8a1a711c189fd0798e2f",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/iawia002/lux/releases/download/v${version}/lux_${version}_Windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/lux
+                GLOBAL = "https://github.com/iawia002/lux/releases/download/v${version}/lux_${version}_Windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/lux/releases/download/${version}/lux_${version}_Windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.24.1" },
             ["0.24.1"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -76,6 +89,7 @@ package = {
                     x86_64 = "bc487da29bac7c0d76607b8ebbe5ca43d6d94c927e551165344eeae713b02098",
                     aarch64 = "8920adababa3d76448a1fd4a2cbfd45d148a738c5ed1682c015d800e28e0787f",
                 },
+                revision = 1,
             },
         },
     },
