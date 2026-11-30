@@ -28,7 +28,6 @@ package = {
     keywords = {"git-cliff", "changelog", "conventional-commits", "release"},
     programs = {"git-cliff"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -56,32 +55,47 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/orhun/git-cliff/releases/download/v${version}/git-cliff-${version}-${arch}-unknown-linux-musl.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/git-cliff
+                GLOBAL = "https://github.com/orhun/git-cliff/releases/download/v${version}/git-cliff-${version}-${arch}-unknown-linux-musl.tar.gz",
+                CN = "https://gitcode.com/xlings-res/git-cliff/releases/download/${version}/git-cliff-${version}-${arch}-unknown-linux-musl.tar.gz",
+            },
             ["latest"] = { ref = "2.14.2" },
             ["2.14.2"] = {
                 sha256 = {
                     x86_64 = "fa21e2fc70046fcfd0e43e5e4613873ab799aff3d9dc8559c00d31b270e417d0",
                     aarch64 = "4be21b21ec9699af4d330b224aeba8a41d41d8f5b351ca2da8a9ea2bdc36380f",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/orhun/git-cliff/releases/download/v${version}/git-cliff-${version}-${arch}-apple-darwin.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/git-cliff
+                GLOBAL = "https://github.com/orhun/git-cliff/releases/download/v${version}/git-cliff-${version}-${arch}-apple-darwin.tar.gz",
+                CN = "https://gitcode.com/xlings-res/git-cliff/releases/download/${version}/git-cliff-${version}-${arch}-apple-darwin.tar.gz",
+            },
             ["latest"] = { ref = "2.14.2" },
             ["2.14.2"] = {
                 sha256 = {
                     x86_64 = "4e647d2deb152aca1e987f225cf42b080b991dd98f3bce4027ef95446d982ac3",
                     aarch64 = "a0be97e237d440d34c5e508ec21d070b2c85cbb8be48a46a56f9a4e8bd247f05",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/orhun/git-cliff/releases/download/v${version}/git-cliff-${version}-${arch}-pc-windows-gnu.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/git-cliff
+                GLOBAL = "https://github.com/orhun/git-cliff/releases/download/v${version}/git-cliff-${version}-${arch}-pc-windows-gnu.zip",
+                CN = "https://gitcode.com/xlings-res/git-cliff/releases/download/${version}/git-cliff-${version}-${arch}-pc-windows-gnu.zip",
+            },
             ["latest"] = { ref = "2.14.2" },
             ["2.14.2"] = {
                 sha256 = {
                     x86_64 = "ab802a72a1fbdd1e06f17001728cb801d04a180f320efb0ec94af84d2f6adbc7",
                 },
+                revision = 1,
             },
         },
     },
