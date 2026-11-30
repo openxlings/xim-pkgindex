@@ -59,31 +59,43 @@ import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
+local function required_files()
+    if tostring(pkginfo.install_file()):lower():match("%.zip$") then
+        local crt = assert(pkginfo.dep_install_dir("xim:vcruntime"),
+                           "shellharden: xim:vcruntime payload directory is missing")
+        local files = { "shellharden.exe" }
+        local runtime_files = fs.files(crt .. "/bin")
+        assert(#runtime_files > 0, "shellharden: xim:vcruntime file inventory is empty")
+        for _, src in ipairs(runtime_files) do
+            assert(os.isfile(src), "shellharden: runtime provider file is missing: " .. src)
+            files[#files + 1] = assert(src:gsub("\\", "/"):match("([^/]+)$"))
+        end
+        return files, runtime_files
+    end
+    return { "shellharden" }
+end
+
 function installed()
-    return payload.present({ "shellharden" })
-        or payload.present({ "shellharden.exe", "vcruntime140.dll" })
+    return payload.present(required_files())
 end
 
 function install()
+    local files, runtime_files = required_files()
     local archive = tostring(pkginfo.install_file()):gsub("\\", "/")
-    if archive:match("%.zip$") then
+    if runtime_files then
         -- Flat Windows zip: the shared helper uses System32's bsdtar.
         payload.unpack{}
-        local crt = assert(pkginfo.dep_install_dir("xim:vcruntime"),
-                           "shellharden: xim:vcruntime payload directory is missing")
-        local dll = crt .. "/bin/vcruntime140.dll"
-        assert(os.isfile(dll), "shellharden: runtime provider file is missing: " .. dll)
-        os.cp(dll, pkginfo.install_dir() .. "/vcruntime140.dll")
-        payload.require({ "shellharden.exe", "vcruntime140.dll" })
+        for i, src in ipairs(runtime_files) do
+            os.cp(src, pkginfo.install_dir() .. "/" .. files[i + 1])
+        end
     else
         -- The framework pre-extracts flat tarballs beside the archive.
         local parent = archive:match("^(.*)/[^/]+$") or "."
         local dir = pkginfo.install_dir()
         fs.mkdir_p(dir)
         os.mv(parent .. "/shellharden", dir .. "/shellharden")
-        payload.require({ "shellharden" })
     end
-    return true
+    return payload.require(files)
 end
 
 function config()
