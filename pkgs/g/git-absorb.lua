@@ -46,6 +46,7 @@ package = {
                     url = "https://github.com/tummychow/git-absorb/releases/download/0.9.0/git-absorb-0.9.0-x86_64-unknown-linux-musl.tar.gz",
                     sha256 = "517b442260a38617b05df0078b9e659b95068fabe8d0a83a33589d15f198d9a7",
                 },
+                revision = 1,
             },
         },
         windows = {
@@ -55,6 +56,7 @@ package = {
                     url = "https://github.com/tummychow/git-absorb/releases/download/0.9.0/git-absorb-0.9.0-x86_64-pc-windows-msvc.zip",
                     sha256 = "3fcf1d9b4f42017dbffe90539c6be5ac415e9b119552c5ae5cdbb034d36aab87",
                 },
+                revision = 1,
             },
         },
     },

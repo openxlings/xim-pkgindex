@@ -59,6 +59,7 @@ package = {
                     url = "https://github.com/ynqa/jnv/releases/download/v0.7.1/jnv-aarch64-unknown-linux-gnu.tar.xz",
                     sha256 = "88b1a1f5cbc703d2f45fec6b8b4a8f9c35e9969c84565c00d27cc84baa0c0da8",
                 },
+                revision = 1,
             },
         },
         macosx = {
@@ -72,6 +73,7 @@ package = {
                     url = "https://github.com/ynqa/jnv/releases/download/v0.7.1/jnv-aarch64-apple-darwin.tar.xz",
                     sha256 = "a66dc820dee8d035108e493efcfba1c92ad313d2b148b359349612c8b966fb41",
                 },
+                revision = 1,
             },
         },
         windows = {
@@ -81,6 +83,7 @@ package = {
                     url = "https://github.com/ynqa/jnv/releases/download/v0.7.1/jnv-x86_64-pc-windows-msvc.zip",
                     sha256 = "f76a635add18586c9473329fb37d2dca831b80d8062dccb4683f69a3bb3de5e6",
                 },
+                revision = 1,
             },
         },
     },

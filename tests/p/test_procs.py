@@ -93,7 +93,10 @@ class TestStatic:
 import = function() end
 dofile(arg[1])
 assert(package.spec == "2")
-assert(package.ci and package.ci.mirror == true, "ci.mirror must be true")
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true)
 assert(package.programs and #package.programs == 1 and package.programs[1] == "procs")
 
@@ -121,7 +124,8 @@ for plat, arches in pairs(expected) do
     local ver = assert(p.latest and p.latest.ref, "missing latest ref: " .. plat)
     assert(ver == "0.14.12")
     local entry = assert(p[ver], "missing version entry: " .. plat)
-    assert(type(p.source) == "string" and p.source:find("${version}", 1, true) and p.source:find("${arch}", 1, true),
+    assert(type(p.source) == "table" and type(p.source.GLOBAL) == "string"
+           and p.source.GLOBAL:find("${version}", 1, true) and p.source:find("${arch}", 1, true),
            plat .. " source must template ${version} and ${arch}")
 
     local allowed = {}
@@ -135,7 +139,7 @@ for plat, arches in pairs(expected) do
         local auto = assert(au.resources.GLOBAL.url[plat][arch], "missing autoupdate url: " .. plat .. "/" .. arch)
         assert(auto:find("${tag}", 1, true), "autoupdate template must use ${tag}: " .. plat .. "/" .. arch)
         local auto_resolved = auto:gsub("%${tag}", "v" .. ver):gsub("%${version}", ver)
-        local xpm_resolved = p.source:gsub("%${version}", ver):gsub("%${arch}", arch)
+        local xpm_resolved = p.source.GLOBAL:gsub("%${version}", ver):gsub("%${arch}", arch)
         assert(auto_resolved == xpm_resolved,
                "installer/updater URLs disagree for " .. plat .. "/" .. arch .. ": " .. auto_resolved .. " vs " .. xpm_resolved)
         count = count + 1
