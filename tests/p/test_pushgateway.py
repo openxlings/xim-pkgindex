@@ -93,7 +93,10 @@ import = function() end
 assert(loadfile(arg[1]))()
 assert(package.spec == "2")
 assert(package.name == "pushgateway")
-assert(package.ci and package.ci.mirror == true)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true)
 assert(package.programs and #package.programs == 1 and package.programs[1] == "pushgateway")
 
@@ -125,7 +128,7 @@ for platform, arches in pairs(expected) do
         assert(entry.arch_alias[arch] == info.alias, platform .. "/" .. arch)
         local sha = assert(entry.sha256[arch], "missing sha256: " .. platform .. "/" .. arch)
         assert(type(sha) == "string" and #sha == 64 and sha:match("^%x+$"), platform .. "/" .. arch)
-        local xpm_url = p.source:gsub("%${version}", version):gsub("%${arch_alias}", info.alias)
+        local xpm_url = p.source.GLOBAL:gsub("%${version}", version):gsub("%${arch_alias}", info.alias)
         local auto = au.resources.GLOBAL.url[platform][arch]
         assert(auto:find("${tag}", 1, true) and auto:find("${version}", 1, true),
                "autoupdate template must use ${tag} and ${version}: " .. platform .. "/" .. arch)

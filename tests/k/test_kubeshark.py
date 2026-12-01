@@ -111,7 +111,7 @@ for platform, arches in pairs(expected) do
         assert(#sha == 64 and sha:match("^[0-9a-f]+$"))
         local filename = "kubeshark" .. (platform == "windows" and asset or "_" .. asset)
         local expected_url = "https://github.com/kubeshark/kubeshark/releases/download/v53.6.0/" .. filename
-        local resolved = p.source:gsub("%${version}", p.latest.ref)
+        local resolved = p.source.GLOBAL:gsub("%${version}", p.latest.ref)
         if entry.arch_alias then
             resolved = resolved:gsub("%${arch_alias}", entry.arch_alias[arch])
         end

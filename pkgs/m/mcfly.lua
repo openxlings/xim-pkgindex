@@ -19,7 +19,6 @@ package = {
     keywords = {"mcfly", "history", "shell", "search", "rust"},
     programs = {"mcfly"},
     xvm_enable = true,
-    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/cantino/mcfly/releases",
@@ -38,13 +37,18 @@ package = {
     },
     xpm = {
         linux = {
-            source = "https://github.com/cantino/mcfly/releases/download/v${version}/mcfly-v${version}-${arch}-unknown-linux-musl.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/mcfly
+                GLOBAL = "https://github.com/cantino/mcfly/releases/download/v${version}/mcfly-v${version}-${arch}-unknown-linux-musl.tar.gz",
+                CN = "https://gitcode.com/xlings-res/mcfly/releases/download/${version}/mcfly-v${version}-${arch}-unknown-linux-musl.tar.gz",
+            },
             ["latest"] = { ref = "0.9.4" },
             ["0.9.4"] = {
                 sha256 = {
                     x86_64 = "72d2c6fdaa111ac96c2cf725fc40e313e2856643482be58608911a09440313f1",
                     aarch64 = "57eb23c3c40b3a7675dc1fe3b785501a6a41598b9b3cbe35d80f8d65267cf1cd",
                 },
+                revision = 1,
             },
         },
         -- Upstream publishes no macOS ARM64 build (x86_64-apple-darwin only);
@@ -52,12 +56,17 @@ package = {
         -- fails fail-closed there. Omit macosx until upstream ships an ARM build.
         windows = {
             deps = { runtime = { "xim:vcruntime" } },
-            source = "https://github.com/cantino/mcfly/releases/download/v${version}/mcfly-v${version}-${arch}-pc-windows-msvc.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/mcfly
+                GLOBAL = "https://github.com/cantino/mcfly/releases/download/v${version}/mcfly-v${version}-${arch}-pc-windows-msvc.zip",
+                CN = "https://gitcode.com/xlings-res/mcfly/releases/download/${version}/mcfly-v${version}-${arch}-pc-windows-msvc.zip",
+            },
             ["latest"] = { ref = "0.9.4" },
             ["0.9.4"] = {
                 sha256 = {
                     x86_64 = "a390a094a8dfc324f4e474f8d8eb4eed956386170242adba3eadbe3a298f8193",
                 },
+                revision = 1,
             },
         },
     },

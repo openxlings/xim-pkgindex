@@ -32,7 +32,6 @@ package = {
     repo = "https://github.com/git-lfs/git-lfs",
     docs = "https://git-lfs.com",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -71,7 +70,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/git-lfs/git-lfs/releases/download/v${version}/git-lfs-linux-${arch_alias}-v${version}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/git-lfs
+                GLOBAL = "https://github.com/git-lfs/git-lfs/releases/download/v${version}/git-lfs-linux-${arch_alias}-v${version}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/git-lfs/releases/download/${version}/git-lfs-linux-${arch_alias}-v${version}.tar.gz",
+            },
             ["latest"] = { ref = "3.8.1" },
             ["3.8.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -79,10 +82,15 @@ package = {
                     x86_64 = "e72cf723a4a660438862282e8aecf3885fc8123e88bfcad534cf6b941a354b75",
                     aarch64 = "67895dd77b63329796bc5efdd47b57f218e1f7b98717ebaf936a8238dbcaec0f",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/git-lfs/git-lfs/releases/download/v${version}/git-lfs-darwin-${arch_alias}-v${version}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/git-lfs
+                GLOBAL = "https://github.com/git-lfs/git-lfs/releases/download/v${version}/git-lfs-darwin-${arch_alias}-v${version}.zip",
+                CN = "https://gitcode.com/xlings-res/git-lfs/releases/download/${version}/git-lfs-darwin-${arch_alias}-v${version}.zip",
+            },
             ["latest"] = { ref = "3.8.1" },
             ["3.8.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -90,10 +98,15 @@ package = {
                     x86_64 = "4292b3518e717e53c20a6c2c0696e2069a21e97500ad14b80b06bd52de8f3b72",
                     aarch64 = "0ba10e897e0496412cd86eacaed4ed554c97ddc29bc5c709d28faa5eaaa2222c",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/git-lfs/git-lfs/releases/download/v${version}/git-lfs-windows-${arch_alias}-v${version}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/git-lfs
+                GLOBAL = "https://github.com/git-lfs/git-lfs/releases/download/v${version}/git-lfs-windows-${arch_alias}-v${version}.zip",
+                CN = "https://gitcode.com/xlings-res/git-lfs/releases/download/${version}/git-lfs-windows-${arch_alias}-v${version}.zip",
+            },
             ["latest"] = { ref = "3.8.1" },
             ["3.8.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -101,6 +114,7 @@ package = {
                     x86_64 = "5bb771c12b3dacc535e912d0270a010c209d4da2e63819c5918e3547c2defed9",
                     aarch64 = "7e70990e339efab3e793affb919355b548c9a41c5b6bb52d90267bcb84ba4784",
                 },
+                revision = 1,
             },
         },
     },

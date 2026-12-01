@@ -16,7 +16,6 @@ package = {
     keywords = {"git", "branches", "stacked", "workflow"},
     programs = {"git-town"},
     xvm_enable = true,
-    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/git-town/git-town/releases",
@@ -34,7 +33,11 @@ package = {
     xpm = {
         linux = {
             deps = { runtime = {"xim:git"} },
-            source = "https://github.com/git-town/git-town/releases/download/v${version}/git-town_linux_${arch_alias}_64.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/git-town
+                GLOBAL = "https://github.com/git-town/git-town/releases/download/v${version}/git-town_linux_${arch_alias}_64.tar.gz",
+                CN = "https://gitcode.com/xlings-res/git-town/releases/download/${version}/git-town_linux_${arch_alias}_64.tar.gz",
+            },
             ["latest"] = { ref = "24.2.0" },
             ["24.2.0"] = {
                 arch_alias = { x86_64 = "intel", aarch64 = "arm" },
@@ -42,17 +45,23 @@ package = {
                     x86_64 = "32ed5e9a7d96784c1aede35bc233c2fcd548e36042688a938278f7b5aa49851c",
                     aarch64 = "635633fb9bdc7d761803de39a27f3c7ae99597b4e40618dec4f3b1c9b81ac423",
                 },
+                revision = 1,
             },
         },
         windows = {
             deps = { runtime = {"xim:git"} },
-            source = "https://github.com/git-town/git-town/releases/download/v${version}/git-town_windows_${arch_alias}_64.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/git-town
+                GLOBAL = "https://github.com/git-town/git-town/releases/download/v${version}/git-town_windows_${arch_alias}_64.zip",
+                CN = "https://gitcode.com/xlings-res/git-town/releases/download/${version}/git-town_windows_${arch_alias}_64.zip",
+            },
             ["latest"] = { ref = "24.2.0" },
             ["24.2.0"] = {
                 arch_alias = { x86_64 = "intel" },
                 sha256 = {
                     x86_64 = "583ea41342fb109a9d4a860b74f0a48e40e1dff5feb1ada722b6453a48338bd9",
                 },
+                revision = 1,
             },
         },
     },

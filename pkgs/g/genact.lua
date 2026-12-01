@@ -28,7 +28,6 @@ package = {
 
     programs = {"genact"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -54,23 +53,33 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/svenstaro/genact/releases/download/v${version}/genact-${version}-${arch}-unknown-linux-musl",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/genact
+                GLOBAL = "https://github.com/svenstaro/genact/releases/download/v${version}/genact-${version}-${arch}-unknown-linux-musl",
+                CN = "https://gitcode.com/xlings-res/genact/releases/download/${version}/genact-${version}-${arch}-unknown-linux-musl",
+            },
             ["latest"] = { ref = "1.6.0" },
             ["1.6.0"] = {
                 sha256 = {
                     x86_64 = "ce6ad0615dc0b767194ffa86aeae78d04bfdda42909e465ce69b846e81903a48",
                     aarch64 = "aff55a2adcfff6cafe530d1629d4a7d58332682b2b7bc7f8f405e7d9e44d7e1a",
                 },
+                revision = 1,
             },
         },
         windows = {
             deps = { runtime = {"xim:vcruntime"} },
-            source = "https://github.com/svenstaro/genact/releases/download/v${version}/genact-${version}-${arch}-pc-windows-msvc.exe",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/genact
+                GLOBAL = "https://github.com/svenstaro/genact/releases/download/v${version}/genact-${version}-${arch}-pc-windows-msvc.exe",
+                CN = "https://gitcode.com/xlings-res/genact/releases/download/${version}/genact-${version}-${arch}-pc-windows-msvc.exe",
+            },
             ["latest"] = { ref = "1.6.0" },
             ["1.6.0"] = {
                 sha256 = {
                     x86_64 = "3cb0c7059786e8110d837675f0ec9a2178609c56f3b1aa1d2b773f8cb9bcfb61",
                 },
+                revision = 1,
             },
         },
     },

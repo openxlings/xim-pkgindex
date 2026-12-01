@@ -29,7 +29,6 @@ package = {
     repo = "https://github.com/bootandy/dust",
     docs = "https://github.com/bootandy/dust#readme",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -66,35 +65,50 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/bootandy/dust/releases/download/v${version}/dust-v${version}-${arch}-unknown-linux-musl.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/dust
+                GLOBAL = "https://github.com/bootandy/dust/releases/download/v${version}/dust-v${version}-${arch}-unknown-linux-musl.tar.gz",
+                CN = "https://gitcode.com/xlings-res/dust/releases/download/${version}/dust-v${version}-${arch}-unknown-linux-musl.tar.gz",
+            },
             ["latest"] = { ref = "1.2.8" },
             ["1.2.8"] = {
                 sha256 = {
                     x86_64 = "4480bb9a3936f23cd9a1d5681618821f7f431ae47af0794be99f2baa5a88a60f",
                     aarch64 = "02140655d64a490e1b1486ae4b55ff797c2e69666e1993cc3c42a2885e169d3c",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/bootandy/dust/releases/download/v${version}/dust-v${version}-${arch}-apple-darwin.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/dust
+                GLOBAL = "https://github.com/bootandy/dust/releases/download/v${version}/dust-v${version}-${arch}-apple-darwin.tar.gz",
+                CN = "https://gitcode.com/xlings-res/dust/releases/download/${version}/dust-v${version}-${arch}-apple-darwin.tar.gz",
+            },
             ["latest"] = { ref = "1.2.8" },
             ["1.2.8"] = {
                 sha256 = {
                     x86_64 = "e875ace7b7b5aa06467375c5d297110005c48a9f16c8a38c43981f14d325372f",
                     aarch64 = "829b1223d968ec84b7e0f2374971f77a9b7443d99a7dfbbaa68bc374a0fe8a93",
                 },
+                revision = 1,
             },
         },
         windows = {
             deps = {
                 runtime = { "xim:vcruntime" },
             },
-            source = "https://github.com/bootandy/dust/releases/download/v${version}/dust-v${version}-${arch}-pc-windows-msvc.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/dust
+                GLOBAL = "https://github.com/bootandy/dust/releases/download/v${version}/dust-v${version}-${arch}-pc-windows-msvc.zip",
+                CN = "https://gitcode.com/xlings-res/dust/releases/download/${version}/dust-v${version}-${arch}-pc-windows-msvc.zip",
+            },
             ["latest"] = { ref = "1.2.8" },
             ["1.2.8"] = {
                 sha256 = {
                     x86_64 = "adfbdab0765c72e5e3a8c43ae9e92f4076cdb30c6364b68817301fb85fe44ecd",
                 },
+                revision = 1,
             },
         },
     },

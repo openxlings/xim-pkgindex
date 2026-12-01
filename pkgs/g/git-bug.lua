@@ -16,7 +16,6 @@ package = {
     keywords = {"git-bug", "issues", "offline", "distributed"},
     programs = {"git-bug"},
     xvm_enable = true,
-    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/git-bug/git-bug/releases",
@@ -34,7 +33,11 @@ package = {
     xpm = {
         linux = {
             deps = { runtime = {"xim:git"} },
-            source = "https://github.com/git-bug/git-bug/releases/download/v${version}/git-bug_linux_${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/git-bug
+                GLOBAL = "https://github.com/git-bug/git-bug/releases/download/v${version}/git-bug_linux_${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/git-bug/releases/download/${version}/git-bug_linux_${arch_alias}",
+            },
             ["latest"] = { ref = "0.12.0" },
             ["0.12.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -42,17 +45,23 @@ package = {
                     x86_64 = "ff243821d70445df0bbbcd77d99ef65108fc3d632659a95e79c640ac0db57994",
                     aarch64 = "5a238294ff3c77d6a7592bab4f8748db5673fdcfd23c1e83d80b5820337b4f92",
                 },
+                revision = 1,
             },
         },
         windows = {
             deps = { runtime = {"xim:git"} },
-            source = "https://github.com/git-bug/git-bug/releases/download/v${version}/git-bug_windows_${arch_alias}.exe",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/git-bug
+                GLOBAL = "https://github.com/git-bug/git-bug/releases/download/v${version}/git-bug_windows_${arch_alias}.exe",
+                CN = "https://gitcode.com/xlings-res/git-bug/releases/download/${version}/git-bug_windows_${arch_alias}.exe",
+            },
             ["latest"] = { ref = "0.12.0" },
             ["0.12.0"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "1b891903991954570f04dcc898b38bde949905c2923845f0c18bb71cd967ef7b",
                 },
+                revision = 1,
             },
         },
     },
