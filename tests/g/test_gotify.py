@@ -199,9 +199,20 @@ def test_temporary_sqlite_and_embedded_ui(tmp_path):
             print(log.read())
             raise
         finally:
-            proc.terminate()
+            if os.name == "nt" and proc.poll() is None:
+                # xvm's Windows shim waits on a child; terminating the shim
+                # alone leaves the actual HTTP server running.
+                subprocess.run(
+                    ["taskkill", "/PID", str(proc.pid), "/T", "/F"],
+                    check=True, capture_output=True, timeout=10,
+                )
+            else:
+                proc.terminate()
             try:
                 proc.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 proc.kill()
                 proc.wait(timeout=5)
+            with socket.socket() as sock:
+                sock.settimeout(1)
+                assert sock.connect_ex(("127.0.0.1", port)) != 0, "Temporary server survived cleanup"
