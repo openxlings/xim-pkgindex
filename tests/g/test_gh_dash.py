@@ -1,4 +1,5 @@
 """Verify gh-dash release resources, dependency declarations, and isolated CLI behavior."""
+from contextlib import nullcontext
 import os
 import shutil
 import subprocess
@@ -31,7 +32,11 @@ SUPPORTED = pytest.mark.skipif(
 
 
 def run_command(args, **kwargs):
-    result = subprocess.run(args, text=True, capture_output=True, timeout=180, **kwargs)
+    # Lip Gloss queries the Windows console during package initialization,
+    # before Cobra parses even --version; a redirected stdin breaks cancellation.
+    console_input = os.name == "nt" and "input" not in kwargs
+    with open("CONIN$", "r") if console_input else nullcontext(None) as stdin:
+        result = subprocess.run(args, stdin=stdin, text=True, capture_output=True, timeout=180, **kwargs)
     assert result.returncode == 0, result.stdout + result.stderr
     assert "[error]" not in result.stderr.lower(), result.stderr
     return result.stdout

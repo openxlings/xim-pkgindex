@@ -211,8 +211,8 @@ function Invoke-XlingsWithTimeout {
     return $code
 }
 
-# Probe without a terminal or open stdin: a TUI's help/version path must not
-# compete with another process for console input or terminal query replies.
+# Preserve real console input on Windows. Lip Gloss's eager background query
+# reopens CONIN$ for a pipe, bypassing its cancellable standard-input reader.
 function Invoke-ProgramProbe {
     param(
         [string]$FilePath,
@@ -223,32 +223,65 @@ function Invoke-ProgramProbe {
     $proc = [System.Diagnostics.Process]::new()
     $proc.StartInfo.FileName = $FilePath
     $proc.StartInfo.UseShellExecute = $false
-    $proc.StartInfo.CreateNoWindow = $true
-    $proc.StartInfo.RedirectStandardInput = $true
+    $proc.StartInfo.CreateNoWindow = -not $IsWindows
+    $proc.StartInfo.RedirectStandardInput = -not $IsWindows
     $proc.StartInfo.RedirectStandardOutput = $true
     $proc.StartInfo.RedirectStandardError = $true
-    $proc.StartInfo.Environment["GODEBUG"] = "inittrace=1"
     foreach ($arg in $ProbeArgs) { $proc.StartInfo.ArgumentList.Add($arg) }
     try {
-        try { $started = $proc.Start() } catch {
+        $consoleInput = $null
+        $restoreInput = $false
+        try {
+            if ($IsWindows) {
+                if (-not ("ProgramProbeConsole" -as [type])) {
+                    Add-Type @'
+using System;
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
+public static class ProgramProbeConsole {
+    [DllImport("kernel32.dll", SetLastError = true)]
+    public static extern IntPtr GetStdHandle(int kind);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool SetStdHandle(int kind, IntPtr handle);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    public static extern SafeFileHandle CreateFile(string name, uint access,
+        uint share, IntPtr security, uint disposition, uint flags, IntPtr template);
+}
+'@
+                }
+                $consoleInput = [ProgramProbeConsole]::CreateFile(
+                    "CONIN$", 3221225472, 3, [IntPtr]::Zero, 3, 0, [IntPtr]::Zero)
+                if ($consoleInput.IsInvalid) {
+                    throw [System.ComponentModel.Win32Exception]::new(
+                        [Runtime.InteropServices.Marshal]::GetLastWin32Error())
+                }
+                $previousInput = [ProgramProbeConsole]::GetStdHandle(-10)
+                if (-not [ProgramProbeConsole]::SetStdHandle(-10, $consoleInput.DangerousGetHandle())) {
+                    throw [System.ComponentModel.Win32Exception]::new(
+                        [Runtime.InteropServices.Marshal]::GetLastWin32Error())
+                }
+                $restoreInput = $true
+            }
+            $started = $proc.Start()
+        } catch {
             return @{ Status = "not-executable"; Output = $_.Exception.Message }
+        } finally {
+            if ($restoreInput) { [ProgramProbeConsole]::SetStdHandle(-10, $previousInput) | Out-Null }
+            if ($consoleInput) { $consoleInput.Dispose() }
         }
         if (-not $started) { return @{ Status = "not-executable"; Output = "Process did not start" } }
-        $proc.StandardInput.Close()
+        if ($proc.StartInfo.RedirectStandardInput) { $proc.StandardInput.Close() }
         $stdout = $proc.StandardOutput.ReadToEndAsync()
         $stderr = $proc.StandardError.ReadToEndAsync()
         if (-not $proc.WaitForExit($TimeoutMs)) {
             # The shim launches the real executable as a child. Killing only
             # the shim leaves a TUI alive, holding the console/payload open.
-            $children = if ($IsWindows) {
-                @(Get-CimInstance Win32_Process -Filter "ParentProcessId=$($proc.Id)" |
-                    ForEach-Object { $_.CommandLine }) -join "`n"
-            } else { "" }
             $proc.Kill($true)
             if (-not $proc.WaitForExit(5000)) { throw "Timed-out probe tree did not stop: $FilePath" }
             [System.Threading.Tasks.Task]::WaitAll(
                 [System.Threading.Tasks.Task[]]@($stdout, $stderr), 5000) | Out-Null
-            $output = "Probe exceeded $TimeoutMs ms`n$children"
+            $output = "Probe exceeded $TimeoutMs ms"
             if ($stdout.IsCompletedSuccessfully) { $output += "`n" + $stdout.Result }
             if ($stderr.IsCompletedSuccessfully) { $output += "`n" + $stderr.Result }
             return @{ Status = "timeout"; Output = $output }

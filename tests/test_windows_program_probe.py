@@ -46,9 +46,16 @@ Invoke-ProgramProbe -FilePath $env:PROBE_EXE -ProbeArgs $argsList -TimeoutMs ([i
     return run
 
 
-def test_probe_is_noninteractive_and_drains_both_output_streams(probe):
-    result = probe("import sys; assert not sys.stdin.isatty(); assert not sys.stdout.isatty(); "
-                   "assert not sys.stderr.isatty(); assert sys.stdin.read() == ''; "
+def test_probe_preserves_console_input_and_drains_both_output_streams(probe):
+    stdin_check = (
+        "import ctypes; from ctypes import wintypes; "
+        "k = ctypes.windll.kernel32; k.GetStdHandle.restype = wintypes.HANDLE; "
+        "k.GetConsoleMode.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]; "
+        "mode = wintypes.DWORD(); assert k.GetConsoleMode(k.GetStdHandle(-10), ctypes.byref(mode)); "
+        if os.name == "nt" else "assert not sys.stdin.isatty(); assert sys.stdin.read() == ''; "
+    )
+    result = probe("import sys; " + stdin_check + "assert not sys.stdout.isatty(); "
+                   "assert not sys.stderr.isatty(); "
                    "print('version 1.2.3'); print('diagnostic', file=sys.stderr)")
     assert result["Status"] == "exited"
     assert result["ExitCode"] == 0
