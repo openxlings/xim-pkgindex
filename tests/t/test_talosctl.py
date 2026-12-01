@@ -71,8 +71,7 @@ import = function() end
 dofile(arg[1])
 assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
 assert(package.xvm_enable == true)
-assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
-for _, p in ipairs({", l, i, n, u, x, ", ,,  , ", m, a, c, o, s, x, ", ,,  , ", w, i, n, d, o, w, s, "}) do
+for _, p in ipairs({"linux", "macosx", "windows"}) do
     assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
 end
 assert(#package.archs == 2)
