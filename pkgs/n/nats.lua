@@ -24,7 +24,6 @@ package = {
     repo = "https://github.com/nats-io/natscli",
     docs = "https://docs.nats.io/using-nats/nats-tools/nats_cli",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -62,7 +61,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/nats-io/natscli/releases/download/v${version}/nats-${version}-linux-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/nats
+                GLOBAL = "https://github.com/nats-io/natscli/releases/download/v${version}/nats-${version}-linux-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/nats/releases/download/${version}/nats-${version}-linux-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.5.2" },
             ["0.5.2"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -70,10 +73,15 @@ package = {
                     x86_64 = "9dddf92072bba154c11a08165718fb6ee42af1f25ce4f1bb284d2fc141abcff2",
                     aarch64 = "7ecb342d66e67eb236d634cd8e9741ab69c53063dc0020e7e4cde05669533404",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/nats-io/natscli/releases/download/v${version}/nats-${version}-darwin-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/nats
+                GLOBAL = "https://github.com/nats-io/natscli/releases/download/v${version}/nats-${version}-darwin-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/nats/releases/download/${version}/nats-${version}-darwin-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.5.2" },
             ["0.5.2"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -81,10 +89,15 @@ package = {
                     x86_64 = "a42870bd0a6cf6519b7fc62fbb48f158672131698218fdd6ab90bd7ac9dc9154",
                     aarch64 = "90a38da1afe0927635c0dd3b61be915dd85cf1b31cf6ff4ea27281b2a60e0435",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/nats-io/natscli/releases/download/v${version}/nats-${version}-windows-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/nats
+                GLOBAL = "https://github.com/nats-io/natscli/releases/download/v${version}/nats-${version}-windows-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/nats/releases/download/${version}/nats-${version}-windows-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.5.2" },
             ["0.5.2"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -92,6 +105,7 @@ package = {
                     x86_64 = "ac16f6e4ce9a2c48c0a8a18d0053c4e4acf5cfafc1dd35ed41587f20a07e92e4",
                     aarch64 = "db3490f046f58c4b9ff8f1064f38ccc70ef97b9b4e840f3c78b670e46a385457",
                 },
+                revision = 1,
             },
         },
     },

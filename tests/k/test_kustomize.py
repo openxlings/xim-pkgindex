@@ -82,7 +82,10 @@ class TestStatic:
         _run_lua('''
 import = function() end
 assert(loadfile(arg[1]))()
-assert(package.ci and package.ci.mirror == true)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true)
 assert(package.programs and #package.programs == 1 and package.programs[1] == "kustomize")
 assert(package.extensions and package.extensions.autoupdate)
@@ -106,7 +109,7 @@ for platform, arches in pairs(expected) do
         local auto = package.extensions.autoupdate.resources.GLOBAL.url[platform][arch]
         local tag = package.extensions.autoupdate.tag:gsub("%${version}", version)
         local auto_resolved = auto:gsub("%${tag}", tag):gsub("%${version}", version)
-        local xpm_resolved = p.source:gsub("%${version}", version):gsub("%${arch_alias}", alias)
+        local xpm_resolved = p.source.GLOBAL:gsub("%${version}", version):gsub("%${arch_alias}", alias)
         assert(auto_resolved == xpm_resolved, "installer/updater URLs disagree: " .. platform .. "/" .. arch)
         count = count + 1
     end

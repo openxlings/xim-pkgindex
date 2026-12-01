@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 import sys
 sys.path.insert(0, str(ROOT))
 from tools.autoupdate_policy import rollout_reason
+from tools.ci_targets import native_runner
 
 
 def git(*args):
@@ -76,17 +77,6 @@ def audit():
             'packages': rows}
 
 
-def native_runner(platform, arch):
-    # Upstream assets do not imply xlings release support. These known targets
-    # retain resource verification, but must not create native installation jobs.
-    if (platform, arch) in {('macosx', 'x86_64'), ('windows', 'aarch64')}:
-        return None
-    runner = {'linux': {'x86_64': 'ubuntu-latest', 'aarch64': 'ubuntu-24.04-arm'},
-              'macosx': {'aarch64': 'macos-latest'},
-              'windows': {'x86_64': 'windows-latest'}}.get(platform, {}).get(arch)
-    if not runner:
-        raise Invalid(f'no validated xlings execution environment for {platform}/{arch}')
-    return runner
 
 
 def shared_arches(info, entry, template=None):

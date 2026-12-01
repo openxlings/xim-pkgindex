@@ -28,7 +28,6 @@ package = {
 
     programs = {"caddy"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -59,7 +58,11 @@ package = {
     -- with zero external shared-library dependencies.
     xpm = {
         linux = {
-            source = "https://github.com/caddyserver/caddy/releases/download/v${version}/caddy_${version}_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/caddy
+                GLOBAL = "https://github.com/caddyserver/caddy/releases/download/v${version}/caddy_${version}_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/caddy/releases/download/${version}/caddy_${version}_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "2.11.9" },
             ["2.11.9"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -67,10 +70,15 @@ package = {
                     x86_64 = "5b8cb7faf8726a2028ad96a66e54e6e81e8f361bc6175e5d22bbd997cc5177fb",
                     aarch64 = "5e377cff994fc9362a6fcf695c53f226cfca3a3ef85bd3a3687cf252d6310165",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/caddyserver/caddy/releases/download/v${version}/caddy_${version}_mac_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/caddy
+                GLOBAL = "https://github.com/caddyserver/caddy/releases/download/v${version}/caddy_${version}_mac_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/caddy/releases/download/${version}/caddy_${version}_mac_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "2.11.9" },
             ["2.11.9"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -78,10 +86,15 @@ package = {
                     x86_64 = "22af256a2cc45606f6bfa8786cd89130529331319665926f4e972234a658fb30",
                     aarch64 = "d075afc620376679a77b453399bf7ada264cab3280b2833e4ed1372abc0c1c13",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/caddyserver/caddy/releases/download/v${version}/caddy_${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/caddy
+                GLOBAL = "https://github.com/caddyserver/caddy/releases/download/v${version}/caddy_${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/caddy/releases/download/${version}/caddy_${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "2.11.9" },
             ["2.11.9"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -89,6 +102,7 @@ package = {
                     x86_64 = "ad93112d335ee687100c4c9f11bced16ca590377976b7fe7883882b9e797e472",
                     aarch64 = "bdf5fa34e7f3646ee04f59634d66cbcbfa39516f08108d8661ff3ceb3913a0c7",
                 },
+                revision = 1,
             },
         },
     },

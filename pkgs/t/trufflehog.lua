@@ -30,7 +30,6 @@ package = {
     repo = "https://github.com/trufflesecurity/trufflehog",
     docs = "https://github.com/trufflesecurity/trufflehog#readme",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -68,7 +67,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/trufflesecurity/trufflehog/releases/download/v${version}/trufflehog_${version}_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/trufflehog
+                GLOBAL = "https://github.com/trufflesecurity/trufflehog/releases/download/v${version}/trufflehog_${version}_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/trufflehog/releases/download/${version}/trufflehog_${version}_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "3.100.1" },
             ["3.100.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -76,10 +79,15 @@ package = {
                     x86_64 = "b2460688116f29ce33f1afe16d14fef3fa3db928e74ba55a6c9fed392c60ad69",
                     aarch64 = "017b4f2124199c164579caff85c07839be1c79f6e5908b0f1dd3bccc775c6452",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/trufflesecurity/trufflehog/releases/download/v${version}/trufflehog_${version}_darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/trufflehog
+                GLOBAL = "https://github.com/trufflesecurity/trufflehog/releases/download/v${version}/trufflehog_${version}_darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/trufflehog/releases/download/${version}/trufflehog_${version}_darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "3.100.1" },
             ["3.100.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -87,10 +95,15 @@ package = {
                     x86_64 = "928cb350c72861077e1e05cca1570513418c54ad22a4fd61141f9fc97634c62f",
                     aarch64 = "baf7600403c029adcaabbc7efd262c5e26b7c654fb88d7334eb56682aaa2f000",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/trufflesecurity/trufflehog/releases/download/v${version}/trufflehog_${version}_windows_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/trufflehog
+                GLOBAL = "https://github.com/trufflesecurity/trufflehog/releases/download/v${version}/trufflehog_${version}_windows_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/trufflehog/releases/download/${version}/trufflehog_${version}_windows_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "3.100.1" },
             ["3.100.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -98,6 +111,7 @@ package = {
                     x86_64 = "c09bf4660d3d38adb270932bb5cd58ee572867b315cf70dccfe3d217654016ea",
                     aarch64 = "cc7014d631b900836db8fc0892aa4dd4dc5a8674240ecc50185d740948935ed4",
                 },
+                revision = 1,
             },
         },
     },

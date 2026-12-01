@@ -30,7 +30,6 @@ package = {
     repo = "https://github.com/Wilfred/difftastic",
     docs = "https://difftastic.wilfred.me.uk/introduction.html",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -72,7 +71,11 @@ package = {
             deps = {
                 runtime = { "xim:glibc@>=2.39", "xim:gcc-runtime@15.1.0" },
             },
-            source = "https://github.com/Wilfred/difftastic/releases/download/${version}/difft-${version}-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/difftastic
+                GLOBAL = "https://github.com/Wilfred/difftastic/releases/download/${version}/difft-${version}-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/difftastic/releases/download/${version}/difft-${version}-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.72.0" },
             ["0.72.0"] = {
                 arch_alias = {
@@ -83,23 +86,33 @@ package = {
                     x86_64 = "27b9c1fe038a95682eed241265a3cacb781227730f106104b617e10067d38ff4",
                     aarch64 = "0993a82a6708a24adc6c6b8de366924728ed08f537a5b488940082c8edc79353",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/Wilfred/difftastic/releases/download/${version}/difft-${version}-${arch}-apple-darwin.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/difftastic
+                GLOBAL = "https://github.com/Wilfred/difftastic/releases/download/${version}/difft-${version}-${arch}-apple-darwin.tar.gz",
+                CN = "https://gitcode.com/xlings-res/difftastic/releases/download/${version}/difft-${version}-${arch}-apple-darwin.tar.gz",
+            },
             ["latest"] = { ref = "0.72.0" },
             ["0.72.0"] = {
                 sha256 = {
                     x86_64 = "31472d5cc1d40444beb697b58e6cf83febb3c7741df4007c3039952ffc1c36c6",
                     aarch64 = "959ce3e4b661663a6bb0b79de5e03051897e521e99c1b85f3c810b54f025ec93",
                 },
+                revision = 1,
             },
         },
         windows = {
             deps = {
                 runtime = { "xim:vcruntime" },
             },
-            source = "https://github.com/Wilfred/difftastic/releases/download/${version}/difft-${version}-${arch}-pc-windows-msvc.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/difftastic
+                GLOBAL = "https://github.com/Wilfred/difftastic/releases/download/${version}/difft-${version}-${arch}-pc-windows-msvc.zip",
+                CN = "https://gitcode.com/xlings-res/difftastic/releases/download/${version}/difft-${version}-${arch}-pc-windows-msvc.zip",
+            },
             -- Windows ARM64 imports VCRUNTIME140.dll and awaits `xim:vcruntime`
             -- ARM64 runtime DLL support.
             ["latest"] = { ref = "0.72.0" },
@@ -107,6 +120,7 @@ package = {
                 sha256 = {
                     x86_64 = "7b6295a9a433ba79978b02ad4b4b27f955423b8eb379927409b9ff4e5156379e",
                 },
+                revision = 1,
             },
         },
     },

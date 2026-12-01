@@ -28,7 +28,6 @@ package = {
     repo = "https://github.com/bitnami/sealed-secrets",
     docs = "https://github.com/bitnami/sealed-secrets#readme",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -66,7 +65,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/bitnami/sealed-secrets/releases/download/v${version}/kubeseal-${version}-linux-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/kubeseal
+                GLOBAL = "https://github.com/bitnami/sealed-secrets/releases/download/v${version}/kubeseal-${version}-linux-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/kubeseal/releases/download/${version}/kubeseal-${version}-linux-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.41.2" },
             ["0.41.2"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -74,10 +77,15 @@ package = {
                     x86_64 = "666b5db6788ad1dedb56e2d97064e1cc3779aa77bbd6f4b56b62beeb1941ed79",
                     aarch64 = "8a73c0b252f6c0e8752a7a749da51f55a6e99dc5603e3bd29ed3c00ff9e82db2",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/bitnami/sealed-secrets/releases/download/v${version}/kubeseal-${version}-darwin-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/kubeseal
+                GLOBAL = "https://github.com/bitnami/sealed-secrets/releases/download/v${version}/kubeseal-${version}-darwin-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/kubeseal/releases/download/${version}/kubeseal-${version}-darwin-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.41.2" },
             ["0.41.2"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -85,17 +93,23 @@ package = {
                     x86_64 = "e0f74cde61699a33c6c3e35ffa0733e7aa6bbcfcd81dab7dbffaa3c98f6764eb",
                     aarch64 = "4f9ce57bb69c419f1a94e88e0d2d5755b395f7926e34d99bf91bc8e084e27ae4",
                 },
+                revision = 1,
             },
         },
         windows = {
             -- Upstream publishes only kubeseal-<version>-windows-amd64.tar.gz (no windows-arm64 asset).
-            source = "https://github.com/bitnami/sealed-secrets/releases/download/v${version}/kubeseal-${version}-windows-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/kubeseal
+                GLOBAL = "https://github.com/bitnami/sealed-secrets/releases/download/v${version}/kubeseal-${version}-windows-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/kubeseal/releases/download/${version}/kubeseal-${version}-windows-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.41.2" },
             ["0.41.2"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "024375f645364b45fd543468885ed2b589fd3d04c721026e136605cebce58a3c",
                 },
+                revision = 1,
             },
         },
     },

@@ -21,7 +21,6 @@ package = {
     repo = "https://github.com/oras-project/oras",
     docs = "https://oras.land/docs/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -59,7 +58,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/oras-project/oras/releases/download/v${version}/oras_${version}_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/oras
+                GLOBAL = "https://github.com/oras-project/oras/releases/download/v${version}/oras_${version}_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/oras/releases/download/${version}/oras_${version}_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.4.0" },
             ["1.4.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -67,10 +70,15 @@ package = {
                     x86_64 = "d8e1dce2fd8ce996f1d901845b688eb0cf505a6082897606f053825bb47935d1",
                     aarch64 = "0791fc200831563e498638d30e8ee8aac20ad1da2610760120fe3f770e12a8a4",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/oras-project/oras/releases/download/v${version}/oras_${version}_darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/oras
+                GLOBAL = "https://github.com/oras-project/oras/releases/download/v${version}/oras_${version}_darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/oras/releases/download/${version}/oras_${version}_darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.4.0" },
             ["1.4.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -78,10 +86,15 @@ package = {
                     x86_64 = "17d5c1b435023fe86c3a36bfbf048ac352c61484350c5250ce31131f104a2802",
                     aarch64 = "0a7f499bb28793a97bd0939de8654607e753ff6082fd72697a700868b9cdab53",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/oras-project/oras/releases/download/v${version}/oras_${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/oras
+                GLOBAL = "https://github.com/oras-project/oras/releases/download/v${version}/oras_${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/oras/releases/download/${version}/oras_${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "1.4.0" },
             ["1.4.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -89,6 +102,7 @@ package = {
                     x86_64 = "c70d25e3463a161a5aeeddd9fe5ef882c811dde8115ab0883c0b87d3f0c50832",
                     aarch64 = "6603fe6f0dc27cb127b069f9cd2a55bd6a00c10e34e2288055e74fb60ee24cb8",
                 },
+                revision = 1,
             },
         },
     },

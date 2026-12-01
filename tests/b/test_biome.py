@@ -71,7 +71,10 @@ class TestStatic:
 function import() end
 assert(loadfile(arg[1]))()
 assert(package.spec == "2", "spec must be 2")
-assert(package.ci and package.ci.mirror == true, "ci.mirror must be true")
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 local auto = assert(package.extensions and package.extensions.autoupdate)
 assert(auto.tag == "@biomejs/biome@${version}", "unexpected autoupdate tag")
 assert(package.xpm.linux.deps == nil, "linux musl binaries must declare no runtime deps")
@@ -95,7 +98,7 @@ for platform, arches in pairs(expected) do
         local auto_tmpl = auto.resources.GLOBAL.url[platform][arch]
         assert(auto_tmpl:find("${tag}", 1, true), "autoupdate URL must contain ${tag}")
         local auto_resolved = auto_tmpl:gsub("%${tag}", auto.tag)
-        local xpm_resolved = p.source:gsub("%${arch_alias}", alias)
+        local xpm_resolved = p.source.GLOBAL:gsub("%${arch_alias}", alias)
         assert(auto_resolved == xpm_resolved, "installer/updater URLs disagree for " .. platform .. "/" .. arch)
         local base = xpm_resolved:match("([^/]+)$")
         assert(not basenames[base], "duplicate asset basename: " .. tostring(base))

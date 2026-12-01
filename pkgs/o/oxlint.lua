@@ -34,7 +34,6 @@ package = {
     repo = "https://github.com/oxc-project/oxc",
     docs = "https://oxc.rs/docs/guide/usage/linter",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -74,33 +73,48 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/oxc-project/oxc/releases/download/oxlint_v${version}/oxlint-${arch}-unknown-linux-musl.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/oxlint
+                GLOBAL = "https://github.com/oxc-project/oxc/releases/download/oxlint_v${version}/oxlint-${arch}-unknown-linux-musl.tar.gz",
+                CN = "https://gitcode.com/xlings-res/oxlint/releases/download/${version}/oxlint-${arch}-unknown-linux-musl.tar.gz",
+            },
             ["latest"] = { ref = "1.95.0" },
             ["1.95.0"] = {
                 sha256 = {
                     x86_64 = "7354b50c48a98c9f64efb55adf50e81ab7f0a477f2c5f95b92222dc2db5d213c",
                     aarch64 = "8358d8a2edfa7b38c37750af037c870afcec6f5fb2f6ae63283727e24a52ff7e",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/oxc-project/oxc/releases/download/oxlint_v${version}/oxlint-${arch}-apple-darwin.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/oxlint
+                GLOBAL = "https://github.com/oxc-project/oxc/releases/download/oxlint_v${version}/oxlint-${arch}-apple-darwin.tar.gz",
+                CN = "https://gitcode.com/xlings-res/oxlint/releases/download/${version}/oxlint-${arch}-apple-darwin.tar.gz",
+            },
             ["latest"] = { ref = "1.95.0" },
             ["1.95.0"] = {
                 sha256 = {
                     x86_64 = "1863cd8fca56e958fc5ecdc3468b4f30562e0bd677701b3b0a2922b4305986e8",
                     aarch64 = "a08b6a75a95ef77ee6d7bd9e74f903539fb78e856ce58f4f39b6ea2353a4599f",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/oxc-project/oxc/releases/download/oxlint_v${version}/oxlint-${arch}-pc-windows-msvc.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/oxlint
+                GLOBAL = "https://github.com/oxc-project/oxc/releases/download/oxlint_v${version}/oxlint-${arch}-pc-windows-msvc.zip",
+                CN = "https://gitcode.com/xlings-res/oxlint/releases/download/${version}/oxlint-${arch}-pc-windows-msvc.zip",
+            },
             ["latest"] = { ref = "1.95.0" },
             ["1.95.0"] = {
                 sha256 = {
                     x86_64 = "8a0e8384ee8ff23892ff878dead150c8632fb447ca905e95aed2c5e6684ab921",
                     aarch64 = "ce39668453df1999d126fcca999b4573601677a24eb25eed5f58d97bbfaa8d0f",
                 },
+                revision = 1,
             },
         },
     },

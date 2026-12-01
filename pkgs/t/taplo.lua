@@ -38,7 +38,6 @@ package = {
     repo = "https://github.com/tamasfe/taplo",
     docs = "https://taplo.tamasfe.dev",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -76,33 +75,48 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/tamasfe/taplo/releases/download/${version}/taplo-linux-${arch}.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/taplo
+                GLOBAL = "https://github.com/tamasfe/taplo/releases/download/${version}/taplo-linux-${arch}.gz",
+                CN = "https://gitcode.com/xlings-res/taplo/releases/download/${version}/taplo-linux-${arch}.gz",
+            },
             ["latest"] = { ref = "0.10.0" },
             ["0.10.0"] = {
                 sha256 = {
                     x86_64 = "8fe196b894ccf9072f98d4e1013a180306e17d244830b03986ee5e8eabeb6156",
                     aarch64 = "033681d01eec8376c3fd38fa3703c79316f5e14bb013d859943b60a07bccdcc3",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/tamasfe/taplo/releases/download/${version}/taplo-darwin-${arch}.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/taplo
+                GLOBAL = "https://github.com/tamasfe/taplo/releases/download/${version}/taplo-darwin-${arch}.gz",
+                CN = "https://gitcode.com/xlings-res/taplo/releases/download/${version}/taplo-darwin-${arch}.gz",
+            },
             ["latest"] = { ref = "0.10.0" },
             ["0.10.0"] = {
                 sha256 = {
                     x86_64 = "898122cde3a0b1cd1cbc2d52d3624f23338218c91b5ddb71518236a4c2c10ef2",
                     aarch64 = "713734314c3e71894b9e77513c5349835eefbd52908445a0d73b0c7dc469347d",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/tamasfe/taplo/releases/download/${version}/taplo-windows-${arch}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/taplo
+                GLOBAL = "https://github.com/tamasfe/taplo/releases/download/${version}/taplo-windows-${arch}.zip",
+                CN = "https://gitcode.com/xlings-res/taplo/releases/download/${version}/taplo-windows-${arch}.zip",
+            },
             ["latest"] = { ref = "0.10.0" },
             ["0.10.0"] = {
                 sha256 = {
                     x86_64 = "1615eed140039bd58e7089109883b1c434de5d6de8f64a993e6e8c80ca57bdf9",
                     aarch64 = "65a50c5d3b78f6014e6bc6d64eb6dc1d4992bc236589c9bb29e5609fc3454674",
                 },
+                revision = 1,
             },
         },
     },
