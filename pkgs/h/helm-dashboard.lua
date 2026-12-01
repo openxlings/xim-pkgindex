@@ -115,6 +115,7 @@ function install()
     if is_windows_archive(archive) then
         local sysroot = winpath.native(os.getenv("SystemRoot") or "C:\\Windows"):gsub("\\+$", "")
         local systar = sysroot .. "\\System32\\tar.exe"
+        -- exec-quoting-ok: the first token is the system's tar.exe, which cmd.exe must see unquoted.
         system.exec(string.format('%s -xf "%s" -C "%s"', systar,
             winpath.native(archive), winpath.native(dir)))
     else
