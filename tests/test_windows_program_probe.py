@@ -57,7 +57,7 @@ def test_probe_preserves_console_input_and_drains_both_output_streams(probe):
     result = probe("import sys; " + stdin_check + "assert not sys.stdout.isatty(); "
                    "assert not sys.stderr.isatty(); "
                    "print('version 1.2.3'); print('diagnostic', file=sys.stderr)")
-    assert result["Status"] == "exited"
+    assert result["Status"] == "exited", result["Output"]
     assert result["ExitCode"] == 0, result["Output"]
     assert "version 1.2.3" in result["Output"]
     assert "diagnostic" in result["Output"]
@@ -65,14 +65,14 @@ def test_probe_preserves_console_input_and_drains_both_output_streams(probe):
 
 def test_probe_accepts_usage_errors_not_launch_failures(probe, tmp_path):
     result = probe("import sys; print('usage'); sys.exit(2)")
-    assert result["Status"] == "exited" and result["ExitCode"] == 2
+    assert result["Status"] == "exited" and result["ExitCode"] == 2, result["Output"]
     result = probe(executable=str(tmp_path / "missing-program.exe"))
     assert result["Status"] == "not-executable"
 
 
 def test_probe_drains_more_than_a_pipe_buffer(probe):
     result = probe("import sys; sys.stdout.write('x' * 100000); sys.stderr.write('y' * 100000)")
-    assert result["Status"] == "exited"
+    assert result["Status"] == "exited", result["Output"]
     assert result["Output"].count("x") == 100000
     assert result["Output"].count("y") == 100000
 
@@ -82,7 +82,7 @@ def test_timeout_stops_the_shim_child_before_retry_or_uninstall(probe, tmp_path)
     child = f"import time; from pathlib import Path; time.sleep(1.5); Path({str(marker)!r}).touch()"
     result = probe(f"import subprocess, sys, time; subprocess.Popen([sys.executable, '-c', {child!r}]); time.sleep(60)",
                    timeout=500)
-    assert result["Status"] == "timeout"
+    assert result["Status"] == "timeout", result["Output"]
     # A surviving child would write after its shim has been killed.
     time.sleep(1.6)
     assert not marker.exists()

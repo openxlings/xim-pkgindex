@@ -259,8 +259,8 @@ public static class ProgramProbeConsole {
                     throw [System.ComponentModel.Win32Exception]::new(
                         [Runtime.InteropServices.Marshal]::GetLastWin32Error())
                 }
-                // Process.Start passes the standard handle to CreateProcess
-                // unchanged. CreateFile with null security made it non-inheritable.
+                # Process.Start passes the standard handle to CreateProcess
+                # unchanged. CreateFile with null security made it non-inheritable.
                 if (-not [ProgramProbeConsole]::SetHandleInformation($consoleInput, 1, 1)) {
                     throw [System.ComponentModel.Win32Exception]::new(
                         [Runtime.InteropServices.Marshal]::GetLastWin32Error())
