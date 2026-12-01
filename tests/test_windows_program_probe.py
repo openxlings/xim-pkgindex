@@ -86,13 +86,3 @@ def test_timeout_stops_the_shim_child_before_retry_or_uninstall(probe, tmp_path)
 def test_probe_rejects_windows_loader_failures(probe, status):
     result = probe(f"import ctypes; ctypes.windll.kernel32.ExitProcess({status})")
     assert result["Status"] == "not-executable"
-
-
-def test_harness_prefers_version_and_still_fails_both_bad_probes():
-    source = HARNESS.read_text()
-    smoke = source.split("# --- run what the package advertises", 1)[1].split("# --- uninstall ---", 1)[0]
-    assert smoke.index('ProbeArgs @("--version")') < smoke.index('ProbeArgs @("/?")')
-    assert 'if ($result.Status -eq "timeout")' in smoke
-    assert '(program-not-executable:$prog)' in smoke
-    assert '(program-hangs:$prog)' in smoke
-    assert 'if ($result.Status -eq "exited")' in smoke

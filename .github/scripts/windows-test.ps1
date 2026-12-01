@@ -243,9 +243,11 @@ function Invoke-ProgramProbe {
             if (-not $proc.WaitForExit(5000)) { throw "Timed-out probe tree did not stop: $FilePath" }
             return @{ Status = "timeout"; Output = "Probe exceeded $TimeoutMs ms" }
         }
-        $output = ""
-        if ($stdout.IsCompletedSuccessfully) { $output += $stdout.Result }
-        if ($stderr.IsCompletedSuccessfully) { $output += $stderr.Result }
+        if (-not [System.Threading.Tasks.Task]::WaitAll(
+            [System.Threading.Tasks.Task[]]@($stdout, $stderr), 5000)) {
+            return @{ Status = "timeout"; Output = "Probe output streams did not close" }
+        }
+        $output = $stdout.Result + $stderr.Result
         # Ordinary usage errors are fine, but Windows loader failures are not:
         # invalid image, missing DLL/entry point, or DLL initialization failure.
         $status = if (([long]$proc.ExitCode -band 0xffffffffL) -in @(
