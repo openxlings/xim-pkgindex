@@ -169,7 +169,7 @@ def installed_trdsql(isolated_index):
         for name in (exe, "LICENSE", "README.md", "config.json.sample"):
             assert (payload / name).is_file(), f"missing real payload: {name}"
         assert shim.is_file(), "xvm command shim was not registered"
-        assert shim.resolve().is_relative_to(home), "shim escapes the isolated home"
+        assert shim.resolve().is_relative_to(home.resolve()), "shim escapes the isolated home"
         yield shim, env, payload
     finally:
         run("remove", spec, "--subos", "default", "-y")
