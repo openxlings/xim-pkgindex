@@ -72,9 +72,16 @@ local targets = {linux = "unknown-linux-musl.tgz", macosx = "apple-darwin.zip",
 for platform, target in pairs(targets) do
     local section = package.xpm[platform]
     assert(section.latest.ref == "1.29.0")
-    assert(not section.deps, "standalone CLI must not require Cargo or Rust")
+    if platform == "windows" then
+        assert(section.deps.runtime[1] == "xim:vcruntime")
+        assert(not section[section.latest.ref].sha256.aarch64)
+        assert(not auto.resources.GLOBAL.url.windows.aarch64)
+    else
+        assert(not section.deps, "standalone CLI must not require Cargo or Rust")
+    end
     local version = section[section.latest.ref]
-    for _, arch in ipairs({"x86_64", "aarch64"}) do
+    local arches = platform == "windows" and {"x86_64"} or {"x86_64", "aarch64"}
+    for _, arch in ipairs(arches) do
         local hash = version.sha256[arch]
         assert(#hash == 64 and hash:match("^%x+$"))
         local expected = "https://github.com/cargo-bins/cargo-binstall/releases/download/v"
@@ -142,6 +149,48 @@ assert(not registered.cargo, "must never replace Cargo")
 assert(uninstall() and removed["cargo-binstall"] and not removed.cargo)
 ''', ROOT, archive, destination)
 
+    @pytest.mark.static
+    def test_windows_requires_app_local_runtime(self, tmp_path):
+        run_lua('''
+local root, temp = arg[1], arg[2]
+local dest, provider = temp .. "/installed", temp .. "/runtime"
+local function exec(command) assert(os.execute(command), command) end
+local function put(path, text)
+    local f = assert(io.open(path, "wb")); f:write(text); f:close()
+end
+exec("mkdir -p " .. string.format("%q", dest) .. " " .. string.format("%q", provider .. "/bin"))
+pkginfo = {install_file = function() return temp .. "/cargo-binstall.zip" end,
+           install_dir = function() return dest end,
+           name = function() return "cargo-binstall" end,
+           dep_install_dir = function(name) assert(name == "xim:vcruntime"); return provider end}
+fs = {files = function(p)
+    assert(p == provider .. "/bin")
+    return {provider .. "/bin/vcruntime140.dll"}
+end}
+import = function(name)
+    if name == "xim.pkgindex.payload" then payload = dofile(root .. "/libs/payload.lua") end
+end
+os.getenv = function(name) if name == "OS" then return "Windows_NT" end end
+os.isfile = function(p)
+    local f = io.open(p, "rb"); if not f then return false end; f:close(); return true
+end
+os.cp = function(a, b)
+    local f = assert(io.open(a, "rb")); local bytes = f:read("*a"); f:close(); put(b, bytes)
+end
+dofile(root .. "/pkgs/c/cargo-binstall.lua")
+-- Extraction itself is platform-native; exercise its artifact and actual CRT copy.
+payload.unpack = function() put(dest .. "/cargo-binstall.exe", "exe") end
+local ok, err = pcall(install)
+assert(not ok and err:match("runtime provider file is missing"))
+put(provider .. "/bin/vcruntime140.dll", "runtime bytes")
+assert(not installed(), "runtime provider alone must not count as an installed application")
+assert(install() and installed())
+local f = assert(io.open(dest .. "/vcruntime140.dll", "rb"))
+assert(f:read("*a") == "runtime bytes"); f:close()
+assert(os.remove(dest .. "/vcruntime140.dll"))
+assert(not installed(), "missing app-local runtime must invalidate installation")
+''', ROOT, tmp_path)
+
 
 class TestIsolation:
     @pytest.mark.isolation
@@ -208,6 +257,10 @@ class TestVerify:
         cargo = shutil.which("cargo", path=env["PATH"])
         if not cargo:
             pytest.skip("Cargo is optional; standalone and forwarded subcommand arguments are tested separately")
+        available = subprocess.run([cargo, "--version"], env=env, text=True,
+                                   capture_output=True, timeout=30)
+        if available.returncode != 0:
+            pytest.skip("Cargo is not runnable in isolated HOME/CARGO_HOME: " + available.stderr.strip())
         result = subprocess.run([cargo, "binstall", "-V"], env=env, text=True,
                                 capture_output=True, timeout=30)
         assert result.returncode == 0, result.stdout + result.stderr

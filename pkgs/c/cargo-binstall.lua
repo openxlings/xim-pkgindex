@@ -1,5 +1,7 @@
 -- Minimal upstream archives contain only cargo-binstall[.exe], without a wrapper
 -- directory. SHA256 values were checked against GitHub's v1.29.0 asset digests.
+-- Windows x64 needs an app-local MSVC runtime from xim:vcruntime.
+-- Windows ARM64 awaits an ARM64 runtime provider; do not rely on a runner's CRT.
 package = {
     spec = "2",
     name = "cargo-binstall",
@@ -32,7 +34,6 @@ package = {
                         },
                         windows = {
                             x86_64 = "https://github.com/cargo-bins/cargo-binstall/releases/download/${tag}/cargo-binstall-x86_64-pc-windows-msvc.zip",
-                            aarch64 = "https://github.com/cargo-bins/cargo-binstall/releases/download/${tag}/cargo-binstall-aarch64-pc-windows-msvc.zip",
                         },
                     },
                     required = true,
@@ -59,11 +60,11 @@ package = {
             } },
         },
         windows = {
+            deps = { runtime = {"xim:vcruntime"} },
             source = "https://github.com/cargo-bins/cargo-binstall/releases/download/v${version}/cargo-binstall-${arch}-pc-windows-msvc.zip",
             ["latest"] = { ref = "1.29.0" },
             ["1.29.0"] = { sha256 = {
                 x86_64 = "31ac80fa69a258bf7b763693af63273f2b5beb8b836427649f75b5d4a6b30a95",
-                aarch64 = "0640cb34f07c066a4cd7583135012e97a3f62051062e226f5d3b619afb93f52c",
             } },
         },
     },
@@ -76,7 +77,19 @@ import("xim.pkgindex.payload")
 import("xim.pkgindex.shell")
 
 local function required_files()
-    return {os.getenv("OS") == "Windows_NT" and "cargo-binstall.exe" or "cargo-binstall"}
+    if os.getenv("OS") == "Windows_NT" then
+        local crt = assert(pkginfo.dep_install_dir("xim:vcruntime"),
+                           "cargo-binstall: xim:vcruntime payload directory is missing")
+        local runtime_files = fs.files(crt .. "/bin")
+        assert(#runtime_files > 0, "cargo-binstall: runtime provider file inventory is empty")
+        local files = {"cargo-binstall.exe"}
+        for _, src in ipairs(runtime_files) do
+            assert(os.isfile(src), "cargo-binstall: runtime provider file is missing: " .. src)
+            files[#files + 1] = assert(src:gsub("\\", "/"):match("([^/]+)$"))
+        end
+        return files, runtime_files
+    end
+    return {"cargo-binstall"}
 end
 
 function installed()
@@ -85,9 +98,13 @@ end
 
 function install()
     local archive = tostring(pkginfo.install_file()):gsub("\\", "/")
-    if os.getenv("OS") == "Windows_NT" then
+    local files, runtime_files = required_files()
+    if runtime_files then
         -- Flat Windows zip: use the helper's absolute System32 tar.exe.
         payload.unpack{}
+        for i, src in ipairs(runtime_files) do
+            os.cp(src, pkginfo.install_dir() .. "/" .. files[i + 1])
+        end
     else
         local dir = pkginfo.install_dir()
         os.tryrm(dir)
@@ -99,7 +116,7 @@ function install()
         end
         shell.exec({"chmod", "+x", dir .. "/cargo-binstall"})
     end
-    payload.require(required_files())
+    payload.require(files)
     return true
 end
 
