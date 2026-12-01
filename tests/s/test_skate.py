@@ -21,7 +21,7 @@ from tests.lib.assertions import (
     assert_valid_type,
     assert_valid_xvm_node_kinds,
 )
-from tests.lib.platform_utils import under_test, xlings_home
+from tests.lib.platform_utils import xlings_home
 from tests.lib.xpkg_parser import parse_xpkg
 
 PKG = "skate"
@@ -104,11 +104,6 @@ def manager_home(tmp_path_factory):
     (home / "subos" / "default" / "bin").mkdir(parents=True)
     (home / "subos" / "default" / "lib").mkdir()
     shutil.copy2(source_binary.resolve(), home / "bin" / executable)
-    source_index = source_home / "data" / "xim-pkgindex"
-    if source_index.is_dir():
-        shutil.copytree(source_index, home / "data" / "xim-pkgindex")
-        shutil.copytree(ROOT / "libs", home / "data" / "xim-pkgindex" / "libs",
-                        dirs_exist_ok=True)
     with pytest.MonkeyPatch.context() as patch:
         patch.setenv("XLINGS_HOME", str(home))
         patch.setenv("XLINGS_TEST_SUBOS", "default")
@@ -118,8 +113,7 @@ def manager_home(tmp_path_factory):
             directory.mkdir()
             patch.setenv(variable, str(directory))
         try:
-            if not source_index.is_dir():
-                run_xlings("update", "--yes", "--agent")
+            run_xlings("update", "--yes", "--agent")
             yield home
         finally:
             shutil.rmtree(root)
