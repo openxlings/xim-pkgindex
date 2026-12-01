@@ -269,8 +269,24 @@ plugins:
                 process.kill()
                 process.wait(timeout=5)
                 pytest.fail("mosdns did not shut down after its termination signal")
-            log.seek(0)
-            assert process.returncode == 0, log.read()
+            # CTRL_BREAK reaches both the Windows shim launcher and Go child.
+            # The launcher can report STATUS_CONTROL_C_EXIT while mosdns handles
+            # the interrupt normally; assert the child's completed shutdown too.
+            expected = (0, 0xC000013A) if os.name == "nt" else (0,)
+            deadline = time.monotonic() + 5
+            while True:
+                log.seek(0)
+                shutdown_log = log.read()
+                if "all plugins were closed" in shutdown_log:
+                    break
+                assert time.monotonic() < deadline, shutdown_log
+                time.sleep(0.05)
+            assert process.returncode in expected, shutdown_log
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+                probe.bind(("127.0.0.1", port))
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+                probe.settimeout(0.2)
+                assert probe.connect_ex(("127.0.0.1", port)) != 0, "TCP listener survived shutdown"
             assert config.read_text(encoding="utf-8") == original
 
 
