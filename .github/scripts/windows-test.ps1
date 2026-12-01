@@ -227,6 +227,7 @@ function Invoke-ProgramProbe {
     $proc.StartInfo.RedirectStandardInput = $true
     $proc.StartInfo.RedirectStandardOutput = $true
     $proc.StartInfo.RedirectStandardError = $true
+    $proc.StartInfo.Environment["GODEBUG"] = "inittrace=1"
     foreach ($arg in $ProbeArgs) { $proc.StartInfo.ArgumentList.Add($arg) }
     try {
         try { $started = $proc.Start() } catch {
