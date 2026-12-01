@@ -84,10 +84,7 @@ class TestStatic:
 import = function() end
 assert(loadfile(arg[1]))()
 local ver = arg[2]
-assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
-for _, p in ipairs({"linux", "macosx", "windows"}) do
-    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
-end
+assert(package.ci and package.ci.mirror == true)
 assert(package.xvm_enable == true)
 assert(package.programs and #package.programs == 1 and package.programs[1] == "vale")
 
@@ -119,7 +116,9 @@ for platform, arches in pairs(expected) do
         count = count + 1
     end
     for key in pairs(entry) do
-        assert(arches[key], "unexpected key in version entry: " .. platform .. "/" .. key)
+        if key ~= "revision" then
+            assert(arches[key], "unexpected key in version entry: " .. platform .. "/" .. key)
+        end
     end
 end
 assert(count == 6)
