@@ -87,6 +87,7 @@ function install()
     -- only, then normalize its real filename before registering either route.
     if windows then
         local root = winpath.native(os.getenv("SystemRoot") or "C:\\Windows"):gsub("\\+$", "")
+        -- exec-quoting-ok: like payload.unpack, cmd.exe needs the system tar as its unquoted first token; archive and destination are quoted
         system.exec(string.format('%s\\System32\\tar.exe -xzf "%s" -C "%s"',
             root, winpath.native(archive), winpath.native(dir)))
     else
