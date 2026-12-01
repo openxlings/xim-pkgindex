@@ -25,6 +25,14 @@ PKG_FILE = "pkgs/p/postgres-exporter.lua"
 VERSION = "0.21.1"
 
 
+def _runtime_env():
+    # Inherited routing overrides can point outside XLINGS_HOME even when the
+    # payload and workspace registry are correctly isolated.
+    return {key: value for key, value in os.environ.items()
+            if not key.startswith("XLINGS_") or key == "XLINGS_HOME"
+            or key.startswith("XLINGS_TEST_")}
+
+
 def _xlings(*args):
     name = "xlings.exe" if os.name == "nt" else "xlings"
     executable = Path(xlings_home()) / "bin" / name
@@ -32,7 +40,7 @@ def _xlings(*args):
         executable = shutil.which(name)
     assert executable, "native xlings executable missing"
     return subprocess.run([str(executable), *args], capture_output=True,
-                          text=True, timeout=180, check=True)
+                          text=True, timeout=180, check=True, env=_runtime_env())
 
 
 class TestStatic:
@@ -100,7 +108,7 @@ class TestVerify:
     def test_native_version(self, exporter_paths):
         shim, _ = exporter_paths
         result = subprocess.run([str(shim), "--version"], capture_output=True,
-                                text=True, timeout=15, check=True)
+                                text=True, timeout=15, check=True, env=_runtime_env())
         assert os.environ.get("XLINGS_TEST_VERSION", VERSION) in result.stdout + result.stderr
 
     @pytest.mark.verify
@@ -108,7 +116,7 @@ class TestVerify:
         shim, _ = exporter_paths
         # Empty datasources are upstream's supported multi-target mode. Remove
         # inherited settings so this smoke never accesses a developer's database.
-        env = {key: value for key, value in os.environ.items()
+        env = {key: value for key, value in _runtime_env().items()
                if not key.startswith(("DATA_SOURCE_", "PG_EXPORTER_", "PG"))}
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
