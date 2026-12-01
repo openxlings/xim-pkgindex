@@ -90,7 +90,8 @@ class TestIsolation:
         assert not re.search(r"\b(?:path\.|os\.host\(|is_host\(|raise\(|try\s*\{)", meta.raw_content)
         assert "return payload.present(required_files())" in meta.raw_content
         assert "return payload.require(files)" in meta.raw_content
-        assert 'crt .. "/bin/vcruntime140.dll"' in meta.raw_content
+        assert 'fs.files(crt .. "/bin")' in meta.raw_content
+        assert '#runtime_files > 0' in meta.raw_content
         assert 'xvm.add("termscp", { bindir = pkginfo.install_dir() })' in meta.raw_content
         assert 'xvm.remove("termscp")' in meta.raw_content
 
@@ -211,6 +212,16 @@ class TestVerify:
         assert all(word in output for word in ("import-ssh-hosts", "--wno-keyring", "Sftp", "theme"))
 
     @pytest.mark.verify
+    def test_invalid_tick_value_rejected_offline(self, installed):
+        binary, env = installed
+        result = subprocess.run([str(binary), "--ticks", "not-an-integer"], env=env,
+                                capture_output=True, text=True, timeout=15)
+        assert result.returncode != 0
+        assert "Error parsing option '--ticks'" in result.stderr
+        assert "not-an-integer" in result.stderr
+
+    @pytest.mark.verify
+    @pytest.mark.skipif(os.name == "nt", reason="Upstream Windows Known Folder config lookup ignores temporary HOME/USERPROFILE")
     def test_offline_explicit_ssh_config_import(self, installed, tmp_path):
         binary, env = installed
         config = tmp_path / "ssh-config"

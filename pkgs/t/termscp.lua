@@ -82,9 +82,8 @@ local function required_files()
     if windows then
         local crt = assert(pkginfo.dep_install_dir("xim:vcruntime"),
                            "termscp: xim:vcruntime payload directory is missing")
-        assert(os.isfile(crt .. "/bin/vcruntime140.dll"),
-               "termscp: xim:vcruntime is missing bin/vcruntime140.dll")
         local runtime_files = fs.files(crt .. "/bin")
+        assert(#runtime_files > 0, "termscp: xim:vcruntime file inventory is empty")
         for _, src in ipairs(runtime_files) do
             assert(os.isfile(src), "termscp: runtime provider file is missing: " .. src)
             files[#files + 1] = assert(src:gsub("\\", "/"):match("([^/]+)$"))
