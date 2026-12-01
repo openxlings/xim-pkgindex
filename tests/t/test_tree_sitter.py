@@ -192,13 +192,23 @@ class TestVerify:
     def test_offline_native_generation(self, tmp_path):
         home = tmp_path / "home"
         home.mkdir()
-        env = dict(os.environ, HOME=str(home), USERPROFILE=str(home))
+        config_home = home / "config"
+        cache_home = home / "cache"
+        tree_sitter_home = home / "tree-sitter"
+        env = dict(
+            os.environ,
+            HOME=str(home),
+            USERPROFILE=str(home),
+            XDG_CONFIG_HOME=str(config_home),
+            XDG_CACHE_HOME=str(cache_home),
+            TREE_SITTER_DIR=str(tree_sitter_home),
+        )
         config = subprocess.run(
             [str(_shim()), "init-config"], env=env, capture_output=True,
             text=True, encoding="utf-8", timeout=30,
         )
         assert config.returncode == 0, config.stdout + config.stderr
-        config_file = home / ".config" / "tree-sitter" / "config.json"
+        config_file = tree_sitter_home / "config.json"
         assert config_file.is_file()
         assert json.loads(config_file.read_text(encoding="utf-8"))["parser-directories"]
 
