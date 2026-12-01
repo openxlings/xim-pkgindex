@@ -97,6 +97,58 @@ end
 ''', text=True, capture_output=True, check=True, cwd=REPO, timeout=15,
         )
 
+    @pytest.mark.static
+    @pytest.mark.skipif(os.name == "nt", reason="POSIX filesystem adapter exercises both binary suffixes")
+    @pytest.mark.parametrize("suffix", ["", ".exe"])
+    def test_reinstall_removes_obsolete_payload(self, tmp_path, suffix):
+        lua = shutil.which("lua5.4") or shutil.which("lua")
+        if not lua:
+            pytest.skip("Lua interpreter unavailable")
+        source = tmp_path / ("opa_download" + suffix)
+        destination = tmp_path / "installed payload"
+        subprocess.run([lua, "-", PKG_FILE, str(source), str(destination)], input=r'''
+import = function() end
+os.host = function() return "linux" end
+local function execute(command)
+    local ok = os.execute(command)
+    assert(ok == true or ok == 0, command)
+end
+system = {exec = execute}
+shell = assert(loadfile("libs/shell.lua"))()
+os.isfile = function(path)
+    local file = io.open(path, "rb")
+    if file then file:close(); return true end
+    return false
+end
+os.tryrm = function(path) execute("rm -rf " .. shell.quote(path)) end
+os.mv = function(src, dst) execute("mv " .. shell.quote(src) .. " " .. shell.quote(dst)) end
+fs = {mkdir_p = function(path) execute("mkdir -p " .. shell.quote(path)) end}
+pkginfo = {
+    install_file = function() return arg[2] end,
+    install_dir = function() return arg[3] end,
+    name = function() return "opa" end,
+}
+payload = assert(loadfile("libs/payload.lua"))()
+dofile(arg[1])
+for _, generation in ipairs({"first", "second"}) do
+    local download = assert(io.open(arg[2], "wb"))
+    download:write(generation)
+    download:close()
+    assert(install())
+    assert(installed())
+    if generation == "first" then
+        local stale = assert(io.open(arg[3] .. "/obsolete-policy", "wb"))
+        stale:write("must not survive reinstall")
+        stale:close()
+    end
+end
+''', text=True, capture_output=True, check=True, cwd=REPO, timeout=15)
+        executable = destination / ("opa.exe" if suffix else "opa")
+        assert executable.read_text(encoding="utf-8") == "second"
+        assert not (destination / "obsolete-policy").exists()
+        if not suffix:
+            assert os.access(executable, os.X_OK)
+
 
 class TestIsolation:
     @pytest.mark.isolation

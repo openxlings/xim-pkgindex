@@ -93,6 +93,7 @@ function install()
     local windows = tostring(source):lower():match("%.exe$") ~= nil
     local executable = windows and "opa.exe" or "opa"
     local dir = pkginfo.install_dir()
+    os.tryrm(dir)
     fs.mkdir_p(dir)
     os.mv(source, dir .. "/" .. executable)
     if not windows then
