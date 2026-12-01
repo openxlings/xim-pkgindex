@@ -51,7 +51,7 @@ function installed()
 end
 
 function install()
-    local archive = tostring(pkginfo.install_file()):gsub("\\\\", "/")
+    local archive = tostring(pkginfo.install_file()):gsub("\\", "/")
     local root = archive:match("dnsproxy%-([%w]+%-[%w]+)%-v[^/]+$")
     if not root then error("dnsproxy: cannot determine platform archive directory") end
     payload.unpack{ extracted = root, strip = 1 }

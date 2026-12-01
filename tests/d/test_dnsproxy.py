@@ -157,6 +157,60 @@ for platform, arches in pairs(expected) do
 end
 ''', PKG_FILE)
 
+    @pytest.mark.static
+    @pytest.mark.skipif(os.name == "nt", reason="POSIX filesystem adapter exercises Windows archive paths")
+    @pytest.mark.parametrize("platform,backslashes", [
+        ("windows-amd64", True), ("windows-amd64", False), ("linux-amd64", False),
+    ])
+    def test_archive_directory_boundaries(self, tmp_path, platform, backslashes):
+        cache = tmp_path / "dnsproxy-darwin-arm64-vold" / "download cache"
+        extracted = cache / platform
+        extracted.mkdir(parents=True)
+        executable = "dnsproxy.exe" if platform.startswith("windows-") else "dnsproxy"
+        files = (executable, "LICENSE", "config.dist.yaml", "README.md")
+        for name in files:
+            (extracted / name).write_text(name, encoding="utf-8")
+        extension = ".zip" if platform.startswith("windows-") else ".tar.gz"
+        archive = str(cache / ("dnsproxy-" + platform + "-v0.86.0" + extension))
+        if backslashes:
+            archive = archive.replace("/", "\\")
+        destination = tmp_path / "installed payload"
+        _run_lua(r'''
+import = function() end
+os.host = function() return "linux" end
+local function execute(command)
+    local ok = os.execute(command)
+    assert(ok == true or ok == 0, command)
+end
+system = {exec = execute}
+shell = assert(loadfile("libs/shell.lua"))()
+os.isdir = function(path)
+    local ok = os.execute("test -d " .. shell.quote(path))
+    return ok == true or ok == 0
+end
+os.isfile = function(path)
+    local file = io.open(path, "rb")
+    if file then file:close(); return true end
+    return false
+end
+os.tryrm = function(path) execute("rm -rf " .. shell.quote(path)) end
+os.mv = function(src, dst) execute("mv " .. shell.quote(src) .. " " .. shell.quote(dst)) end
+fs = {mkdir_p = function(path) execute("mkdir -p " .. shell.quote(path)) end}
+log = {info = function() end}
+pkginfo = {
+    install_file = function() return arg[2] end,
+    install_dir = function() return arg[3] end,
+    name = function() return "dnsproxy" end,
+}
+payload = assert(loadfile("libs/payload.lua"))()
+dofile(arg[1])
+assert(install())
+assert(installed())
+''', PKG_FILE, archive, destination)
+        for name in files:
+            assert (destination / name).read_text(encoding="utf-8") == name
+        assert not extracted.exists()
+
 
 class TestIsolation:
     @pytest.mark.isolation
