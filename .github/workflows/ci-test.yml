@@ -38,6 +38,14 @@ jobs:
         run: |
           chmod +x .github/scripts/posix-test.sh .github/scripts/dep-closure-check.sh
           .github/scripts/posix-test.sh "$FILES" "$GITHUB_WORKSPACE" "$PLATFORM" "$OVERLAY"
+      - name: Test bounded Windows program probes
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          python -m pip install -q pytest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest tests/test_windows_program_probe.py -q
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Install and remove planned packages (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
