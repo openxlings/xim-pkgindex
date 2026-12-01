@@ -18,7 +18,6 @@ package = {
     repo = "https://github.com/AlexsJones/llmfit",
     docs = "https://github.com/AlexsJones/llmfit/blob/main/docs/cli.md",
 
-    ci = { mirror = true },
     type = "package",
     archs = {"x86_64", "aarch64"},
     status = "stable",
@@ -54,33 +53,48 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/AlexsJones/llmfit/releases/download/v${version}/llmfit-v${version}-${arch}-unknown-linux-musl.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/llmfit
+                GLOBAL = "https://github.com/AlexsJones/llmfit/releases/download/v${version}/llmfit-v${version}-${arch}-unknown-linux-musl.tar.gz",
+                CN = "https://gitcode.com/xlings-res/llmfit/releases/download/${version}/llmfit-v${version}-${arch}-unknown-linux-musl.tar.gz",
+            },
             ["latest"] = { ref = "1.1.21" },
             ["1.1.21"] = {
                 sha256 = {
                     x86_64 = "5cb718af4ff5b38ed128dbb484be72aded58d40068bf3b8428d0726ce9c7d748",
                     aarch64 = "bd981b81a953e252cebb23207bacda43563a1e35358aabb25b182883a2e039cf",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/AlexsJones/llmfit/releases/download/v${version}/llmfit-v${version}-${arch}-apple-darwin.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/llmfit
+                GLOBAL = "https://github.com/AlexsJones/llmfit/releases/download/v${version}/llmfit-v${version}-${arch}-apple-darwin.tar.gz",
+                CN = "https://gitcode.com/xlings-res/llmfit/releases/download/${version}/llmfit-v${version}-${arch}-apple-darwin.tar.gz",
+            },
             ["latest"] = { ref = "1.1.21" },
             ["1.1.21"] = {
                 sha256 = {
                     x86_64 = "4b372792c9064260e032b5398311b8c268017e86e7391cb8455049e40f205ca6",
                     aarch64 = "7aa7aba256ded3697dfaf66d5f177c1b6fbfa8c83683bd6f4d2a9ce821c491f7",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/AlexsJones/llmfit/releases/download/v${version}/llmfit-v${version}-${arch}-pc-windows-msvc.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/llmfit
+                GLOBAL = "https://github.com/AlexsJones/llmfit/releases/download/v${version}/llmfit-v${version}-${arch}-pc-windows-msvc.zip",
+                CN = "https://gitcode.com/xlings-res/llmfit/releases/download/${version}/llmfit-v${version}-${arch}-pc-windows-msvc.zip",
+            },
             ["latest"] = { ref = "1.1.21" },
             ["1.1.21"] = {
                 sha256 = {
                     x86_64 = "c2f98f41121d01df68eb2dd4b86c3269537c8c96d24dd22de3e07e093c329d43",
                     aarch64 = "4c839f2b8f4567e9ea73b6167726c0107d7382595c5cc78045c36d81cd774167",
                 },
+                revision = 1,
             },
         },
     },

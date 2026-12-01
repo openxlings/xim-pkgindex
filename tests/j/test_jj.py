@@ -60,7 +60,11 @@ class TestStatic:
         script = r'''
 import = function() end
 dofile(arg[1])
-assert(package.spec == "2" and package.ci.mirror)
+assert(package.spec == "2" and package.ci == nil, "ci.mirror superseded by explicit CN legs")
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xpm.macosx == nil)
 local expected = {linux = {"x86_64", "aarch64"}, windows = {"x86_64"}}
 for platform, arches in pairs(expected) do
@@ -73,7 +77,7 @@ for platform, arches in pairs(expected) do
     assert(count == #arches)
     for _, arch in ipairs(arches) do
         assert(#entry.sha256[arch] == 64 and entry.sha256[arch]:match("^%x+$"))
-        local url = p.source:gsub("%${version}", version):gsub("%${arch_alias}", entry.arch_alias[arch])
+        local url = p.source.GLOBAL:gsub("%${version}", version):gsub("%${arch_alias}", entry.arch_alias[arch])
         local update = package.extensions.autoupdate.resources.GLOBAL.url[platform][arch]
         assert(url == update:gsub("%${tag}", "v" .. version))
     end

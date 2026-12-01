@@ -32,7 +32,6 @@ package = {
 
     programs = {"aichat"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -60,36 +59,51 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/sigoden/aichat/releases/download/v${version}/aichat-v${version}-${arch}-unknown-linux-musl.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/aichat
+                GLOBAL = "https://github.com/sigoden/aichat/releases/download/v${version}/aichat-v${version}-${arch}-unknown-linux-musl.tar.gz",
+                CN = "https://gitcode.com/xlings-res/aichat/releases/download/${version}/aichat-v${version}-${arch}-unknown-linux-musl.tar.gz",
+            },
             ["latest"] = { ref = "0.30.0" },
             ["0.30.0"] = {
                 sha256 = {
                     x86_64 = "6b0cc08c5ceb551dc52bfac2221752f82215be5908c70605d655e9b91ab1557c",
                     aarch64 = "eb1cd0948569404c5d9d01c10b32b902e11f8231073315456454dec246bdf26e",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/sigoden/aichat/releases/download/v${version}/aichat-v${version}-${arch}-apple-darwin.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/aichat
+                GLOBAL = "https://github.com/sigoden/aichat/releases/download/v${version}/aichat-v${version}-${arch}-apple-darwin.tar.gz",
+                CN = "https://gitcode.com/xlings-res/aichat/releases/download/${version}/aichat-v${version}-${arch}-apple-darwin.tar.gz",
+            },
             ["latest"] = { ref = "0.30.0" },
             ["0.30.0"] = {
                 sha256 = {
                     x86_64 = "94aa09315773929e027bcb399f78661c2ddffd887b65348bae446601989d9ddd",
                     aarch64 = "680d36ed7f7ba8a2c2490a099df26c9da54495903c27956109a89c87eeb9edb3",
                 },
+                revision = 1,
             },
         },
         windows = {
             deps = {
                 runtime = { "xim:vcruntime" },
             },
-            source = "https://github.com/sigoden/aichat/releases/download/v${version}/aichat-v${version}-${arch}-pc-windows-msvc.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/aichat
+                GLOBAL = "https://github.com/sigoden/aichat/releases/download/v${version}/aichat-v${version}-${arch}-pc-windows-msvc.zip",
+                CN = "https://gitcode.com/xlings-res/aichat/releases/download/${version}/aichat-v${version}-${arch}-pc-windows-msvc.zip",
+            },
             -- Windows ARM64 imports VCRUNTIME140.dll and awaits `xim:vcruntime` ARM64 support.
             ["latest"] = { ref = "0.30.0" },
             ["0.30.0"] = {
                 sha256 = {
                     x86_64 = "89df8c4ccd6dad310ac713eb5d550494ae7fa14722cde346588fab38ff4afd8f",
                 },
+                revision = 1,
             },
         },
     },

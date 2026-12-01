@@ -13,7 +13,6 @@ package = {
     categories = {"git", "tools"},
     programs = {"jj"},
     xvm_enable = true,
-    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/jj-vcs/jj/releases",
@@ -31,7 +30,11 @@ package = {
     xpm = {
         linux = {
             deps = { runtime = {"xim:git@>=2.42.0"} },
-            source = "https://github.com/jj-vcs/jj/releases/download/v${version}/jj-v${version}-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/jj
+                GLOBAL = "https://github.com/jj-vcs/jj/releases/download/v${version}/jj-v${version}-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/jj/releases/download/${version}/jj-v${version}-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.47.1" },
             ["0.47.1"] = {
                 arch_alias = {
@@ -42,11 +45,16 @@ package = {
                     x86_64 = "d4b657f622ee50929c8916466dfa3d6a6c17a0a32b50e7b2c793707ec9ebcad7",
                     aarch64 = "0f300e1576de8dabe0a9dedf0b87ae44f8accea5cf54d9a342a51061c1fb1bcd",
                 },
+                revision = 1,
             },
         },
         windows = {
             deps = { runtime = {"xim:git@>=2.42.0"} },
-            source = "https://github.com/jj-vcs/jj/releases/download/v${version}/jj-v${version}-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/jj
+                GLOBAL = "https://github.com/jj-vcs/jj/releases/download/v${version}/jj-v${version}-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/jj/releases/download/${version}/jj-v${version}-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.47.1" },
             ["0.47.1"] = {
                 arch_alias = {
@@ -55,6 +63,7 @@ package = {
                 sha256 = {
                     x86_64 = "72f9f80bc99d07a7f48d5f219cf5bab91f7e906e4b53f6c827948e646cd1152f",
                 },
+                revision = 1,
             },
         },
     },

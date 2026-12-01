@@ -110,7 +110,7 @@ local url_map = assert(global_au.url and global_au.url.linux)
 local linux = assert(package.xpm.linux)
 assert(linux.latest and linux.latest.ref == "1.7.7")
 local entry = assert(linux[linux.latest.ref])
-assert(linux.source == "https://github.com/tsl0922/ttyd/releases/download/${version}/ttyd.${arch}")
+assert(linux.source.GLOBAL == "https://github.com/tsl0922/ttyd/releases/download/${version}/ttyd.${arch}")
 local expected = {
     x86_64 = "8a217c968aba172e0dbf3f34447218dc015bc4d5e59bf51db2f2cd12b7be4f55",
     aarch64 = "b38acadd89d1d396a0f5649aa52c539edbad07f4bc7348b27b4f4b7219dd4165",
@@ -120,7 +120,7 @@ for arch, digest in pairs(expected) do
     local auto = assert(url_map[arch])
     assert(auto:find("${tag}", 1, true), "autoupdate must use ${tag}")
     local resolved_auto = auto:gsub("%${tag}", "1.7.7")
-    local resolved_xpm = linux.source:gsub("%${version}", "1.7.7"):gsub("%${arch}", arch)
+    local resolved_xpm = linux.source.GLOBAL:gsub("%${version}", "1.7.7"):gsub("%${arch}", arch)
     assert(resolved_auto == resolved_xpm, "autoupdate/xpm URL mismatch for " .. arch)
 end
 for arch in pairs(entry.sha256) do

@@ -31,7 +31,6 @@ package = {
 
     programs = {"gping"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -60,7 +59,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/orf/gping/releases/download/gping-v${version}/gping-Linux-musl-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/gping
+                GLOBAL = "https://github.com/orf/gping/releases/download/gping-v${version}/gping-Linux-musl-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/gping/releases/download/${version}/gping-Linux-musl-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.21.0" },
             ["1.21.0"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -68,10 +71,15 @@ package = {
                     x86_64 = "cea59e22f6faf941f054cf0925433a2e3e4e6c42dc5c778b0265279a5056aeec",
                     aarch64 = "75e485e9ae081b4478b7c9fea0585a125dd7e640334cdbdec852af6238c3f1f1",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/orf/gping/releases/download/gping-v${version}/gping-macOS-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/gping
+                GLOBAL = "https://github.com/orf/gping/releases/download/gping-v${version}/gping-macOS-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/gping/releases/download/${version}/gping-macOS-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.21.0" },
             ["1.21.0"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -79,18 +87,24 @@ package = {
                     x86_64 = "d0206c60fb5e7c6a9b727968aec847a3b0eb206f1f763c6c784324288114e732",
                     aarch64 = "9061a06d93490f97b3a956e149d8ec4c9030625f764e8dbfac9b737c00bd9ea0",
                 },
+                revision = 1,
             },
         },
         windows = {
             deps = {
                 runtime = { "xim:vcruntime" },
             },
-            source = "https://github.com/orf/gping/releases/download/gping-v${version}/gping-Windows-msvc-${arch}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/gping
+                GLOBAL = "https://github.com/orf/gping/releases/download/gping-v${version}/gping-Windows-msvc-${arch}.zip",
+                CN = "https://gitcode.com/xlings-res/gping/releases/download/${version}/gping-Windows-msvc-${arch}.zip",
+            },
             ["latest"] = { ref = "1.21.0" },
             ["1.21.0"] = {
                 sha256 = {
                     x86_64 = "0de92fab46f4de8ac63f6d3247e9426bf430fae08d231bb513987dc7ea5b331d",
                 },
+                revision = 1,
             },
         },
     },

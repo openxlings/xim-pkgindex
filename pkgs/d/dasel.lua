@@ -26,7 +26,6 @@ package = {
     repo = "https://github.com/TomWright/dasel",
     docs = "https://daseldocs.tomwright.me",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -63,7 +62,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/TomWright/dasel/releases/download/v${version}/dasel_linux_${arch_alias}.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/dasel
+                GLOBAL = "https://github.com/TomWright/dasel/releases/download/v${version}/dasel_linux_${arch_alias}.gz",
+                CN = "https://gitcode.com/xlings-res/dasel/releases/download/${version}/dasel_linux_${arch_alias}.gz",
+            },
             ["latest"] = { ref = "3.11.2" },
             ["3.11.2"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -71,10 +74,15 @@ package = {
                     x86_64 = "1af4fc41087c91dd59ab10aa13dc66a87d291e26b24bdec51480fe96cfd3ccf1",
                     aarch64 = "6f783edc1ff8e41c6bab901227740209506eecb6d67a87b3b7dda9e762c860a2",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/TomWright/dasel/releases/download/v${version}/dasel_darwin_${arch_alias}.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/dasel
+                GLOBAL = "https://github.com/TomWright/dasel/releases/download/v${version}/dasel_darwin_${arch_alias}.gz",
+                CN = "https://gitcode.com/xlings-res/dasel/releases/download/${version}/dasel_darwin_${arch_alias}.gz",
+            },
             ["latest"] = { ref = "3.11.2" },
             ["3.11.2"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -82,16 +90,22 @@ package = {
                     x86_64 = "68c73f534d969599fbe1412cbcb220438c544ca6bef29fa6f6037361556f21b4",
                     aarch64 = "df63be20fd7707a770ca8a3a0ccc871ab71a48c79324cbd27e36bd3d708fc155",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/TomWright/dasel/releases/download/v${version}/dasel_windows_${arch_alias}.exe",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/dasel
+                GLOBAL = "https://github.com/TomWright/dasel/releases/download/v${version}/dasel_windows_${arch_alias}.exe",
+                CN = "https://gitcode.com/xlings-res/dasel/releases/download/${version}/dasel_windows_${arch_alias}.exe",
+            },
             ["latest"] = { ref = "3.11.2" },
             ["3.11.2"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "7f37a5aba88c702884edca3bcf2ad0a67b3f2533cbfbf1f6bc414e25e2fe1d24",
                 },
+                revision = 1,
             },
         },
     },

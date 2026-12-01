@@ -94,7 +94,10 @@ class TestStatic:
 function import() end
 assert(loadfile(arg[1]))()
 assert(package.spec == "2", "spec must be 2")
-assert(package.ci and package.ci.mirror == true, "ci.mirror must be true")
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true, "xvm_enable must be true")
 assert(#package.programs == 1 and package.programs[1] == "grpcurl", "programs must be {grpcurl}")
 
@@ -121,7 +124,7 @@ for platform, arches in pairs(expected) do
         assert(auto_tmpl:find("${tag}", 1, true), "autoupdate URL must use ${tag}")
         assert(auto_tmpl:find("${version}", 1, true), "autoupdate URL must use ${version}")
         local auto_resolved = auto_tmpl:gsub("%${tag}", "v" .. version):gsub("%${version}", version)
-        local xpm_resolved = p.source:gsub("%${version}", version):gsub("%${arch_alias}", alias)
+        local xpm_resolved = p.source.GLOBAL:gsub("%${version}", version):gsub("%${arch_alias}", alias)
         assert(auto_resolved == xpm_resolved, "installer/updater URLs disagree for " .. platform .. "/" .. arch)
         count = count + 1
     end

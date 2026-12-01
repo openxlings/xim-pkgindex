@@ -88,7 +88,10 @@ dofile(arg[1])
 local ver = arg[2]
 assert(package.spec == "2")
 assert(package.xvm_enable == true)
-assert(package.ci and package.ci.mirror == true)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.programs and package.programs[1] == "podman" and #package.programs == 1)
 
 local auto = assert(package.extensions and package.extensions.autoupdate)
@@ -105,7 +108,7 @@ local count = 0
 for plat, aliases in pairs(expected) do
     local p = assert(package.xpm[plat], "missing platform: " .. plat)
     assert(p.deps == nil, plat .. " uses self-contained static/stdlib binaries and needs no deps")
-    assert(type(p.source) == "string")
+    assert(type(p.source) == "table" and p.source.GLOBAL)
     assert(p.latest and p.latest.ref == ver, plat .. " latest must ref " .. ver)
     local v = assert(p[ver], "missing version entry on " .. plat)
     assert(type(v.sha256) == "table", plat .. " must declare per-arch sha256 table")
@@ -114,7 +117,7 @@ for plat, aliases in pairs(expected) do
         assert(v.arch_alias[arch] == alias, "arch_alias mismatch for " .. plat .. "/" .. arch)
         local digest = assert(v.sha256[arch], "missing sha256 for " .. plat .. "/" .. arch)
         assert(type(digest) == "string" and #digest == 64 and digest:match("^%x+$"))
-        local xpm_url = p.source:gsub("%${version}", ver):gsub("%${arch_alias}", alias)
+        local xpm_url = p.source.GLOBAL:gsub("%${version}", ver):gsub("%${arch_alias}", alias)
         local auto_url = assert(auto.resources.GLOBAL.url[plat][arch])
         local resolved = auto_url:gsub("%${tag}", "v" .. ver):gsub("%${version}", ver)
         assert(resolved == xpm_url, "autoupdate URL disagrees for " .. plat .. "/" .. arch)

@@ -18,7 +18,6 @@ package = {
     keywords = {"upx", "executable", "packer", "compression"},
     programs = {"upx"},
     xvm_enable = true,
-    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/upx/upx/releases",
@@ -40,7 +39,11 @@ package = {
     },
     xpm = {
         linux = {
-            source = "https://github.com/upx/upx/releases/download/v${version}/upx-${version}-${arch_alias}_linux.tar.xz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/upx
+                GLOBAL = "https://github.com/upx/upx/releases/download/v${version}/upx-${version}-${arch_alias}_linux.tar.xz",
+                CN = "https://gitcode.com/xlings-res/upx/releases/download/${version}/upx-${version}-${arch_alias}_linux.tar.xz",
+            },
             ["latest"] = { ref = "5.3.1" },
             ["5.3.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -48,15 +51,21 @@ package = {
                     x86_64 = "a559745c9de96101f77cab4a71c396556181b748fcade73e51cc5a6268dcecad",
                     aarch64 = "e227cff8f0458b9754c9fa8747d094237b34be0ad5466d6fc89d7cee542963a8",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/upx/upx/releases/download/v${version}/upx-${version}-win64.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/upx
+                GLOBAL = "https://github.com/upx/upx/releases/download/v${version}/upx-${version}-win64.zip",
+                CN = "https://gitcode.com/xlings-res/upx/releases/download/${version}/upx-${version}-win64.zip",
+            },
             ["latest"] = { ref = "5.3.1" },
             ["5.3.1"] = {
                 sha256 = {
                     x86_64 = "9ff51d1646153b33e8c595b02a4f042fe76be6e7f0abcb752918373ac1f9af04",
                 },
+                revision = 1,
             },
         },
     },

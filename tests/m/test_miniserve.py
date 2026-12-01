@@ -92,7 +92,10 @@ import = function() end
 dofile(arg[1])
 assert(package.spec == "2")
 assert(package.name == "miniserve")
-assert(package.ci and package.ci.mirror == true)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true)
 assert(package.programs and #package.programs == 1 and package.programs[1] == "miniserve")
 
@@ -129,7 +132,7 @@ for plat, arches in pairs(expected) do
         assert(tmpl:find("${tag}", 1, true), "autoupdate template must use ${tag}")
         assert(tmpl:find("${version}", 1, true), "autoupdate template must use ${version}")
         local resolved_au = tmpl:gsub("%${tag}", "v''' + VERSION + '''"):gsub("%${version}", "''' + VERSION + '''")
-        local resolved_xpm = section.source:gsub("%${version}", "''' + VERSION + '''"):gsub("%${arch}", arch)
+        local resolved_xpm = section.source.GLOBAL:gsub("%${version}", "''' + VERSION + '''"):gsub("%${arch}", arch)
         assert(resolved_au == resolved_xpm, "autoupdate/xpm URL mismatch for " .. plat .. "/" .. arch)
         local filename = resolved_xpm:match("([^/]+)$")
         assert(not seen_filenames[filename], "duplicate asset filename: " .. filename)

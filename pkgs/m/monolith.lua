@@ -19,7 +19,6 @@ package = {
     keywords = {"html", "mhtml", "offline", "archive", "web"},
     programs = {"monolith"},
     xvm_enable = true,
-    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/Y2Z/monolith/releases",
@@ -46,28 +45,46 @@ package = {
     xpm = {
         linux = {
             deps = { runtime = {"xim:glibc@>=2.34", "xim:gcc-runtime@>=15.1.0"} },
-            source = "https://github.com/Y2Z/monolith/releases/download/v${version}/monolith-cli-linux-${arch}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/monolith
+                GLOBAL = "https://github.com/Y2Z/monolith/releases/download/v${version}/monolith-cli-linux-${arch}",
+                CN = "https://gitcode.com/xlings-res/monolith/releases/download/${version}/monolith-cli-linux-${arch}",
+            },
             ["latest"] = { ref = "2.12.0" },
             ["2.12.0"] = { sha256 = {
                 x86_64 = "5d6db497e19b51db0c95362b41c966d2e4b18ecd415795f7ac2d324fd5adbcf6",
                 aarch64 = "1933940d489c730e8a665dd81681bc6f3f4f3c6265dc3b3066765503626d0389",
-            } },
+            },
+            revision = 1,
+        },
         },
         macosx = {
-            source = "https://github.com/Y2Z/monolith/releases/download/v${version}/monolith-cli-macos-${arch}-apple-darwin",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/monolith
+                GLOBAL = "https://github.com/Y2Z/monolith/releases/download/v${version}/monolith-cli-macos-${arch}-apple-darwin",
+                CN = "https://gitcode.com/xlings-res/monolith/releases/download/${version}/monolith-cli-macos-${arch}-apple-darwin",
+            },
             ["latest"] = { ref = "2.12.0" },
             ["2.12.0"] = { sha256 = {
                 x86_64 = "fcb8261e2ab45ab047bf05336cc7f5cfc472afb2d821be1e309d630b676f891c",
                 aarch64 = "2dc89a796d9c6932e7c7c7a6d58011ec7d99b9c6f454619283664e2aeb0148a9",
-            } },
+            },
+            revision = 1,
+        },
         },
         windows = {
             deps = { runtime = {"xim:vcruntime"} },
-            source = "https://github.com/Y2Z/monolith/releases/download/v${version}/monolith-cli.exe",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/monolith
+                GLOBAL = "https://github.com/Y2Z/monolith/releases/download/v${version}/monolith-cli.exe",
+                CN = "https://gitcode.com/xlings-res/monolith/releases/download/${version}/monolith-cli.exe",
+            },
             ["latest"] = { ref = "2.12.0" },
             ["2.12.0"] = { sha256 = {
                 x86_64 = "ed21a1062e3c07f4bed05e4bfccaa872aa2a36ac07aa0eb0de807ea956953eed",
-            } },
+            },
+            revision = 1,
+        },
         },
     },
 }

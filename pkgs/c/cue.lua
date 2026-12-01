@@ -30,7 +30,6 @@ package = {
 
     programs = {"cue"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -59,7 +58,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/cue-lang/cue/releases/download/v${version}/cue_v${version}_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/cue
+                GLOBAL = "https://github.com/cue-lang/cue/releases/download/v${version}/cue_v${version}_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/cue/releases/download/${version}/cue_v${version}_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.18.0" },
             ["0.18.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -67,10 +70,15 @@ package = {
                     x86_64 = "6f763cc20c42174344fbead70737714d63a50c3fa7ec71179e67974c4f9c5f81",
                     aarch64 = "20b99a70821f358413318d80c956d36214aa98f61307af19130d31c3490b8451",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/cue-lang/cue/releases/download/v${version}/cue_v${version}_darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/cue
+                GLOBAL = "https://github.com/cue-lang/cue/releases/download/v${version}/cue_v${version}_darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/cue/releases/download/${version}/cue_v${version}_darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.18.0" },
             ["0.18.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -78,10 +86,15 @@ package = {
                     x86_64 = "d122cb6717bc6b80240882a3a85ae5d364e5483e57829c185d58214bd93206e9",
                     aarch64 = "9f8959a8a8bee82db08facd890b138f285c0b850b8b18125086761c0fded58a5",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/cue-lang/cue/releases/download/v${version}/cue_v${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/cue
+                GLOBAL = "https://github.com/cue-lang/cue/releases/download/v${version}/cue_v${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/cue/releases/download/${version}/cue_v${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.18.0" },
             ["0.18.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -89,6 +102,7 @@ package = {
                     x86_64 = "c2b17fc673b1395704cf4db657327c5f9da831edab5164531ec315ba05bb95b4",
                     aarch64 = "77e3ec0cb46bfbbf76967bd1bbdb94769084ddf489d77504f0c6a26e51d5ac82",
                 },
+                revision = 1,
             },
         },
     },

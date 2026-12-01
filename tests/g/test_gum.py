@@ -85,7 +85,10 @@ import = function() end
 assert(loadfile(arg[1]))()
 local ver = arg[2]
 assert(package.spec == "2")
-assert(package.ci and package.ci.mirror == true)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true)
 assert(package.programs and #package.programs == 1 and package.programs[1] == "gum")
 
@@ -110,7 +113,7 @@ for platform, arches in pairs(expected) do
         local sha = assert(entry.sha256[arch], "missing sha256: " .. platform .. "/" .. arch)
         assert(type(sha) == "string" and #sha == 64 and sha:match("^%x+$"), platform .. "/" .. arch)
         local auto_url = assert(auto.resources.GLOBAL.url[platform][arch])
-        local resolved = p.source:gsub("%${version}", ver):gsub("%${arch_alias}", alias)
+        local resolved = p.source.GLOBAL:gsub("%${version}", ver):gsub("%${arch_alias}", alias)
         assert(auto_url:gsub("%${tag}", "v" .. ver):gsub("%${version}", ver) == resolved,
                "installer/updater URLs disagree: " .. platform .. "/" .. arch)
         count = count + 1

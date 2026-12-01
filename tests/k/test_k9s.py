@@ -81,7 +81,10 @@ class TestStatic:
         _run_lua('''
 import = function() end
 assert(loadfile(arg[1]))()
-assert(package.ci and package.ci.mirror == true)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true)
 assert(package.programs and #package.programs == 1 and package.programs[1] == "k9s")
 
@@ -101,7 +104,7 @@ for platform, arches in pairs(expected) do
         local sha = assert(entry.sha256[arch], "missing sha256: " .. platform .. "/" .. arch)
         assert(type(sha) == "string" and #sha == 64 and sha:match("^%x+$"), platform .. "/" .. arch)
         local auto = package.extensions.autoupdate.resources.GLOBAL.url[platform][arch]
-        local resolved = p.source:gsub("%${version}", version):gsub("%${arch_alias}", alias)
+        local resolved = p.source.GLOBAL:gsub("%${version}", version):gsub("%${arch_alias}", alias)
         assert(auto:gsub("%${version}", version) == resolved, "installer/updater URLs disagree: " .. platform .. "/" .. arch)
         count = count + 1
     end

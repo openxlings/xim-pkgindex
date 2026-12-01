@@ -12,7 +12,6 @@ package = {
     categories = {"terminal", "tools"},
     programs = {"asciinema"},
     xvm_enable = true,
-    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/asciinema/asciinema/releases",
@@ -31,7 +30,11 @@ package = {
     xpm = {
         linux = {
             deps = { runtime = {"xim:glibc@>=2.39", "xim:gcc-runtime@15.1.0"} },
-            source = "https://github.com/asciinema/asciinema/releases/download/v${version}/asciinema-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/asciinema
+                GLOBAL = "https://github.com/asciinema/asciinema/releases/download/v${version}/asciinema-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/asciinema/releases/download/${version}/asciinema-${arch_alias}",
+            },
             ["latest"] = { ref = "3.2.1" },
             ["3.2.1"] = {
                 arch_alias = {
@@ -42,10 +45,15 @@ package = {
                     x86_64 = "bec9781bc8f297a9d3d74ff60205599507f2abba1183578b8b2f22be4c999214",
                     aarch64 = "b516a6d896844c0ffbc96e0a55afe4cbcc79216abde0fc64fdda4e39bee421ea",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/asciinema/asciinema/releases/download/v${version}/asciinema-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/asciinema
+                GLOBAL = "https://github.com/asciinema/asciinema/releases/download/v${version}/asciinema-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/asciinema/releases/download/${version}/asciinema-${arch_alias}",
+            },
             ["latest"] = { ref = "3.2.1" },
             ["3.2.1"] = {
                 arch_alias = {
@@ -56,6 +64,7 @@ package = {
                     x86_64 = "1b388af0e1566ab19deea663b0ce64730ad46ade2825fadd43cc88f0bd28140a",
                     aarch64 = "1f0c76da7855601df93e5dccdf69b7c683b81beff1411e38b3802de1f5fc7a1c",
                 },
+                revision = 1,
             },
         },
     },

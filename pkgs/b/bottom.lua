@@ -37,7 +37,6 @@ package = {
     repo = "https://github.com/ClementTsang/bottom",
     docs = "https://bottom.pages.dev/stable/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -74,7 +73,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/ClementTsang/bottom/releases/download/${version}/bottom_${arch_alias}-unknown-linux-musl.${ext}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/bottom
+                GLOBAL = "https://github.com/ClementTsang/bottom/releases/download/${version}/bottom_${arch_alias}-unknown-linux-musl.${ext}",
+                CN = "https://gitcode.com/xlings-res/bottom/releases/download/${version}/bottom_${arch_alias}-unknown-linux-musl.${ext}",
+            },
             ["latest"] = { ref = "0.15.0" },
             ["0.15.0"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "aarch64" },
@@ -82,10 +85,15 @@ package = {
                     x86_64 = "c66d6a0148102f107800919cd0ff6cce8767ae998f3c954b72e37a7f769e3ae2",
                     aarch64 = "78e03e96d02e946be1f94066cd78f1adc3bb8c0db5f53fdf24d70a3ab351e05c",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/ClementTsang/bottom/releases/download/${version}/bottom_${arch_alias}-apple-darwin.${ext}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/bottom
+                GLOBAL = "https://github.com/ClementTsang/bottom/releases/download/${version}/bottom_${arch_alias}-apple-darwin.${ext}",
+                CN = "https://gitcode.com/xlings-res/bottom/releases/download/${version}/bottom_${arch_alias}-apple-darwin.${ext}",
+            },
             ["latest"] = { ref = "0.15.0" },
             ["0.15.0"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "aarch64" },
@@ -93,16 +101,22 @@ package = {
                     x86_64 = "6a7f5e32fc2c272256ad5c77aa8aaede02e1e86cf3ba4715acb894d3d6d5b361",
                     aarch64 = "6d83c9eba811dd139392fa5b04baa75225c6aa120dad36a070e636660db023fd",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/ClementTsang/bottom/releases/download/${version}/bottom_${arch_alias}-pc-windows-msvc.${ext}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/bottom
+                GLOBAL = "https://github.com/ClementTsang/bottom/releases/download/${version}/bottom_${arch_alias}-pc-windows-msvc.${ext}",
+                CN = "https://gitcode.com/xlings-res/bottom/releases/download/${version}/bottom_${arch_alias}-pc-windows-msvc.${ext}",
+            },
             ["latest"] = { ref = "0.15.0" },
             ["0.15.0"] = {
                 arch_alias = { x86_64 = "x86_64" },
                 sha256 = {
                     x86_64 = "aeff72e355116516d2583f34348e31f60c5899e394a08eeda79a2bdb361e27bd",
                 },
+                revision = 1,
             },
         },
     },

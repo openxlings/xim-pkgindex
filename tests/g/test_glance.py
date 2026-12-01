@@ -72,7 +72,10 @@ class TestStatic:
 function import() end
 assert(loadfile(arg[1]))()
 assert(package.name == "glance" and package.xvm_enable)
-assert(package.ci and package.ci.mirror == true)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(#package.programs == 1 and package.programs[1] == "glance")
 assert(#package.archs == 2 and package.archs[1] == "x86_64" and package.archs[2] == "aarch64")
 local auto = assert(package.extensions.autoupdate)
@@ -94,7 +97,7 @@ for platform, upstream_os in pairs(platforms) do
         local ext = platform == "windows" and "zip" or "tar.gz"
         local expected = "https://github.com/glanceapp/glance/releases/download/v0.8.8/glance-"
             .. upstream_os .. "-" .. alias .. "." .. ext
-        local resource = p.source:gsub("%${version}", "0.8.8"):gsub("%${arch_alias}", alias)
+        local resource = p.source.GLOBAL:gsub("%${version}", "0.8.8"):gsub("%${arch_alias}", alias)
         local updater = assert(auto.resources.GLOBAL.url[platform][arch]):gsub("%${tag}", "v0.8.8")
         assert(resource == expected and updater == expected, platform .. "/" .. arch)
         count = count + 1

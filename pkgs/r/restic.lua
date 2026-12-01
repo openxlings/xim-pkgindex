@@ -28,7 +28,6 @@ package = {
     repo = "https://github.com/restic/restic",
     docs = "https://restic.readthedocs.io/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -65,7 +64,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/restic/restic/releases/download/v${version}/restic_${version}_linux_${arch_alias}.bz2",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/restic
+                GLOBAL = "https://github.com/restic/restic/releases/download/v${version}/restic_${version}_linux_${arch_alias}.bz2",
+                CN = "https://gitcode.com/xlings-res/restic/releases/download/${version}/restic_${version}_linux_${arch_alias}.bz2",
+            },
             ["latest"] = { ref = "0.20.0" },
             ["0.20.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -73,10 +76,15 @@ package = {
                     x86_64 = "0ccd9fa7885074a24603b051e01bf9bd8b5e45d6a1791e9d9887e9e9372107f7",
                     aarch64 = "1188daded239bccb5952a01d2ad33e77a0d3dc34f9d9fc1e7fdda618d44938ef",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/restic/restic/releases/download/v${version}/restic_${version}_darwin_${arch_alias}.bz2",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/restic
+                GLOBAL = "https://github.com/restic/restic/releases/download/v${version}/restic_${version}_darwin_${arch_alias}.bz2",
+                CN = "https://gitcode.com/xlings-res/restic/releases/download/${version}/restic_${version}_darwin_${arch_alias}.bz2",
+            },
             ["latest"] = { ref = "0.20.0" },
             ["0.20.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -84,16 +92,22 @@ package = {
                     x86_64 = "21f0070ef2bc6f3da2e33c070628e3e026e5237ba5fcddb1f9e0e8cabdd809d5",
                     aarch64 = "0962c515acd9fb6937a658e9d8505200f72a6a0c6a2d334c0290b8002377dfb7",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/restic/restic/releases/download/v${version}/restic_${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/restic
+                GLOBAL = "https://github.com/restic/restic/releases/download/v${version}/restic_${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/restic/releases/download/${version}/restic_${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.20.0" },
             ["0.20.0"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "bba9061c3dce081701ab353ec8cb73a78be73b71a538aad560f2d1067602b7fe",
                 },
+                revision = 1,
             },
         },
     },

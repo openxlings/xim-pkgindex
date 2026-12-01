@@ -30,7 +30,6 @@ package = {
 
     programs = {"dive"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -59,7 +58,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/wagoodman/dive/releases/download/v${version}/dive_${version}_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/dive
+                GLOBAL = "https://github.com/wagoodman/dive/releases/download/v${version}/dive_${version}_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/dive/releases/download/${version}/dive_${version}_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.13.1" },
             ["0.13.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -67,10 +70,15 @@ package = {
                     x86_64 = "0970549eb4a306f8825a84145a2534153badb4d7dcf3febd1967c706367c3d0e",
                     aarch64 = "2fcd2cf20f634ccdb41efac44048b204bfc867c115641f37a7420693ed480a18",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/wagoodman/dive/releases/download/v${version}/dive_${version}_darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/dive
+                GLOBAL = "https://github.com/wagoodman/dive/releases/download/v${version}/dive_${version}_darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/dive/releases/download/${version}/dive_${version}_darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.13.1" },
             ["0.13.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -78,10 +86,15 @@ package = {
                     x86_64 = "04e4c1bac21be3aef99799cf0e470149a072ea4786be50718aa846cd13746523",
                     aarch64 = "38b7fa95a13e7f4d0b3060c875fe7427c2a0613ecff674bb45156eb34bca0b09",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/wagoodman/dive/releases/download/v${version}/dive_${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/dive
+                GLOBAL = "https://github.com/wagoodman/dive/releases/download/v${version}/dive_${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/dive/releases/download/${version}/dive_${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.13.1" },
             ["0.13.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -89,6 +102,7 @@ package = {
                     x86_64 = "3e764ff28c7b89f4da679deac80483249fbbae3a1d512c103d54609eec09086a",
                     aarch64 = "de298f2edeffeac3e4c715eb516eab8075b50a7c8fce28194f730f2a384d4dc9",
                 },
+                revision = 1,
             },
         },
     },

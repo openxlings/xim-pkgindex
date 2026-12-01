@@ -80,7 +80,7 @@ for _, plat in ipairs({"linux", "macosx"}) do
         local hash = version.sha256[arch]
         assert(#hash == 64 and hash:match("^%x+$") and not hashes[hash])
         hashes[hash] = true
-        local url = package.xpm.source:gsub("%${version}", section.latest.ref)
+        local url = package.xpm.source.GLOBAL:gsub("%${version}", section.latest.ref)
             :gsub("%${arch_alias}", version.arch_alias[arch])
         local candidate = auto.resources.GLOBAL.url[plat][arch]
             :gsub("%${tag}", "v" .. section.latest.ref)

@@ -24,7 +24,6 @@ package = {
     keywords = {"tailwindcss", "tailwind", "css", "standalone"},
     programs = {"tailwindcss"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -56,7 +55,11 @@ package = {
             deps = {
                 runtime = { "xim:glibc@>=2.39", "xim:gcc-runtime@15.1.0" },
             },
-            source = "https://github.com/tailwindlabs/tailwindcss/releases/download/v${version}/tailwindcss-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/tailwindcss
+                GLOBAL = "https://github.com/tailwindlabs/tailwindcss/releases/download/v${version}/tailwindcss-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/tailwindcss/releases/download/${version}/tailwindcss-${arch_alias}",
+            },
             ["latest"] = { ref = "4.3.5" },
             ["4.3.5"] = {
                 arch_alias = { x86_64 = "linux-x64", aarch64 = "linux-arm64" },
@@ -64,10 +67,15 @@ package = {
                     x86_64 = "e47695cee3f0d90623a91f3939b08bdee610eb5ad99340adff9d4145b284d6cc",
                     aarch64 = "ffcd0d21dbd7c605dc12743ff0c0b47debc963c86b399674084c1c8f2c96ecad",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/tailwindlabs/tailwindcss/releases/download/v${version}/tailwindcss-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/tailwindcss
+                GLOBAL = "https://github.com/tailwindlabs/tailwindcss/releases/download/v${version}/tailwindcss-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/tailwindcss/releases/download/${version}/tailwindcss-${arch_alias}",
+            },
             ["latest"] = { ref = "4.3.5" },
             ["4.3.5"] = {
                 arch_alias = { x86_64 = "macos-x64", aarch64 = "macos-arm64" },
@@ -75,16 +83,22 @@ package = {
                     x86_64 = "a63702686a3ed048b3135d84a73be49ea9d47f880c9b20e54b3ef60934ad8cdf",
                     aarch64 = "f3f4f5d1727e2b693b8f1c9a1492b5dd87008c86ea286bee1589cb458e6235fc",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/tailwindlabs/tailwindcss/releases/download/v${version}/tailwindcss-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/tailwindcss
+                GLOBAL = "https://github.com/tailwindlabs/tailwindcss/releases/download/v${version}/tailwindcss-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/tailwindcss/releases/download/${version}/tailwindcss-${arch_alias}",
+            },
             ["latest"] = { ref = "4.3.5" },
             ["4.3.5"] = {
                 arch_alias = { x86_64 = "windows-x64.exe" },
                 sha256 = {
                     x86_64 = "2803583268c53f4713e89943e211081fddb186c0a4a7d07b5c342c6ae853ec95",
                 },
+                revision = 1,
             },
         },
     },

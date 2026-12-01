@@ -92,7 +92,10 @@ class TestStatic:
 function import() end
 assert(loadfile(arg[1]))()
 assert(package.spec == "2", "spec must be 2")
-assert(package.ci and package.ci.mirror == true, "ci.mirror must be true")
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true, "xvm_enable must be true")
 assert(package.programs and #package.programs == 1 and package.programs[1] == "goose")
 
@@ -123,7 +126,7 @@ for platform, arches in pairs(expected) do
         assert(not auto:find("${arch_alias}", 1, true),
                "autoupdate template must not use runtime placeholder ${arch_alias}: " .. platform .. "/" .. arch)
         local auto_resolved = auto:gsub("%${tag}", "v" .. version):gsub("%${version}", version)
-        local xpm_resolved = p.source:gsub("%${version}", version):gsub("%${arch_alias}", alias)
+        local xpm_resolved = p.source.GLOBAL:gsub("%${version}", version):gsub("%${arch_alias}", alias)
         assert(auto_resolved == xpm_resolved,
                "installer/updater URLs disagree: " .. platform .. "/" .. arch)
         local filename = xpm_resolved:match("([^/]+)$")

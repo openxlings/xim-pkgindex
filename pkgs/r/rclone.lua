@@ -25,7 +25,6 @@ package = {
     repo = "https://github.com/rclone/rclone",
     docs = "https://rclone.org/docs/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -63,7 +62,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/rclone/rclone/releases/download/v${version}/rclone-v${version}-linux-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/rclone
+                GLOBAL = "https://github.com/rclone/rclone/releases/download/v${version}/rclone-v${version}-linux-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/rclone/releases/download/${version}/rclone-v${version}-linux-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "1.76.0" },
             ["1.76.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -71,10 +74,15 @@ package = {
                     x86_64 = "b00f00b3266c3764413afe599d3ec316f6f43b3e0ea8a0bc1d186d2133e46df7",
                     aarch64 = "ee169016675e23a69d77240565133ff7dbc9b33d16fa8f7053d4af39f1eaeb78",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/rclone/rclone/releases/download/v${version}/rclone-v${version}-osx-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/rclone
+                GLOBAL = "https://github.com/rclone/rclone/releases/download/v${version}/rclone-v${version}-osx-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/rclone/releases/download/${version}/rclone-v${version}-osx-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "1.76.0" },
             ["1.76.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -82,10 +90,15 @@ package = {
                     x86_64 = "4f5835733d52b818340f97b1fc0348a70461534d123363a183ca2b660219595a",
                     aarch64 = "e72dc90b70f4947a7b72b61bde4a4fbba5777b2874fb448951ffdde67ebd0ab7",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/rclone/rclone/releases/download/v${version}/rclone-v${version}-windows-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/rclone
+                GLOBAL = "https://github.com/rclone/rclone/releases/download/v${version}/rclone-v${version}-windows-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/rclone/releases/download/${version}/rclone-v${version}-windows-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "1.76.0" },
             ["1.76.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -93,6 +106,7 @@ package = {
                     x86_64 = "8b4fd2737ade4e70c057ef4a49deb7cffe94b0fb9d7587c189d149823f21a1dc",
                     aarch64 = "c406c8a69a5a408e50624aa990fbb0a6266b3a4e83782a94de3cb96f50f86f10",
                 },
+                revision = 1,
             },
         },
     },

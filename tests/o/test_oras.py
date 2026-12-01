@@ -93,7 +93,10 @@ import = function() end
 assert(loadfile(arg[1]))()
 local ver = arg[2]
 assert(package.spec == "2", "spec must be 2")
-assert(package.ci and package.ci.mirror == true, "ci.mirror must be true")
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true, "xvm_enable must be true")
 assert(package.programs and #package.programs == 1 and package.programs[1] == "oras")
 
@@ -122,7 +125,7 @@ for platform, arches in pairs(expected) do
         local auto = au.resources.GLOBAL.url[platform][arch]
         assert(auto:find("${tag}", 1, true), "autoupdate URL must contain ${tag}")
         local resolved_auto = auto:gsub("%${tag}", tag):gsub("%${version}", version)
-        local resolved_xpm = p.source:gsub("%${version}", version):gsub("%${arch_alias}", alias)
+        local resolved_xpm = p.source.GLOBAL:gsub("%${version}", version):gsub("%${arch_alias}", alias)
         assert(resolved_auto == resolved_xpm, "installer/updater URLs disagree: " .. platform .. "/" .. arch)
         local fname = resolved_xpm:match("([^/]+)$")
         assert(not seen_filenames[fname], "duplicate asset filename: " .. fname)

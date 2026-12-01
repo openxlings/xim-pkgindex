@@ -25,7 +25,6 @@ package = {
     repo = "https://github.com/tsl0922/ttyd",
     docs = "https://github.com/tsl0922/ttyd#readme",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -55,13 +54,18 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/tsl0922/ttyd/releases/download/${version}/ttyd.${arch}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/ttyd
+                GLOBAL = "https://github.com/tsl0922/ttyd/releases/download/${version}/ttyd.${arch}",
+                CN = "https://gitcode.com/xlings-res/ttyd/releases/download/${version}/ttyd.${arch}",
+            },
             ["latest"] = { ref = "1.7.7" },
             ["1.7.7"] = {
                 sha256 = {
                     x86_64 = "8a217c968aba172e0dbf3f34447218dc015bc4d5e59bf51db2f2cd12b7be4f55",
                     aarch64 = "b38acadd89d1d396a0f5649aa52c539edbad07f4bc7348b27b4f4b7219dd4165",
                 },
+                revision = 1,
             },
         },
     },
