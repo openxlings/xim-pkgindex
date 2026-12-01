@@ -76,7 +76,11 @@ local expected = {
         x86_64 = {"amd64", "0e8ffb18be138fb720d6b9eb414547c3e1d33cbe38e47d8b62ac3b80d0f12d04"},
     },
 }
-assert(package.xvm_enable and package.ci.mirror)
+assert(package.xvm_enable and package.ci == nil, "ci.mirror superseded by explicit CN legs")
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 local au = package.extensions.autoupdate
 assert(au.source == "https://github.com/kubernetes/kops/releases")
 assert(au.resources.GLOBAL.required and not au.resources.CN)
@@ -88,7 +92,7 @@ for platform, arches in pairs(expected) do
     for arch, pair in pairs(arches) do
         assert(entry.arch_alias[arch] == pair[1])
         assert(entry.sha256[arch] == pair[2])
-        local url = p.source:gsub("%${version}", "1.37.0"):gsub("%${arch_alias}", pair[1])
+        local url = p.source.GLOBAL:gsub("%${version}", "1.37.0"):gsub("%${arch_alias}", pair[1])
         local auto = au.resources.GLOBAL.url[platform][arch]:gsub("%${tag}", "v1.37.0")
         assert(url == auto and url:find("https://github.com/kubernetes/kops/releases/download/", 1, true) == 1)
         assert(not url:find("nodeup", 1, true))

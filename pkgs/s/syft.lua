@@ -28,7 +28,6 @@ package = {
     repo = "https://github.com/anchore/syft",
     docs = "https://github.com/anchore/syft#readme",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -66,7 +65,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/anchore/syft/releases/download/v${version}/syft_${version}_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/syft
+                GLOBAL = "https://github.com/anchore/syft/releases/download/v${version}/syft_${version}_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/syft/releases/download/${version}/syft_${version}_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.57.2" },
             ["1.57.2"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -74,10 +77,15 @@ package = {
                     x86_64 = "ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b",
                     aarch64 = "8efe605309c98798e1ee0cffdcf8c05ca26819b4cd44c0b03650f1e963e9bdb6",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/anchore/syft/releases/download/v${version}/syft_${version}_darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/syft
+                GLOBAL = "https://github.com/anchore/syft/releases/download/v${version}/syft_${version}_darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/syft/releases/download/${version}/syft_${version}_darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.57.2" },
             ["1.57.2"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -85,10 +93,15 @@ package = {
                     x86_64 = "73c6100bc43fbcc1c99aed3428d859c6289c4076be7e296dde7e427324c15908",
                     aarch64 = "38afbcc03a9d9afac2d7572432fd2c435e051e03930582ea90f4710ffb515224",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/anchore/syft/releases/download/v${version}/syft_${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/syft
+                GLOBAL = "https://github.com/anchore/syft/releases/download/v${version}/syft_${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/syft/releases/download/${version}/syft_${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "1.57.2" },
             ["1.57.2"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -96,6 +109,7 @@ package = {
                     x86_64 = "0a10e03ffd124c304fd7e7491262dba2e5f68eb12378b106d7525146675b2e3a",
                     aarch64 = "7f3cace29c2a7d2478de834aaa42663b8dbf82c9e8abc6a0917b437584ea54e1",
                 },
+                revision = 1,
             },
         },
     },

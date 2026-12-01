@@ -79,7 +79,10 @@ dofile(arg[1])
 local ver = arg[2]
 assert(package.spec == "2")
 assert(package.xvm_enable == true)
-assert(package.ci and package.ci.mirror == true)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.programs and #package.programs == 1 and package.programs[1] == "kopia")
 
 local expected = {
@@ -93,7 +96,8 @@ for plat, arches in pairs(expected) do
     local sec = assert(package.xpm[plat], "missing platform " .. plat)
     assert(sec.latest and sec.latest.ref == ver, "latest mismatch on " .. plat)
     assert(sec.deps == nil, "unexpected runtime deps on " .. plat)
-    assert(type(sec.source) == "string" and sec.source:find("${version}", 1, true))
+    assert(type(sec.source) == "table" and type(sec.source.GLOBAL) == "string"
+           and sec.source.GLOBAL:find("${version}", 1, true))
     local entry = assert(sec[ver], "missing version " .. ver .. " on " .. plat)
     for _, arch in ipairs(arches) do
         assert(entry.arch_alias and entry.arch_alias[arch] == alias_map[arch],

@@ -27,7 +27,6 @@ package = {
     repo = "https://github.com/mvdan/sh",
     docs = "https://pkg.go.dev/mvdan.cc/sh/v3",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -65,7 +64,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/mvdan/sh/releases/download/v${version}/shfmt_v${version}_linux_${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/shfmt
+                GLOBAL = "https://github.com/mvdan/sh/releases/download/v${version}/shfmt_v${version}_linux_${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/shfmt/releases/download/${version}/shfmt_v${version}_linux_${arch_alias}",
+            },
             ["latest"] = { ref = "3.14.1" },
             ["3.14.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -73,10 +76,15 @@ package = {
                     x86_64 = "76e77641faa025814b77f153b29796b8e6fa2fca03e0c76a691608b86c7ea7bf",
                     aarch64 = "5f2db09dae91fca848f7adbdd014632e921a383863a2ad7e0450ad3aba0c6489",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/mvdan/sh/releases/download/v${version}/shfmt_v${version}_darwin_${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/shfmt
+                GLOBAL = "https://github.com/mvdan/sh/releases/download/v${version}/shfmt_v${version}_darwin_${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/shfmt/releases/download/${version}/shfmt_v${version}_darwin_${arch_alias}",
+            },
             ["latest"] = { ref = "3.14.1" },
             ["3.14.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -84,16 +92,22 @@ package = {
                     x86_64 = "d33eee0da0f92835b3562e9767a05cee7e4eaeef47daa03bfd09da17b4b590a6",
                     aarch64 = "b7c872db63553ccffc7253aba3ed7d4885a27d83f1ba567b1138c6315a5847e5",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/mvdan/sh/releases/download/v${version}/shfmt_v${version}_windows_${arch_alias}.exe",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/shfmt
+                GLOBAL = "https://github.com/mvdan/sh/releases/download/v${version}/shfmt_v${version}_windows_${arch_alias}.exe",
+                CN = "https://gitcode.com/xlings-res/shfmt/releases/download/${version}/shfmt_v${version}_windows_${arch_alias}.exe",
+            },
             ["latest"] = { ref = "3.14.1" },
             ["3.14.1"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "13629ce28442ca80b6b5a819f7574ab39e1c28c6e26734ca816c9714e04851df",
                 },
+                revision = 1,
             },
         },
     },
