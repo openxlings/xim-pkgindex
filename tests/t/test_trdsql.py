@@ -62,6 +62,7 @@ import = function() end
 assert(loadfile(arg[1]))()
 assert(package.repo == "https://github.com/noborus/trdsql")
 assert(package.licenses[1] == "MIT")
+assert(package.xpm.linux.deps.runtime[1] == "xim:glibc@>=2.38")
 local update = package.extensions.autoupdate
 assert(update.source == package.repo .. "/releases")
 assert(update.resources.GLOBAL.required == true)

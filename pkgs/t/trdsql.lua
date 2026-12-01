@@ -45,6 +45,7 @@ package = {
     xpm = {
         linux = {
             source = "https://github.com/noborus/trdsql/releases/download/v${version}/trdsql_v${version}_linux_${arch_alias}.zip",
+            deps = { runtime = { "xim:glibc@>=2.38" } },
             ["latest"] = { ref = "1.2.3" },
             ["1.2.3"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
