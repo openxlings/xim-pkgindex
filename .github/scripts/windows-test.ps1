@@ -244,6 +244,9 @@ public static class ProgramProbeConsole {
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool SetStdHandle(int kind, IntPtr handle);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool SetHandleInformation(SafeFileHandle handle, uint mask, uint flags);
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     public static extern SafeFileHandle CreateFile(string name, uint access,
         uint share, IntPtr security, uint disposition, uint flags, IntPtr template);
@@ -253,6 +256,12 @@ public static class ProgramProbeConsole {
                 $consoleInput = [ProgramProbeConsole]::CreateFile(
                     "CONIN$", 3221225472, 3, [IntPtr]::Zero, 3, 0, [IntPtr]::Zero)
                 if ($consoleInput.IsInvalid) {
+                    throw [System.ComponentModel.Win32Exception]::new(
+                        [Runtime.InteropServices.Marshal]::GetLastWin32Error())
+                }
+                // Process.Start passes the standard handle to CreateProcess
+                // unchanged. CreateFile with null security made it non-inheritable.
+                if (-not [ProgramProbeConsole]::SetHandleInformation($consoleInput, 1, 1)) {
                     throw [System.ComponentModel.Win32Exception]::new(
                         [Runtime.InteropServices.Marshal]::GetLastWin32Error())
                 }

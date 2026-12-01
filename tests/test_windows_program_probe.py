@@ -58,7 +58,7 @@ def test_probe_preserves_console_input_and_drains_both_output_streams(probe):
                    "assert not sys.stderr.isatty(); "
                    "print('version 1.2.3'); print('diagnostic', file=sys.stderr)")
     assert result["Status"] == "exited"
-    assert result["ExitCode"] == 0
+    assert result["ExitCode"] == 0, result["Output"]
     assert "version 1.2.3" in result["Output"]
     assert "diagnostic" in result["Output"]
 
