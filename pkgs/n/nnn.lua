@@ -45,8 +45,8 @@ function install()
     fs.mkdir_p(dir)
     shell.exec({ "tar", "-xzf", archive, "-C", dir })
 
-    local unpacked = path.join(dir, "nnn-musl-static")
-    local executable = path.join(dir, "nnn")
+    local unpacked = dir .. "/nnn-musl-static"
+    local executable = dir .. "/nnn"
     if not os.isfile(unpacked) then
         error("nnn: release archive did not contain nnn-musl-static")
     end
