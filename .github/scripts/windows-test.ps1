@@ -239,9 +239,18 @@ function Invoke-ProgramProbe {
         if (-not $proc.WaitForExit($TimeoutMs)) {
             # The shim launches the real executable as a child. Killing only
             # the shim leaves a TUI alive, holding the console/payload open.
+            $children = if ($IsWindows) {
+                @(Get-CimInstance Win32_Process -Filter "ParentProcessId=$($proc.Id)" |
+                    ForEach-Object { $_.CommandLine }) -join "`n"
+            } else { "" }
             $proc.Kill($true)
             if (-not $proc.WaitForExit(5000)) { throw "Timed-out probe tree did not stop: $FilePath" }
-            return @{ Status = "timeout"; Output = "Probe exceeded $TimeoutMs ms" }
+            [System.Threading.Tasks.Task]::WaitAll(
+                [System.Threading.Tasks.Task[]]@($stdout, $stderr), 5000) | Out-Null
+            $output = "Probe exceeded $TimeoutMs ms`n$children"
+            if ($stdout.IsCompletedSuccessfully) { $output += "`n" + $stdout.Result }
+            if ($stderr.IsCompletedSuccessfully) { $output += "`n" + $stderr.Result }
+            return @{ Status = "timeout"; Output = $output }
         }
         if (-not [System.Threading.Tasks.Task]::WaitAll(
             [System.Threading.Tasks.Task[]]@($stdout, $stderr), 5000)) {
@@ -458,6 +467,7 @@ foreach ($relFile in $files) {
             # to many cross-platform tools, so reserve it for the fallback.
             $result = Invoke-ProgramProbe -FilePath $full -ProbeArgs @("--version")
             if ($result.Status -eq "timeout") {
+                if ($result.Output) { Log-Info $result.Output }
                 Log-Info "$prog --version timed out; stopped its process tree, trying /?"
                 $result = Invoke-ProgramProbe -FilePath $full -ProbeArgs @("/?")
             }
