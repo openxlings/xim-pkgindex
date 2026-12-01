@@ -113,7 +113,7 @@ def manager_home(tmp_path_factory):
             directory.mkdir()
             patch.setenv(variable, str(directory))
         try:
-            run_xlings("update", "--yes", "--agent")
+            register_recipe()
             yield home
         finally:
             shutil.rmtree(root)
