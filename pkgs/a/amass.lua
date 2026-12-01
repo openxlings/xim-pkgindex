@@ -42,7 +42,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/owasp-amass/amass/releases/download/v${version}/amass_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/amass
+                GLOBAL = "https://github.com/owasp-amass/amass/releases/download/v${version}/amass_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/amass/releases/download/${version}/amass_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "5.1.3" },
             ["5.1.3"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -50,10 +54,15 @@ package = {
                     x86_64 = "4c12b725e4ce4981ece93a5e1566bd7391be1f349468856a79d31a43012ae201",
                     aarch64 = "02316f4e5703420cd86890c3c61f6d56ed10277d2bfea076d4e5cfd1a6b6099a",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/owasp-amass/amass/releases/download/v${version}/amass_darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/amass
+                GLOBAL = "https://github.com/owasp-amass/amass/releases/download/v${version}/amass_darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/amass/releases/download/${version}/amass_darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "5.1.3" },
             ["5.1.3"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -61,6 +70,7 @@ package = {
                     x86_64 = "8b477f51ebe4c526c53250a3481b478e66d1bc2f4003b7d86540b65148bae124",
                     aarch64 = "dabf6b8a1de05769e7d6639a14a172065a4bf802dc56ae8081110ba63a16a456",
                 },
+                revision = 1,
             },
         },
         windows = {
@@ -70,6 +80,7 @@ package = {
                     url = "https://github.com/owasp-amass/amass/releases/download/v5.1.3/amass_windows_amd64.tar.gz",
                     sha256 = "1ddc3fd322ea52f0d3f4e59bf3535f8c53e68ccd79ab0566168a66d6c54bc602",
                 },
+                revision = 1,
             },
         },
     },

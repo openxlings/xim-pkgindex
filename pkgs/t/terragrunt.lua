@@ -25,7 +25,6 @@ package = {
     repo = "https://github.com/gruntwork-io/terragrunt",
     docs = "https://terragrunt.gruntwork.io/docs/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -62,7 +61,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/gruntwork-io/terragrunt/releases/download/v${version}/terragrunt_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/terragrunt
+                GLOBAL = "https://github.com/gruntwork-io/terragrunt/releases/download/v${version}/terragrunt_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/terragrunt/releases/download/${version}/terragrunt_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.2.3" },
             ["1.2.3"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -70,10 +73,15 @@ package = {
                     x86_64 = "f975736bb03ad3b0242df920a213656510e6294e507782453da01045c00bef41",
                     aarch64 = "9080e4c36871f6222034179bdc6d6b22cd26b964dbfd9bccc47e10221bdcde8d",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/gruntwork-io/terragrunt/releases/download/v${version}/terragrunt_darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/terragrunt
+                GLOBAL = "https://github.com/gruntwork-io/terragrunt/releases/download/v${version}/terragrunt_darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/terragrunt/releases/download/${version}/terragrunt_darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.2.3" },
             ["1.2.3"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -81,16 +89,22 @@ package = {
                     x86_64 = "e6d6770d33ece6cc3681e237d4ff3f6a92e5de35179679ac30cc80cb8fd7e339",
                     aarch64 = "1bf085e1f02497dbbd0a84b53f9e9da4e2f5674a79620455abfd2d93bd33d90c",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/gruntwork-io/terragrunt/releases/download/v${version}/terragrunt_windows_${arch_alias}.exe.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/terragrunt
+                GLOBAL = "https://github.com/gruntwork-io/terragrunt/releases/download/v${version}/terragrunt_windows_${arch_alias}.exe.zip",
+                CN = "https://gitcode.com/xlings-res/terragrunt/releases/download/${version}/terragrunt_windows_${arch_alias}.exe.zip",
+            },
             ["latest"] = { ref = "1.2.3" },
             ["1.2.3"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "8f753e3bc94d4938aa2bd587b3ff14e18ecab7c6e75a64b10c0b03f5f0dc5e24",
                 },
+                revision = 1,
             },
         },
     },

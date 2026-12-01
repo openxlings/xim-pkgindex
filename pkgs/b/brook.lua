@@ -16,7 +16,6 @@ package = {
     keywords = {"brook", "proxy", "socks5", "network"},
     programs = {"brook"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -42,7 +41,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/txthinking/brook/releases/download/v${version}/brook_linux_${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/brook
+                GLOBAL = "https://github.com/txthinking/brook/releases/download/v${version}/brook_linux_${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/brook/releases/download/${version}/brook_linux_${arch_alias}",
+            },
             ["latest"] = { ref = "20270101" },
             ["20270101"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -50,10 +53,15 @@ package = {
                     x86_64 = "f8fbef10e740334a21d7b0c020594210d9b0c47b2bf13c3056793107e0de1344",
                     aarch64 = "5c631bcae7a0fbb52e084df508561f3f38f8c5c476506737eb12d4d435e4c15e",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/txthinking/brook/releases/download/v${version}/brook_darwin_${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/brook
+                GLOBAL = "https://github.com/txthinking/brook/releases/download/v${version}/brook_darwin_${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/brook/releases/download/${version}/brook_darwin_${arch_alias}",
+            },
             ["latest"] = { ref = "20270101" },
             ["20270101"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -61,10 +69,15 @@ package = {
                     x86_64 = "fa857d9f6df1a3600de24322ea196f66b8e9610057014bc2228e3e8e5a13d8bc",
                     aarch64 = "899de1b5c5c70f750177b856589105690e6811c174de1996127fa34b7a8e48be",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/txthinking/brook/releases/download/v${version}/brook_windows_${arch_alias}.exe",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/brook
+                GLOBAL = "https://github.com/txthinking/brook/releases/download/v${version}/brook_windows_${arch_alias}.exe",
+                CN = "https://gitcode.com/xlings-res/brook/releases/download/${version}/brook_windows_${arch_alias}.exe",
+            },
             ["latest"] = { ref = "20270101" },
             ["20270101"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -72,6 +85,7 @@ package = {
                     x86_64 = "21bbf4b29c3fdcf7d751a319b278b4b6155151a5cf3eef699105d6f3b41a7e29",
                     aarch64 = "9474d1349d31558543e0a1e237df19ba2b6caa943e7e28284b7f12f4cc1c59dd",
                 },
+                revision = 1,
             },
         },
     },

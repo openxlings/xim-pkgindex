@@ -116,7 +116,9 @@ for platform, arches in pairs(expected) do
         count = count + 1
     end
     for key in pairs(entry) do
-        assert(arches[key], "unexpected key in version entry: " .. platform .. "/" .. key)
+        if key ~= "revision" then
+            assert(arches[key], "unexpected key in version entry: " .. platform .. "/" .. key)
+        end
     end
 end
 assert(count == 6)

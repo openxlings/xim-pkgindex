@@ -19,7 +19,6 @@ package = {
     keywords = {"pet", "snippet", "command", "search"},
     programs = {"pet"},
     xvm_enable = true,
-    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/knqyf263/pet/releases",
@@ -50,35 +49,50 @@ package = {
                 -- 0.18.0 corrupts this Go ELF when adding RPATH.
                 build = {"xim:patchelf@>=0.19.3"},
             },
-            source = "https://github.com/knqyf263/pet/releases/download/v${version}/pet_${version}_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/pet
+                GLOBAL = "https://github.com/knqyf263/pet/releases/download/v${version}/pet_${version}_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/pet/releases/download/${version}/pet_${version}_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.0.1" },
             ["1.0.1"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "be6ca6b64953f3c63430b1519382bdf56a062a03944b9a3723513b285c91dd20",
                 },
+                revision = 1,
             },
         },
         macosx = {
             deps = {"xim:fzf"},
-            source = "https://github.com/knqyf263/pet/releases/download/v${version}/pet_${version}_darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/pet
+                GLOBAL = "https://github.com/knqyf263/pet/releases/download/v${version}/pet_${version}_darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/pet/releases/download/${version}/pet_${version}_darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.0.1" },
             ["1.0.1"] = {
                 arch_alias = { aarch64 = "arm64" },
                 sha256 = {
                     aarch64 = "f3ba11bc1cb2b2edc8725648e52d871e417eaa76d8b1c12fa8e24e4f1c704f03",
                 },
+                revision = 1,
             },
         },
         windows = {
             deps = {"xim:fzf"},
-            source = "https://github.com/knqyf263/pet/releases/download/v${version}/pet_${version}_windows_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/pet
+                GLOBAL = "https://github.com/knqyf263/pet/releases/download/v${version}/pet_${version}_windows_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/pet/releases/download/${version}/pet_${version}_windows_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.0.1" },
             ["1.0.1"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "49c8346998958774513ee65977d8b9d9a327f76ca3a32caaa30ce1c98dadd64a",
                 },
+                revision = 1,
             },
         },
     },

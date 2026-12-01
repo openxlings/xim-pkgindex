@@ -25,7 +25,6 @@ package = {
     repo = "https://github.com/google/osv-scanner",
     docs = "https://google.github.io/osv-scanner/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -64,7 +63,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/google/osv-scanner/releases/download/v${version}/osv-scanner_linux_${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/osv-scanner
+                GLOBAL = "https://github.com/google/osv-scanner/releases/download/v${version}/osv-scanner_linux_${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/osv-scanner/releases/download/${version}/osv-scanner_linux_${arch_alias}",
+            },
             ["latest"] = { ref = "2.7.1" },
             ["2.7.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -72,10 +75,15 @@ package = {
                     x86_64 = "fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8",
                     aarch64 = "983d22fbad9724514e3fcc6acc83b5fa64c5ffa6b0d9f510028f22c1b223ff81",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/google/osv-scanner/releases/download/v${version}/osv-scanner_darwin_${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/osv-scanner
+                GLOBAL = "https://github.com/google/osv-scanner/releases/download/v${version}/osv-scanner_darwin_${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/osv-scanner/releases/download/${version}/osv-scanner_darwin_${arch_alias}",
+            },
             ["latest"] = { ref = "2.7.1" },
             ["2.7.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -83,10 +91,15 @@ package = {
                     x86_64 = "b8420d5485ba792626315f1bf9a5a2046e971d38eea75bf9090c38852dbc3b1b",
                     aarch64 = "b22c02877a811c8f78956e8643efa554932b7378f590d13f8e97d4e9448a29f3",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/google/osv-scanner/releases/download/v${version}/osv-scanner_windows_${arch_alias}.exe",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/osv-scanner
+                GLOBAL = "https://github.com/google/osv-scanner/releases/download/v${version}/osv-scanner_windows_${arch_alias}.exe",
+                CN = "https://gitcode.com/xlings-res/osv-scanner/releases/download/${version}/osv-scanner_windows_${arch_alias}.exe",
+            },
             ["latest"] = { ref = "2.7.1" },
             ["2.7.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -94,6 +107,7 @@ package = {
                     x86_64 = "7121dcf420aefbbf89a7f0050c4d3094e079ff93afd334dfc96f16b02ec85800",
                     aarch64 = "5f3998b55c9268f8468502bbcb60645038fd5b145ee5e685e6ae2a32e923afc7",
                 },
+                revision = 1,
             },
         },
     },

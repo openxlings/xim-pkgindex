@@ -84,7 +84,10 @@ dofile(arg[1])
 local ver = arg[2]
 assert(package.spec == "2")
 assert(package.name == "migrate")
-assert(package.ci and package.ci.mirror == true)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true)
 
 local auto = assert(package.extensions and package.extensions.autoupdate)
@@ -105,7 +108,7 @@ for _, plat in ipairs({"linux", "macosx", "windows"}) do
         local tpl = assert(global_url[plat] and global_url[plat][arch], "missing autoupdate url for " .. plat .. "/" .. arch)
         assert(tpl:find("${tag}", 1, true), "missing ${tag} in " .. tpl)
         local resolved_auto = tpl:gsub("%${tag}", "v" .. ver)
-        local resolved_xpm = section.source:gsub("%${version}", ver):gsub("%${arch_alias}", entry.arch_alias[arch])
+        local resolved_xpm = section.source.GLOBAL:gsub("%${version}", ver):gsub("%${arch_alias}", entry.arch_alias[arch])
         assert(resolved_auto == resolved_xpm, "autoupdate and xpm URLs disagree for " .. plat .. "/" .. arch)
         local fname = resolved_xpm:match("([^/]+)$")
         assert(not seen_filenames[fname], "duplicate asset filename: " .. fname)

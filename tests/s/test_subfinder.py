@@ -95,7 +95,10 @@ import = function() end
 assert(loadfile(arg[1]))()
 assert(package.spec == "2", "spec must be 2")
 assert(package.name == "subfinder", "name must be subfinder")
-assert(package.ci and package.ci.mirror == true, "ci.mirror must be true")
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true, "xvm_enable must be true")
 assert(package.programs and #package.programs == 1 and package.programs[1] == "subfinder")
 
@@ -131,7 +134,7 @@ for plat, arches in pairs(expected) do
         assert(tmpl:find("${tag}", 1, true), "autoupdate template must use ${tag}")
         assert(not tmpl:find("${arch_alias}", 1, true), "autoupdate template must not use ${arch_alias}")
         local resolved_au = tmpl:gsub("%${tag}", "v" .. version):gsub("%${version}", version)
-        local resolved_xpm = section.source:gsub("%${version}", version):gsub("%${arch_alias}", alias)
+        local resolved_xpm = section.source.GLOBAL:gsub("%${version}", version):gsub("%${arch_alias}", alias)
         assert(resolved_au == resolved_xpm, "autoupdate/xpm URL mismatch for " .. plat .. "/" .. arch)
         local filename = resolved_xpm:match("([^/]+)$")
         assert(not seen_filenames[filename], "duplicate asset filename: " .. filename)

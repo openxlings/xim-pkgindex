@@ -36,7 +36,6 @@ package = {
 
     programs = {"miniserve"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -64,33 +63,48 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/svenstaro/miniserve/releases/download/v${version}/miniserve-${version}-${arch}-unknown-linux-musl",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/miniserve
+                GLOBAL = "https://github.com/svenstaro/miniserve/releases/download/v${version}/miniserve-${version}-${arch}-unknown-linux-musl",
+                CN = "https://gitcode.com/xlings-res/miniserve/releases/download/${version}/miniserve-${version}-${arch}-unknown-linux-musl",
+            },
             ["latest"] = { ref = "0.35.0" },
             ["0.35.0"] = {
                 sha256 = {
                     x86_64 = "c630ee030d5d9d83c88c5cc72f43ae215b0c214d64fd7afc92244fe369af2964",
                     aarch64 = "732b1d5b30a3903580cee9ca24b2ff04ba2a5c78fa1ba6579dc5154fc431b40a",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/svenstaro/miniserve/releases/download/v${version}/miniserve-${version}-${arch}-apple-darwin",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/miniserve
+                GLOBAL = "https://github.com/svenstaro/miniserve/releases/download/v${version}/miniserve-${version}-${arch}-apple-darwin",
+                CN = "https://gitcode.com/xlings-res/miniserve/releases/download/${version}/miniserve-${version}-${arch}-apple-darwin",
+            },
             ["latest"] = { ref = "0.35.0" },
             ["0.35.0"] = {
                 sha256 = {
                     x86_64 = "63a99448bf7c450f1264a1af313646df30251bdbc3284b8f4d2d55cee2b98c55",
                     aarch64 = "8e8dc916b1dc3bc2a46bf5a44308caf7db153e6940db178668929e1de40d1fbb",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/svenstaro/miniserve/releases/download/v${version}/miniserve-${version}-${arch}-pc-windows-msvc.exe",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/miniserve
+                GLOBAL = "https://github.com/svenstaro/miniserve/releases/download/v${version}/miniserve-${version}-${arch}-pc-windows-msvc.exe",
+                CN = "https://gitcode.com/xlings-res/miniserve/releases/download/${version}/miniserve-${version}-${arch}-pc-windows-msvc.exe",
+            },
             -- Upstream publishes no aarch64-pc-windows-msvc binary.
             ["latest"] = { ref = "0.35.0" },
             ["0.35.0"] = {
                 sha256 = {
                     x86_64 = "3229e75b40b3870382d23c9a0ecec880b9bd5f6e49160ce602bb15d00f275b6a",
                 },
+                revision = 1,
             },
         },
     },

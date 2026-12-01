@@ -86,7 +86,11 @@ class TestStatic:
         _lua(r'''
 function import() end
 assert(loadfile(arg[1]))()
-assert(package.xvm_enable and package.ci.mirror)
+assert(package.xvm_enable and package.ci == nil, "ci.mirror superseded by explicit CN legs")
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(table.concat(package.archs, ",") == "x86_64,aarch64")
 local expected = {
     linux = {
@@ -112,7 +116,7 @@ for platform, arches in pairs(expected) do
     for arch, values in pairs(arches) do
         assert(release.arch_alias[arch] == values[1])
         assert(release.sha256[arch] == values[2])
-        local actual = p.source:gsub("%${version}", "1.39.0"):gsub("%${arch_alias}", values[1])
+        local actual = p.source.GLOBAL:gsub("%${version}", "1.39.0"):gsub("%${arch_alias}", values[1])
         local upstream_os = platform == "macosx" and "darwin" or platform
         local filename = "minikube-" .. upstream_os .. "-" .. values[1] .. (platform == "windows" and ".exe" or "")
         assert(actual == "https://github.com/kubernetes/minikube/releases/download/v1.39.0/" .. filename)

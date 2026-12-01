@@ -76,7 +76,8 @@ assert(seen["xim:glibc@>=2.39"], "linux must depend on xim:glibc@>=2.39")
 for _, plat in ipairs({"linux", "macosx", "windows"}) do
     local p = assert(package.xpm[plat], "missing platform: " .. plat)
     assert(p.latest and p.latest.ref == "3.14.1", plat .. " latest must ref 3.14.1")
-    assert(type(p.source) == "string" and p.source:find("${version}", 1, true),
+    assert(type(p.source) == "table" and type(p.source.GLOBAL) == "string"
+           and p.source.GLOBAL:find("${version}", 1, true),
            plat .. " source must template ${version}")
     local v = assert(p["3.14.1"], "missing 3.14.1 on " .. plat)
     assert(v.arch_alias and v.arch_alias.x86_64 == "x64" and v.arch_alias.aarch64 == "arm64",

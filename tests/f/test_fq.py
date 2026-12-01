@@ -74,7 +74,10 @@ class TestStatic:
 import = function() end
 dofile(arg[1])
 assert(package.licenses[1] == "MIT")
-assert(package.ci.mirror and package.xvm_enable)
+assert(package.ci == nil and package.xvm_enable, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(#package.programs == 1 and package.programs[1] == "fq")
 local auto = package.extensions.autoupdate
 assert(auto.source == "https://github.com/wader/fq/releases")
@@ -105,7 +108,7 @@ for plat, arches in pairs(hashes) do
   local osname = plat == "macosx" and "macos" or plat
   local ext = plat == "linux" and ".tar.gz" or ".zip"
   local expected = "https://github.com/wader/fq/releases/download/v0.18.0/fq_0.18.0_" .. osname .. "_" .. alias .. ext
-  local url = section.source:gsub("%${version}", "0.18.0"):gsub("%${arch_alias}", alias)
+  local url = section.source.GLOBAL:gsub("%${version}", "0.18.0"):gsub("%${arch_alias}", alias)
   local update = auto.resources.GLOBAL.url[plat][arch]:gsub("%${tag}", "v0.18.0"):gsub("%${version}", "0.18.0")
   assert(url == expected and update == expected)
   count = count + 1

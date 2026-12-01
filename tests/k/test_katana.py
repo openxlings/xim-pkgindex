@@ -47,7 +47,10 @@ def test_metadata_and_official_matrix():
 import = function() end
 dofile(arg[1])
 assert(package.licenses[1] == "MIT" and package.xvm_enable)
-assert(package.ci.mirror and not package.ci.update)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(#package.archs == 2 and package.archs[1] == "x86_64" and package.archs[2] == "aarch64")
 local count, seen = 0, {}
 for platform, upstream in pairs({linux="linux", macosx="macOS", windows="windows"}) do
@@ -59,7 +62,7 @@ for platform, upstream in pairs({linux="linux", macosx="macOS", windows="windows
         local digest = assert(entry.sha256[arch])
         assert(#digest == 64 and not digest:find("[^0-9a-f]") and not seen[digest])
         seen[digest] = true
-        local resolved = section.source:gsub("%${version}", "1.8.0"):gsub("%${arch_alias}", alias)
+        local resolved = section.source.GLOBAL:gsub("%${version}", "1.8.0"):gsub("%${arch_alias}", alias)
         assert(resolved == "https://github.com/projectdiscovery/katana/releases/download/v1.8.0/katana_1.8.0_" .. upstream .. "_" .. alias .. ".zip")
         count = count + 1
     end

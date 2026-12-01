@@ -92,7 +92,10 @@ class TestStatic:
 import = function() end
 assert(loadfile(arg[1]))()
 assert(package.spec == "2")
-assert(package.ci and package.ci.mirror == true)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true)
 assert(package.programs and #package.programs == 1 and package.programs[1] == "node_exporter")
 
@@ -121,7 +124,7 @@ for platform, info in pairs(expected) do
         local tmpl = assert(global_url[platform] and global_url[platform][arch])
         assert(tmpl:find("${tag}", 1, true) and tmpl:find("${version}", 1, true))
         local resolved_au = tmpl:gsub("%${tag}", "v" .. version):gsub("%${version}", version)
-        local resolved_xpm = section.source:gsub("%${version}", version):gsub("%${arch_alias}", alias)
+        local resolved_xpm = section.source.GLOBAL:gsub("%${version}", version):gsub("%${arch_alias}", alias)
         assert(resolved_au == resolved_xpm, "autoupdate/xpm URL mismatch")
         local filename = resolved_xpm:match("([^/]+)$")
         assert(filename:match("^node_exporter%-1%.13%.1%." .. info.os .. "%-" .. alias .. "%.tar%.gz$"))

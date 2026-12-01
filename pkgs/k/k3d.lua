@@ -26,7 +26,6 @@ package = {
     repo = "https://github.com/k3d-io/k3d",
     docs = "https://k3d.io/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -64,7 +63,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/k3d-io/k3d/releases/download/v${version}/k3d-linux-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/k3d
+                GLOBAL = "https://github.com/k3d-io/k3d/releases/download/v${version}/k3d-linux-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/k3d/releases/download/${version}/k3d-linux-${arch_alias}",
+            },
             ["latest"] = { ref = "5.9.0" },
             ["5.9.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -72,10 +75,15 @@ package = {
                     x86_64 = "06d8f25bc3a971c4eb29e0ff08429b180402db0f4dec838c9eac427e296800a0",
                     aarch64 = "03cde5cf23e6e8e67de5a039ecf26e5b85aca82fba3e5d13dadf904cd218a250",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/k3d-io/k3d/releases/download/v${version}/k3d-darwin-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/k3d
+                GLOBAL = "https://github.com/k3d-io/k3d/releases/download/v${version}/k3d-darwin-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/k3d/releases/download/${version}/k3d-darwin-${arch_alias}",
+            },
             ["latest"] = { ref = "5.9.0" },
             ["5.9.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -83,17 +91,23 @@ package = {
                     x86_64 = "b4aabc37534f95b9c764e7823f2df923f50d57600837aa60a06266cce47db732",
                     aarch64 = "fe106541d5d0a3f18debcd4d432a16f8c0ce3e6ddc06f8fbb6f696a122313e00",
                 },
+                revision = 1,
             },
         },
         windows = {
             -- Upstream publishes only k3d-windows-amd64.exe (no windows-arm64 asset).
-            source = "https://github.com/k3d-io/k3d/releases/download/v${version}/k3d-windows-${arch_alias}.exe",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/k3d
+                GLOBAL = "https://github.com/k3d-io/k3d/releases/download/v${version}/k3d-windows-${arch_alias}.exe",
+                CN = "https://gitcode.com/xlings-res/k3d/releases/download/${version}/k3d-windows-${arch_alias}.exe",
+            },
             ["latest"] = { ref = "5.9.0" },
             ["5.9.0"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "49d0b9c796f5b8ba6f58a1dd5469e8b7b34bf9b6ce9078633eedb2789680a034",
                 },
+                revision = 1,
             },
         },
     },

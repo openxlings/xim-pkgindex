@@ -72,7 +72,10 @@ class TestStatic:
 function import() end
 assert(loadfile(arg[1]))()
 assert(package.licenses[1] == "Apache-2.0")
-assert(package.ci.mirror == true)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.archs[1] == "x86_64" and package.archs[2] == "aarch64")
 assert(#package.archs == 2)
 assert(package.extensions == nil, "updates are manual until updater verification")
@@ -83,7 +86,7 @@ for _, platform in ipairs({"linux", "macosx", "windows"}) do
     local v = assert(p[p.latest.ref])
     local count = 0
     for arch, sum in pairs(v.sha256) do
-        local url = p.source:gsub("%${version}", p.latest.ref)
+        local url = p.source.GLOBAL:gsub("%${version}", p.latest.ref)
                             :gsub("%${arch_alias}", assert(v.arch_alias[arch]))
         print(platform .. "\t" .. arch .. "\t" .. url .. "\t" .. sum)
         count = count + 1

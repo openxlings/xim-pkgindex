@@ -30,7 +30,6 @@ package = {
     repo = "https://github.com/projectdiscovery/subfinder",
     docs = "https://docs.projectdiscovery.io/tools/subfinder/overview",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -71,7 +70,11 @@ package = {
     -- Windows PE executables import only kernel32.dll, so no runtime deps are needed.
     xpm = {
         linux = {
-            source = "https://github.com/projectdiscovery/subfinder/releases/download/v${version}/subfinder_${version}_linux_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/subfinder
+                GLOBAL = "https://github.com/projectdiscovery/subfinder/releases/download/v${version}/subfinder_${version}_linux_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/subfinder/releases/download/${version}/subfinder_${version}_linux_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "2.17.0" },
             ["2.17.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -79,10 +82,15 @@ package = {
                     x86_64 = "a39c3e5c7a26ef3c430915c4d6cbf7716a00f26769a75e9405aba796142eba37",
                     aarch64 = "24913d49dddc1d3a5e99a4a7580da5be980959b9415b96f52c4f7f4124392190",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/projectdiscovery/subfinder/releases/download/v${version}/subfinder_${version}_macOS_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/subfinder
+                GLOBAL = "https://github.com/projectdiscovery/subfinder/releases/download/v${version}/subfinder_${version}_macOS_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/subfinder/releases/download/${version}/subfinder_${version}_macOS_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "2.17.0" },
             ["2.17.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -90,10 +98,15 @@ package = {
                     x86_64 = "75bf5990b409c6fd1116c81cd64fbdfd2cfd5bfb1f43542035b42344cb9fdffa",
                     aarch64 = "012d6ff91ef932ac6d1a321fb5735cf1412168d163e6adbc6cbe5fc42fe03c3b",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/projectdiscovery/subfinder/releases/download/v${version}/subfinder_${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/subfinder
+                GLOBAL = "https://github.com/projectdiscovery/subfinder/releases/download/v${version}/subfinder_${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/subfinder/releases/download/${version}/subfinder_${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "2.17.0" },
             ["2.17.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -101,6 +114,7 @@ package = {
                     x86_64 = "a3fd612928d591fb31c1e59a2e06055e364421ba32251e553073f5673a2d3103",
                     aarch64 = "579f8dc7b5bb3da01672fb8b48ba1c232002fe20d1f22d3ddf4b952790f65fe9",
                 },
+                revision = 1,
             },
         },
     },

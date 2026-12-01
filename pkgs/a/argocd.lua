@@ -25,7 +25,6 @@ package = {
     repo = "https://github.com/argoproj/argo-cd",
     docs = "https://argo-cd.readthedocs.io/en/stable/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -63,7 +62,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/argoproj/argo-cd/releases/download/v${version}/argocd-linux-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/argocd
+                GLOBAL = "https://github.com/argoproj/argo-cd/releases/download/v${version}/argocd-linux-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/argocd/releases/download/${version}/argocd-linux-${arch_alias}",
+            },
             ["latest"] = { ref = "3.6.3" },
             ["3.6.3"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -71,10 +74,15 @@ package = {
                     x86_64 = "3750cd7ed2a2ef05c640344b86f29aa99c9783e847c8f326c81e3900ad39412b",
                     aarch64 = "04a7b681d6c5eec193159705c5556114f8cba98abada4c17c3991124065e1964",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/argoproj/argo-cd/releases/download/v${version}/argocd-darwin-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/argocd
+                GLOBAL = "https://github.com/argoproj/argo-cd/releases/download/v${version}/argocd-darwin-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/argocd/releases/download/${version}/argocd-darwin-${arch_alias}",
+            },
             ["latest"] = { ref = "3.6.3" },
             ["3.6.3"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -82,17 +90,23 @@ package = {
                     x86_64 = "21acb09f5bbf53ee04b213fa9e0d1ce80a5efa6ad597107084dbc7c09a601721",
                     aarch64 = "1b45f9805b54375d7b0d18fb646b64dca153b98527443716e07b0aced45ce623",
                 },
+                revision = 1,
             },
         },
         windows = {
             -- Upstream publishes only argocd-windows-amd64.exe (no windows-arm64 asset).
-            source = "https://github.com/argoproj/argo-cd/releases/download/v${version}/argocd-windows-${arch_alias}.exe",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/argocd
+                GLOBAL = "https://github.com/argoproj/argo-cd/releases/download/v${version}/argocd-windows-${arch_alias}.exe",
+                CN = "https://gitcode.com/xlings-res/argocd/releases/download/${version}/argocd-windows-${arch_alias}.exe",
+            },
             ["latest"] = { ref = "3.6.3" },
             ["3.6.3"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "e49cfc037bac335932bfbb9e5ff62663a56082bb4255f8ee2c1583cc4e39d8c2",
                 },
+                revision = 1,
             },
         },
     },

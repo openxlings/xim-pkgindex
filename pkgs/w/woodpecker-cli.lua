@@ -17,7 +17,6 @@ package = {
     keywords = {"woodpecker", "ci", "pipeline", "lint"},
     programs = {"woodpecker-cli"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -45,7 +44,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/woodpecker-ci/woodpecker/releases/download/v${version}/woodpecker-cli_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/woodpecker-cli
+                GLOBAL = "https://github.com/woodpecker-ci/woodpecker/releases/download/v${version}/woodpecker-cli_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/woodpecker-cli/releases/download/${version}/woodpecker-cli_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "3.21.0" },
             ["3.21.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -53,10 +56,15 @@ package = {
                     x86_64 = "47b14c4fe14ade8555519c7b4b8948922d89e4baeb7b23ae7c504e520094f239",
                     aarch64 = "7f44010b207c0c7154c00041cf0a0ae6fc35941fa0a5193e4934b7d3b795df2d",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/woodpecker-ci/woodpecker/releases/download/v${version}/woodpecker-cli_darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/woodpecker-cli
+                GLOBAL = "https://github.com/woodpecker-ci/woodpecker/releases/download/v${version}/woodpecker-cli_darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/woodpecker-cli/releases/download/${version}/woodpecker-cli_darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "3.21.0" },
             ["3.21.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -64,16 +72,22 @@ package = {
                     x86_64 = "c522371c360d891d433882071428ef92ef2c476c877d3111368319d0e9098312",
                     aarch64 = "a91871cfc64d621123f7c4126419e8eef26cad1fb5d4b343d02b801ef22b270a",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/woodpecker-ci/woodpecker/releases/download/v${version}/woodpecker-cli_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/woodpecker-cli
+                GLOBAL = "https://github.com/woodpecker-ci/woodpecker/releases/download/v${version}/woodpecker-cli_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/woodpecker-cli/releases/download/${version}/woodpecker-cli_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "3.21.0" },
             ["3.21.0"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "a5db3caf796c2a9e9f7f40acc94e2f8697f2aae75019e7a28b6de777a18bca6d",
                 },
+                revision = 1,
             },
         },
     },

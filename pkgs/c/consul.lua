@@ -18,7 +18,6 @@ package = {
     repo = "https://github.com/hashicorp/consul",
     docs = "https://developer.hashicorp.com/consul/docs",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -31,7 +30,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://releases.hashicorp.com/consul/${version}/consul_${version}_linux_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/consul
+                GLOBAL = "https://releases.hashicorp.com/consul/${version}/consul_${version}_linux_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/consul/releases/download/${version}/consul_${version}_linux_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "2.1.0" },
             ["2.1.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -39,10 +42,15 @@ package = {
                     x86_64 = "a9c9cdf1ed93bd29a9671b02e5433131f3f777bab16c076fcef712a2820bfe33",
                     aarch64 = "eb34b81592e25eadb3fbc553afb2036004dcd316d99a1a8e40a177fde4e0e537",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://releases.hashicorp.com/consul/${version}/consul_${version}_darwin_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/consul
+                GLOBAL = "https://releases.hashicorp.com/consul/${version}/consul_${version}_darwin_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/consul/releases/download/${version}/consul_${version}_darwin_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "2.1.0" },
             ["2.1.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -50,16 +58,22 @@ package = {
                     x86_64 = "40e614b6bf47e85387c7a9f65b97e4f0a6f21057c4e50e1b05cbc4691b338d99",
                     aarch64 = "236d6a579c5fcfb065f416bd3a296ad199a1116c2667481bffdfdc60a5e61468",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://releases.hashicorp.com/consul/${version}/consul_${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/consul
+                GLOBAL = "https://releases.hashicorp.com/consul/${version}/consul_${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/consul/releases/download/${version}/consul_${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "2.1.0" },
             ["2.1.0"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "10d28650868eff28502e541a1df5dc388e6da79f611bd6b6177871c9d02576db",
                 },
+                revision = 1,
             },
         },
     },
