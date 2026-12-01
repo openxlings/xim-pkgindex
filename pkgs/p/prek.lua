@@ -65,9 +65,24 @@ import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
+-- The runtime provider owns its DLL names; consumers assert the complete set
+-- it supplies rather than maintaining a second hard-coded runtime inventory.
+local function windows_files()
+    local crt = assert(pkginfo.dep_install_dir("xim:vcruntime"),
+                       "prek: xim:vcruntime payload directory is missing")
+    local files = {"prek.exe"}
+    for _, dll in ipairs(fs.files(crt .. "/bin") or {}) do
+        files[#files + 1] = assert(dll:gsub("\\", "/"):match("([^/]+)$"))
+    end
+    assert(#files > 1, "prek: xim:vcruntime payload has no runtime files")
+    return files
+end
+
 function installed()
+    if os.isfile(pkginfo.install_dir() .. "/prek.exe") then
+        return payload.present(windows_files())
+    end
     return payload.present({"prek"})
-        or payload.present({"prek.exe", "vcruntime140.dll"})
 end
 
 function install()
@@ -81,7 +96,7 @@ function install()
         for _, dll in ipairs(fs.files(crt .. "/bin") or {}) do
             os.cp(dll, pkginfo.install_dir())
         end
-        payload.require({"prek.exe", "vcruntime140.dll"})
+        payload.require(windows_files())
     else
         payload.require({"prek"})
     end

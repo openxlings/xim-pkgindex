@@ -94,6 +94,10 @@ payload = {
 }
 fs = { files = function(dir) assert(dir == "/crt/bin"); return {"/crt/bin/vcruntime140.dll"} end }
 local copied = false
+os.isfile = function(file)
+    assert(file == "/payload/prek.exe")
+    return archive and archive:match("%.zip$") and required ~= "missing"
+end
 os.cp = function(src, dst)
     assert(src == "/crt/bin/vcruntime140.dll" and dst == "/payload")
     copied = true
