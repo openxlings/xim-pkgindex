@@ -111,7 +111,7 @@ function install()
     local root = filename:gsub("%.tar%.gz$", ""):gsub("%.zip$", "")
     local exe = windows and "glider.exe" or "glider"
 
-    payload.unpack({ extracted = root })
+    payload.unpack({ extracted = root, strip = windows and 1 or nil })
     payload.require({ exe })
     if not windows then
         shell.exec({ "chmod", "+x", pkginfo.install_dir() .. "/" .. exe })
