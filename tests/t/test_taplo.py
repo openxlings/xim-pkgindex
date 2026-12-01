@@ -103,7 +103,7 @@ for plat, arches in pairs(expected) do
     assert(sec.deps == nil, "unexpected runtime deps on " .. plat)
     assert(type(sec.source) == "table" and type(sec.source.GLOBAL) == "string"
            and sec.source.GLOBAL:find("${version}", 1, true))
-    assert(sec.source:find("${arch}", 1, true))
+    assert(sec.source.GLOBAL:find("${arch}", 1, true))
     local entry = assert(sec[ver], "missing version " .. ver .. " on " .. plat)
     for _, arch in ipairs(arches) do
         local h = assert(entry.sha256 and entry.sha256[arch],
