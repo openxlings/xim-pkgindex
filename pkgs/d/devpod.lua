@@ -14,7 +14,7 @@ package = {
     spec = "2",
 
     name = "devpod",
-    description = "Codespaces-as-a-Service developer environments CLI",
+    description = "Developer environments CLI; requires a separately configured DevPod provider",
     homepage = "https://devpod.sh/",
     authors = {"Loft Labs"},
     maintainers = {"loft-sh"},
