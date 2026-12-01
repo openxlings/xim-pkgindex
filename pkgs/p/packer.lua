@@ -19,7 +19,6 @@ package = {
     repo = "https://github.com/hashicorp/packer",
     docs = "https://developer.hashicorp.com/packer/docs",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -32,7 +31,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://releases.hashicorp.com/packer/${version}/packer_${version}_linux_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/packer
+                GLOBAL = "https://releases.hashicorp.com/packer/${version}/packer_${version}_linux_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/packer/releases/download/${version}/packer_${version}_linux_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "1.16.3" },
             ["1.16.3"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -40,10 +43,15 @@ package = {
                     x86_64 = "9d625866a239583652e6ea210234abfd6416a27459cd482e5a03a845b9726d6c",
                     aarch64 = "47f27ba2f2b313fc259e549d6bf9512b8f2a10fda9fdf4abd6aff8f267e7a032",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://releases.hashicorp.com/packer/${version}/packer_${version}_darwin_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/packer
+                GLOBAL = "https://releases.hashicorp.com/packer/${version}/packer_${version}_darwin_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/packer/releases/download/${version}/packer_${version}_darwin_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "1.16.3" },
             ["1.16.3"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -51,16 +59,22 @@ package = {
                     x86_64 = "b524e8aba9083ecc1945a9c1de28846e141caad36dca8ee6700b24d3bac580b3",
                     aarch64 = "ff6184d8c9c633c177d6b6e96965cf735fdfb797d9401d14ab0d7644850a2e08",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://releases.hashicorp.com/packer/${version}/packer_${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/packer
+                GLOBAL = "https://releases.hashicorp.com/packer/${version}/packer_${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/packer/releases/download/${version}/packer_${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "1.16.3" },
             ["1.16.3"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "257bb1af9ff9771aaa5542ee764c439d0983b6e28d6ae2f6e0e3b586489bc108",
                 },
+                revision = 1,
             },
         },
     },

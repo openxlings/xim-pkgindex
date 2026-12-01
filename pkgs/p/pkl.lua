@@ -39,7 +39,6 @@ package = {
 
     programs = {"pkl"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -69,7 +68,11 @@ package = {
             deps = {
                 runtime = { "xim:glibc@>=2.39", "xim:zlib" },
             },
-            source = "https://github.com/apple/pkl/releases/download/${version}/pkl-linux-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/pkl
+                GLOBAL = "https://github.com/apple/pkl/releases/download/${version}/pkl-linux-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/pkl/releases/download/${version}/pkl-linux-${arch_alias}",
+            },
             ["latest"] = { ref = "0.33.1" },
             ["0.33.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "aarch64" },
@@ -77,17 +80,23 @@ package = {
                     x86_64 = "acbca9bb4f31139d09e295d03c9fb25f77edf5a74af4e772b56b32dc6dc17c44",
                     aarch64 = "4a752096dab13d7432e1f0a4f1219833df95e1e36ce0b8d424b0edb2cd5436f9",
                 },
+                revision = 1,
             },
         },
         macosx = {
             -- Upstream dropped pkl-macos-amd64 starting in 0.33.0.
-            source = "https://github.com/apple/pkl/releases/download/${version}/pkl-macos-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/pkl
+                GLOBAL = "https://github.com/apple/pkl/releases/download/${version}/pkl-macos-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/pkl/releases/download/${version}/pkl-macos-${arch_alias}",
+            },
             ["latest"] = { ref = "0.33.1" },
             ["0.33.1"] = {
                 arch_alias = { aarch64 = "aarch64" },
                 sha256 = {
                     aarch64 = "6f93ddf6524a5771bd4b6ebde11010c6dfee8e3a8906ffebaa8f52f8a0ba16b7",
                 },
+                revision = 1,
             },
         },
         windows = {
@@ -95,13 +104,18 @@ package = {
             deps = {
                 runtime = { "xim:vcruntime" },
             },
-            source = "https://github.com/apple/pkl/releases/download/${version}/pkl-windows-${arch_alias}.exe",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/pkl
+                GLOBAL = "https://github.com/apple/pkl/releases/download/${version}/pkl-windows-${arch_alias}.exe",
+                CN = "https://gitcode.com/xlings-res/pkl/releases/download/${version}/pkl-windows-${arch_alias}.exe",
+            },
             ["latest"] = { ref = "0.33.1" },
             ["0.33.1"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "b1da686befc4ce4d92fe81bd2892e7457a505328313380010c4791c7f68d7432",
                 },
+                revision = 1,
             },
         },
     },

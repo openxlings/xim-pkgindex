@@ -22,7 +22,6 @@ package = {
 
     programs = {"lnav"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -45,7 +44,11 @@ package = {
     },
 
     xpm = {
-        source = "https://github.com/tstack/lnav/releases/download/v${version}/lnav-${version}-${arch_alias}.zip",
+        source = {
+            -- CN = the same bytes at gitcode.com/xlings-res/lnav
+            GLOBAL = "https://github.com/tstack/lnav/releases/download/v${version}/lnav-${version}-${arch_alias}.zip",
+            CN = "https://gitcode.com/xlings-res/lnav/releases/download/${version}/lnav-${version}-${arch_alias}.zip",
+        },
         linux = {
             ["latest"] = { ref = "0.14.1" },
             ["0.14.1"] = {
@@ -54,6 +57,7 @@ package = {
                     x86_64 = "ec1750f0a6962eed6bb85ad4249457894f190e961277c56d69c47eecce9e705e",
                     aarch64 = "e605ac855af193b5c7201e2fd94372febec931c5721b50fdf828b3e5af90c677",
                 },
+                revision = 1,
             },
         },
         macosx = {
@@ -63,6 +67,7 @@ package = {
                 sha256 = {
                     aarch64 = "3b860ec5b2368e045a500c107006eee7077f9b66692dc17fcbf0b36a859f6631",
                 },
+                revision = 1,
             },
         },
         windows = {
@@ -72,6 +77,7 @@ package = {
                 sha256 = {
                     x86_64 = "6eacbc1c540837cfef3bc555e985027d91638023462ecc96616c14ef49f521a1",
                 },
+                revision = 1,
             },
         },
     },

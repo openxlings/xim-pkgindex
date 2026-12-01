@@ -64,7 +64,10 @@ class TestStatic:
 function import() end
 assert(loadfile(arg[1]))()
 assert(package.spec == "2", "spec must be 2")
-assert(package.ci and package.ci.mirror == true, "ci.mirror must be true")
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 local expected = {
     linux = { x86_64 = true, aarch64 = true },
     macosx = { x86_64 = true, aarch64 = true },
@@ -81,7 +84,7 @@ for platform, arches in pairs(expected) do
         assert(sum:match("^[0-9a-f]+$") and #sum == 64, platform .. "/" .. arch)
         local auto = package.extensions.autoupdate.resources.GLOBAL.url[platform][arch]
         local auto_expanded = auto:gsub("%${tag}", "v" .. version):gsub("%${version}", version)
-        local resolved = p.source:gsub("%${version}", version):gsub("%${arch}", arch)
+        local resolved = p.source.GLOBAL:gsub("%${version}", version):gsub("%${arch}", arch)
         assert(auto_expanded == resolved, "installer/updater URLs disagree for " .. platform .. "/" .. arch)
         local filename = resolved:match("([^/]+)$")
         assert(not seen_filenames[filename], "duplicate asset filename: " .. filename)

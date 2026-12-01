@@ -211,6 +211,106 @@ function Invoke-XlingsWithTimeout {
     return $code
 }
 
+# Preserve real console input on Windows. Lip Gloss's eager background query
+# reopens CONIN$ for a pipe, bypassing its cancellable standard-input reader.
+function Invoke-ProgramProbe {
+    param(
+        [string]$FilePath,
+        [string[]]$ProbeArgs,
+        [int]$TimeoutMs = 30000
+    )
+
+    $proc = [System.Diagnostics.Process]::new()
+    $proc.StartInfo.FileName = $FilePath
+    $proc.StartInfo.UseShellExecute = $false
+    $proc.StartInfo.CreateNoWindow = -not $IsWindows
+    $proc.StartInfo.RedirectStandardInput = -not $IsWindows
+    $proc.StartInfo.RedirectStandardOutput = $true
+    $proc.StartInfo.RedirectStandardError = $true
+    foreach ($arg in $ProbeArgs) { $proc.StartInfo.ArgumentList.Add($arg) }
+    try {
+        $consoleInput = $null
+        $restoreInput = $false
+        try {
+            if ($IsWindows) {
+                if (-not ("ProgramProbeConsole" -as [type])) {
+                    Add-Type @'
+using System;
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
+public static class ProgramProbeConsole {
+    [DllImport("kernel32.dll", SetLastError = true)]
+    public static extern IntPtr GetStdHandle(int kind);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool SetStdHandle(int kind, IntPtr handle);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool SetHandleInformation(SafeFileHandle handle, uint mask, uint flags);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    public static extern SafeFileHandle CreateFile(string name, uint access,
+        uint share, IntPtr security, uint disposition, uint flags, IntPtr template);
+}
+'@
+                }
+                $consoleInput = [ProgramProbeConsole]::CreateFile(
+                    "CONIN$", 3221225472, 3, [IntPtr]::Zero, 3, 0, [IntPtr]::Zero)
+                if ($consoleInput.IsInvalid) {
+                    throw [System.ComponentModel.Win32Exception]::new(
+                        [Runtime.InteropServices.Marshal]::GetLastWin32Error())
+                }
+                # Process.Start passes the standard handle to CreateProcess
+                # unchanged. CreateFile with null security made it non-inheritable.
+                if (-not [ProgramProbeConsole]::SetHandleInformation($consoleInput, 1, 1)) {
+                    throw [System.ComponentModel.Win32Exception]::new(
+                        [Runtime.InteropServices.Marshal]::GetLastWin32Error())
+                }
+                $previousInput = [ProgramProbeConsole]::GetStdHandle(-10)
+                if (-not [ProgramProbeConsole]::SetStdHandle(-10, $consoleInput.DangerousGetHandle())) {
+                    throw [System.ComponentModel.Win32Exception]::new(
+                        [Runtime.InteropServices.Marshal]::GetLastWin32Error())
+                }
+                $restoreInput = $true
+            }
+            $started = $proc.Start()
+        } catch {
+            return @{ Status = "not-executable"; Output = $_.Exception.Message }
+        } finally {
+            if ($restoreInput) { [ProgramProbeConsole]::SetStdHandle(-10, $previousInput) | Out-Null }
+            if ($consoleInput) { $consoleInput.Dispose() }
+        }
+        if (-not $started) { return @{ Status = "not-executable"; Output = "Process did not start" } }
+        if ($proc.StartInfo.RedirectStandardInput) { $proc.StandardInput.Close() }
+        $stdout = $proc.StandardOutput.ReadToEndAsync()
+        $stderr = $proc.StandardError.ReadToEndAsync()
+        if (-not $proc.WaitForExit($TimeoutMs)) {
+            # The shim launches the real executable as a child. Killing only
+            # the shim leaves a TUI alive, holding the console/payload open.
+            $proc.Kill($true)
+            if (-not $proc.WaitForExit(5000)) { throw "Timed-out probe tree did not stop: $FilePath" }
+            [System.Threading.Tasks.Task]::WaitAll(
+                [System.Threading.Tasks.Task[]]@($stdout, $stderr), 5000) | Out-Null
+            $output = "Probe exceeded $TimeoutMs ms"
+            if ($stdout.IsCompletedSuccessfully) { $output += "`n" + $stdout.Result }
+            if ($stderr.IsCompletedSuccessfully) { $output += "`n" + $stderr.Result }
+            return @{ Status = "timeout"; Output = $output }
+        }
+        if (-not [System.Threading.Tasks.Task]::WaitAll(
+            [System.Threading.Tasks.Task[]]@($stdout, $stderr), 5000)) {
+            return @{ Status = "timeout"; Output = "Probe output streams did not close" }
+        }
+        $output = $stdout.Result + $stderr.Result
+        # Ordinary usage errors are fine, but Windows loader failures are not:
+        # invalid image, missing DLL/entry point, or DLL initialization failure.
+        $status = if (([long]$proc.ExitCode -band 0xffffffffL) -in @(
+            0xc000007bL, 0xc0000135L, 0xc0000139L, 0xc0000142L
+        )) { "not-executable" } else { "exited" }
+        return @{ Status = $status; ExitCode = $proc.ExitCode; Output = $output }
+    } finally {
+        $proc.Dispose()
+    }
+}
+
 foreach ($relFile in $files) {
     $luaFile = Join-Path $WorkspaceRoot $relFile
     if (-not (Test-Path $luaFile)) {
@@ -406,40 +506,23 @@ foreach ($relFile in $files) {
                 Select-Object -First 1
             if (-not $exe) { continue }
             $full = Join-Path $shimDir $exe
-            # Bounded: a program that waits on stdin would otherwise hang the
-            # whole job (there is a lint for blocking reads in hooks, but a
-            # shipped binary is not a hook).
-            $proc = Start-Process -FilePath $full -ArgumentList "/?" `
-                        -NoNewWindow -PassThru -ErrorAction SilentlyContinue
-            if (-not $proc) {
-                # Could not be launched at all: the payload is missing
-                # something the binary needs to start -- a sibling DLL, its
-                # resource DLL, the CRT it links against. That is exactly the
-                # class of defect this step exists for.
-                Log-Fail "declared program '$prog' could not be executed"
-                $failures += "$relFile (program-not-executable:$prog)"
-                continue
+            # Prefer a noninteractive CLI flag. /? is a positional filename
+            # to many cross-platform tools, so reserve it for the fallback.
+            $result = Invoke-ProgramProbe -FilePath $full -ProbeArgs @("--version")
+            if ($result.Status -eq "timeout") {
+                if ($result.Output) { Log-Info $result.Output }
+                Log-Info "$prog --version timed out; stopped its process tree, trying /?"
+                $result = Invoke-ProgramProbe -FilePath $full -ProbeArgs @("/?")
             }
-            if ($proc.WaitForExit(30000)) {
-                Log-Pass "ran $prog (exit $($proc.ExitCode))"
+            if ($result.Output) { Log-Info $result.Output }
+            if ($result.Status -eq "exited") {
+                Log-Pass "ran $prog (exit $($result.ExitCode))"
+            } elseif ($result.Status -eq "not-executable") {
+                Log-Fail "declared program '$prog' could not be executed (exit $($result.ExitCode))"
+                $failures += "$relFile (program-not-executable:$prog)"
             } else {
-                try { $proc.Kill() } catch { }
-                # An interactive TUI program treats "/?" as a FILENAME and
-                # opens the full-screen UI, which never exits -- nvim is the
-                # first such package in the index, and a full-screen UI on
-                # screen is proof the binary runs, not a defect. Retry with
-                # "--version", which every TUI program of that shape answers
-                # by printing and exiting like a CLI. Only a program that
-                # hangs on BOTH probes is genuinely stuck.
-                $proc = Start-Process -FilePath $full -ArgumentList "--version" `
-                            -NoNewWindow -PassThru -ErrorAction SilentlyContinue
-                if ($proc -and $proc.WaitForExit(30000)) {
-                    Log-Pass "ran $prog --version (exit $($proc.ExitCode)); /? opened an interactive UI"
-                } else {
-                    if ($proc) { try { $proc.Kill() } catch { } }
-                    Log-Fail "declared program '$prog' did not exit within 30s"
-                    $failures += "$relFile (program-hangs:$prog)"
-                }
+                Log-Fail "declared program '$prog' did not exit within 30s on either probe"
+                $failures += "$relFile (program-hangs:$prog)"
             }
         }
     }

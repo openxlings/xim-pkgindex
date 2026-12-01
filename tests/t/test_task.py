@@ -80,7 +80,10 @@ import = function() end
 dofile(arg[1])
 
 assert(package.spec == "2", "spec must be 2")
-assert(package.ci and package.ci.mirror == true, "ci.mirror must be true")
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true, "xvm_enable must be true")
 assert(package.programs and #package.programs == 1 and package.programs[1] == "task")
 
@@ -104,7 +107,7 @@ for plat, arches in pairs(expected) do
         assert(entry.arch_alias[arch] == alias, plat .. "/" .. arch)
         local h = assert(entry.sha256[arch], "missing sha256 for " .. plat .. "/" .. arch)
         assert(type(h) == "string" and #h == 64 and h:match("^%x+$"), "invalid sha256 for " .. plat .. "/" .. arch)
-        local resolved_xpm = p.source:gsub("%${version}", ver):gsub("%${arch_alias}", alias)
+        local resolved_xpm = p.source.GLOBAL:gsub("%${version}", ver):gsub("%${arch_alias}", alias)
         local resolved_auto = assert(global_url[plat] and global_url[plat][arch]):gsub("%${tag}", "v" .. ver)
         assert(resolved_xpm == resolved_auto, "xpm and autoupdate URLs disagree for " .. plat .. "/" .. arch)
         count = count + 1

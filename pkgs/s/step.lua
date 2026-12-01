@@ -26,7 +26,6 @@ package = {
     repo = "https://github.com/smallstep/cli",
     docs = "https://smallstep.com/docs/step-cli/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -65,7 +64,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/smallstep/cli/releases/download/v${version}/step_linux_${version}_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/step
+                GLOBAL = "https://github.com/smallstep/cli/releases/download/v${version}/step_linux_${version}_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/step/releases/download/${version}/step_linux_${version}_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.31.0" },
             ["0.31.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -73,10 +76,15 @@ package = {
                     x86_64 = "a7e13726efa8782f3d5459174dacf602ab3514b9431f2d42a6a75950b7685e5f",
                     aarch64 = "9937964c7d47de47a511cd775bd07101b8ee9854db210abd402c69093f0a6fd4",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/smallstep/cli/releases/download/v${version}/step_darwin_${version}_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/step
+                GLOBAL = "https://github.com/smallstep/cli/releases/download/v${version}/step_darwin_${version}_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/step/releases/download/${version}/step_darwin_${version}_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.31.0" },
             ["0.31.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -84,10 +92,15 @@ package = {
                     x86_64 = "4b928a936e9d2ff3bfa6f7638003a9e46c702a27cf515169c6e5996ade8cd23e",
                     aarch64 = "91963c7c1ef6654dda61ff2f99cff2b8e95efce198d8c7b3532a00a8f253bf41",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/smallstep/cli/releases/download/v${version}/step_windows_${version}_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/step
+                GLOBAL = "https://github.com/smallstep/cli/releases/download/v${version}/step_windows_${version}_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/step/releases/download/${version}/step_windows_${version}_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.31.0" },
             ["0.31.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -95,6 +108,7 @@ package = {
                     x86_64 = "3b8dc1245fb1dffe3b57bf10cac9b3da9808ed42f7274f869085e1086214d0f4",
                     aarch64 = "f5be7139b78db9d051274c029cc3aefa7d87c16d4867a430eddfebdc8689d922",
                 },
+                revision = 1,
             },
         },
     },

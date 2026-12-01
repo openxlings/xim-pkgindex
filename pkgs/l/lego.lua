@@ -20,7 +20,6 @@ package = {
     keywords = {"lego", "acme", "letsencrypt", "tls", "certificates", "dns"},
     programs = {"lego"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -46,7 +45,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/go-acme/lego/releases/download/v${version}/lego_v${version}_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/lego
+                GLOBAL = "https://github.com/go-acme/lego/releases/download/v${version}/lego_v${version}_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/lego/releases/download/${version}/lego_v${version}_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "5.8.1" },
             ["5.8.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -54,10 +57,15 @@ package = {
                     x86_64 = "0f0c1448b100e240772077bb426d268120eaf68082744349b65c9aae1bb4f005",
                     aarch64 = "91a5cd3c5cd12d33877d72d8ae58194446bc658371263eac07180667b3793f7a",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/go-acme/lego/releases/download/v${version}/lego_v${version}_darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/lego
+                GLOBAL = "https://github.com/go-acme/lego/releases/download/v${version}/lego_v${version}_darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/lego/releases/download/${version}/lego_v${version}_darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "5.8.1" },
             ["5.8.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -65,10 +73,15 @@ package = {
                     x86_64 = "09f4cfba9b5362cda85b7fd807feb4474329d578ddc0bd067d7079647fdbc23d",
                     aarch64 = "802cbca381566d4dc5e79f7cc9130f2a02648a4bcc602e43c5bf5445000eb402",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/go-acme/lego/releases/download/v${version}/lego_v${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/lego
+                GLOBAL = "https://github.com/go-acme/lego/releases/download/v${version}/lego_v${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/lego/releases/download/${version}/lego_v${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "5.8.1" },
             ["5.8.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -76,6 +89,7 @@ package = {
                     x86_64 = "ef8bd824598939084c218560f560987d358f4a60512c301f3410f8b260ca3667",
                     aarch64 = "f2402ba58d6ee995bb02932002006aa3cd52f95002fa2ec8f0767959129de672",
                 },
+                revision = 1,
             },
         },
     },

@@ -30,7 +30,6 @@ package = {
     repo = "https://github.com/dagger/dagger",
     docs = "https://docs.dagger.io",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -68,7 +67,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/dagger/dagger/releases/download/v${version}/dagger_v${version}_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/dagger
+                GLOBAL = "https://github.com/dagger/dagger/releases/download/v${version}/dagger_v${version}_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/dagger/releases/download/${version}/dagger_v${version}_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.21.12" },
             ["0.21.12"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -76,10 +79,15 @@ package = {
                     x86_64 = "1c8a2949b461c488506e5e668d6e3a0ff3b90ad588fb151f9a8fe77845bc9d7f",
                     aarch64 = "922a6644d91f1e0db6d86bd3ffd6d4ffe9624c1b776d780198dbd5f4fcb2cf9f",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/dagger/dagger/releases/download/v${version}/dagger_v${version}_darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/dagger
+                GLOBAL = "https://github.com/dagger/dagger/releases/download/v${version}/dagger_v${version}_darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/dagger/releases/download/${version}/dagger_v${version}_darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.21.12" },
             ["0.21.12"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -87,10 +95,15 @@ package = {
                     x86_64 = "bfe036218d3ce8d19b3d46e2c8124e3dd6fc7a7b6c7c1c991c2e249f5bbdee16",
                     aarch64 = "61617d1843006466f516c4858f919819082957a7d136c878ae9ffddd193e0d59",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/dagger/dagger/releases/download/v${version}/dagger_v${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/dagger
+                GLOBAL = "https://github.com/dagger/dagger/releases/download/v${version}/dagger_v${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/dagger/releases/download/${version}/dagger_v${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.21.12" },
             ["0.21.12"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -98,6 +111,7 @@ package = {
                     x86_64 = "990ef9cd7050ae1a911f5dc7d4a2a6e511dd665f63935b4d0c2678ba539513c8",
                     aarch64 = "49529c0eab434ea46c2ca8321cfd9686b26ac3abc19ced995141866fdecb7cab",
                 },
+                revision = 1,
             },
         },
     },

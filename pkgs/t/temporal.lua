@@ -30,7 +30,6 @@ package = {
     repo = "https://github.com/temporalio/cli",
     docs = "https://docs.temporal.io/cli",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -68,7 +67,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/temporalio/cli/releases/download/v${version}/temporal_cli_${version}_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/temporal
+                GLOBAL = "https://github.com/temporalio/cli/releases/download/v${version}/temporal_cli_${version}_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/temporal/releases/download/${version}/temporal_cli_${version}_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.10.1" },
             ["1.10.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -76,10 +79,15 @@ package = {
                     x86_64 = "4c1500e2ce2d4de136e5fe8852d9b7f82eb62f19b6b383b3e0c040519a9d20b1",
                     aarch64 = "2f748e9411b37c9cabb57f1f08e37765388c12b5534432c7aea28b593df9145d",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/temporalio/cli/releases/download/v${version}/temporal_cli_${version}_darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/temporal
+                GLOBAL = "https://github.com/temporalio/cli/releases/download/v${version}/temporal_cli_${version}_darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/temporal/releases/download/${version}/temporal_cli_${version}_darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.10.1" },
             ["1.10.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -87,10 +95,15 @@ package = {
                     x86_64 = "8ec6c513ad2177de4eb15d2cb17a4fe5070e6078afd7f80bdfcc37fae459d3c4",
                     aarch64 = "94f7f982b26438e8abbde6000ba471b694be6a2413b31f6162f87a9f9c48c738",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/temporalio/cli/releases/download/v${version}/temporal_cli_${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/temporal
+                GLOBAL = "https://github.com/temporalio/cli/releases/download/v${version}/temporal_cli_${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/temporal/releases/download/${version}/temporal_cli_${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "1.10.1" },
             ["1.10.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -98,6 +111,7 @@ package = {
                     x86_64 = "5069cdb76569914305ed7c90e1c8406cd27bcb6c2a822fce201a488c34ab074f",
                     aarch64 = "dcd1964a5544bbd2e3c8036abc273100d4171cf192a55347a87ab525872aea08",
                 },
+                revision = 1,
             },
         },
     },

@@ -103,7 +103,7 @@ for platform, arches in pairs(expected) do
         local hash = assert(entry.sha256[arch])
         assert(#hash == 64 and hash:match("^[a-f0-9]+$") and not hashes[hash])
         hashes[hash] = true
-        local url = section.source:gsub("%${version}", version)
+        local url = section.source.GLOBAL:gsub("%${version}", version)
         if entry.arch_alias then url = url:gsub("%${arch_alias}", entry.arch_alias[arch]) end
         assert(url == "https://github.com/cheat/cheat/releases/download/" .. version .. "/cheat-" .. suffix)
         assert(auto.resources.GLOBAL.url[platform][arch]:gsub("%${tag}", version) == url)

@@ -13,7 +13,6 @@ package = {
     keywords = {"kubeshark", "kubernetes", "observability", "traffic"},
     programs = {"kubeshark"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     -- CLI only: no cluster access or deployment during installation. The CLI
     -- embeds Kubernetes/Helm clients; kubectl and helm executables are not
@@ -46,7 +45,11 @@ package = {
     -- Official standalone executables, not archives or MCP bundles.
     xpm = {
         linux = {
-            source = "https://github.com/kubeshark/kubeshark/releases/download/v${version}/kubeshark_linux_${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/kubeshark
+                GLOBAL = "https://github.com/kubeshark/kubeshark/releases/download/v${version}/kubeshark_linux_${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/kubeshark/releases/download/${version}/kubeshark_linux_${arch_alias}",
+            },
             ["latest"] = { ref = "53.6.0" },
             ["53.6.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -54,10 +57,15 @@ package = {
                     x86_64 = "c805fe70335ea9f4d1da6e2fe061541dfd727baeede1075981da178d6c80b537",
                     aarch64 = "5afdd92e413d2a11b4fbdc0d20ded4013cd74770fbb038103be7154f9cc3826e",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/kubeshark/kubeshark/releases/download/v${version}/kubeshark_darwin_${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/kubeshark
+                GLOBAL = "https://github.com/kubeshark/kubeshark/releases/download/v${version}/kubeshark_darwin_${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/kubeshark/releases/download/${version}/kubeshark_darwin_${arch_alias}",
+            },
             ["latest"] = { ref = "53.6.0" },
             ["53.6.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -65,15 +73,21 @@ package = {
                     x86_64 = "72cec0a3a7e439304a34973d1bbddd54e7c1171019e6c71afb69c5069b9663f0",
                     aarch64 = "aac4f21a1ddf8a3c2e7f5a353553d982ea1b004767256bf132ff568b344f9126",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/kubeshark/kubeshark/releases/download/v${version}/kubeshark.exe",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/kubeshark
+                GLOBAL = "https://github.com/kubeshark/kubeshark/releases/download/v${version}/kubeshark.exe",
+                CN = "https://gitcode.com/xlings-res/kubeshark/releases/download/${version}/kubeshark.exe",
+            },
             ["latest"] = { ref = "53.6.0" },
             ["53.6.0"] = {
                 sha256 = {
                     x86_64 = "9ef199cddce8a9bb930898fa39744bdb777cb71b437d5e0476cabc5f1e522451",
                 },
+                revision = 1,
             },
         },
     },
