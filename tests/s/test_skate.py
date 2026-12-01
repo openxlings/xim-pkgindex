@@ -90,7 +90,43 @@ def shim_path():
 
 
 @pytest.fixture(scope="module")
-def installed_skate():
+def manager_home(tmp_path_factory):
+    source_home = Path(xlings_home())
+    executable = "xlings.exe" if os.name == "nt" else "xlings"
+    source_binary = source_home / "bin" / executable
+    if not source_binary.is_file():
+        found = shutil.which("xlings")
+        assert found, "xlings is required for native tests"
+        source_binary = Path(found)
+    root = tmp_path_factory.mktemp("skate-manager")
+    home = root / "xlings"
+    (home / "bin").mkdir(parents=True)
+    (home / "subos" / "default" / "bin").mkdir(parents=True)
+    (home / "subos" / "default" / "lib").mkdir()
+    shutil.copy2(source_binary.resolve(), home / "bin" / executable)
+    source_index = source_home / "data" / "xim-pkgindex"
+    if source_index.is_dir():
+        shutil.copytree(source_index, home / "data" / "xim-pkgindex")
+        shutil.copytree(ROOT / "libs", home / "data" / "xim-pkgindex" / "libs",
+                        dirs_exist_ok=True)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("XLINGS_HOME", str(home))
+        patch.setenv("XLINGS_TEST_SUBOS", "default")
+        for variable in ("HOME", "USERPROFILE", "XDG_CONFIG_HOME", "XDG_DATA_HOME",
+                         "XDG_CACHE_HOME", "APPDATA", "LOCALAPPDATA"):
+            directory = root / variable.lower()
+            directory.mkdir()
+            patch.setenv(variable, str(directory))
+        try:
+            if not source_index.is_dir():
+                run_xlings("update", "--yes", "--agent")
+            yield home
+        finally:
+            shutil.rmtree(root)
+
+
+@pytest.fixture(scope="module")
+def installed_skate(manager_home):
     register_recipe()
     target = under_test(PKG, os.environ.get("XLINGS_TEST_VERSION", VERSION))
     run_xlings("install", target, "--yes", "--agent")
@@ -233,7 +269,7 @@ class TestIsolation:
 
 class TestIndex:
     @pytest.mark.index
-    def test_register_and_search(self):
+    def test_register_and_search(self, manager_home):
         register_recipe()
         assert PKG in run_xlings("search", under_test(PKG), "--agent")
 
