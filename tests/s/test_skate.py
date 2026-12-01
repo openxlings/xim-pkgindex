@@ -128,7 +128,7 @@ def manager_home(tmp_path_factory):
 @pytest.fixture(scope="module")
 def installed_skate(manager_home):
     register_recipe()
-    target = under_test(PKG, os.environ.get("XLINGS_TEST_VERSION", VERSION))
+    target = f"local:{PKG}@{os.environ.get('XLINGS_TEST_VERSION', VERSION)}"
     run_xlings("install", target, "--yes", "--agent")
     shim = shim_path()
     executable = "skate.exe" if os.name == "nt" else "skate"
@@ -271,7 +271,7 @@ class TestIndex:
     @pytest.mark.index
     def test_register_and_search(self, manager_home):
         register_recipe()
-        assert PKG in run_xlings("search", under_test(PKG), "--agent")
+        assert PKG in run_xlings("search", f"local:{PKG}", "--agent")
 
 
 class TestLifecycle:
