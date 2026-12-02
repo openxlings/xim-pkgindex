@@ -186,9 +186,22 @@ class TestVerify:
                     details.extend(line for line in elf.stdout.splitlines()
                                    if any(word in line for word in
                                           ("interpreter", "NEEDED", "RPATH", "RUNPATH")))
-                    closure = subprocess.run(["ldd", str(payload)], env=env,
-                                             capture_output=True, text=True, timeout=15)
-                    details.append(closure.stdout + closure.stderr)
+                    interp = next((line.split(": ", 1)[1].rstrip("]")
+                                   for line in elf.stdout.splitlines()
+                                   if "Requesting program interpreter: " in line), None)
+                    if interp:
+                        loader = Path(interp)
+                        details.append(f"loader={loader}; resolved={loader.resolve()}")
+                        closure = subprocess.run([interp, "--list", str(payload)],
+                                                 env=env, capture_output=True,
+                                                 text=True, timeout=15)
+                        details.append(f"loader --list exit={closure.returncode}; "
+                                       + closure.stdout + closure.stderr)
+                    traced = subprocess.run([str(payload), "version"],
+                                            env=dict(env, LD_DEBUG="libs,versions"),
+                                            capture_output=True, text=True, timeout=15)
+                    details.append(f"loader trace exit={traced.returncode}; "
+                                   + traced.stdout + traced.stderr)
         assert result.returncode == 0, "\n".join(details)
         assert "Delve Debugger" in result.stdout
         assert "Version:" in result.stdout
