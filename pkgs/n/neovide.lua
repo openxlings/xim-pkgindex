@@ -23,6 +23,7 @@ package = {
                     "xim:glibc@>=2.35",
                     "xim:gcc-runtime",
                     "xim:graphics",
+                    "xim:fontconfig",
                     "xim:nvim@>=0.10",
                 },
             },

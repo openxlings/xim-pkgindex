@@ -44,6 +44,7 @@ def test_metadata_and_verified_resource():
     assert "neovide-linux-x86_64.tar.gz" in recipe
     assert "xim:glibc@>=2.35" in recipe
     assert '"xim:graphics"' in recipe
+    assert '"xim:fontconfig"' in recipe
     assert 'shell.exec({ "tar", "-xzf", archive, "-C", dir })' in recipe
     assert 'if not os.isfile(dir .. "/neovide") then' in recipe
 
