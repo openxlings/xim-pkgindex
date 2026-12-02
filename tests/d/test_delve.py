@@ -197,6 +197,14 @@ class TestVerify:
                                                  text=True, timeout=15)
                         details.append(f"loader --list exit={closure.returncode}; "
                                        + closure.stdout + closure.stderr)
+                        control = Path("/usr/bin/true")
+                        if control.is_file():
+                            baseline = subprocess.run(
+                                [interp, "--library-path", str(loader.parent), str(control)],
+                                env=env, capture_output=True, text=True, timeout=15)
+                            details.append(f"same-loader control={control}; "
+                                           f"exit={baseline.returncode}; "
+                                           + baseline.stdout + baseline.stderr)
                     traced = subprocess.run([str(payload), "version"],
                                             env=dict(env, LD_DEBUG="libs,versions"),
                                             capture_output=True, text=True, timeout=15)
