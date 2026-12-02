@@ -82,10 +82,12 @@ package = {
     },
 }
 
+import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
+import("xim.pkgindex.winpath")
 
 local function required_files()
     local windows = tostring(pkginfo.install_file()):match("cfst_windows_") ~= nil
@@ -98,10 +100,25 @@ end
 
 function install()
     local archive = tostring(pkginfo.install_file()):gsub("\\", "/")
-    local stem = archive:match("([^/]+)$"):gsub("%.tar%.gz$", ""):gsub("%.zip$", "")
-    -- Linux tarballs contain a named root; POSIX zip pre-extraction uses the stem.
-    -- On Windows payload.unpack uses the absolute system tar for the flat zip.
-    payload.unpack({ extracted = stem })
+    local dir = pkginfo.install_dir()
+    if archive:match("%.zip$") then
+        -- Flat archives have no extracted root to move. Windows bsdtar rejects
+        -- the upstream Chinese documentation filename; Expand-Archive handles it.
+        os.tryrm(dir)
+        fs.mkdir_p(dir)
+        if archive:match("cfst_windows_") then
+            local source = winpath.native(archive):gsub("'", "''")
+            local destination = winpath.native(dir):gsub("'", "''")
+            system.exec(string.format(
+                [[powershell -NoProfile -NonInteractive -Command "Expand-Archive -LiteralPath '%s' -DestinationPath '%s' -Force"]],
+                source, destination))
+        else
+            system.exec(string.format('/usr/bin/ditto -x -k "%s" "%s"', archive, dir))
+        end
+    else
+        local stem = archive:match("([^/]+)$"):gsub("%.tar%.gz$", "")
+        payload.unpack({ extracted = stem })
+    end
     local files = required_files()
     payload.require(files)
     if files[1] == "cfst" then
