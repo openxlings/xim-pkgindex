@@ -125,7 +125,7 @@ function install()
     end
     payload.require(files)
     if not windows then
-        system.exec(string.format('chmod +x "%s/%s"', dir, exe))
+        system.exec(string.format('chmod +x "%s"', dir .. "/" .. exe))
     end
     return true
 end
