@@ -103,14 +103,14 @@ function install()
     local dir = pkginfo.install_dir()
     if archive:match("%.zip$") then
         -- Flat archives have no extracted root to move. Windows bsdtar rejects
-        -- the upstream Chinese documentation filename; Expand-Archive handles it.
+        -- the upstream Chinese documentation filename; .NET ZipFile handles it.
         os.tryrm(dir)
         fs.mkdir_p(dir)
         if archive:match("cfst_windows_") then
             local source = winpath.native(archive):gsub("'", "''")
             local destination = winpath.native(dir):gsub("'", "''")
             system.exec(string.format(
-                [[powershell -NoProfile -NonInteractive -Command "Expand-Archive -LiteralPath '%s' -DestinationPath '%s' -Force"]],
+                [[powershell -NoProfile -NonInteractive -Command "$ErrorActionPreference = 'Stop'; Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::ExtractToDirectory('%s', '%s')"]],
                 source, destination))
         else
             system.exec(string.format('/usr/bin/ditto -x -k "%s" "%s"', archive, dir))
