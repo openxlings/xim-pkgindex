@@ -98,8 +98,10 @@ class TestIsolation:
 class TestLifecycle:
     @pytest.mark.lifecycle
     def test_install(self):
+        local_recipe = Path(xlings_home()) / "data" / "xim-pkgindex-local" / PKG_FILE
+        local_recipe.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / PKG_FILE, local_recipe)
         run_xlings("config", "--add-xpkg", str(ROOT / PKG_FILE))
-        run_xlings("update")
         primary_index = Path(xlings_home()) / "data" / "xim-pkgindex"
         shutil.copytree(ROOT / "libs", primary_index / "libs", dirs_exist_ok=True)
         local_index = Path(xlings_home()) / "data" / "xim-pkgindex-local"
