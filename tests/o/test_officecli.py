@@ -196,7 +196,6 @@ class TestIsolation:
 
 class TestLifecycle:
     @pytest.mark.lifecycle
-    @skip_if_not("linux")
     def test_install(self):
         assert_install_succeeds(under_test(PKG), timeout=240)
 
