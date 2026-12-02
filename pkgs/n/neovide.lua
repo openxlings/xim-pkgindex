@@ -37,18 +37,24 @@ package = {
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
-import("xim.pkgindex.payload")
+import("xim.libxpkg.fs")
+import("xim.pkgindex.shell")
 
 function installed()
-    return payload.present({ "neovide" })
+    return os.isfile(pkginfo.install_dir() .. "/neovide")
 end
 
 function install()
-    payload.unpack({ extracted = "runner" })
+    local archive = tostring(pkginfo.install_file())
     local dir = pkginfo.install_dir()
-    os.mv(dir .. "/runner/runner", dir .. "/neovide")
-    os.tryrm(dir .. "/runner")
-    return payload.require({ "neovide" })
+    os.tryrm(dir)
+    fs.mkdir_p(dir)
+    shell.exec({ "tar", "-xzf", archive, "-C", dir })
+    if not os.isfile(dir .. "/neovide") then
+        error("neovide: official archive did not extract neovide into " .. dir)
+    end
+    shell.exec({ "chmod", "+x", dir .. "/neovide" })
+    return true
 end
 
 function config()
