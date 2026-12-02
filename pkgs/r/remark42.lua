@@ -9,7 +9,7 @@ package = {
     docs = "https://remark42.com/docs/",
     licenses = {"MIT"},
     type = "package",
-    archs = {"x86_64", "aarch64", "x86"},
+    archs = {"x86_64", "aarch64"},
     status = "stable",
     categories = {"tools", "web"},
     keywords = {"comments", "server", "remark42"},
@@ -24,7 +24,6 @@ package = {
                     linux = {
                         x86_64 = "https://github.com/umputun/remark42/releases/download/${tag}/remark42.linux-amd64.tar.gz",
                         aarch64 = "https://github.com/umputun/remark42/releases/download/${tag}/remark42.linux-arm64.tar.gz",
-                        x86 = "https://github.com/umputun/remark42/releases/download/${tag}/remark42.linux-386.tar.gz",
                     },
                     macosx = {
                         x86_64 = "https://github.com/umputun/remark42/releases/download/${tag}/remark42.darwin-amd64.tar.gz",
@@ -42,11 +41,10 @@ package = {
             source = "https://github.com/umputun/remark42/releases/download/v${version}/remark42.linux-${arch_alias}.tar.gz",
             ["latest"] = { ref = "1.18.0" },
             ["1.18.0"] = {
-                arch_alias = { x86_64 = "amd64", aarch64 = "arm64", x86 = "386" },
+                arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
                     x86_64 = "0f7fa39f30e30123bbbeaf2956fc335ea13d7b5d6799cee20060a303be730d9a",
                     aarch64 = "8e1d25d2d3bcd4ba14c35f272b27f0dc5009f16e3660cbc69c81029a81945d85",
-                    x86 = "8f56d8d9337c21e44cb0ae3b77fde537c912f972bbb3b6d65f2c7b3b607506e5",
                 },
             },
         },
