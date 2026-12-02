@@ -110,10 +110,14 @@ end
 
 function config()
     xvm.add("dlv", { bindir = pkginfo.install_dir() })
+    -- The package name is not the executable; a group lets remove/use find it
+    -- without creating a nonexistent `delve` executable shim.
+    xvm.add("delve", { type = "group" })
     return true
 end
 
 function uninstall()
     xvm.remove("dlv")
+    xvm.remove("delve")
     return true
 end

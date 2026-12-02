@@ -167,7 +167,29 @@ class TestVerify:
                    XDG_CONFIG_HOME=str(tmp_path / "config"))
         result = subprocess.run([str(program), "version"], env=env,
                                 capture_output=True, text=True, timeout=30)
-        assert result.returncode == 0, result.stdout + result.stderr
+        details = [result.stdout, result.stderr]
+        if result.returncode != 0:
+            details.append(f"shim={program}; executable={program.resolve()}")
+            details.append(str({key: env.get(key) for key in
+                                ("XLINGS_HOME", "XLINGS_SUBOS", "XLINGS_TEST_SUBOS",
+                                 "HOME", "XDG_CONFIG_HOME", "LD_LIBRARY_PATH")}))
+            store = Path(xlings_home()) / "data" / "xpkgs"
+            for payload in store.glob("*-x-delve/*/dlv" + suffix):
+                direct = subprocess.run([str(payload), "version"], env=env,
+                                        capture_output=True, text=True, timeout=30)
+                details.append(f"payload={payload}; exit={direct.returncode}; "
+                               + direct.stdout + direct.stderr)
+                if shutil.which("readelf"):
+                    elf = subprocess.run(["readelf", "--wide", "-l", "-d", str(payload)],
+                                         env=env, capture_output=True, text=True,
+                                         timeout=15)
+                    details.extend(line for line in elf.stdout.splitlines()
+                                   if any(word in line for word in
+                                          ("interpreter", "NEEDED", "RPATH", "RUNPATH")))
+                    closure = subprocess.run(["ldd", str(payload)], env=env,
+                                             capture_output=True, text=True, timeout=15)
+                    details.append(closure.stdout + closure.stderr)
+        assert result.returncode == 0, "\n".join(details)
         assert "Delve Debugger" in result.stdout
         assert "Version:" in result.stdout
 
