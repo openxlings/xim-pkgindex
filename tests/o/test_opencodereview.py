@@ -85,6 +85,8 @@ function import() end
 assert(loadfile(arg[1]))()
 assert(package.name == "opencodereview")
 assert(package.xpm.linux.deps.runtime[1] == "xim:git@>=2.41.0")
+assert(package.xpm.windows.deps.runtime[1] == "xim:git@>=2.41.0")
+assert(package.xpm.macosx.deps == nil, "xim:git has no macOS build")
 local auto = assert(package.extensions.autoupdate)
 assert(auto.source == "https://github.com/alibaba/open-code-review/releases")
 local aliases = { x86_64 = "amd64", aarch64 = "arm64" }
@@ -96,7 +98,9 @@ local names = {
 for _, platform in ipairs({"linux", "macosx", "windows"}) do
     local section = assert(package.xpm[platform])
     assert(section.latest.ref == "1.14.6")
-    assert(section.deps.runtime[1] == "xim:git@>=2.41.0")
+    if platform ~= "macosx" then
+        assert(section.deps.runtime[1] == "xim:git@>=2.41.0")
+    end
     local entry = assert(section["1.14.6"])
     for arch, alias in pairs(aliases) do
         local resource = assert(entry[arch], platform .. "/" .. arch .. " missing")

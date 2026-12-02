@@ -60,8 +60,8 @@ package = {
                 },
             },
         },
+        -- xlings' xim:git package currently has no macOS build; macOS users need the host Git prerequisite.
         macosx = {
-            deps = { runtime = { "xim:git@>=2.41.0" } },
             latest = { ref = "1.14.6" },
             ["1.14.6"] = {
                 x86_64 = {
