@@ -106,7 +106,7 @@ function install()
         if is_windows then
             local system_root = winpath.native(os.getenv("SystemRoot") or "C:\\Windows"):gsub("\\+$", "")
             local system_tar = system_root .. "\\System32\\tar.exe"
-            -- Use the Windows inbox bsdtar, not a PATH-selected GNU tar.
+            -- exec-quoting-ok: the first token is the inbox tar.exe, which cmd.exe must see unquoted
             system.exec(string.format('%s -xf "%s" --strip-components=1 -C "%s" "%s"',
                 system_tar, winpath.native(archive), winpath.native(dir), member))
         else
