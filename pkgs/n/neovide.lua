@@ -44,7 +44,10 @@ function installed()
 end
 
 function install()
-    payload.unpack({})
+    payload.unpack({ extracted = "runner" })
+    local dir = pkginfo.install_dir()
+    os.mv(dir .. "/runner/runner", dir .. "/neovide")
+    os.tryrm(dir .. "/runner")
     return payload.require({ "neovide" })
 end
 
