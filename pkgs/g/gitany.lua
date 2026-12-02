@@ -10,7 +10,7 @@
 -- (docs/14-openkal-programs.md); which systems the loader serves is the
 -- loader's to declare (pkgs/o/okrun.lua).
 -- GLOBAL is the upstream release; CN is the same bytes at
--- gitcode.com/xlings-res-1/gitany (uploaded with `gtc release upload` and
+-- gitcode.com/xlings-res-1/gitany (uploaded with `gtc release publish` and
 -- verified by download), so one sha256 serves both. The second organisation:
 -- xlings-res holds its limit of 500 projects.
 -- Maintained by hand: the upstream declares no automatic update.
@@ -20,7 +20,17 @@
 -- their versions").
 local versions = {
     deps = { "xim:okrun" },
-    ["latest"] = { ref = "2026.12.3.1" },
+    ["latest"] = { ref = "2026.12.3.2" },
+    ["2026.12.3.2"] = {
+        url = {
+            GLOBAL = "https://github.com/Sunrisepeak/gitany/releases/download/v2026.12.3.2/gitany-2026.12.3.2-openkal.tar.gz",
+            CN = "https://gitcode.com/xlings-res-1/gitany/releases/download/v2026.12.3.2/gitany-2026.12.3.2-openkal.tar.gz",
+        },
+        sha256 = {
+            ["aarch64"] = "781d6ddb564c449ee90a275eda179463549803c13b24751b29cff08732f4e783",
+            ["x86_64"] = "781d6ddb564c449ee90a275eda179463549803c13b24751b29cff08732f4e783",
+        },
+    },
     ["2026.12.3.1"] = {
         url = {
             GLOBAL = "https://github.com/Sunrisepeak/gitany/releases/download/v2026.12.3.1/gitany-2026.12.3.1-openkal.tar.gz",
