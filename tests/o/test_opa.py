@@ -20,6 +20,7 @@ from tests.lib.assertions import (
     assert_valid_type,
     assert_valid_xvm_node_kinds,
     assert_xim_add_succeeds,
+    assert_xvm_registered,
 )
 from tests.lib.platform_utils import under_test, xlings_home
 from tests.lib.xpkg_parser import parse_xpkg
@@ -148,6 +149,21 @@ def test_register_recipe():
 def test_install():
     subprocess.run(["xlings", "install", under_test("opa"), "-y"], check=True, timeout=180)
 
+
+@pytest.mark.verify
+def test_xvm_registers_and_routes_opa():
+    """The registered SubOS command must invoke the installed CLI through its shim."""
+    assert_xvm_registered("opa")
+    subos = __import__("os").environ.get("XLINGS_TEST_SUBOS", "default")
+    command = Path(xlings_home()) / "subos" / subos / "bin" / (
+        "opa.exe" if __import__("os").name == "nt" else "opa"
+    )
+    assert command.is_file(), f"xvm shim missing: {command}"
+    result = subprocess.run(
+        [str(command), "version"], check=True, text=True,
+        capture_output=True, timeout=15,
+    )
+    assert "Version: 1.23.0" in result.stdout
 
 @pytest.mark.verify
 def test_evaluate_policy(tmp_path):
