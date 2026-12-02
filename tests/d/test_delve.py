@@ -205,6 +205,36 @@ class TestVerify:
                             details.append(f"same-loader control={control}; "
                                            f"exit={baseline.returncode}; "
                                            + baseline.stdout + baseline.stderr)
+                        # Differential diagnosis only: verify the original bytes
+                        # before comparing them with the relocated installation.
+                        import hashlib
+                        import tarfile
+                        import urllib.request
+
+                        version = payload.parent.name
+                        asset = f"dlv_{version}_linux_amd64.tar.gz"
+                        base = "https://github.com/go-delve/delve/releases/download/v" + version
+                        with urllib.request.urlopen(base + "/checksums.txt", timeout=30) as response:
+                            hashes = dict(line.split()[::-1]
+                                          for line in response.read().decode().splitlines())
+                        archive = tmp_path / asset
+                        urllib.request.urlretrieve(base + "/" + asset, archive)
+                        with archive.open("rb") as source:
+                            digest = hashlib.file_digest(source, "sha256").hexdigest()
+                        assert digest == hashes[asset], "Original diagnostic asset failed SHA256"
+                        original = tmp_path / "dlv-original"
+                        with tarfile.open(archive) as source:
+                            with source.extractfile("dlv") as binary, original.open("wb") as dest:
+                                shutil.copyfileobj(binary, dest)
+                        original.chmod(0o755)
+                        for command in ([str(original), "version"],
+                                        [interp, "--library-path", str(loader.parent),
+                                         str(original), "version"]):
+                            upstream = subprocess.run(command, env=env, capture_output=True,
+                                                      text=True, timeout=30)
+                            details.append(f"verified original command={command}; "
+                                           f"exit={upstream.returncode}; "
+                                           + upstream.stdout + upstream.stderr)
                     traced = subprocess.run([str(payload), "version"],
                                             env=dict(env, LD_DEBUG="libs,versions"),
                                             capture_output=True, text=True, timeout=15)
