@@ -263,6 +263,11 @@ def plan(changed, before, after, profiles, *, force=False):
                     entry['shard'] = f'{i + 1}/{shards}'
                 matrix.append(entry)
     flags = {}
+    # A workflow file is validated by ci_tools (actionlint); it is not a
+    # package-acceptance trigger. Pinning actions across many workflows must not
+    # fan out into every package suite (2026-12-03: one pin-only PR queued
+    # node/apple/luban/toolchain for an hour). CI self-tests keep their paths.
+    ci_self = {'ci_xpkg_test', 'ci_tools', 'ci_candidates'}
     for name, config in profiles.items():
         # direct_only: the profile fires on directly edited files only. Its
         # path set names heavyweight acceptance suites (luban: 40min workspace
@@ -271,6 +276,8 @@ def plan(changed, before, after, profiles, *, force=False):
         # the suite for nearly every package PR (#1144: one claude version
         # bump). Deliberate publication stays possible via workflow_dispatch.
         subjects = changed if config.get('direct_only') else changed + packages
+        if name not in ci_self:
+            subjects = [p for p in subjects if not p.startswith('.github/workflows/')]
         flags[name] = force or matches(subjects, config['paths'])
     if framework:
         flags.update(ci_xpkg_test=True, ci_tools=True, eden_smoke=True)

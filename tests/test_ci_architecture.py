@@ -195,6 +195,12 @@ def test_one_pr_entry_and_no_feature_push_duplication():
     assert expected <= set(d['jobs'])
 
 
+def test_workflow_only_change_does_not_schedule_package_acceptance():
+    p = planner.plan(['.github/workflows/luban-agent-workspace.yml'], {}, {}, PROFILES)
+    assert not p['flags']['luban_agent_workspace']
+    assert p['flags']['ci_tools']
+
+
 def test_profile_routes_watch_their_own_executors():
     for profile in PROFILES.values():
         assert '.github/workflows/' + profile['workflow'] in profile['paths']
