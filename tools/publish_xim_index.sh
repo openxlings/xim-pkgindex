@@ -91,13 +91,35 @@ plan = [{"platform": platform, "org": org, "repo": name, "tag": tag,
          "assets": assets}]
 with open(out, "w", encoding="utf-8") as stream:
     json.dump(plan, stream, indent=2)
+with open(out + ".verify", "w", encoding="utf-8") as stream:
+    json.dump([{"platform": platform, "org": org, "repo": name, "tag": tag,
+                "assets": [{k: v for k, v in asset.items() if k != "path"} for asset in assets]}],
+              stream, indent=2)
 PY
   if [[ "$DRY" == 1 ]]; then
     echo "[dry-run] gitany mirror --plan $plan"; cat "$plan"
     rm -f "$plan"; return
   fi
-  gitany mirror --plan "$plan" --parallel 2
-  rm -f "$plan"
+  if gitany mirror --plan "$plan" --parallel 2; then
+    :
+  else
+    rc=$?
+    if [[ "$rc" -ne 6 ]]; then
+      rm -f "$plan" "$plan.verify"
+      return "$rc"
+    fi
+    # GitHub may serve a freshly uploaded asset with a stale CDN object. The
+    # upload is done; retry the verification-only plan before failing.
+    for _ in 1 2 3 4 5; do
+      sleep 5
+      if gitany mirror --plan "$plan.verify" --parallel 2; then
+        rc=0
+        break
+      fi
+    done
+    [[ "$rc" -eq 0 ]] || { rm -f "$plan" "$plan.verify"; return "$rc"; }
+  fi
+  rm -f "$plan" "$plan.verify"
 }
 publish_gh_pointer() {  # <tag> <pointer-json>
   local tag="$1" pointer="$2"
