@@ -98,3 +98,26 @@ def test_mirror_plan_github_only(tmp_path):
     manifest = {"version": "1.2.3", "assets": [{"path": str(payload), "sha256": "a" * 64}]}
     plan = gitany_client.mirror_plan(manifest, "xlings-res/foo", None)
     assert [entry["platform"] for entry in plan] == ["github"]
+
+
+def test_mirror_retries_verification_without_reuploading(tmp_path, monkeypatch):
+    plan = tmp_path / "plan.json"
+    plan.write_text(json.dumps([{
+        "platform": "github", "org": "xlings-res", "repo": "foo", "tag": "1.0.0",
+        "assets": [{"file": "foo.tar.gz", "sha256": "a" * 64, "path": "/tmp/foo.tar.gz"}],
+    }]), encoding="utf-8")
+    calls = []
+
+    def fake_run(args, *, json_mode=True):
+        calls.append(args)
+        if len(calls) == 1:
+            raise gitany_client.GitanyError("uploaded, verify mismatch", returncode=6)
+        return None, None
+
+    monkeypatch.setattr(gitany_client, "_run", fake_run)
+    monkeypatch.setattr(gitany_client.time, "sleep", lambda _: None)
+    gitany_client.mirror(plan, execute=True)
+    assert len(calls) == 2
+    assert calls[1][2].endswith(".verify")
+    retry_plan = json.loads(Path(calls[1][2]).read_text())
+    assert "path" not in retry_plan[0]["assets"][0]

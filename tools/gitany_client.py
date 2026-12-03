@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 import subprocess
+import time
 from pathlib import Path
 from typing import Any
 
@@ -109,7 +110,32 @@ def mirror(plan_path: Path, *, execute: bool, parallel: int = 2) -> None:
     args = ["mirror", "--plan", str(plan_path), "--parallel", str(parallel)]
     if not execute:
         args.append("--dry-run")
-    _run(args, json_mode=False)
+    try:
+        _run(args, json_mode=False)
+        return
+    except GitanyError as exc:
+        # GitHub can serve a just-uploaded asset from a stale CDN object. The
+        # upload already happened; retry only verification, never re-upload.
+        if not execute or exc.returncode != 6:
+            raise
+    plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    verify_path = plan_path.with_suffix(plan_path.suffix + ".verify")
+    verify = []
+    for entry in plan:
+        copy = dict(entry)
+        copy["assets"] = [{k: v for k, v in asset.items() if k != "path"}
+                          for asset in entry.get("assets", [])]
+        verify.append(copy)
+    verify_path.write_text(json.dumps(verify, indent=2), encoding="utf-8")
+    last: GitanyError | None = None
+    for _ in range(5):
+        time.sleep(5)
+        try:
+            _run(["mirror", "--plan", str(verify_path), "--parallel", str(parallel)], json_mode=False)
+            return
+        except GitanyError as exc:
+            last = exc
+    raise last or GitanyError("mirror verification did not complete")
 
 
 def sha256_file(path: Path) -> str:
