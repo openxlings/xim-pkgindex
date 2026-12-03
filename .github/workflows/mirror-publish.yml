@@ -13,6 +13,10 @@ on:
         description: 'publish; false only materializes and verifies'
         type: boolean
         default: false
+      gitcode:
+        description: 'also publish to GitCode'
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -88,7 +92,7 @@ jobs:
         with:
           github_token: ${{ secrets.XLINGS_RES_TOKEN }}
           gitcode_token: ${{ secrets.GITCODE_TOKEN }}
-          gitcode: 'true'
+          gitcode: ${{ inputs.gitcode }}
       - name: Mirror ${{ matrix.package }}
         env:
           XLINGS_RES_TOKEN: ${{ secrets.XLINGS_RES_TOKEN }}
@@ -99,8 +103,10 @@ jobs:
           mkdir -p "$out"
           python3 tools/xpkg_ci.py --workspace . materialize "${{ matrix.package }}" --output "$out"
           python3 tools/xpkg_ci.py --workspace . verify "$out/manifest.json"
+          args=()
+          if [ "${{ inputs.gitcode }}" != "true" ]; then args+=(--skip-gitcode); fi
           if [ "${{ inputs.execute }}" = "true" ]; then
-            python3 tools/xpkg_ci.py --workspace . mirror "$out/manifest.json" --execute
+            python3 tools/xpkg_ci.py --workspace . mirror "$out/manifest.json" --execute "${args[@]}"
           else
-            python3 tools/xpkg_ci.py --workspace . mirror "$out/manifest.json"
+            python3 tools/xpkg_ci.py --workspace . mirror "$out/manifest.json" "${args[@]}"
           fi

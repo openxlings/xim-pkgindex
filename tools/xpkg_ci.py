@@ -528,7 +528,7 @@ def _has_main(host: str, repo: str) -> bool:
     return done.returncode == 0 and bool(done.stdout.strip())
 
 
-def ensure_mirror_repos(package: str, repo: str, gitcode_repo: str) -> str | None:
+def ensure_mirror_repos(package: str, repo: str, gitcode_repo: str | None) -> str | None:
     """Provision both repos and their main branches; idempotent, never overwrites."""
     description = f"xlings-res immutable mirror for {package}"
     try:
@@ -537,12 +537,13 @@ def ensure_mirror_repos(package: str, repo: str, gitcode_repo: str) -> str | Non
             _seed_repo(gitany_client.GITHUB, repo, description)
         elif not _has_main(gitany_client.GITHUB, repo):
             _seed_repo(gitany_client.GITHUB, repo, description)
-        gitcode_org, gitcode_name = gitcode_repo.split("/", 1)
-        if not gitany_client.repo_exists(gitany_client.GITCODE, gitcode_org, gitcode_name):
-            gitany_client.repo_create(gitany_client.GITCODE, gitcode_org, gitcode_name, description)
-            _seed_repo(gitany_client.GITCODE, gitcode_repo, description)
-        elif not _has_main(gitany_client.GITCODE, gitcode_repo):
-            _seed_repo(gitany_client.GITCODE, gitcode_repo, description)
+        if gitcode_repo:
+            gitcode_org, gitcode_name = gitcode_repo.split("/", 1)
+            if not gitany_client.repo_exists(gitany_client.GITCODE, gitcode_org, gitcode_name):
+                gitany_client.repo_create(gitany_client.GITCODE, gitcode_org, gitcode_name, description)
+                _seed_repo(gitany_client.GITCODE, gitcode_repo, description)
+            elif not _has_main(gitany_client.GITCODE, gitcode_repo):
+                _seed_repo(gitany_client.GITCODE, gitcode_repo, description)
     except gitany_client.GitanyError as exc:
         return str(exc)
     return None
@@ -552,7 +553,7 @@ def cmd_ensure_repo(args: argparse.Namespace) -> int:
     package = args.package
     repo = f"{GITHUB_ORG}/{package}"
     try:
-        gitcode_repo = resolve_gitcode_repo(package)
+        gitcode_repo = None if args.skip_gitcode else resolve_gitcode_repo(package)
     except gitany_client.GitanyError as exc:
         return fail(str(exc))
     problem = ensure_mirror_repos(package, repo, gitcode_repo)
@@ -578,7 +579,7 @@ def cmd_mirror(args: argparse.Namespace) -> int:
     tag = str(manifest["version"])
     github_repo = f"{GITHUB_ORG}/{package}"
     try:
-        gitcode_repo = resolve_gitcode_repo(package)
+        gitcode_repo = None if args.skip_gitcode else resolve_gitcode_repo(package)
     except gitany_client.GitanyError as exc:
         return fail(str(exc))
     try:
@@ -586,8 +587,9 @@ def cmd_mirror(args: argparse.Namespace) -> int:
     except gitany_client.GitanyError as exc:
         return fail(str(exc))
     manifest["github_repo"] = github_repo
-    manifest["gitcode_repo"] = gitcode_repo
-    manifest["gitcode_org"] = gitcode_repo.split("/", 1)[0]
+    if gitcode_repo:
+        manifest["gitcode_repo"] = gitcode_repo
+        manifest["gitcode_org"] = gitcode_repo.split("/", 1)[0]
     if not args.execute:
         print(json.dumps({"status": "dry-run", "plan": plan}, indent=2))
         return 0
@@ -595,8 +597,10 @@ def cmd_mirror(args: argparse.Namespace) -> int:
         problem = ensure_mirror_repos(package, github_repo, gitcode_repo)
         if problem:
             return fail(problem)
-    for host, repo in ((gitany_client.GITHUB, github_repo),
-                       (gitany_client.GITCODE, gitcode_repo)):
+    targets = [(gitany_client.GITHUB, github_repo)]
+    if gitcode_repo:
+        targets.append((gitany_client.GITCODE, gitcode_repo))
+    for host, repo in targets:
         owner, name = repo.split("/", 1)
         if not gitany_client.repo_exists(host, owner, name) or not _has_main(host, repo):
             return fail(f"{host}/{repo} is missing or has no main; run mirror-provision first")
@@ -632,9 +636,11 @@ def main() -> int:
     p.add_argument("--execute", action="store_true")
     p.add_argument("--ensure-repos", action="store_true",
                    help="provision missing repos (manual only; not used by publish jobs)")
+    p.add_argument("--skip-gitcode", action="store_true", help="publish the GitHub mirror only")
     p.set_defaults(func=cmd_mirror, ensure_repos=False)
     p = sub.add_parser("ensure-repo")
     p.add_argument("package")
+    p.add_argument("--skip-gitcode", action="store_true", help="provision the GitHub mirror only")
     p.set_defaults(func=cmd_ensure_repo)
     p = sub.add_parser("materialize")
     p.add_argument("package")
