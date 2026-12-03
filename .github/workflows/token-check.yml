@@ -46,9 +46,8 @@ jobs:
           set -euo pipefail
           test -n "${XLINGS_RES_TOKEN:-}" || { echo "::error::XLINGS_RES_TOKEN is empty"; exit 1; }
           test -n "${GITCODE_TOKEN:-}" || { echo "::error::GITCODE_TOKEN is empty"; exit 1; }
-          set +x
-          gitany auth add github-res --platform github --token-env XLINGS_RES_TOKEN --default --verify
-          gitany auth add gitcode-res --platform gitcode --token-env GITCODE_TOKEN --default --verify
+          gitany auth test github-res
+          gitany auth test gitcode-res
           gitany repo get -R github.com/xlings-res/xim-index --json >/dev/null
           gitany repo get -R gitcode.com/xlings-res/xim-index --json >/dev/null
           echo "both new tokens authenticate and can read the index repositories"
