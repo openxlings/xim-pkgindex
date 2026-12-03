@@ -6,6 +6,11 @@ name: Token readiness
 # prove the new token authenticates and can see the two release repositories.
 on:
   workflow_dispatch: null
+  # TEMPORARY: verify the newly rotated secrets on this same-repository PR.
+  # Removed before the PR is handed over for review.
+  pull_request:
+    paths:
+      - .github/workflows/token-check.yml
 
 permissions:
   contents: read
