@@ -51,14 +51,32 @@ json.dump({"format_version": 2, "indexes": indexes}, open(out, "w", encoding="ut
 print(f"[pointers] combined {len(indexes)} index(es): {', '.join(sorted(indexes))}")
 PY
 
-push_one() {  # <clone-url> <label>
-  local url="$1" label="$2" tmp
+push_one() {  # <host> <repo-slug> <username> <password> <label>
+  local host="$1" slug="$2" user="$3" password="$4" label="$5"
+  local tmp repo askpass
   tmp="$(mktemp -d)"
-  if ! git clone -q --depth 1 "$url" "$tmp" 2>/dev/null; then
-    echo "[pointers] $label: clone failed (skip)"; rm -rf "$tmp"; return 0
+  repo="$tmp/repo"
+  askpass="$tmp/askpass"
+  # The token never enters a URL, an argument or the askpass file. git reads
+  # the username/password from the environment through this helper.
+  cat >"$askpass" <<'SH'
+#!/bin/sh
+case "$1" in
+  *Username*) printf '%s\n' "${GIT_ASKPASS_USERNAME:-}" ;;
+  *Password*) printf '%s\n' "${GIT_ASKPASS_PASSWORD:-}" ;;
+esac
+SH
+  chmod 700 "$askpass"
+  export GIT_ASKPASS="$askpass" GIT_TERMINAL_PROMPT=0
+  export GIT_ASKPASS_USERNAME="$user" GIT_ASKPASS_PASSWORD="$password"
+  if ! git clone -q --depth 1 "https://${host}/${slug}.git" "$repo" 2>/dev/null; then
+    echo "[pointers] $label: clone failed (skip)"
+    unset GIT_ASKPASS GIT_TERMINAL_PROMPT GIT_ASKPASS_USERNAME GIT_ASKPASS_PASSWORD
+    rm -rf "$tmp"
+    return 0
   fi
   # Clean legacy per-index pointers + any probe files; keep only the combined one.
-  rm -f "$tmp"/xim-index-*latest.json "$tmp"/ptest.* "$tmp"/ptestnoext "$tmp"/pov.json 2>/dev/null || true
+  rm -f "$repo"/xim-index-*latest.json "$repo"/ptest.* "$repo"/ptestnoext "$repo"/pov.json 2>/dev/null || true
   # MERGE our (re)built keys INTO the existing combined pointer, preserving
   # sibling indexes' keys. Each index repo (xim, awesome, scode, d2x) publishes
   # independently and must update ONLY its own key — a plain overwrite would drop
@@ -67,28 +85,32 @@ push_one() {  # <clone-url> <label>
   # newest client version. Extracted to a script so the retention policy is
   # testable -- "which snapshots stay reachable" is the whole feature.
   python3 "$SCRIPT_DIR/merge_index_pointer.py" \
-      "$tmp/xim-index-pointers.json" "$COMBINED" $CLIENT_LATEST_ARGS
-  git -C "$tmp" add -A
-  if git -C "$tmp" diff --cached --quiet; then
-    echo "[pointers] $label: no change"; rm -rf "$tmp"; return 0
+      "$repo/xim-index-pointers.json" "$COMBINED" $CLIENT_LATEST_ARGS
+  git -C "$repo" add -A
+  if git -C "$repo" diff --cached --quiet; then
+    echo "[pointers] $label: no change"
+    unset GIT_ASKPASS GIT_TERMINAL_PROMPT GIT_ASKPASS_USERNAME GIT_ASKPASS_PASSWORD
+    rm -rf "$tmp"
+    return 0
   fi
-  git -C "$tmp" -c user.email=ci@xlings.dev -c user.name=xlings-ci \
+  git -C "$repo" -c user.email=ci@xlings.dev -c user.name=xlings-ci \
       commit -qm "chore: update combined index pointer"
-  if git -C "$tmp" push -q origin HEAD:main 2>/dev/null; then
+  if git -C "$repo" push -q origin HEAD:main 2>/dev/null; then
     echo "[pointers] $label: pushed"
   else
     echo "[pointers] $label: push failed (non-blocking)"
   fi
+  unset GIT_ASKPASS GIT_TERMINAL_PROMPT GIT_ASKPASS_USERNAME GIT_ASKPASS_PASSWORD
   rm -rf "$tmp"
 }
 
 if [[ -n "${XLINGS_RES_TOKEN:-}" ]]; then
-  push_one "https://x-access-token:${XLINGS_RES_TOKEN}@github.com/${GH_REPO_SLUG}.git" "github"
+  push_one "github.com" "$GH_REPO_SLUG" "x-access-token" "$XLINGS_RES_TOKEN" "github"
 else
   echo "[pointers] XLINGS_RES_TOKEN unset; skipping github"
 fi
 if [[ -n "${GITCODE_TOKEN:-}" ]]; then
-  push_one "https://oauth2:${GITCODE_TOKEN}@gitcode.com/${GTC_REPO_SLUG}.git" "gitcode"
+  push_one "gitcode.com" "$GTC_REPO_SLUG" "oauth2" "$GITCODE_TOKEN" "gitcode"
 else
   echo "[pointers] GITCODE_TOKEN unset; skipping gitcode"
 fi

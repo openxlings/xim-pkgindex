@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Plan, run and record the xlings-res mirror batch.
 
-Used by .github/workflows/xpkg-mirror.yml (after a successful CI on main) and by
-.github/workflows/mirror-precheck.yml (a dry run on pull requests). The policy is in
+The automatic .github/workflows/xpkg-mirror.yml is frozen during token rotation;
+this code remains for .github/workflows/mirror-precheck.yml (a dry run on pull
+requests) and for the migration. The policy is in
 docs/13-ci-mirror-and-update.md; the maintainer procedure is in
 .agents/skills/xlings-res-maintainer/SKILL.md.
 
@@ -27,6 +28,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+try:
+    from redact import redact
+except ImportError:  # imported as tools.xpkg_mirror_queue
+    from tools.redact import redact
+
 ISSUE_TITLE = "xlings-res mirror: packages that did not publish"
 ISSUE_LABEL = "mirror-failed"
 STATE_OPEN = "<!-- xlings-res-mirror-state"
@@ -41,16 +47,11 @@ ERROR_LIMIT = 300
 KNOWN_CN_MIRRORS = ("mirrors.ustc.edu.cn", "mirrors.tuna.tsinghua.edu.cn", "mirrors.cloud.tencent.com",
                     "mirrors.aliyun.com", "repo.huaweicloud.com")
 CN_LEG = re.compile(r'\bCN\s*=\s*"https?://([^/"\s]+)')
-SECRET = re.compile(
-    r"(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}"
-    r"|x-access-token:[^@\s]+)"
-)
 
 
 def scrub(text: str) -> str:
     """One line, no tokens, bounded length: it is posted in a public issue."""
-    text = SECRET.sub("<redacted>", " ".join(str(text).split()))
-    return text if len(text) <= ERROR_LIMIT else text[: ERROR_LIMIT - 3] + "..."
+    return redact(text, limit=ERROR_LIMIT)
 
 
 def git(workspace: Path, *args: str) -> str:
@@ -146,9 +147,9 @@ def run_one(workspace: Path, package: str, work: Path, dry_run: bool) -> dict:
             return {"package": package, "status": "failed", "step": step,
                     "error": f"timed out after {STEP_TIMEOUT}s"}
         if done.returncode != 0:
-            lines = (done.stderr or done.stdout or "").strip().splitlines()
+            raw = (done.stderr or done.stdout or "").strip()
             return {"package": package, "status": "failed", "step": step,
-                    "error": scrub(lines[-1] if lines else f"exit status {done.returncode}")}
+                    "error": scrub(raw or f"exit status {done.returncode}")}
     return {"package": package, "status": "ok", "step": steps[-1][0]}
 
 
@@ -194,19 +195,26 @@ def known_cn_hosts(text: str) -> list[str]:
 
 
 def render_body(pending: dict[str, dict]) -> str:
-    state = json.dumps({"pending": pending}, indent=2, sort_keys=True)
+    # Sanitize here as well as at the producer: an old state block may already
+    # contain a raw error, and render_body is the last point before the public
+    # issue and its hidden JSON block.
+    clean = {
+        name: {**entry, "error": scrub(entry.get("error", ""))}
+        for name, entry in pending.items()
+    }
+    state = json.dumps({"pending": clean}, indent=2, sort_keys=True)
     lines = [STATE_OPEN, state, STATE_CLOSE, "", f"# {ISSUE_TITLE}", ""]
-    if not pending:
+    if not clean:
         lines.append("No package is pending. This issue closes itself until one fails again.")
     else:
         lines += ["| Package | Step | Last error |", "|---|---|---|"]
-        for name in sorted(pending):
-            entry = pending[name]
+        for name in sorted(clean):
+            entry = clean[name]
             lines.append(f"| `{name}` | {entry['step']} | {entry['error'].replace('|', '/')} |")
         lines += ["",
-                  "Retry: run `xpkg-mirror.yml` on `main` with `package` set, or push a change to the package.",
+                  "Automatic mirroring is frozen during token rotation; the manual lane is being migrated.",
                   "A package leaves this list when it publishes. Do not edit the state block by hand."]
-    lines += ["", "<!-- maintained by .github/workflows/xpkg-mirror.yml; see docs/13-ci-mirror-and-update.md -->"]
+    lines += ["", "<!-- maintained by tools/xpkg_mirror_queue.py; see docs/13-ci-mirror-and-update.md -->"]
     return "\n".join(lines) + "\n"
 
 

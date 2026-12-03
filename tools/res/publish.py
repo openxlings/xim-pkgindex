@@ -98,7 +98,7 @@ def main() -> int:
         else:
             r = gh("release", "upload", item["tag"], "--repo", repo, item["file"], item["sidecar"])
         if r.returncode != 0:
-            print(f"::error::{repo}@{item['tag']} {name}: {r.stderr.strip()}")
+            print(f"::error::{repo}@{item['tag']} {name}: {xpkg_ci.redact(r.stderr.strip())}")
             return 1
     for r in results:
         print(f"{r['action']:<15} {r['package']:<16} {r['tag']:<22} {Path(r['file']).name}  {r['sha256']}")

@@ -28,4 +28,3 @@ jobs:
           dst_token:  ${{ secrets.GITEE_TOKEN }}
           static_list: "xim-pkgindex"
           force_update: true
-          debug: true

@@ -236,7 +236,7 @@ def test_publication_follows_build_inputs_too():
     assert mod.selected(['libs/sysroot.lua'], 'index')
     assert not mod.selected(['docs/guide.md'], 'index')
     assert mod.selected(['docs/guide.md'], 'site')
-    for filename in ['publish-artifact.yml', 'pkgindex-deloy.yml', 'xpkg-mirror.yml']:
+    for filename in ['publish-artifact.yml', 'pkgindex-deloy.yml']:
         d, on = workflow(filename)
         assert on['workflow_run']['workflows'] == ['CI']
         assert on['workflow_run']['branches'] == ['main']
@@ -248,23 +248,12 @@ def test_publication_follows_build_inputs_too():
                    for job in d['jobs'].values() for step in job.get('steps', []))
 
 
-def test_a_failed_mirror_can_be_retried_for_one_package_on_main():
-    """A retry names one package; the planner still requires ci.mirror; the retry runs only from main."""
+def test_automatic_mirror_is_frozen_and_retry_requires_ci_mirror():
+    """The auto mirror is gone during token rotation; the queue still refuses a non-mirror package."""
     import subprocess
-    d, on = workflow('xpkg-mirror.yml')
-    inputs = on['workflow_dispatch']['inputs']
-    assert inputs['package']['default'] == '' and inputs['manifest']['required'] is False
-    assert "inputs.package != ''" in d['jobs']['plan']['if']
-    assert "github.ref == 'refs/heads/main'" in d['jobs']['plan']['if']
-    assert "inputs.manifest != ''" in d['jobs']['publish-manual']['if']
-    step = next(s for s in d['jobs']['plan']['steps'] if s.get('id') == 'plan')
-    assert '--only "$PACKAGE"' in step['run']
+    assert not (ROOT / '.github/workflows/xpkg-mirror.yml').exists()
     out = ROOT / '.pytest-mirror-plan.json'
     try:
-        ok = subprocess.run(['python3', 'tools/xpkg_mirror_queue.py', '--workspace', '.', 'plan', '--head', 'HEAD',
-                             '--only', 'pnpm', '--out', str(out)], cwd=ROOT, capture_output=True, text=True)
-        assert ok.returncode == 0, ok.stderr
-        assert json.loads(out.read_text())['packages'] == ['pnpm']
         refused = subprocess.run(['python3', 'tools/xpkg_mirror_queue.py', '--workspace', '.', 'plan', '--head', 'HEAD',
                                   '--only', 'cmake', '--out', str(out)], cwd=ROOT, capture_output=True, text=True)
         assert refused.returncode != 0 and 'ci = { mirror = true }' in refused.stderr

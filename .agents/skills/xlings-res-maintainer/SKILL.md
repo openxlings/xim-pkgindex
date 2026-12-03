@@ -11,7 +11,11 @@ what you do when it needs you.
 
 ## How it runs
 
-- `.github/workflows/xpkg-mirror.yml` runs after a successful CI on `main`. It plans the
+> **Frozen on 2026-12-03.** The automatic `xpkg-mirror.yml` is removed while the GitCode
+> token is rotated and the publisher moves to `gitany`. The retry commands below do not
+> work until the manual `mirror-publish.yml` lane lands; do not print or test the old token.
+
+- `.github/workflows/xpkg-mirror.yml` ran after a successful CI on `main`. It planned the
   packages changed since the newest successful run plus the packages still failing, publishes
   them in one job (two at a time), and records the result.
 - A failure does not fail the run. It is written to **one** tracking issue: label `mirror-failed`,
