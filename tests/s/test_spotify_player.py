@@ -1,5 +1,8 @@
 """Tests for the Spotify Player xpkg."""
+import os
 import re
+import subprocess
+from pathlib import Path
 
 import pytest
 from tests.lib.assertions import (
@@ -18,7 +21,7 @@ from tests.lib.assertions import (
     assert_xim_add_succeeds,
     assert_xvm_registered,
 )
-from tests.lib.platform_utils import skip_if_not, under_test
+from tests.lib.platform_utils import skip_if_not, under_test, xlings_home
 from tests.lib.xpkg_parser import parse_xpkg
 
 PKG = "spotify-player"
@@ -156,3 +159,20 @@ class TestVerify:
     @skip_if_not("linux")
     def test_xvm_registered(self):
         assert_xvm_registered(COMMAND)
+
+    @pytest.mark.verify
+    @skip_if_not("linux")
+    def test_xvm_shim_runs(self):
+        subos = os.environ.get("XLINGS_TEST_SUBOS", "current")
+        bindir = Path(xlings_home()) / "subos" / subos / "bin"
+        if not bindir.is_dir():
+            bindir = bindir.parent.parent / "default" / "bin"
+        shim = bindir / COMMAND
+        assert shim.is_file(), f"Missing xvm shim: {shim}"
+
+        result = subprocess.run(
+            [str(shim), "--version"], capture_output=True, text=True, timeout=30,
+        )
+        output = result.stdout + result.stderr
+        assert result.returncode == 0, output
+        assert f"{COMMAND} {VERSION}" in output
