@@ -2,7 +2,8 @@ name: Publish Index Artifact
 
 # Decouples xim-pkgindex artifact publishing from xlings releases: editing the
 # index here (pkgs/**) re-publishes the versioned index artifact + rolling
-# pointer to xlings-res/xim-index (GitHub + GitCode), so default (artifact-source)
+# pointer to xlings-res/xim-index (GitHub; the GitCode leg is frozen during the
+# 2026-12-03 token rotation and gitany migration), so default (artifact-source)
 # clients pick up the change on their next refresh — no xlings release needed.
 # Design: .agents/docs/2026-06-24-artifact-publish-mechanism.md
 
@@ -64,7 +65,8 @@ jobs:
     env:
       # PAT with write to xlings-res/xim-index (release assets + pointer file).
       XLINGS_RES_TOKEN: ${{ secrets.XLINGS_RES_TOKEN }}
-      GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
+      # GitCode index publishing is frozen until the token rotation and the
+      # gitany migration land. No GitCode token is exported here.
       # gh CLI (used by publish_xim_index.sh) targets xlings-res, so it must use
       # the cross-repo PAT, not the default repo-scoped GITHUB_TOKEN.
       GH_TOKEN: ${{ secrets.XLINGS_RES_TOKEN }}
@@ -95,11 +97,6 @@ jobs:
           echo "bypass_main=true (dispatch override): publishing $(git rev-parse HEAD)" \
                "from ref '${{ inputs.ref || github.ref_name }}' without the main-CI source gate."
 
-      - name: Enable vendored gtc (gitcode-cli)
-        run: |
-          chmod +x tools/gtc
-          echo "$PWD/tools" >> "$GITHUB_PATH"
-
       - name: Build + publish index artifact (content-hash version)
         if: steps.scope.outputs.changed == 'true' && env.XLINGS_RES_TOKEN != ''
         run: |
@@ -108,12 +105,8 @@ jobs:
           VER="$(git rev-parse --short HEAD)"
           echo "publishing xim-index @ $VER"
           bash tools/build_xim_index_artifact.sh --src . --version "$VER" --out build/index
-          # gh -> github xlings-res; gtc -> gitcode (skipped automatically if token absent)
-          if [ -n "${GITCODE_TOKEN:-}" ]; then
-            bash tools/publish_xim_index.sh --version "$VER" --dir build/index
-          else
-            bash tools/publish_xim_index.sh --version "$VER" --dir build/index --skip-gitcode
-          fi
+          # GitHub only: the GitCode index leg is frozen during token rotation.
+          bash tools/publish_xim_index.sh --version "$VER" --dir build/index --skip-gitcode
           # Combined rolling pointer (repo file, overwriteable) on both ends.
           # Clients routed to a historical index must still discover the
           # published client that can consume the current index floor.

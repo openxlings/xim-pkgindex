@@ -172,7 +172,12 @@ commit, descriptor, tag commit or resource bytes change.
 organisation (GitHub and GitCode). `tools/xpkg_ci.py` provides `inspect`, `materialize`, `verify`,
 `ensure-repo` and `mirror`; `tools/xpkg_mirror_queue.py` batches them.
 
-How the batch behaves (`.github/workflows/xpkg-mirror.yml`):
+> **Frozen on 2026-12-03.** The automatic `xpkg-mirror.yml` is removed while the
+> GitCode token is rotated and the publisher moves to `gitany`. The bullets below
+> describe the pre-freeze behavior; the migration pull request replaces them with
+> the manual `mirror-publish.yml` lane.
+
+How the batch behaved (`.github/workflows/xpkg-mirror.yml`):
 
 - It runs after a successful CI on `main` and handles the packages changed since the newest successful
   run of this workflow, plus the packages still failing. A run replaced by a newer one loses nothing:

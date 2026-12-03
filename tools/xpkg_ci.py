@@ -22,6 +22,11 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+try:
+    from redact import redact
+except ImportError:  # imported as tools.xpkg_ci
+    from tools.redact import redact
+
 
 ROOT = Path(__file__).resolve().parents[1]
 GITCODE_RELEASE_TIMEOUT = 60
@@ -440,7 +445,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
     errors = validate_manifest(manifest)
     if errors:
         for error in errors:
-            print(f"error: {error}", file=sys.stderr)
+            print(f"error: {redact(error)}", file=sys.stderr)
         return 1
     print(json.dumps({"status": "verified", "manifest": str(path)}, indent=2))
     return 0
@@ -530,14 +535,14 @@ def ensure_mirror_repos(package: str, repo: str, gitcode_repo: str) -> str | Non
             text=True, capture_output=True,
         )
         if created.returncode != 0:
-            return f"failed to create GitHub repo {repo}: {created.stderr.strip()}"
+            return f"failed to create GitHub repo {repo}: {redact(created.stderr.strip())}"
     if not _gitcode_main_exists(gitcode_repo):
         created = subprocess.run(
             ["tools/gtc", "repo", "create", gitcode_repo, "--description", description],
             text=True, capture_output=True,
         )
         if created.returncode != 0:
-            return f"failed to create GitCode repo {gitcode_repo}: {created.stderr.strip()}"
+            return f"failed to create GitCode repo {gitcode_repo}: {redact(created.stderr.strip())}"
         with tempfile.TemporaryDirectory() as seed:
             readme = Path(seed) / "README.md"
             readme.write_text(f"# {package}\n\n{description}.\n", encoding="utf-8")
@@ -556,7 +561,7 @@ def ensure_mirror_repos(package: str, repo: str, gitcode_repo: str) -> str | Non
                 text=True, capture_output=True, env=seed_env,
             )
             if pushed.returncode != 0:
-                return f"failed to seed GitCode repo {gitcode_repo}: {pushed.stderr.strip()}"
+                return f"failed to seed GitCode repo {gitcode_repo}: {redact(pushed.stderr.strip())}"
     return None
 
 
@@ -579,7 +584,7 @@ def cmd_mirror(args: argparse.Namespace) -> int:
     errors = validate_manifest(manifest)
     if errors:
         for error in errors:
-            print(f"error: {error}", file=sys.stderr)
+            print(f"error: {redact(error)}", file=sys.stderr)
         return 1
     package = manifest["package"]
     tag = str(manifest["version"])
@@ -620,7 +625,7 @@ def cmd_mirror(args: argparse.Namespace) -> int:
     else:
         result = subprocess.run(gh_command, text=True, capture_output=True)
         if result.returncode != 0:
-            print(result.stderr, file=sys.stderr)
+            print(redact(result.stderr), file=sys.stderr)
             return result.returncode
     def asset_available(filename: str) -> bool:
         url = (
@@ -667,7 +672,7 @@ def cmd_mirror(args: argparse.Namespace) -> int:
     except subprocess.TimeoutExpired:
         return fail("gtc release create timed out")
     if gitcode.returncode != 0:
-        print(gitcode.stderr, file=sys.stderr)
+        print(redact(gitcode.stderr), file=sys.stderr)
         return gitcode.returncode
 
     # GitCode may finish the upload but hang while waiting for obs_callback.
@@ -688,7 +693,7 @@ def cmd_mirror(args: argparse.Namespace) -> int:
                     capture_output=True,
                     timeout=GITCODE_UPLOAD_TIMEOUT,
                 )
-                last_error = result_upload.stderr.strip()
+                last_error = redact(result_upload.stderr.strip())
             except subprocess.TimeoutExpired:
                 last_error = "gtc upload timed out"
             if asset_available(filename):
@@ -703,7 +708,7 @@ def cmd_mirror(args: argparse.Namespace) -> int:
 
 
 def fail(message: str) -> int:
-    print(f"error: {message}", file=sys.stderr)
+    print(f"error: {redact(message)}", file=sys.stderr)
     return 2
 
 

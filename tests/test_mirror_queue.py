@@ -129,7 +129,7 @@ def test_a_failed_materialize_or_verify_stops_that_package_before_publishing(mon
     monkeypatch.setattr(queue, "xpkg_ci", fake)
     outcomes = queue.run_batch(ROOT, ["foo"], tmp_path / "work", tmp_path / "results")
     assert outcomes == [{"package": "foo", "status": "failed", "step": "verify",
-                         "error": "error: sha256 mismatch for foo"}]
+                         "error": "info: fetching error: sha256 mismatch for foo"}]
     assert calls == ["materialize", "verify"]
     assert json.loads((tmp_path / "results" / "foo.json").read_text())["status"] == "failed"
 

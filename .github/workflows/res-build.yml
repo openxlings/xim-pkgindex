@@ -104,7 +104,7 @@ jobs:
       - name: Publish
         env:
           GH_TOKEN: ${{ secrets.XLINGS_RES_TOKEN }}
-          GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
+          # GitCode writes are frozen until the token rotation.
         run: python3 tools/res/publish.py merged ${{ github.event.inputs.execute == 'true' && '--execute' || '' }}
       - uses: actions/upload-artifact@v4
         with:

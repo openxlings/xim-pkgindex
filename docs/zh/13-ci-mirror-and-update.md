@@ -127,6 +127,10 @@ xpkgindex-update apply --plan plan.json --package xim:foo
 `tools/xpkg_ci.py` 提供 `inspect`、`materialize`、`verify`、`ensure-repo`、`mirror`；
 `tools/xpkg_mirror_queue.py` 负责把它们组成批次。
 
+> **2026-12-03 起冻结。** 在 GitCode token 轮换、发布端迁移到 `gitany` 期间，
+> 自动运行的 `xpkg-mirror.yml` 已移除。下面的条目描述冻结前的行为；迁移 PR 会用
+> 手动 `mirror-publish.yml` 替换它。
+
 批次的行为（`.github/workflows/xpkg-mirror.yml`）：
 
 - 在 `main` 上 CI 成功后运行，处理自上一次成功运行以来变更的包，以及仍在失败列表中的包。
