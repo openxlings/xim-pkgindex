@@ -139,7 +139,7 @@ function install()
             error("volta: neither archive nor extracted directory exists: " .. archive)
         end
         for _, file in ipairs(files) do
-            system.exec(string.format([[chmod +x "%s/%s"]], dir, file))
+            system.exec(string.format([[chmod +x "%s"]], dir .. "/" .. file))
         end
     end
 
