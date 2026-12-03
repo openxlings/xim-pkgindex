@@ -54,12 +54,13 @@ class TestStatic:
         expected = {
             "linux-amd64": "a46a344917e7131c5bdebcc186804b16127b9b6606525e39beacfbb9e326e737",
             "linux-arm64": "4295a93ec83fef3a236fdc2e2aa2bd45eebafc43070411f370678a21399984a5",
+            "darwin-amd64": "d3922c0cee0e00a1c72321671316978feafa7db705fa808a6d555664fd0f0715",
             "darwin-arm64": "1b740833a3c688843e21cd6edf29c7a31bb67b15848bc55b35e3d70fbb12a2f7",
             "windows-amd64.exe": "6ca7456237aebb5f76ebab1e310f19064b0acafb1c6afde80f68463e8f0b9822",
         }
         assert all(digest in content for digest in expected.values())
         assert "virtctl-v${version}-linux-${arch_alias}" in content
-        assert "virtctl-v${version}-darwin-arm64" in content
+        assert "virtctl-v${version}-darwin-${arch_alias}" in content
         assert "virtctl-v${version}-windows-amd64.exe" in content
         assert 'ref = "1.10.0"' in content
         assert "https://github.com/kubevirt/kubevirt/releases" in content

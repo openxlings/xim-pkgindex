@@ -1,8 +1,8 @@
 -- virtctl: standalone KubeVirt command-line client, not a cluster installer.
 --
--- v1.10.0 also publishes Linux s390x and macOS amd64 binaries, but those
--- platforms are outside xlings' supported host matrix. The usable xlings
--- assets are Linux amd64/arm64, macOS arm64, and Windows amd64. Checksums are
+-- v1.10.0 also publishes Linux s390x binaries, which are outside xlings'
+-- supported architectures. The usable xlings assets are Linux amd64/arm64,
+-- macOS amd64/arm64, and Windows amd64. Checksums are
 -- GitHub's official release-asset digests; Linux amd64 was downloaded and
 -- compared locally with sha256sum. Install only virtctl; this documented
 -- client-only version command provides an offline smoke test.
@@ -39,6 +39,7 @@ package = {
                             aarch64 = "https://github.com/kubevirt/kubevirt/releases/download/v${version}/virtctl-v${version}-linux-arm64",
                         },
                         macosx = {
+                            x86_64 = "https://github.com/kubevirt/kubevirt/releases/download/v${version}/virtctl-v${version}-darwin-amd64",
                             aarch64 = "https://github.com/kubevirt/kubevirt/releases/download/v${version}/virtctl-v${version}-darwin-arm64",
                         },
                         windows = {
@@ -66,8 +67,9 @@ package = {
             source = "https://github.com/kubevirt/kubevirt/releases/download/v${version}/virtctl-v${version}-darwin-${arch_alias}",
             ["latest"] = { ref = "1.10.0" },
             ["1.10.0"] = {
-                arch_alias = { aarch64 = "arm64" },
+                arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
+                    x86_64 = "d3922c0cee0e00a1c72321671316978feafa7db705fa808a6d555664fd0f0715",
                     aarch64 = "1b740833a3c688843e21cd6edf29c7a31bb67b15848bc55b35e3d70fbb12a2f7",
                 },
             },
