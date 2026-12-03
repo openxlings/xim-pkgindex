@@ -83,9 +83,9 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
+import("xim.pkgindex.shell")
 import("xim.libxpkg.log")
 
 local function required_files(ext)
@@ -109,37 +109,34 @@ function install()
     local is_zip = normalized:match("%.zip$") ~= nil
     local ext = is_zip and ".exe" or ""
     local files = required_files(ext)
+    local extracted = not is_zip and normalized:gsub("%.tar%.gz$", "")
     os.tryrm(dir)
 
-    if is_zip then
-        if os.isfile(archive) then
-            payload.unpack{}
-        else
-            -- xlings may already have expanded a flat archive beside itself.
-            for _, file in ipairs(files) do
-                if not os.isfile(parent .. "/" .. file) then
-                    error("volta: Windows archive and pre-extracted " .. file .. " are both missing")
-                end
-            end
-            fs.mkdir_p(dir)
-            for _, file in ipairs(files) do
-                os.mv(parent .. "/" .. file, dir .. "/" .. file)
-            end
-        end
+    if is_zip and os.isfile(archive) then
+        payload.unpack{}
+    elseif not is_zip and os.isdir(extracted) then
+        local dst_parent = dir:match("^(.*)/[^/]+$")
+        if dst_parent then fs.mkdir_p(dst_parent) end
+        os.mv(extracted, dir)
+    elseif not is_zip and os.isfile(archive) then
+        fs.mkdir_p(dir)
+        shell.exec({"tar", "-xzf", normalized, "-C", dir})
     else
-        local extracted = normalized:gsub("%.tar%.gz$", "")
-        if os.isdir(extracted) then
-            local dst_parent = dir:match("^(.*)/[^/]+$")
-            if dst_parent then fs.mkdir_p(dst_parent) end
-            os.mv(extracted, dir)
-        elseif os.isfile(archive) then
-            fs.mkdir_p(dir)
-            system.exec(string.format([[tar -xzf "%s" -C "%s"]], normalized, dir))
-        else
-            error("volta: neither archive nor extracted directory exists: " .. archive)
-        end
+        -- Flat archives are expanded beside themselves by xlings. Validate
+        -- the complete payload before moving any of it out of that directory.
         for _, file in ipairs(files) do
-            system.exec(string.format([[chmod +x "%s"]], dir .. "/" .. file))
+            if not os.isfile(parent .. "/" .. file) then
+                error("volta: archive and pre-extracted " .. file .. " are both missing: " .. archive)
+            end
+        end
+        fs.mkdir_p(dir)
+        for _, file in ipairs(files) do
+            os.mv(parent .. "/" .. file, dir .. "/" .. file)
+        end
+    end
+    if not is_zip then
+        for _, file in ipairs(files) do
+            shell.exec({"chmod", "+x", dir .. "/" .. file})
         end
     end
 

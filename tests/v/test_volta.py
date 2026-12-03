@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import tarfile
 
 import pytest
 
@@ -143,6 +144,83 @@ end
 assert(package.xpm.windows["2.0.2"].aarch64.url:sub(-#"windows-arm64.zip") == "windows-arm64.zip")
 ''', PKG_FILE)
 
+    @pytest.mark.static
+    @pytest.mark.skipif(os.name == "nt", reason="POSIX filesystem harness")
+    @pytest.mark.parametrize("mode", ["archive", "directory", "flat", "zip-flat", "missing-shim"])
+    def test_payload_landing(self, tmp_path, mode):
+        cache = tmp_path / "download user's $HOME"
+        cache.mkdir()
+        destination = tmp_path / "install user's $HOME" / VERSION
+        suffix = ".exe" if mode == "zip-flat" else ""
+        files = [name + suffix for name in ("volta", "volta-shim", "volta-migrate")]
+        source = tmp_path / "source"
+        source.mkdir()
+        for name in files:
+            (source / name).write_text("#!/bin/sh\nprintf 'payload-ok\\n'\n", encoding="utf-8")
+        archive = cache / ("volta.zip" if suffix else "volta.tar.gz")
+        if mode == "archive":
+            with tarfile.open(archive, "w:gz") as tar:
+                for name in files:
+                    tar.add(source / name, arcname=name)
+        elif mode == "directory":
+            shutil.copytree(source, cache / "volta")
+        else:
+            for name in files:
+                if mode != "missing-shim" or name != "volta-shim":
+                    shutil.copyfile(source / name, cache / name)
+        (cache / "unrelated").write_text("other package", encoding="utf-8")
+        # Native Windows separators must still locate an already-expanded ZIP.
+        archive_arg = str(archive).replace("/", "\\") if suffix else str(archive)
+        _run_lua(r'''
+import = function() end
+os.host = function() return "linux" end
+shell = assert(loadfile("libs/shell.lua"))()
+local function execute(cmd)
+    local ok = os.execute(cmd)
+    assert(ok == true or ok == 0, cmd)
+end
+system = {exec = execute}
+os.isfile = function(path)
+    local file = io.open(path, "rb")
+    if file then file:close(); return true end
+    return false
+end
+os.isdir = function(path)
+    local ok = os.execute("test -d " .. shell.quote(path))
+    return ok == true or ok == 0
+end
+os.tryrm = function(path) execute("rm -rf " .. shell.quote(path)) end
+os.mv = function(src, dst) assert(os.rename(src, dst)) end
+fs = {mkdir_p = function(path) execute("mkdir -p " .. shell.quote(path)) end}
+pkginfo = {
+    name = function() return "volta" end,
+    install_file = function() return arg[2] end,
+    install_dir = function() return arg[3] end,
+}
+payload = assert(loadfile("libs/payload.lua"))()
+dofile(arg[1])
+assert(not installed())
+local ok, err = pcall(install)
+if arg[4] == "missing-shim" then
+    assert(not ok and tostring(err):find("volta-shim", 1, true), tostring(err))
+    assert(not installed())
+else
+    assert(ok, err)
+    assert(installed())
+end
+''', PKG_FILE, archive_arg, destination, mode)
+        assert (cache / "unrelated").read_text(encoding="utf-8") == "other package"
+        if mode == "missing-shim":
+            assert (cache / "volta").is_file(), "partial payload must not be consumed"
+        else:
+            assert {path.name for path in destination.iterdir()} == set(files)
+            for name in files:
+                assert (destination / name).read_bytes() == (source / name).read_bytes()
+            if not suffix:
+                result = subprocess.run([str(destination / "volta")], capture_output=True,
+                                        text=True, check=True, timeout=5)
+                assert result.stdout == "payload-ok\n"
+
 
 
 class TestIsolation:
@@ -162,6 +240,7 @@ class TestIsolation:
 class TestIndex:
     @pytest.mark.index
     def test_registration(self):
+        _isolated_env()
         assert_xim_add_succeeds(PKG_FILE)
         shutil.copytree(ROOT / "libs", Path(xlings_home()) / "data" / "xim-pkgindex-local" / "libs", dirs_exist_ok=True)
 
