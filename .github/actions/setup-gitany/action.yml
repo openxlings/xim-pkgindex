@@ -19,7 +19,14 @@ runs:
       run: |
         set -euo pipefail
         if ! command -v gitany >/dev/null 2>&1; then
-          xlings install gitany@2026.12.3.3 -y
+          # The recipe in this checkout is newer than the published artifact
+          # while the release train is publishing it. Install local: first.
+          if [ -f pkgs/g/gitany.lua ]; then
+            xlings config --add-xpkg pkgs/g/gitany.lua
+            xlings install local:gitany -y || xlings install gitany@2026.12.3.3 -y
+          else
+            xlings install gitany@2026.12.3.3 -y
+          fi
         fi
         gitany --version
     - name: Register accounts from the environment
