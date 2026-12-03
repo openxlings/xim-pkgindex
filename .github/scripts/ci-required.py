@@ -9,7 +9,7 @@ def _cancelled_without_steps(name, jobs):
     """A dependency job cancelled before any step is infrastructure, not code."""
     related = [job for job in jobs
                if job.get('name') == name or str(job.get('name', '')).startswith(name + ' / ')]
-    cancelled = [job for job in related if job.get('conclusion') == 'cancelled']
+    cancelled = [job for job in related if job.get('conclusion') in ('cancelled', 'abandoned')]
     return bool(cancelled) and all(not job.get('steps') for job in cancelled)
 
 
@@ -25,9 +25,9 @@ def failures(needs, jobs=None):
         if name == 'plan':
             continue
         status = job['result']
-        if status == 'cancelled' and jobs and _cancelled_without_steps(name, jobs):
+        if status in ('cancelled', 'abandoned') and jobs and _cancelled_without_steps(name, jobs):
             continue
-        if status in ('failure', 'cancelled') or (name in expected and status != 'success'):
+        if status in ('failure', 'cancelled', 'abandoned') or (name in expected and status != 'success'):
             errors.append(f'{name}: {status}')
     errors.extend(f'{name}: missing result' for name in expected if name not in needs)
     return errors

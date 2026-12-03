@@ -152,10 +152,11 @@ def test_planned_job_must_succeed(state):
                           'install': {'result': state}})
 
 
-def test_cancelled_with_zero_steps_is_infra_not_code():
+@pytest.mark.parametrize('result', ['cancelled', 'abandoned'])
+def test_cancelled_with_zero_steps_is_infra_not_code(result):
     jobs = [{'name': 'install / install (macosx)', 'conclusion': 'cancelled', 'steps': []}]
     assert gate.failures({'plan': {'result': 'success', 'outputs': {'install': 'true'}},
-                          'install': {'result': 'cancelled'}}, jobs) == []
+                          'install': {'result': result}}, jobs) == []
 
 
 def test_index_full_is_a_plan_hint_not_a_job():
