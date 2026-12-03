@@ -93,7 +93,7 @@ fi
 # 3.
 cd "$W" || exit 1
 printf '{"name":"xlings-node-native","private":true}\n' > package.json
-npm install --include=optional --no-audit --no-fund sharp > npm.log 2>&1; rc=$?
+npm install --no-audit --no-fund sharp > npm.log 2>&1; rc=$?
 reading "npm install sharp" "exit=$rc $(tail -1 npm.log)"
 [ "$rc" -eq 0 ] || { cat npm.log; fail "npm install sharp exited $rc"; }
 out=$("$NODE" -e '
