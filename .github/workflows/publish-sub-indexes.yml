@@ -34,6 +34,7 @@ permissions:
 jobs:
   publish-sub:
     runs-on: ubuntu-latest
+    environment: xlings-res-publish
     env:
       # PAT with write to xlings-res/xim-index (release assets + pointer file).
       XLINGS_RES_TOKEN: ${{ secrets.XLINGS_RES_TOKEN }}
