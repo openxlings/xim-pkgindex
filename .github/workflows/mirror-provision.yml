@@ -9,6 +9,10 @@ on:
         description: 'space/comma separated package names'
         required: true
         type: string
+      gitcode:
+        description: 'also provision the GitCode project'
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -76,9 +80,13 @@ jobs:
         with:
           github_token: ${{ secrets.XLINGS_RES_TOKEN }}
           gitcode_token: ${{ secrets.GITCODE_TOKEN }}
-          gitcode: 'true'
+          gitcode: ${{ inputs.gitcode }}
       - name: Provision ${{ matrix.package }}
         env:
           XLINGS_RES_TOKEN: ${{ secrets.XLINGS_RES_TOKEN }}
           GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
-        run: python3 tools/xpkg_ci.py --workspace . ensure-repo "${{ matrix.package }}"
+        run: |
+          set -euo pipefail
+          args=()
+          if [ "${{ inputs.gitcode }}" != "true" ]; then args+=(--skip-gitcode); fi
+          python3 tools/xpkg_ci.py --workspace . ensure-repo "${{ matrix.package }}" "${args[@]}"

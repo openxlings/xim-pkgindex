@@ -90,3 +90,11 @@ def test_mirror_plan_covers_both_platforms_and_dedupes(tmp_path):
         assert names == ["foo.tar.gz", "foo.tar.gz.sha256"]
         assert entry["assets"][0]["sha256"] == "a" * 64
         assert entry["assets"][0]["path"].endswith("foo.tar.gz")
+
+
+def test_mirror_plan_github_only(tmp_path):
+    payload = tmp_path / "foo.tar.gz"
+    payload.write_bytes(b"payload")
+    manifest = {"version": "1.2.3", "assets": [{"path": str(payload), "sha256": "a" * 64}]}
+    plan = gitany_client.mirror_plan(manifest, "xlings-res/foo", None)
+    assert [entry["platform"] for entry in plan] == ["github"]

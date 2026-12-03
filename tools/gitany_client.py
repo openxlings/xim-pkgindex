@@ -120,7 +120,7 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def mirror_plan(manifest: dict[str, Any], github_repo: str, gitcode_repo: str) -> list[dict[str, Any]]:
+def mirror_plan(manifest: dict[str, Any], github_repo: str, gitcode_repo: str | None) -> list[dict[str, Any]]:
     """Both platform entries for one package, with a digest for every asset.
 
     A path may appear under two arches; it is uploaded once. A sidecar is a
@@ -144,7 +144,10 @@ def mirror_plan(manifest: dict[str, Any], github_repo: str, gitcode_repo: str) -
     if not files:
         raise GitanyError("manifest has no assets")
     entries = []
-    for platform, repo in (("github", github_repo), ("gitcode", gitcode_repo)):
+    targets = [("github", github_repo)]
+    if gitcode_repo:
+        targets.append(("gitcode", gitcode_repo))
+    for platform, repo in targets:
         org, name = repo.split("/", 1)
         entries.append({
             "platform": platform,

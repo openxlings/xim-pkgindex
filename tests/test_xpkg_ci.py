@@ -73,7 +73,7 @@ def test_mirror_dry_run_prints_both_platforms(tmp_path, monkeypatch, capsys):
     }), encoding="utf-8")
     monkeypatch.setattr(mod, "resolve_gitcode_repo", lambda package: "xlings-res-2/foo")
     rc = mod.cmd_mirror(argparse.Namespace(manifest=str(manifest), execute=False,
-                                           ensure_repos=False))
+                                           ensure_repos=False, skip_gitcode=False))
     assert rc == 0
     out = json.loads(capsys.readouterr().out)
     assert out["status"] == "dry-run"
@@ -94,5 +94,23 @@ def test_mirror_execute_requires_existing_repos(tmp_path, monkeypatch):
     monkeypatch.setattr(mod, "resolve_gitcode_repo", lambda package: "xlings-res-2/foo")
     monkeypatch.setattr(mod.gitany_client, "repo_exists", lambda *args: False)
     rc = mod.cmd_mirror(argparse.Namespace(manifest=str(manifest), execute=True,
-                                           ensure_repos=False))
+                                           ensure_repos=False, skip_gitcode=False))
     assert rc == 2
+
+def test_mirror_dry_run_can_skip_gitcode(tmp_path, monkeypatch, capsys):
+    payload = tmp_path / "foo.tar.gz"
+    payload.write_bytes(b"payload")
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({
+        "format": 1, "package": "foo", "version": "1.0.0",
+        "assets": [{"os": "linux", "arch": "x86_64", "filename": payload.name,
+                    "size": 7, "sha256": "a" * 64, "source_url": "https://example.invalid/foo",
+                    "path": str(payload)}],
+    }), encoding="utf-8")
+    monkeypatch.setattr(mod, "resolve_gitcode_repo", lambda package: 1 / 0)
+    rc = mod.cmd_mirror(argparse.Namespace(manifest=str(manifest), execute=False,
+                                           ensure_repos=False, skip_gitcode=True))
+    assert rc == 0
+    out = json.loads(capsys.readouterr().out)
+    assert [entry["platform"] for entry in out["plan"]] == ["github"]
+    assert "gitcode_repo" not in out["plan"][0]
