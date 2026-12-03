@@ -145,10 +145,14 @@ def mirror_plan(manifest: dict[str, Any], github_repo: str, gitcode_repo: str) -
         raise GitanyError("manifest has no assets")
     entries = []
     for platform, repo in (("github", github_repo), ("gitcode", gitcode_repo)):
-        entries.append({
-            "platform": platform,
-            "owner/repo": repo,
-            "tag": str(manifest["version"]),
-            "assets": list(files.values()),
-        })
+        org, name = repo.split("/", 1)
+        for meta in files.values():
+            entries.append({
+                "platform": platform,
+                "org": org,
+                "repo": name,
+                "tag": str(manifest["version"]),
+                "file": meta["file"],
+                "sha256": meta["sha256"],
+            })
     return entries
