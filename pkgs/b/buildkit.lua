@@ -47,6 +47,17 @@ local BINARIES = {
     "buildkit-qemu-ppc64le", "buildkit-qemu-riscv64", "buildkit-qemu-s390x",
 }
 
+-- installed() answers the question install() ends on: every binary this
+-- recipe moves is in place. A sample would let a half-landed archive report
+-- "installed" while buildkitd's helper set is incomplete.
+function installed()
+    local dir = pkginfo.install_dir() .. "/bin"
+    for _, binary in ipairs(BINARIES) do
+        if not os.isfile(dir .. "/" .. binary) then return false end
+    end
+    return true
+end
+
 function install()
     local archive = pkginfo.install_file()
     local runtime_dir = archive:match("^(.*)/[^/]+$")
