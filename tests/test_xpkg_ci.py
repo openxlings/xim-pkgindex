@@ -77,8 +77,8 @@ def test_mirror_dry_run_prints_both_platforms(tmp_path, monkeypatch, capsys):
     assert rc == 0
     out = json.loads(capsys.readouterr().out)
     assert out["status"] == "dry-run"
-    assert {(entry["org"], entry["repo"]) for entry in out["plan"]} == {
-        ("xlings-res", "foo"), ("xlings-res-2", "foo")}
+    assert [(entry["org"], entry["repo"]) for entry in out["plan"]] == [
+        ("xlings-res", "foo"), ("xlings-res-2", "foo")]
 
 
 def test_mirror_execute_requires_existing_repos(tmp_path, monkeypatch):

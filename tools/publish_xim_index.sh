@@ -75,7 +75,8 @@ publish_plan() {  # <platform> <repo> <tag> <file...>
   local plan
   plan="$(mktemp)"
   python3 - "$platform" "$repo" "$tag" "$plan" "$@" <<'PY'
-import hashlib, json, sys
+import hashlib
+import os, json, sys
 platform, repo, tag, out, *files = sys.argv[1:]
 assets = []
 for path in files:
@@ -83,10 +84,11 @@ for path in files:
     with open(path, "rb") as stream:
         for chunk in iter(lambda: stream.read(1 << 20), b""):
             digest.update(chunk)
-    assets.append({"file": path, "sha256": digest.hexdigest()})
+    assets.append({"file": os.path.basename(path), "sha256": digest.hexdigest(),
+                   "path": path})
 org, name = repo.split("/", 1)
 plan = [{"platform": platform, "org": org, "repo": name, "tag": tag,
-         "file": asset["file"], "sha256": asset["sha256"]} for asset in assets]
+         "assets": assets}]
 with open(out, "w", encoding="utf-8") as stream:
     json.dump(plan, stream, indent=2)
 PY
