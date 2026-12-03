@@ -80,11 +80,21 @@ local DAEMONS = {
     },
 }
 
+local function crt_payload()
+    local dir = pkginfo.dep_install_dir("xim:vcruntime")
+    return dir and fs.files(dir .. "/bin") or {}
+end
+
 function installed()
     local dir = pkginfo.install_dir()
-    return (os.isfile(dir .. "/pueue") and os.isfile(dir .. "/pueued"))
-        or (os.isfile(dir .. "/pueue.exe") and os.isfile(dir .. "/pueued.exe")
-            and os.isfile(dir .. "/vcruntime140.dll"))
+    if os.isfile(dir .. "/pueue") and os.isfile(dir .. "/pueued") then return true end
+    if not (os.isfile(dir .. "/pueue.exe") and os.isfile(dir .. "/pueued.exe")) then return false end
+    local dlls = crt_payload()
+    if #dlls == 0 then return false end
+    for _, dll in ipairs(dlls) do
+        if not os.isfile(dir .. "/" .. dll:match("[^/\\]+$")) then return false end
+    end
+    return true
 end
 
 function install()
@@ -124,10 +134,12 @@ function install()
     os.mv(src, client_path)
 
     if windows then
-        local crt = assert(pkginfo.dep_install_dir("xim:vcruntime"), "pueue: missing CRT dependency")
-        for _, dll in ipairs(fs.files(crt .. "/bin") or {}) do os.cp(dll, dir) end
-        if not os.isfile(dir .. "/vcruntime140.dll") then
-            error("pueue: missing app-local vcruntime140.dll")
+        local dlls = crt_payload()
+        if #dlls == 0 then error("pueue: missing CRT dependency payload") end
+        for _, dll in ipairs(dlls) do
+            os.cp(dll, dir)
+            local target = dir .. "/" .. dll:match("[^/\\]+$")
+            if not os.isfile(target) then error("pueue: missing app-local runtime at " .. target) end
         end
     else
         system.exec(string.format('chmod +x "%s" "%s"', client_path, daemon_path))
