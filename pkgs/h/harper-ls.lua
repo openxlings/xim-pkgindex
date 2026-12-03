@@ -94,10 +94,14 @@ function install()
         local crt = assert(pkginfo.dep_install_dir("xim:vcruntime"),
                            "harper-ls: xim:vcruntime payload directory is missing")
         payload.require({ exe })
-        for _, dll in ipairs(fs.files(crt .. "/bin") or {}) do
+        local files = fs.files(crt .. "/bin") or {}
+        assert(#files > 0, "harper-ls: xim:vcruntime contains no runtime DLLs")
+        local copied = {}
+        for _, dll in ipairs(files) do
             os.cp(dll, dir)
+            copied[#copied + 1] = dll:gsub("\\", "/"):match("([^/]+)$")
         end
-        payload.require({ "vcruntime140.dll" })
+        payload.require(copied)
     else
         os.tryrm(dir)
         fs.mkdir_p(dir)

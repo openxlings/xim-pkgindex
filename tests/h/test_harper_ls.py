@@ -168,8 +168,9 @@ def test_xvm_registration():
 def test_stdio_grammar_diagnostics(tmp_path):
     """Initialize an editor session, check misspelled text, and shut down cleanly."""
     env = os.environ.copy()
-    env.update(HOME=str(tmp_path), USERPROFILE=str(tmp_path),
-               XDG_CONFIG_HOME=str(tmp_path / "config"), XDG_DATA_HOME=str(tmp_path / "data"))
+    # Keep the shim's home identity; isolate Harper's state separately.
+    env.update(XDG_CONFIG_HOME=str(tmp_path / "config"),
+               XDG_DATA_HOME=str(tmp_path / "data"))
     process = subprocess.Popen([_shim(), "--stdio"], stdin=subprocess.PIPE,
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                env=env, cwd=tmp_path)
@@ -182,7 +183,9 @@ def test_stdio_grammar_diagnostics(tmp_path):
                 while True:
                     line = process.stdout.readline()
                     if not line:
-                        raise EOFError("language server closed stdout")
+                        code = process.wait(timeout=5)
+                        stderr = process.stderr.read().decode("utf-8", errors="replace")
+                        raise EOFError(f"language server closed stdout (exit {code}): {stderr}")
                     if line in (b"\r\n", b"\n"):
                         break
                     key, value = line.decode("ascii").split(":", 1)
@@ -208,7 +211,14 @@ def test_stdio_grammar_diagnostics(tmp_path):
             # Answer legitimate server requests without relying on any editor.
             if "method" in message and "id" in message:
                 if message["method"] == "workspace/configuration":
-                    result = [{"harper-ls": {}} for _ in message["params"]["items"]]
+                    settings = {key: str(tmp_path / value) for key, value in {
+                        "userDictPath": "dictionary.txt",
+                        "fileDictPath": "file-dictionaries",
+                        "workspaceDictPath": "workspace-dictionary.txt",
+                        "ignoredLintsPath": "ignored-lints",
+                        "statsPath": "stats.txt",
+                    }.items()}
+                    result = [{"harper-ls": settings} for _ in message["params"]["items"]]
                 else:
                     result = None
                 send({"id": message["id"], "result": result})
