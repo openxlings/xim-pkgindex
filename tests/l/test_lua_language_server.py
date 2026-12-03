@@ -1,9 +1,11 @@
 """lua-language-server release matrix, lifecycle, and real diagnostics."""
+import io
 import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
+import tarfile
 from urllib.parse import unquote
 
 import pytest
@@ -145,6 +147,64 @@ end
 assert(config() and added[1] == "lua-language-server" and added[2] == "/payload/bin")
 assert(uninstall() and removed == "lua-language-server")
 ''')
+
+
+@pytest.mark.static
+@pytest.mark.skipif(os.name == "nt", reason="POSIX tarball installation")
+@pytest.mark.parametrize("name", [
+    "user's home", "$HOME", "`printf expanded`", "$(printf expanded)", 'a "quoted" home',
+])
+def test_install_preserves_literal_shell_paths(tmp_path, name):
+    root = tmp_path / name
+    cache = root / "cache"
+    cache.mkdir(parents=True)
+    archive = cache / "luals.tar.gz"
+    files = [
+        "bin/main.lua", "main.lua", "debugger.lua", "changelog.md", "LICENSE",
+        "locale/en-us/meta.lua", "locale/en-us/script.lua", "locale/en-us/setting.lua",
+        "meta/template/basic.lua", "meta/template/package.lua",
+        "meta/3rd/bee/config.json", "meta/3rd/bee/library/bee/filesystem.lua",
+        "script/proto/define.lua", "script/core/definition.lua", "script/config/config.lua",
+        "bin/lua-language-server",
+    ]
+    with tarfile.open(archive, "w:gz") as tar:
+        for name in files:
+            entry = tarfile.TarInfo(name)
+            entry.size = len(b"runtime fixture\n")
+            entry.mode = 0o644
+            tar.addfile(entry, io.BytesIO(b"runtime fixture\n"))
+
+    _lua("local root = " + json.dumps(root.as_posix(), ensure_ascii=False) + r'''
+function import() end
+os.host = function() return "linux" end
+system = { exec = function(cmd)
+    local ok = os.execute(cmd)
+    assert(ok == true or ok == 0, cmd)
+end }
+shell = dofile("libs/shell.lua")
+fs = { mkdir_p = function(dir) shell.exec({"mkdir", "-p", dir}) end }
+os.tryrm = function(dir) shell.exec({"rm", "-rf", dir}) end
+os.isfile = function(path)
+    local file = io.open(path, "rb")
+    if not file then return false end
+    file:close()
+    return true
+end
+pkginfo = {
+    install_file = function() return root .. "/cache/luals.tar.gz" end,
+    install_dir = function() return root .. "/installed" end,
+    name = function() return "lua-language-server" end,
+}
+payload = dofile("libs/payload.lua")
+dofile("pkgs/l/lua-language-server.lua")
+assert(install())
+assert(installed(), "tarball did not produce the complete runtime")
+''')
+    installed = root / "installed"
+    for name in files:
+        assert (installed / name).read_bytes() == b"runtime fixture\n"
+    assert os.access(installed / "bin" / PKG, os.X_OK)
+    assert set(root.iterdir()) == {cache, installed}
 
 
 @pytest.mark.isolation

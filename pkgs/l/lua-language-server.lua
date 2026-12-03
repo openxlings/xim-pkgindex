@@ -85,9 +85,10 @@ package = {
 }
 
 import("xim.libxpkg.fs")
-import("xim.libxpkg.system")
+import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
+import("xim.pkgindex.shell")
 
 local COMMON_FILES = {
     "bin/main.lua",
@@ -138,8 +139,8 @@ function install()
         payload.unpack{}
     else
         fs.mkdir_p(dir)
-        system.exec(string.format([[tar -xzf "%s" -C "%s"]], normalized, dir))
-        system.exec(string.format([[chmod +x "%s"]], dir .. "/bin/lua-language-server"))
+        shell.exec({"tar", "-xzf", normalized, "-C", dir})
+        shell.exec({"chmod", "+x", dir .. "/bin/lua-language-server"})
     end
 
     payload.require(required_files(is_windows))
