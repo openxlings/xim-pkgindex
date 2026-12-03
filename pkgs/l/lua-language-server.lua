@@ -107,31 +107,12 @@ local COMMON_FILES = {
     "script/config/config.lua",
 }
 
-local WINDOWS_FILES = {
-    "bin/lua-language-server.exe",
-    "bin/concrt140.dll",
-    "bin/msvcp140.dll",
-    "bin/msvcp140_1.dll",
-    "bin/msvcp140_2.dll",
-    "bin/msvcp140_atomic_wait.dll",
-    "bin/msvcp140_codecvt_ids.dll",
-    "bin/vcruntime140.dll",
-    "bin/vcruntime140_1.dll",
-    "bin/vcruntime140_threads.dll",
-}
-
 local function required_files(is_windows)
     local files = {}
     for _, file in ipairs(COMMON_FILES) do
         files[#files + 1] = file
     end
-    if is_windows then
-        for _, file in ipairs(WINDOWS_FILES) do
-            files[#files + 1] = file
-        end
-    else
-        files[#files + 1] = "bin/lua-language-server"
-    end
+    files[#files + 1] = "bin/lua-language-server" .. (is_windows and ".exe" or "")
     return files
 end
 

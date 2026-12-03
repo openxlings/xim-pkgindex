@@ -20,7 +20,7 @@ from tests.lib.assertions import (
     assert_valid_xvm_node_kinds,
     assert_xim_add_succeeds,
 )
-from tests.lib.platform_utils import current_platform, under_test, xlings_home
+from tests.lib.platform_utils import under_test, xlings_home
 from tests.lib.xlings_client import XlingsClient
 from tests.lib.xpkg_parser import parse_xpkg
 
@@ -123,12 +123,7 @@ local common = {
     "script/proto/define.lua", "script/core/definition.lua", "script/config/config.lua",
 }
 local unix_files = { "bin/lua-language-server" }
-local windows_files = {
-    "bin/lua-language-server.exe", "bin/concrt140.dll", "bin/msvcp140.dll",
-    "bin/msvcp140_1.dll", "bin/msvcp140_2.dll", "bin/msvcp140_atomic_wait.dll",
-    "bin/msvcp140_codecvt_ids.dll", "bin/vcruntime140.dll",
-    "bin/vcruntime140_1.dll", "bin/vcruntime140_threads.dll",
-}
+local windows_files = { "bin/lua-language-server.exe" }
 for _, manifest in ipairs({ unix_files, windows_files }) do
     files = {}
     assert(not installed())
@@ -192,8 +187,9 @@ def installed_language_server():
         assert payload_root is not None, f"missing installed payload under {stores}"
         assert executable is not None and executable.is_file(), f"missing package executable: {executable}"
         workspace = json.loads(registry.read_text(encoding="utf-8"))["workspace"]
-        assert PKG in workspace and workspace[PKG]["active"].endswith(":" + VERSION)
-        yield executable, payload_root, registry
+        assert PKG in workspace and workspace[PKG]["active"].rsplit(":", 1)[-1] == VERSION
+        assert shim.is_file(), f"missing routed command: {shim}"
+        yield shim, payload_root, registry
     finally:
         ok, output = XlingsClient.remove(name)
         assert ok, output
@@ -213,6 +209,12 @@ def test_installed_server_preserves_complete_runtime(installed_language_server):
         "meta/3rd/bee/config.json", "meta/3rd/bee/library/bee/filesystem.lua",
         "script/proto/define.lua", "script/core/definition.lua", "script/config/config.lua",
     ]
+    if os.name == "nt":
+        required.extend("bin/" + name for name in (
+            "concrt140.dll", "msvcp140.dll", "msvcp140_1.dll", "msvcp140_2.dll",
+            "msvcp140_atomic_wait.dll", "msvcp140_codecvt_ids.dll",
+            "vcruntime140.dll", "vcruntime140_1.dll", "vcruntime140_threads.dll",
+        ))
     for relpath in required:
         assert (root / relpath).is_file(), f"missing runtime resource: {relpath}"
     assert executable.is_file()
@@ -222,7 +224,6 @@ def test_installed_server_preserves_complete_runtime(installed_language_server):
 
 
 @pytest.mark.verify
-@pytest.mark.skipif(current_platform() != "linux", reason="functional CLI check runs on Linux")
 def test_official_check_finds_lua_diagnostic(installed_language_server, tmp_path):
     executable, root, _ = installed_language_server
     source = tmp_path / "main.lua"
