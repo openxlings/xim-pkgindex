@@ -100,13 +100,13 @@ def main() -> int:
                     xpkg_ci.gitany_client.GITHUB, repo, item["tag"], item["tag"],
                     f"{item['package']} {item['tag']}, built by xim-pkgindex tools/res/build.sh "
                     f"(provenance inside each payload).")
-            plan = [{
-                "platform": "github", "owner/repo": repo, "tag": item["tag"],
-                "assets": [
-                    {"file": item["file"], "sha256": item["sha256"]},
-                    {"file": item["sidecar"], "sha256": xpkg_ci.gitany_client.sha256_file(Path(item["sidecar"]))},
-                ],
-            }]
+            org, name = repo.split("/", 1)
+            plan = [
+                {"platform": "github", "org": org, "repo": name, "tag": item["tag"],
+                 "file": item["file"], "sha256": item["sha256"]},
+                {"platform": "github", "org": org, "repo": name, "tag": item["tag"],
+                 "file": item["sidecar"], "sha256": xpkg_ci.gitany_client.sha256_file(Path(item["sidecar"]))},
+            ]
             plan_path = Path(root) / "publish-plan.json"
             plan_path.write_text(json.dumps(plan, indent=2), encoding="utf-8")
             xpkg_ci.gitany_client.mirror(plan_path, execute=True)

@@ -84,9 +84,11 @@ for path in files:
         for chunk in iter(lambda: stream.read(1 << 20), b""):
             digest.update(chunk)
     assets.append({"file": path, "sha256": digest.hexdigest()})
+org, name = repo.split("/", 1)
+plan = [{"platform": platform, "org": org, "repo": name, "tag": tag,
+         "file": asset["file"], "sha256": asset["sha256"]} for asset in assets]
 with open(out, "w", encoding="utf-8") as stream:
-    json.dump([{"platform": platform, "owner/repo": repo, "tag": tag, "assets": assets}],
-              stream, indent=2)
+    json.dump(plan, stream, indent=2)
 PY
   if [[ "$DRY" == 1 ]]; then
     echo "[dry-run] gitany mirror --plan $plan"; cat "$plan"

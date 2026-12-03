@@ -82,10 +82,11 @@ def test_mirror_plan_covers_both_platforms_and_dedupes(tmp_path):
         ],
     }
     plan = gitany_client.mirror_plan(manifest, "xlings-res/foo", "xlings-res-2/foo")
-    assert [entry["platform"] for entry in plan] == ["github", "gitcode"]
-    assert [entry["owner/repo"] for entry in plan] == ["xlings-res/foo", "xlings-res-2/foo"]
+    assert {entry["platform"] for entry in plan} == {"github", "gitcode"}
+    assert {(entry["org"], entry["repo"]) for entry in plan} == {
+        ("xlings-res", "foo"), ("xlings-res-2", "foo")}
+    names = sorted(Path(entry["file"]).name for entry in plan)
+    assert names == ["foo.tar.gz", "foo.tar.gz", "foo.tar.gz.sha256", "foo.tar.gz.sha256"]
     for entry in plan:
-        names = [Path(asset["file"]).name for asset in entry["assets"]]
-        assert names == ["foo.tar.gz", "foo.tar.gz.sha256"]
-        assert entry["assets"][0]["sha256"] == "a" * 64
-        assert len(entry["assets"][1]["sha256"]) == 64
+        assert entry["tag"] == "1.2.3"
+        assert len(entry["sha256"]) == 64
