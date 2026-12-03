@@ -39,7 +39,7 @@ GitHub lane: `mirror-publish` and `mirror-provision` gain a `gitcode` input
 
 These are not file changes. The runnable audit is
 `tools/check_repo_security.py` and `security-audit.yml` (manual + weekly).
-Current findings on `6b300b3b`:
+Before applying (2026-12-04) the audit reported:
 
 ```text
 MISSING  secret_scanning: secret_scanning=disabled
@@ -48,7 +48,8 @@ MISSING  sha_pinning_required: sha_pinning_required=False
 MISSING  publish_environment_main_branch_policy: branch_policy_rules=0
 ```
 
-Apply after review (admin token, not from a PR):
+The first three settings were applied manually on 2026-12-04; the audit now
+reports all four as `ok`. The commands used were:
 
 ```bash
 gh api -X PATCH repos/openxlings/xim-pkgindex \
@@ -75,12 +76,12 @@ gh api -X POST repos/openxlings/xim-pkgindex/environments/xlings-res-publish/dep
   -f name=main -f type=branch
 ```
 
-`security-audit.yml` fails while this rule is absent, so the setting is
-observable rather than folklore. `mirror-publish`, `publish-sub-indexes` and
-`release-train` use `xlings-res-publish`. `mirror-provision` has its own
-`mirror-provision` environment (repo-create scope); apply the same main-only
-rule to it as well. The audit currently checks `xlings-res-publish`; adding the
-provision environment to the audit is a follow-up.
+The policy was applied manually on 2026-12-04 to all three secret-bearing
+environments: `xlings-res-publish`, `mirror-provision` and `gitee-mirror`.
+Each now has a `branch_policy` and exactly one allowed branch, `main`.
+`security-audit.yml` checks the primary `xlings-res-publish` environment;
+extending the audit to the other two is a follow-up. `mirror-provision` stays
+separate because repo-create scope must not be granted to release publishers.
 
 ## 5. #1293 backlog (34 packages)
 
@@ -125,4 +126,5 @@ before handing it to a write workflow.
 - `tools/mirror_backlog.py`
 - GitHub-only mirror switch in `xpkg_ci.py` and the two mirror workflows
 - tests and this document
-- no repository settings are changed by the PR
+- repository settings are applied manually, outside this PR; the PR only adds
+  the audit/workflow code and the runbook
