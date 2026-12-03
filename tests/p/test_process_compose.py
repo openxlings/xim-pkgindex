@@ -214,7 +214,8 @@ def test_non_tui_dependency_workflow(executable, tmp_path):
         "assert value == 'orchestration-ok'\nPath('consumed.txt').write_text(value)\n"
         "print('consumer-ok', flush=True)\n")
     def command(script):
-        argv = [sys.executable, str(tmp_path / script)]
+        # Avoid backslash escapes in process-compose's YAML preprocessing on Windows.
+        argv = [Path(sys.executable).as_posix(), (tmp_path / script).as_posix()]
         return subprocess.list2cmdline(argv) if os.name == "nt" else shlex.join(argv)
     config = {
         "version": "0.5",
