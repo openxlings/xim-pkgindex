@@ -1,4 +1,5 @@
 """Package metadata, isolation and portable-runtime checks for scrcpy."""
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -21,9 +22,8 @@ from tests.lib.assertions import (
     assert_valid_xvm_node_kinds,
     assert_xim_add_succeeds,
     assert_xvm_registered,
-    assert_xvm_shim_exists,
 )
-from tests.lib.platform_utils import under_test
+from tests.lib.platform_utils import current_platform, under_test, xlings_home
 from tests.lib.xpkg_parser import parse_xpkg
 
 PKG = "scrcpy"
@@ -109,7 +109,16 @@ class TestLifecycle:
     def test_install(self):
         assert_install_succeeds(under_test(PKG))
         assert_xvm_registered(PKG)
-        assert_xvm_shim_exists(PKG)
+        subos = os.environ.get("XLINGS_TEST_SUBOS", "current")
+        command = "scrcpy.exe" if current_platform() == "windows" else PKG
+        shim = Path(xlings_home()) / "subos" / subos / "bin" / command
+        assert shim.is_file(), f"Missing xvm shim: {shim}"
+        result = subprocess.run(
+            [str(shim), "--version"], capture_output=True, text=True, timeout=30,
+        )
+        output = result.stdout + result.stderr
+        assert result.returncode == 0, output
+        assert "scrcpy " in output
 
 
 class TestVerify:
