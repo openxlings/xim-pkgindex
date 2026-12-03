@@ -7,7 +7,6 @@ import subprocess
 import pytest
 
 from tests.lib.assertions import (
-    assert_command_output,
     assert_config_registers_package_name,
     assert_install_succeeds,
     assert_no_bashrc_modification,
@@ -29,6 +28,18 @@ from tests.lib.xpkg_parser import parse_xpkg
 PKG = "scrcpy"
 PKG_FILE = "pkgs/s/scrcpy.lua"
 ROOT = Path(__file__).resolve().parents[2]
+
+def _run_scrcpy(*args):
+    subos = os.environ.get("XLINGS_TEST_SUBOS", "current")
+    command = "scrcpy.exe" if current_platform() == "windows" else PKG
+    shim = Path(xlings_home()) / "subos" / subos / "bin" / command
+    assert shim.is_file(), f"Missing xvm shim: {shim}"
+    result = subprocess.run(
+        [str(shim), *args], capture_output=True, text=True, timeout=30,
+    )
+    output = result.stdout + result.stderr
+    assert result.returncode == 0, output
+    return output
 
 
 @pytest.fixture(scope="module")
@@ -109,23 +120,14 @@ class TestLifecycle:
     def test_install(self):
         assert_install_succeeds(under_test(PKG))
         assert_xvm_registered(PKG)
-        subos = os.environ.get("XLINGS_TEST_SUBOS", "current")
-        command = "scrcpy.exe" if current_platform() == "windows" else PKG
-        shim = Path(xlings_home()) / "subos" / subos / "bin" / command
-        assert shim.is_file(), f"Missing xvm shim: {shim}"
-        result = subprocess.run(
-            [str(shim), "--version"], capture_output=True, text=True, timeout=30,
-        )
-        output = result.stdout + result.stderr
-        assert result.returncode == 0, output
-        assert "scrcpy " in output
+        assert "scrcpy " in _run_scrcpy("--version")
 
 
 class TestVerify:
     @pytest.mark.verify
     def test_version(self):
-        assert_command_output("scrcpy --version", "scrcpy ")
+        assert "scrcpy " in _run_scrcpy("--version")
 
     @pytest.mark.verify
     def test_help(self):
-        assert_command_output("scrcpy --help", "--no-audio")
+        assert "--no-audio" in _run_scrcpy("--help")
