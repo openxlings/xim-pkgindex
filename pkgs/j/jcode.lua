@@ -106,8 +106,14 @@ function install()
     if windows then
         local crt = assert(pkginfo.dep_install_dir("xim:vcruntime"),
                            "jcode: xim:vcruntime payload directory is missing")
-        for _, dll in ipairs(fs.files(crt .. "/bin") or {}) do os.cp(dll, dir) end
-        payload.require({"vcruntime140.dll"})
+        local runtime_files = fs.files(crt .. "/bin") or {}
+        if #runtime_files == 0 then error("jcode: runtime provider has no DLLs: " .. crt) end
+        local required = {}
+        for _, dll in ipairs(runtime_files) do
+            os.cp(dll, dir)
+            required[#required + 1] = dll:gsub("\\", "/"):match("([^/]+)$")
+        end
+        payload.require(required)
     end
     payload.require({executable})
     if not windows then shell.exec({"chmod", "+x", dir .. "/jcode"}) end
