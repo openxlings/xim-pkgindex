@@ -181,7 +181,8 @@ class TestVerify:
     def test_real_go_task(self, mage_shim, task_project):
         project, env = task_project
         go = shutil.which("go")
-        assert go, "Mage tasks require a separately installed executable Go toolchain"
+        if not go:
+            pytest.skip("Real-task verification requires a separately installed Go toolchain")
         compiler = subprocess.run([go, "version"], env=env, capture_output=True, text=True, timeout=15)
         assert compiler.returncode == 0 and "go version" in compiler.stdout, compiler.stdout + compiler.stderr
         result = run_mage(mage_shim, "-gocmd", go, "proof", cwd=project, env=env)
