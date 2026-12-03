@@ -87,6 +87,9 @@ def main(argv: list[str] | None = None) -> int:
     except urllib.error.HTTPError as exc:
         print(f"error: GitHub API {exc.code} for {exc.url}", file=sys.stderr)
         return 2
+    except (urllib.error.URLError, TimeoutError) as exc:
+        print(f"error: cannot reach GitHub API: {exc}", file=sys.stderr)
+        return 2
     checks = audit(repo, actions, environments, branch_policies)
     if args.json:
         print(json.dumps(checks, indent=2))
