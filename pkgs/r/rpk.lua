@@ -63,6 +63,13 @@ import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
+-- installed() reports the payload this recipe lands, so an already-installed
+-- version is not re-downloaded and a half-extracted one is repaired.
+function installed()
+    local dir = pkginfo.install_dir()
+    return os.isfile(dir .. "/rpk") or os.isfile(dir .. "/rpk.exe")
+end
+
 function install()
     local archive = tostring(pkginfo.install_file() or "")
     if archive == "" then
