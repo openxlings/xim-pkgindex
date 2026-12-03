@@ -1,4 +1,5 @@
 """Tests for the code2prompt package."""
+import os
 import re
 import shutil
 import subprocess
@@ -24,7 +25,7 @@ from tests.lib.assertions import (
     assert_xvm_registered,
     assert_xvm_shim_exists,
 )
-from tests.lib.platform_utils import current_arch, current_platform, under_test
+from tests.lib.platform_utils import current_arch, current_platform, subos_bin_dir, under_test
 
 PKG = "code2prompt"
 PKG_FILE = "pkgs/c/code2prompt.lua"
@@ -261,3 +262,6 @@ class TestVerify:
     def test_registered(self):
         assert_xvm_registered(PKG)
         assert_xvm_shim_exists(PKG)
+        shim = Path(subos_bin_dir()) / PKG
+        assert shim.is_file(), f"xvm shim is not a file: {shim}"
+        assert os.access(shim, os.X_OK), f"xvm shim is not executable: {shim}"
