@@ -22,7 +22,6 @@ from tests.lib.assertions import (
     assert_valid_xvm_node_kinds,
     assert_xim_add_succeeds,
     assert_xvm_registered,
-    assert_xvm_shim_exists,
 )
 from tests.lib.platform_utils import current_arch, current_platform, under_test, xlings_home
 from tests.lib.xpkg_parser import parse_xpkg
@@ -129,7 +128,7 @@ os.iorun = function(cmd)
     local hash = scenario == "bad-hash" and string.rep("0", 64) or digest
     if windows then
         assert(cmd == 'certutil -hashfile "' .. daemon .. '" SHA256')
-        return "SHA256 hash of file:\\n" .. hash:upper() .. "\\nCertUtil: completed."
+        return "SHA256 hash of file:\\n" .. hash:upper():gsub("(%x%x)", "%1 ") .. "\\nCertUtil: completed."
     end
     local program = target:match("apple%-darwin$") and "shasum -a 256" or "sha256sum"
     assert(cmd == program .. ' "' .. daemon .. '"')
@@ -227,9 +226,9 @@ class TestVerify:
     @pytest.mark.parametrize("command", ["pueue", "pueued"])
     def test_version_and_shim(self, command):
         assert_xvm_registered(command)
-        assert_xvm_shim_exists(command)
         suffix = ".exe" if os.name == "nt" else ""
         binary = Path(xlings_home()) / "subos" / "current" / "bin" / (command + suffix)
+        assert binary.is_file(), f"Missing native command shim: {binary}"
         result = subprocess.run([str(binary), "--version"], capture_output=True, text=True, timeout=15)
         assert result.returncode == 0, result.stdout + result.stderr
         assert re.search(rf"\b{command} \d+\.\d+\.\d+", result.stdout)

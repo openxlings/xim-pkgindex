@@ -114,7 +114,7 @@ function install()
     local output = os.iorun(string.format(hash_command, command_path)) or ""
     local actual
     for line in output:gmatch("[^\r\n]+") do
-        local hex = line:match("^%s*(%x+)")
+        local hex = windows and line:gsub("%s+", "") or line:match("^%s*(%x+)")
         if hex and #hex == 64 then actual = hex:lower(); break end
     end
     if actual ~= daemon.sha256 then
