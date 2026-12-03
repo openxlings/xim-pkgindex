@@ -1,4 +1,5 @@
 """Tests for the Microsoft Edit package."""
+import os
 from pathlib import Path
 import re
 import shutil
@@ -14,7 +15,7 @@ from tests.lib.assertions import (
     assert_no_direct_pkg_manager, assert_xim_add_succeeds,
     assert_install_succeeds, assert_command_output, assert_xvm_registered,
 )
-from tests.lib.platform_utils import skip_if_not
+from tests.lib.platform_utils import skip_if_not, xlings_home
 
 PKG = "edit"
 PKG_FILE = "pkgs/e/edit.lua"
@@ -244,3 +245,10 @@ class TestVerify:
     @skip_if_not("linux")
     def test_xvm_edit(self):
         assert_xvm_registered("edit")
+
+    @pytest.mark.verify
+    @skip_if_not("linux")
+    def test_edit_shim_exists_in_test_subos(self):
+        subos = os.environ.get("XLINGS_TEST_SUBOS", "current")
+        shim = Path(xlings_home()) / "subos" / subos / "bin" / "edit"
+        assert shim.is_file(), f"xvm shim not found: {shim}"
