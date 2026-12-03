@@ -70,6 +70,7 @@ package = {
     },
 }
 
+import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
@@ -79,10 +80,17 @@ local function required_files()
     local files = {"LICENSE-MIT", "LICENSE-APACHE", "README.md"}
     if os.getenv("OS") == "Windows_NT" then
         files[#files + 1] = "binsider.exe"
-        files[#files + 1] = "vcruntime140.dll"
-    else
-        files[#files + 1] = "binsider"
+        local crt = assert(pkginfo.dep_install_dir("xim:vcruntime"),
+                           "binsider: xim:vcruntime payload directory is missing")
+        local runtime_files = fs.files(crt .. "/bin")
+        assert(#runtime_files > 0, "binsider: xim:vcruntime file inventory is empty")
+        for _, src in ipairs(runtime_files) do
+            assert(os.isfile(src), "binsider: runtime provider file is missing: " .. src)
+            files[#files + 1] = assert(src:gsub("\\", "/"):match("([^/]+)$"))
+        end
+        return files, runtime_files
     end
+    files[#files + 1] = "binsider"
     return files
 end
 
@@ -91,21 +99,21 @@ function installed()
 end
 
 function install()
-    local windows = os.getenv("OS") == "Windows_NT"
+    local files, runtime_files = required_files()
     payload.unpack{
-        extracted = windows and "binsider-" or ("binsider-" .. pkginfo.version()),
+        extracted = runtime_files and "binsider-" or ("binsider-" .. pkginfo.version()),
         strip = 1,
     }
     local dir = pkginfo.install_dir()
-    if windows then
-        -- PE imports VCRUNTIME140.dll: app-local deployment, never a global redist install.
-        local crt = assert(pkginfo.dep_install_dir("xim:vcruntime"),
-                           "binsider: xim:vcruntime payload directory is missing")
-        os.cp(crt .. "/bin/vcruntime140.dll", dir .. "/vcruntime140.dll")
+    if runtime_files then
+        -- PE imports VCRUNTIME140.dll: deploy the provider-owned runtime set app-locally.
+        for _, src in ipairs(runtime_files) do
+            os.cp(src, dir .. "/" .. assert(src:gsub("\\", "/"):match("([^/]+)$")))
+        end
     else
         shell.exec({"chmod", "+x", dir .. "/binsider"})
     end
-    return payload.require(required_files())
+    return payload.require(files)
 end
 
 function config()

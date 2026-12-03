@@ -181,7 +181,7 @@ class TestVerify:
                         output.extend(os.read(master, 65536))
                     except OSError:
                         break
-                if b"File Headers" in output and b"known-true.elf" in output:
+                if all(text in output for text in (b"File Headers", b"known-true.elf", b"ELF")):
                     break
                 assert process.poll() is None, output.decode(errors="replace")
             rendered = output.decode(errors="replace")
