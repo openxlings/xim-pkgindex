@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+from urllib.parse import unquote
 
 import pytest
 
@@ -255,7 +256,9 @@ def test_official_check_finds_lua_diagnostic(installed_language_server, tmp_path
     )
     assert result.returncode == 1, result.stdout + result.stderr
     diagnostics = json.loads(result_path.read_text(encoding="utf-8"))
-    found = diagnostics[source.as_uri()]
+    expected_uri = os.path.normcase(unquote(source.as_uri()))
+    found = next(items for uri, items in diagnostics.items()
+                 if os.path.normcase(unquote(uri)) == expected_uri)
     assert any(item["code"] == "unused-local"
                and item["message"] == "Unused local `unused`."
                for item in found)
