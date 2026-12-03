@@ -170,7 +170,7 @@ def test_record_cli_writes_one_body_and_a_status_for_the_workflow(tmp_path):
     results = tmp_path / "results"
     results.mkdir()
     (results / "x.json").write_text(json.dumps({"package": "x", "status": "failed", "step": "mirror",
-                                                "error": "gtc upload timed out"}))
+                                                "error": "gitany upload timed out"}))
     current = tmp_path / "current.json"
     current.write_text("[]")
     body, status = tmp_path / "body.md", tmp_path / "status.json"
@@ -180,7 +180,7 @@ def test_record_cli_writes_one_body_and_a_status_for_the_workflow(tmp_path):
     info = json.loads(status.read_text())
     assert info["pending"] == 1 and info["packages"] == ["x"] and info["number"] is None
     assert info["title"] == queue.ISSUE_TITLE and info["label"] == queue.ISSUE_LABEL
-    assert queue.read_pending(body.read_text()) == {"x": {"step": "mirror", "error": "gtc upload timed out"}}
+    assert queue.read_pending(body.read_text()) == {"x": {"step": "mirror", "error": "gitany upload timed out"}}
 
 
 def test_known_cn_hosts_are_found_in_a_cn_leg_only():

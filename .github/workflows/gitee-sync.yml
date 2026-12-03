@@ -14,17 +14,27 @@ on:
 concurrency:
   group: gitee-main
   cancel-in-progress: false
+permissions:
+  contents: read
 jobs:
   repo-sync:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    environment: gitee-mirror
     steps:
-      - name: Mirror the Github organization repos to Gitee.
-        uses: Yikun/hub-mirror-action@master
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
         with:
-          src: 'github/openxlings'
-          dst: 'gitee/Sunrisepeak'
-          dst_key: ${{ secrets.GITEE_SSH_KEY }}
-          dst_token:  ${{ secrets.GITEE_TOKEN }}
-          static_list: "xim-pkgindex"
-          force_update: true
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Mirror to Gitee
+        env:
+          GITEE_SSH_KEY: ${{ secrets.GITEE_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$GITEE_SSH_KEY" > "$HOME/.ssh/gitee"
+          chmod 600 "$HOME/.ssh/gitee"
+          ssh-keyscan -H gitee.com >> "$HOME/.ssh/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/gitee -o IdentitiesOnly=yes"
+          git remote add gitee git@gitee.com:Sunrisepeak/xim-pkgindex.git
+          git push --mirror gitee

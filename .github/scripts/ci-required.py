@@ -18,7 +18,7 @@ def failures(needs, jobs=None):
         return ['plan did not succeed']
     flags = needs['plan']['outputs']
     expected = {name for name, value in flags.items()
-                if value == 'true' and name not in ('closure', 'mirror_precheck')}
+                if value == 'true' and name not in ('closure', 'mirror_precheck', 'index_full')}
     # install is a reusable workflow too; every caller job must be accounted for.
     errors = []
     for name, job in needs.items():

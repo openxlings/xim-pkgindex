@@ -152,6 +152,16 @@ def test_planned_job_must_succeed(state):
                           'install': {'result': state}})
 
 
+def test_cancelled_with_zero_steps_is_infra_not_code():
+    jobs = [{'name': 'install / install (macosx)', 'conclusion': 'cancelled', 'steps': []}]
+    assert gate.failures({'plan': {'result': 'success', 'outputs': {'install': 'true'}},
+                          'install': {'result': 'cancelled'}}, jobs) == []
+
+
+def test_index_full_is_a_plan_hint_not_a_job():
+    assert gate.failures({'plan': {'result': 'success', 'outputs': {'index_full': 'true'}}}) == []
+
+
 def test_missing_planned_job_is_not_green():
     assert gate.failures({'plan': {'result': 'success', 'outputs': {'install': 'true'}}})
 
@@ -242,8 +252,8 @@ def test_publication_follows_build_inputs_too():
         assert on['workflow_run']['branches'] == ['main']
         assert 'pull_request' not in on
         # The workflow_run head_sha must stay in the checkout chain: a manual
-        # dispatch may prepend its own ref (publish-artifact.yml's `ref`
-        # input), but the CI-verified fallback can never be dropped.
+        # dispatch may prepend its own ref, but the CI-verified fallback can
+        # never be dropped.
         assert any('github.event.workflow_run.head_sha || github.sha' in (step.get('with', {}).get('ref') or '')
                    for job in d['jobs'].values() for step in job.get('steps', []))
 

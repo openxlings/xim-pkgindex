@@ -12,7 +12,7 @@ and a .sha256 beside each.
 A release is immutable: an asset is added when its release lacks it, never
 replaced. An asset of the same name already published is compared by digest
 and, when it differs (a rebuild of something published), the published one is
-kept and said so. The GitCode mirror is filled from a CN machine with gtc and
+kept and said so. The GitCode mirror is filled with gitany and
 verified by content (GitHub runners stall on GitCode's object storage).
 """
 from __future__ import annotations

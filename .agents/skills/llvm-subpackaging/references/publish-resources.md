@@ -48,16 +48,15 @@ gh release create <tag> --repo xlings-res/llvm --title <tag> --notes "llvm <tag>
 
 ```bash
 # for a new tag, create the release first:
-gtc release create xlings-res/llvm --tag <tag> --name "LLVM <tag> (split packages)"
+gitany -R gitcode.com/xlings-res/llvm release create <tag> -n "LLVM <tag> (split packages)"
 # upload (new asset names are uploaded directly):
-gtc release upload xlings-res/llvm --tag <tag> <file>...
+gitany asset upload <file> -T <tag> -R gitcode.com/xlings-res/llvm
 ```
-> **gtc cannot delete assets**, nor overwrite assets of the same name. To replace an old asset with the same name, **the maintainer
-> manually deletes it on the GitCode web page** and then runs `gtc release upload`. New asset names (e.g. a new platform/new version) need no deletion; upload directly.
+> GitCode assets are immutable by default. A same-name asset with different bytes is a conflict; new asset names (a new platform or version) upload directly.
 
-For the location and configuration of `gtc`, see the reference memo (`~/.local/bin/gtc`,
+For the location and configuration of `gitany`, see the reference memo (`gitany auth`,
 token in `~/.config/gitcode-tool/config.json`).
-`gtc release create` may return HTTP 400; fall back to creating the release directly via the GitCode API (see the memo).
+`gitany release create` is ensured: an existing release is reported, never modified.
 
 ## 3. sha256 three-way verification (mandatory after publishing)
 
