@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Plan, run and record the xlings-res mirror batch.
 
-The automatic .github/workflows/xpkg-mirror.yml is frozen during token rotation;
-this code remains for .github/workflows/mirror-precheck.yml (a dry run on pull
-requests) and for the migration. The policy is in
+The automatic xpkg-mirror workflow is gone; this code remains for the
+mirror-precheck job in .github/workflows/ci-xpkg-test.yml
+(a dry run on pull requests) and for the migration. The policy is in
 docs/13-ci-mirror-and-update.md; the maintainer procedure is in
 .agents/skills/xlings-res-maintainer/SKILL.md.
 

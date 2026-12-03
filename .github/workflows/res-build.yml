@@ -8,7 +8,7 @@ name: res-build
 # nothing; publishing is a separate dispatch (`publish_runs`: the artifacts of
 # runs already made, added to xlings-res releases, never replacing an asset),
 # in the protected `xlings-res-publish` environment. GitCode is then filled
-# from a CN machine with gtc and verified by content.
+# from a CN machine with gitany and verified by content.
 # Dispatched, not run on every pull request: a pull request's runs rebuild
 # all of it (gcc alone is most of an hour) on every push. A change to
 # tools/res is verified by dispatching it on its branch (`only` builds one).
@@ -40,7 +40,7 @@ jobs:
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
       - id: plan
         env:
           ONLY: ${{ inputs.only }}
@@ -57,7 +57,7 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
       - name: Room to build
         if: (matrix.what == 'gcc' || matrix.what == 'mingw-cross-gcc' || matrix.what == 'kernel-virt' || matrix.what == 'llvm')
         run: |
@@ -65,13 +65,13 @@ jobs:
           df -h /
       - name: Build
         run: bash tools/res/build.sh ${{ matrix.what }} ${{ matrix.version }} out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: res-${{ matrix.what }}-${{ matrix.version }}-${{ matrix.arch }}
           path: out/
           if-no-files-found: error
       # What a failed check kept (a screenshot, a log), to look at.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: failure()
         with:
           name: failed-${{ matrix.what }}-${{ matrix.version }}-${{ matrix.arch }}
@@ -80,7 +80,7 @@ jobs:
 
   # Publishing (tools/res/publish.py): an asset its xlings-res release lacks
   # is added, nothing published is replaced. GitCode is filled from a CN
-  # machine with gtc and checked by content -- a runner stalls on its storage.
+  # machine with gitany and checked by content -- a runner stalls on its storage.
   publish:
     concurrency:
       group: resource-publication
@@ -90,7 +90,7 @@ jobs:
     runs-on: ubuntu-24.04
     environment: xlings-res-publish
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
       - name: The artifacts
         env:
           GH_TOKEN: ${{ github.token }}
@@ -101,12 +101,19 @@ jobs:
           # The newest run's build of a resource wins (runs listed oldest first).
           for r in $RUNS; do for d in art/$r/res-*; do [ -d "$d" ] && rm -rf "merged/$(basename "$d")" && cp -r "$d" merged/; done; done
           ls merged
+      - uses: ./.github/actions/setup-xlings
+      - uses: ./.github/actions/setup-gitany
+        with:
+          github_token: ${{ secrets.XLINGS_RES_TOKEN }}
+          gitcode_token: ${{ secrets.GITCODE_TOKEN }}
+          gitcode: 'true'
       - name: Publish
         env:
           GH_TOKEN: ${{ secrets.XLINGS_RES_TOKEN }}
-          # GitCode writes are frozen until the token rotation.
+          XLINGS_RES_TOKEN: ${{ secrets.XLINGS_RES_TOKEN }}
+          GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
         run: python3 tools/res/publish.py merged ${{ github.event.inputs.execute == 'true' && '--execute' || '' }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: published
           path: merged/published.json

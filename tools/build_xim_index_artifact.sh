@@ -90,7 +90,7 @@ ARTIFACT="$OUT_DIR/${ARTIFACT_BASE}.tar.gz"
 # THE BYTES FOR AN INDEX COMMIT ARE DECIDED ONCE.
 #
 # The artifact name carries the index commit, so a rerun on an unchanged HEAD --
-# which is exactly what the nightly cron in publish-artifact.yml does -- rebuilds
+# which is exactly what the nightly cron in release-train.yml does -- rebuilds
 # an artifact that already exists, under the same name, and publish uploads it
 # with --clobber. The pack below was never byte-reproducible (file mtimes come
 # from the checkout, and gzip stamps its own header), so the rerun replaced a

@@ -27,6 +27,7 @@ from tests.lib.assertions import (
     assert_valid_spec,
     assert_valid_type,
 )
+from tests.lib.platform_utils import under_test
 from tests.lib.xpkg_parser import parse_xpkg
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -198,6 +199,8 @@ def isolated_client(tmp_path_factory):
     # A recipe identical to the published copy registers nothing ("identical
     # to xim:mailpit; nothing to add"); it answers as xim:mailpit instead of
     # local:mailpit (see tests/lib/platform_utils.under_test).
+    target = under_test("mailpit", VERSION, home=str(home))
+    namespace = target.split(":", 1)[0]
     local_recipe = "nothing to add" not in added
     shutil.copytree(ROOT / "libs", home / "data/xim-pkgindex-local/libs", dirs_exist_ok=True)
     archives = os.environ.get("MAILPIT_TEST_ARCHIVES")
@@ -226,16 +229,16 @@ def installed_mailpit(isolated_client):
     work, home, env, run = isolated_client
     exe = "mailpit.exe" if os.name == "nt" else "mailpit"
     try:
-        run("install", "local:mailpit@" + VERSION, "-y")
-        payload_dir = home / "data/xpkgs/local-x-mailpit" / VERSION
+        run("install", target, "-y")
+        payload_dir = home / "data/xpkgs" / f"{namespace}-x-mailpit" / VERSION
         assert all((payload_dir / f).is_file() for f in (exe, "LICENSE", "README.md"))
         shims = list((home / "subos").glob("*/bin/" + exe))
         assert shims, "installation did not create an xvm command shim"
         assert "mailpit" in run("list", "mailpit")
         yield work, env, shims[0]
     finally:
-        run("remove", "local:mailpit@" + VERSION, "-y")
-        assert not (home / "data/xpkgs/local-x-mailpit" / VERSION).exists()
+        run("remove", target, "-y")
+        assert not (home / "data/xpkgs" / f"{namespace}-x-mailpit" / VERSION).exists()
         assert not list((home / "subos").glob("*/bin/" + exe)), "orphaned mailpit shim"
         for workspace in (home / "subos").glob("*/.xlings.json"):
             assert "mailpit" not in json.dumps(json.loads(workspace.read_text()).get("workspace"))

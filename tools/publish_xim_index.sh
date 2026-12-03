@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Publish a built xim-index artifact + manifest to xlings-res/xim-index on both
-# GitHub (gh) and GitCode (gtc). Idempotent: creates the release if missing,
+# GitHub and GitCode through gitany. Idempotent: creates the release if missing,
 # then uploads with clobber. Also refreshes a stable "latest" pointer asset
 # (<base>.manifest.json copied to xim-index[-<name>]-latest.json).
 #
@@ -9,7 +9,8 @@
 #       [--github-repo xlings-res/xim-index] [--gitcode-repo xlings-res/xim-index] \
 #       [--dry-run] [--skip-github] [--skip-gitcode]
 #
-# Auth: gh uses its own login; gtc uses GITCODE_TOKEN env or `gtc --token`.
+# Auth: gitany accounts; gh is only used for the legacy pointer asset, which is
+# overwritten by design. GitCode writes need GITCODE_TOKEN in the environment.
 set -euo pipefail
 
 VERSION="" DIR="" NAME="" DRY=0 SKIP_GH=0 SKIP_GTC=0
@@ -60,33 +61,52 @@ MAN="$DIR/${BASE}.manifest.json"
 LATEST_JSON="$DIR/$LATEST"   # xim-index[-name]-latest.json (collected by pointer push)
 cp "$MAN" "$LATEST_JSON"
 
-publish_gh() {  # <tag> <file...>
-  local tag="$1"; shift
+ensure_release() {  # <platform-host> <repo> <tag>
+  local host="$1" repo="$2" tag="$3"
   if [[ "$DRY" == 1 ]]; then
-    echo "[dry-run] gh release create/view $tag -R $GH_REPO; gh release upload $tag $* -R $GH_REPO --clobber"
+    echo "[dry-run] gitany release create $tag -R $host/$repo"
     return
   fi
-  gh release view "$tag" -R "$GH_REPO" >/dev/null 2>&1 \
-    || gh release create "$tag" -R "$GH_REPO" --title "$tag" --notes "xim package index ($VERSION)"
-  gh release upload "$tag" "$@" -R "$GH_REPO" --clobber
+  gitany -R "$host/$repo" release create "$tag" -n "$tag" \
+    -b "xim package index ($VERSION)" --on-exists skip --target main
 }
-publish_gtc() {  # <tag> <file...>
-  local tag="$1"; shift
+publish_plan() {  # <platform> <repo> <tag> <file...>
+  local platform="$1" repo="$2" tag="$3"; shift 3
+  local plan
+  plan="$(mktemp)"
+  python3 - "$platform" "$repo" "$tag" "$plan" "$@" <<'PY'
+import hashlib, json, sys
+platform, repo, tag, out, *files = sys.argv[1:]
+assets = []
+for path in files:
+    digest = hashlib.sha256()
+    with open(path, "rb") as stream:
+        for chunk in iter(lambda: stream.read(1 << 20), b""):
+            digest.update(chunk)
+    assets.append({"file": path, "sha256": digest.hexdigest()})
+with open(out, "w", encoding="utf-8") as stream:
+    json.dump([{"platform": platform, "owner/repo": repo, "tag": tag, "assets": assets}],
+              stream, indent=2)
+PY
   if [[ "$DRY" == 1 ]]; then
-    echo "[dry-run] gtc release create $GTC_REPO --tag $tag; gtc release upload $GTC_REPO $* --tag $tag"
+    echo "[dry-run] gitany mirror --plan $plan"; cat "$plan"
+    rm -f "$plan"; return
+  fi
+  gitany mirror --plan "$plan" --parallel 2
+  rm -f "$plan"
+}
+publish_gh_pointer() {  # <tag> <pointer-json>
+  local tag="$1" pointer="$2"
+  if [[ "$DRY" == 1 ]]; then
+    echo "[dry-run] gh release upload $tag $pointer -R $GH_REPO --clobber"
     return
   fi
-  gtc release create "$GTC_REPO" --tag "$tag" --name "$tag" 2>/dev/null || true
-  # Upload ONE file at a time with retry: a multi-file gtc upload can 502
-  # mid-way and silently drop the remaining files (obs_callback flakiness),
-  # leaving e.g. only the linux asset. Per-file + retry makes it reliable.
-  local f try
-  for f in "$@"; do
-    for try in 1 2 3; do
-      if gtc release upload "$GTC_REPO" "$f" --tag "$tag" 2>&1 | tail -1 | grep -q uploaded; then break; fi
-      echo "[publish] gtc upload $(basename "$f") try $try failed, retrying..."; sleep 3
-    done
-  done
+  gh release upload "$tag" "$pointer" -R "$GH_REPO" --clobber
+}
+publish_gitcode() {  # <tag> <file...>
+  local tag="$1"; shift
+  ensure_release gitcode.com "$GTC_REPO" "$tag"
+  publish_plan gitcode "$GTC_REPO" "$tag" "$@"
 }
 
 if [[ "$SKIP_GH" == 0 ]]; then
@@ -99,23 +119,28 @@ if [[ "$SKIP_GH" == 0 ]]; then
   # The archive first: a version's copy there is what lets the rolling release
   # forget it. Then the rolling one, trimmed to this index's newest versions --
   # a release holds at most 1000 assets, and a full one refuses every upload.
-  publish_gh "$ARCHIVE_TAG" "$ART" "$MAN"
+  ensure_release github.com "$GH_REPO" "$ARCHIVE_TAG"
+  publish_plan github "$GH_REPO" "$ARCHIVE_TAG" "$ART" "$MAN"
   if [[ "$DRY" == 1 ]]; then
     echo "[dry-run] python3 tools/xim_index_rolling.py --repo $GH_REPO trim --base '$NAME' --keep ${XIM_INDEX_ROLLING_KEEP:-50}"
   else
     python3 "$(dirname "${BASH_SOURCE[0]}")/xim_index_rolling.py" --repo "$GH_REPO" --tag "$ROLLING_TAG" \
       trim --base "$NAME" --keep "${XIM_INDEX_ROLLING_KEEP:-50}"
   fi
-  publish_gh "$ROLLING_TAG" "$ART" "$LATEST_JSON"
+  ensure_release github.com "$GH_REPO" "$ROLLING_TAG"
+  # gitany is ensure-by-digest; the legacy pointer is overwritten by design and
+  # stays on gh until gitany#16 provides an explicit replace.
+  publish_plan github "$GH_REPO" "$ROLLING_TAG" "$ART"
+  publish_gh_pointer "$ROLLING_TAG" "$LATEST_JSON"
 fi
 if [[ "$SKIP_GTC" == 0 ]]; then
   info "GitCode $GTC_REPO: artifact -> rolling '$ROLLING_TAG' + archive '$ARCHIVE_TAG'"
-  publish_gtc "$ROLLING_TAG" "$ART"
-  publish_gtc "$ARCHIVE_TAG" "$ART"
+  publish_gitcode "$ROLLING_TAG" "$ART"
+  publish_gitcode "$ARCHIVE_TAG" "$ART"
 fi
 echo "[publish] pointer JSON emitted: $LATEST_JSON (push via tools/push_index_pointers.sh)"
 
 DESTS=""
 [[ "$SKIP_GH"  == 0 ]] && DESTS="$GH_REPO(gh)"
-[[ "$SKIP_GTC" == 0 ]] && DESTS="${DESTS:+$DESTS, }$GTC_REPO(gtc)"
+[[ "$SKIP_GTC" == 0 ]] && DESTS="${DESTS:+$DESTS, }$GTC_REPO(gitany)"
 info "Published $BASE (+ $LATEST pointer; tags: $ROLLING_TAG, $ARCHIVE_TAG) to: ${DESTS:-<none>}"

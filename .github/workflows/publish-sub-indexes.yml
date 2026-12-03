@@ -9,7 +9,7 @@ name: Publish Sub-Index Artifacts (manual)
 # (xim-pkgindex-{awesome,scode}, d2learn/xim-pkgindex-d2x), so a push to THIS
 # repo can't know they changed. xlings `release.yml` already republishes the
 # full set at release time; this workflow is the on-demand top-up in between.
-# The main `xim` key keeps its own push-triggered publish-artifact.yml.
+# The main `xim` key is handled by release-train.yml.
 #
 # Plan: openxlings/xlings .agents/docs/2026-06-25-index-ecosystem-unification-plan.md (C2)
 
@@ -34,6 +34,7 @@ permissions:
 jobs:
   publish-sub:
     runs-on: ubuntu-latest
+    environment: xlings-res-publish
     env:
       # PAT with write to xlings-res/xim-index (release assets + pointer file).
       XLINGS_RES_TOKEN: ${{ secrets.XLINGS_RES_TOKEN }}
@@ -42,7 +43,11 @@ jobs:
       # gh CLI (publish_xim_index.sh) targets xlings-res -> needs the cross-repo PAT.
       GH_TOKEN: ${{ secrets.XLINGS_RES_TOKEN }}
     steps:
-      - uses: actions/checkout@v4   # for the vendored tools/
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2   # for the vendored tools/
+      - uses: ./.github/actions/setup-xlings
+      - uses: ./.github/actions/setup-gitany
+        with:
+          github_token: ${{ secrets.XLINGS_RES_TOKEN }}
 
       - name: Build + publish selected sub-indexes (content-hash version)
         if: ${{ env.XLINGS_RES_TOKEN != '' }}

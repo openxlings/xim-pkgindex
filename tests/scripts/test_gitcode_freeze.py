@@ -21,11 +21,10 @@ def test_pointer_script_has_no_token_in_url():
     assert "GIT_ASKPASS" in text
 
 
-def test_gitcode_index_workflows_are_frozen():
-    for name in ("publish-artifact.yml", "publish-sub-indexes.yml"):
-        text = (WORKFLOWS / name).read_text(encoding="utf-8")
-        assert "GITCODE_TOKEN" not in text, name
-        assert "--skip-gitcode" in text, name
+def test_gitcode_index_is_behind_the_release_train_flag():
+    text = (WORKFLOWS / "release-train.yml").read_text(encoding="utf-8")
+    assert "INDEX_GITCODE_ENABLED" in text
+    assert "--skip-gitcode" in text
 
 
 def test_automatic_mirror_workflow_is_gone():

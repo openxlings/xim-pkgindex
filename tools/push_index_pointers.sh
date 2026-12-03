@@ -6,7 +6,7 @@
 #
 # Why one combined file (not per-index): the client then needs ONE raw fetch for
 # all indexes (main + subs), avoiding gitcode raw rate-limiting. Why a repo file
-# (not a release asset): gitcode release assets can't be overwritten (gtc) or
+# (not a release asset): gitcode release assets can't be overwritten or
 # deleted (API 405); a repo file IS overwriteable via git push. Artifacts stay
 # release assets (version-unique names, create-only).
 #
@@ -109,7 +109,7 @@ if [[ -n "${XLINGS_RES_TOKEN:-}" ]]; then
 else
   echo "[pointers] XLINGS_RES_TOKEN unset; skipping github"
 fi
-if [[ -n "${GITCODE_TOKEN:-}" ]]; then
+if [[ -n "${GITCODE_TOKEN:-}" && "${INDEX_GITCODE_ENABLED:-true}" == "true" ]]; then
   push_one "gitcode.com" "$GTC_REPO_SLUG" "oauth2" "$GITCODE_TOKEN" "gitcode"
 else
   echo "[pointers] GITCODE_TOKEN unset; skipping gitcode"
