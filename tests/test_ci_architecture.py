@@ -236,7 +236,7 @@ def test_publication_follows_build_inputs_too():
     assert mod.selected(['libs/sysroot.lua'], 'index')
     assert not mod.selected(['docs/guide.md'], 'index')
     assert mod.selected(['docs/guide.md'], 'site')
-    for filename in ['publish-artifact.yml', 'pkgindex-deloy.yml']:
+    for filename in ['release-train.yml']:
         d, on = workflow(filename)
         assert on['workflow_run']['workflows'] == ['CI']
         assert on['workflow_run']['branches'] == ['main']

@@ -21,7 +21,7 @@ from tests.lib.assertions import (
     assert_valid_type,
     assert_valid_xvm_node_kinds,
 )
-from tests.lib.platform_utils import xlings_home
+from tests.lib.platform_utils import under_test, xlings_home
 from tests.lib.xpkg_parser import parse_xpkg
 
 PKG = "skate"
@@ -122,7 +122,7 @@ def manager_home(tmp_path_factory):
 @pytest.fixture(scope="module")
 def installed_skate(manager_home):
     register_recipe()
-    target = f"local:{PKG}@{os.environ.get('XLINGS_TEST_VERSION', VERSION)}"
+    target = under_test(PKG, os.environ.get("XLINGS_TEST_VERSION", VERSION), home=str(manager_home))
     run_xlings("install", target, "--yes", "--agent")
     shim = shim_path()
     executable = "skate.exe" if os.name == "nt" else "skate"
@@ -265,7 +265,7 @@ class TestIndex:
     @pytest.mark.index
     def test_register_and_search(self, manager_home):
         register_recipe()
-        assert PKG in run_xlings("search", f"local:{PKG}", "--agent")
+        assert PKG in run_xlings("search", under_test(PKG, home=str(manager_home)), "--agent")
 
 
 class TestLifecycle:

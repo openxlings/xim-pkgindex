@@ -282,8 +282,10 @@ def plan(changed, before, after, profiles, *, force=False):
     closure = force or bool(set(packages) & {'pkgs/n/ncurses.lua', 'pkgs/g/glibc.lua', 'pkgs/g/gcc-runtime.lua'}) or framework
     # Only resource declarations require a remote archive probe. Script changes
     # still select the profile and its unit tests through the route registry.
+    index_full = framework or any(p.startswith('tests/') for p in changed)
     return {'changed': changed, 'packages': packages, 'install_matrix': {'include': matrix},
-            'flags': flags, 'closure': closure, 'framework': framework}
+            'flags': flags, 'closure': closure, 'framework': framework,
+            'index_full': index_full}
 
 
 def main():
@@ -307,7 +309,9 @@ def main():
         values = {k: str(v).lower() for k,v in result['flags'].items()}
         values.update(base_sha=base, head_sha=head, install=str(bool(result['install_matrix']['include'])).lower(),
                       matrix=json.dumps(result['install_matrix'], separators=(',', ':')), closure=str(result['closure']).lower(),
-                      files=' '.join(sorted(set(result['changed'] + result['packages']))))
+                      files=' '.join(sorted(set(result['changed'] + result['packages']))),
+                      index_packages=' '.join(result['packages']),
+                      index_full=str(result['index_full']).lower())
         with args.github_output.open('a') as f:
             for key, value in values.items(): f.write(f'{key}={value}\n')
     summary = os.environ.get('GITHUB_STEP_SUMMARY')

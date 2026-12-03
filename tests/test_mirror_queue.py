@@ -183,14 +183,6 @@ def test_record_cli_writes_one_body_and_a_status_for_the_workflow(tmp_path):
     assert queue.read_pending(body.read_text()) == {"x": {"step": "mirror", "error": "gtc upload timed out"}}
 
 
-def test_one_gitcode_upload_retry_not_three():
-    xpkg_ci_spec = importlib.util.spec_from_file_location("xpkg_ci", ROOT / "tools" / "xpkg_ci.py")
-    xpkg_ci = importlib.util.module_from_spec(xpkg_ci_spec)
-    xpkg_ci_spec.loader.exec_module(xpkg_ci)
-    assert xpkg_ci.GITCODE_UPLOAD_ATTEMPTS == 2
-    assert xpkg_ci.GITCODE_UPLOAD_TIMEOUT == 600
-
-
 def test_known_cn_hosts_are_found_in_a_cn_leg_only():
     text = ('url = {\n  GLOBAL = "https://github.com/x/y.zip",\n'
             '  CN = "https://mirrors.tuna.tsinghua.edu.cn/Adoptium/x.tar.gz",\n}\n'

@@ -27,7 +27,7 @@ def xpkgs_dir() -> str:
     return os.path.join(xlings_home(), "data", "xpkgs")
 
 
-def under_test(pkg: str, version: str = "") -> str:
+def under_test(pkg: str, version: str = "", home: str | None = None) -> str:
     """The name that installs the recipe under test: `<namespace>:<pkg>[@<version>]`.
 
     A recipe a change edits is in the home once. The install step writes it over
@@ -42,7 +42,7 @@ def under_test(pkg: str, version: str = "") -> str:
     qualified: a bare name is ambiguous where a sub-index carries the package
     too (scode:ncurses).
     """
-    registered = os.path.join(xlings_home(), "data", "xim-pkgindex-local",
+    registered = os.path.join(home or xlings_home(), "data", "xim-pkgindex-local",
                               "pkgs", pkg[0], pkg + ".lua")
     name = ("local:" if os.path.isfile(registered) else "xim:") + pkg
     return f"{name}@{version}" if version else name

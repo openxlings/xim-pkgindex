@@ -1,0 +1,39 @@
+name: Set up gitany
+description: Install the pinned gitany client and register the release accounts.
+inputs:
+  github_token:
+    description: GitHub token used by gitany (never printed)
+    default: ""
+  gitcode_token:
+    description: GitCode token used by gitany (never printed)
+    default: ""
+  gitcode:
+    description: Register the GitCode account too
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Install gitany
+      shell: bash
+      run: |
+        set -euo pipefail
+        if ! command -v gitany >/dev/null 2>&1; then
+          xlings install gitany@2026.12.3.3 -y
+        fi
+        gitany --version
+    - name: Register accounts from the environment
+      shell: bash
+      env:
+        XLINGS_RES_TOKEN: ${{ inputs.github_token }}
+        GITCODE_TOKEN: ${{ inputs.gitcode_token }}
+        GITCODE_ENABLED: ${{ inputs.gitcode }}
+      run: |
+        set -euo pipefail
+        if [ -n "${XLINGS_RES_TOKEN:-}" ]; then
+          gitany auth add github-res --platform github --token-env XLINGS_RES_TOKEN --default --verify
+        fi
+        if [ "${GITCODE_ENABLED}" = "true" ] && [ -n "${GITCODE_TOKEN:-}" ]; then
+          gitany auth add gitcode-res --platform gitcode --token-env GITCODE_TOKEN --default --verify
+        fi
+        gitany auth list

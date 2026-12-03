@@ -37,9 +37,12 @@ jobs:
       head_sha: ${{ steps.plan.outputs.head_sha }}
       matrix: ${{ steps.plan.outputs.matrix }}
       files: ${{ steps.plan.outputs.files }}
+      index_packages: ${{ steps.plan.outputs.index_packages }}
+      index_full: ${{ steps.plan.outputs.index_full }}
       install: ${{ steps.plan.outputs.install }}
       closure: ${{ steps.plan.outputs.closure }}
       ci_xpkg_test: ${{ steps.plan.outputs.ci_xpkg_test }}
+      mirror_precheck: ${{ steps.plan.outputs.mirror_precheck }}
       ci_tools: ${{ steps.plan.outputs.ci_tools }}
       site_check: ${{ steps.plan.outputs.site_check }}
       consumer_through_index_override: ${{ steps.plan.outputs.consumer_through_index_override }}
@@ -105,6 +108,9 @@ jobs:
       base_sha: ${{ needs.plan.outputs.base_sha }}
       head_sha: ${{ needs.plan.outputs.head_sha }}
       closure: ${{ needs.plan.outputs.closure == 'true' }}
+      mirror_precheck: ${{ needs.plan.outputs.mirror_precheck == 'true' }}
+      index_packages: ${{ needs.plan.outputs.index_packages }}
+      index_full: ${{ needs.plan.outputs.index_full == 'true' }}
   ci_tools:
     needs: plan
     if: needs.plan.outputs.ci_tools == 'true'
@@ -263,7 +269,11 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      - name: Collect job results for infrastructure classification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --paginate --slurp > "$RUNNER_TEMP/jobs.json"
       - name: Every planned validation must succeed
         env:
           RESULTS: ${{ toJSON(needs) }}
-        run: printf '%s' "$RESULTS" | python3 .github/scripts/ci-required.py
+        run: printf '%s' "$RESULTS" | python3 .github/scripts/ci-required.py --jobs "$RUNNER_TEMP/jobs.json"
