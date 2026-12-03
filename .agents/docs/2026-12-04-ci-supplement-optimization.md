@@ -76,8 +76,11 @@ gh api -X POST repos/openxlings/xim-pkgindex/environments/xlings-res-publish/dep
 ```
 
 `security-audit.yml` fails while this rule is absent, so the setting is
-observable rather than folklore. `mirror-provision`, `mirror-publish`,
-`publish-sub-indexes` and `release-train` all use this environment.
+observable rather than folklore. `mirror-publish`, `publish-sub-indexes` and
+`release-train` use `xlings-res-publish`. `mirror-provision` has its own
+`mirror-provision` environment (repo-create scope); apply the same main-only
+rule to it as well. The audit currently checks `xlings-res-publish`; adding the
+provision environment to the audit is a follow-up.
 
 ## 5. #1293 backlog (34 packages)
 
