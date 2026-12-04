@@ -15,6 +15,7 @@ package = {
     keywords = {"prometheus", "thanos", "monitoring", "metrics", "observability"},
     programs = {"thanos"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
