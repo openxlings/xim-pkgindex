@@ -24,6 +24,7 @@ package = {
     keywords = {"mage", "go", "task", "make", "build"},
     programs = {"mage"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
