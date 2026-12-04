@@ -30,7 +30,7 @@ from tests.lib.xpkg_parser import parse_xpkg
 
 PKG = "naabu"
 PKG_FILE = "pkgs/n/naabu.lua"
-VERSION = "2.7.0"
+VERSION = "2.8.0"
 REPO = Path(__file__).resolve().parents[2]
 
 
