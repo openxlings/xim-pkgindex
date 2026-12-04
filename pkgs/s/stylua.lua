@@ -18,6 +18,7 @@ package = {
     keywords = {"lua", "formatter", "stylua"},
     programs = {"stylua"},
     xvm_enable = true,
+    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/JohnnyMorganz/StyLua/releases",
