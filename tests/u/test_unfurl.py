@@ -181,20 +181,26 @@ class TestVerify:
     def test_offline_url_modes_from_stdin(self, tmp_path):
         program = _shim()
         urls = (
-            "https://sub.example.com/users?id=123\n"
-            "http://example.net/orgs?name=Sam#contact\n"
+            "https://sub.example.com/users?id=123&name=Sam&copy=123\n"
+            "http://example.net/about#contact\n"
         )
-        expected = {
+        ordered_expected = {
             "domains": "sub.example.com\nexample.net\n",
-            "paths": "/users\n/orgs\n",
-            "keys": "id\nname\n",
-            "values": "123\nSam\n",
-            "keypairs": "id=123\nname=Sam\n",
+            "paths": "/users\n/about\n",
         }
-        for mode, output in expected.items():
+        unordered_expected = {
+            "keys": ["copy", "id", "name"],
+            "values": ["123", "123", "Sam"],
+            "keypairs": ["copy=123", "id=123", "name=Sam"],
+        }
+        for mode, output in ordered_expected.items():
             result = _run_unfurl(program, tmp_path, (mode,), urls)
             assert result.returncode == 0, result.stdout + result.stderr
             assert result.stdout == output
+        for mode, lines in unordered_expected.items():
+            result = _run_unfurl(program, tmp_path, (mode,), urls)
+            assert result.returncode == 0, result.stdout + result.stderr
+            assert sorted(result.stdout.splitlines()) == lines
 
     @pytest.mark.verify
     def test_help_and_xvm_registration(self, tmp_path):
