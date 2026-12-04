@@ -14,6 +14,7 @@ package = {
     keywords = {"cargo", "rust", "template", "scaffold", "liquid"},
     programs = {"cargo-generate"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
