@@ -15,6 +15,7 @@ package = {
     keywords = { "rust", "checker", "watch", "bacon" },
     programs = { "bacon" },
     xvm_enable = true,
+    ci = { mirror = true },
 
     -- Composite archive member layout is manually verified for each update.
     xpm = {
