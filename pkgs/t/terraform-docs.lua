@@ -17,6 +17,7 @@ package = {
     keywords = {"terraform", "hcl", "documentation", "markdown", "json"},
     programs = {"terraform-docs"},
     xvm_enable = true,
+    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/terraform-docs/terraform-docs/releases",
