@@ -16,6 +16,7 @@ package = {
     keywords = {"curl", "http", "json", "httpie"},
     programs = {"curlie"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
