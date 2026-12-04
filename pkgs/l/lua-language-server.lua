@@ -20,6 +20,7 @@ package = {
 
     programs = {"lua-language-server"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
