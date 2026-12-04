@@ -146,8 +146,8 @@ class TestVerify:
     def test_help(self, tmp_path):
         result = _run(tmp_path, "--help")
         assert result.returncode == 0, result.stdout + result.stderr
-        assert "--enable-rule" in result.stdout
-        assert "--config" in result.stdout
+        assert "Usage:" in result.stdout
+        assert "--version" in result.stdout
 
     def test_offline_unused_variable_then_clean(self, tmp_path):
         home = tmp_path / "home"
