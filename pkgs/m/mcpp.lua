@@ -2254,6 +2254,8 @@ package = {
                 },
             },
             ["2026.11.27.1"] = {
+                -- 1: config() declares the completion protocol (no profile block).
+                revision = 1,
                 aarch64 = {
                     url = {
                         GLOBAL = "https://github.com/xlings-res/mcpp/releases/download/2026.11.27.1/mcpp-2026.11.27.1-linux-aarch64.tar.gz",
@@ -3702,6 +3704,8 @@ package = {
                 },
             },
             ["2026.11.27.1"] = {
+                -- 1: config() declares the completion protocol (no profile block).
+                revision = 1,
                 aarch64 = {
                     url = {
                         GLOBAL = "https://github.com/xlings-res/mcpp/releases/download/2026.11.27.1/mcpp-2026.11.27.1-macosx-arm64.tar.gz",
@@ -5142,6 +5146,8 @@ package = {
                 },
             },
             ["2026.11.27.1"] = {
+                -- 1: config() declares the completion protocol (no profile block).
+                revision = 1,
                 x86_64 = {
                     url = {
                         GLOBAL = "https://github.com/xlings-res/mcpp/releases/download/2026.11.27.1/mcpp-2026.11.27.1-windows-x86_64.zip",
@@ -5186,30 +5192,23 @@ local function ensure_runtime_dir()
 end
 
 -- ─────────────────────────────────────────────────────────────────────
--- Shell tab completion. `mcpp self completion <shell> --print` (mcpp
--- 2026.11.27.1 and later) prints the script for a shell; `mcpp <TAB>` is
--- answered by `mcpp __complete`, the wire protocol xlings' own profile
--- uses for `xlings <TAB>` (openxlings/xlings#643). The script comes from the
--- JUST-INSTALLED binary, so it always matches the version on disk.
---
--- Generating, checking, placing and registering it in xlings' own profiles
--- (never the user's ~/.bashrc, config.fish or PowerShell profile) is
--- libs/shell_profile.lua's business, for every package alike. Best-effort by
--- its contract: an older mcpp (the lifecycle test installs 0.0.56) costs the
--- completion, never the install.
---
--- The module is imported INSIDE the hook: uninstall() runs from a snapshot of
--- this file where a top-level import of an index lib is a silent no-op stub
--- (openxlings/xlings#743). Remove the guard when that is fixed.
+-- Shell tab completion. mcpp 2026.11.27.1 and later answer their own
+-- completion (`mcpp __complete <words>`, mcpplibs.cmdline's protocol), so the
+-- recipe declares the protocol and xlings writes the four adapters, places
+-- them in the SubOS and loads them from its profile; they follow `xlings use`
+-- and go with the version (xlings design 2026-11-27 §22.3 item 8). An older
+-- mcpp has no such entry and declares none.
 -- ─────────────────────────────────────────────────────────────────────
 
-local function profile_lib()
-    local lib = import("xim.pkgindex.shell_profile")
-    if type(lib.register_completion) ~= "function" then
-        log.warn("mcpp: xim.pkgindex.shell_profile is not available here, tab completion left as it is")
-        return nil
+local function answers_completion(version)
+    local want = { 2026, 11, 27, 1 }
+    local i = 0
+    for part in tostring(version):gmatch("%d+") do
+        i = i + 1
+        local n, w = tonumber(part), want[i] or 0
+        if n ~= w then return n > w end
     end
-    return lib
+    return i >= #want
 end
 
 function install()
@@ -5218,20 +5217,13 @@ end
 
 function config()
     ensure_runtime_dir()
-    xvm.add("mcpp", { bindir = path.join(pkginfo.install_dir(), "bin") })
-    local lib = profile_lib()
-    if lib then
-        lib.register_completion{ name = "mcpp", bin = mcpp_bin(),
-                                 args = { "self", "completion", "{shell}", "--print" } }
-    end
+    local opts = { bindir = path.join(pkginfo.install_dir(), "bin") }
+    if answers_completion(pkginfo.version()) then opts.completion = { protocol = "cmdline" } end
+    xvm.add("mcpp", opts)
     return true
 end
 
 function uninstall()
     xvm.remove("mcpp")
-    local lib = profile_lib()
-    if lib then
-        lib.unregister_completion("mcpp")
-    end
     return true
 end
