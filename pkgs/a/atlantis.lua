@@ -69,7 +69,6 @@ import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
-import("xim.pkgindex.winpath")
 
 local function is_windows()
     return os.getenv("SystemRoot") ~= nil
@@ -90,16 +89,12 @@ function install()
     end
 
     local dir = pkginfo.install_dir()
-    os.tryrm(dir)
-    fs.mkdir_p(dir)
-    local normalized = archive:gsub("\\", "/")
     if is_windows() then
-        local sysroot = winpath.native(os.getenv("SystemRoot") or "C:\\Windows"):gsub("\\+$", "")
-        local systar = sysroot .. "\\System32\\tar.exe"
-        -- Use Windows' built-in bsdtar explicitly; PATH may select GNU tar.
-        system.exec(string.format('%s -xf "%s" -C "%s"', systar, winpath.native(archive), winpath.native(dir)))
+        payload.unpack()
     else
-        system.exec(string.format('unzip -oq "%s" -d "%s"', normalized, dir))
+        os.tryrm(dir)
+        fs.mkdir_p(dir)
+        system.exec(string.format('unzip -oq "%s" -d "%s"', archive, dir))
     end
     return payload.require({ executable() })
 end

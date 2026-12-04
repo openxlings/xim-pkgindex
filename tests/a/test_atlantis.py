@@ -1,7 +1,7 @@
 """Tests for the Atlantis package."""
+import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 
 import pytest
@@ -11,18 +11,11 @@ from tests.lib.assertions import (
     assert_required_fields,
     assert_valid_spec,
     assert_valid_type,
-    assert_no_exec_xvm,
-    assert_no_bashrc_modification,
-    assert_no_direct_path_modification,
-    assert_uses_new_api,
     assert_no_direct_pkg_manager,
     assert_xim_add_succeeds,
     assert_install_succeeds,
-    assert_command_output,
-    assert_xvm_registered,
-    assert_xvm_shim_exists,
 )
-from tests.lib.platform_utils import skip_if_not, under_test
+from tests.lib.platform_utils import under_test, xlings_home
 
 PKG = "atlantis"
 PKG_FILE = "pkgs/a/atlantis.lua"
@@ -41,6 +34,16 @@ ASSETS = {
         "x86_64": ("atlantis_windows_amd64.zip", "fa164c4a6c56af37d3d08d6e8454534eeb899342b4f097809b875f1afd53e008"),
     },
 }
+
+
+def _shim():
+    subos = Path(xlings_home()) / "subos"
+    executable = PKG + (".exe" if os.name == "nt" else "")
+    for name in dict.fromkeys((os.environ.get("XLINGS_TEST_SUBOS", "current"), "default")):
+        candidate = subos / name / "bin" / executable
+        if candidate.is_file():
+            return candidate
+    pytest.fail(f"Missing Atlantis shim under {subos}")
 
 
 @pytest.fixture(scope="module")
@@ -94,22 +97,24 @@ class TestLifecycle:
 class TestVerify:
     @pytest.mark.verify
     def test_atlantis_cli(self):
-        skip_if_not("linux")
-        assert_command_output("atlantis version", contains=VERSION)
-        assert_command_output("atlantis server --help", contains="repo-config")
-        assert_xvm_registered(PKG)
-        assert_xvm_shim_exists(PKG)
+        cli = _shim()
+        for args, expected in ((["version"], VERSION), (["server", "--help"], "repo-config")):
+            result = subprocess.run(
+                [str(cli), *args], capture_output=True, text=True, timeout=15,
+            )
+            assert result.returncode == 0, result.stdout + result.stderr
+            assert expected in result.stdout + result.stderr
+        registry = cli.parent.parent / ".xlings.json"
+        registration = json.loads(registry.read_text(encoding="utf-8"))["workspace"][PKG]
+        assert registration["active"] in registration["installed"]
 
 
     @pytest.mark.verify
-    def test_invalid_repo_config_is_rejected_without_starting_server(self):
-        skip_if_not("linux")
-        cli = shutil.which("atlantis")
-        assert cli
+    def test_invalid_repo_config_is_rejected_without_starting_server(self, tmp_path):
         result = subprocess.run(
-            [cli, "server", "--gh-user", "test", "--gh-token", "test",
+            [str(_shim()), "server", "--gh-user", "test", "--gh-token", "test",
              "--repo-allowlist=github.com/acme/*", "--repo-config-json=not-json"],
-            capture_output=True, text=True, timeout=15,
+            capture_output=True, text=True, timeout=15, cwd=tmp_path,
         )
         assert result.returncode != 0
         assert "parsing --repo-config-json" in result.stderr
