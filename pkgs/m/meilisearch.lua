@@ -81,7 +81,7 @@ package = {
                 GLOBAL = "https://github.com/meilisearch/meilisearch/releases/download/v${version}/meilisearch-linux-${arch_alias}",
                 CN = "https://gitcode.com/xlings-res/meilisearch/releases/download/${version}/meilisearch-linux-${arch_alias}",
             },
-            ["latest"] = { ref = "1.58.0" },
+            ["latest"] = { ref = "1.59.0" },
             ["1.58.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "aarch64" },
                 sha256 = {
@@ -90,6 +90,16 @@ package = {
                 },
                 revision = 1,
             },
+            ["1.59.0"] = {
+                x86_64 = {
+                    url = "https://github.com/meilisearch/meilisearch/releases/download/v1.59.0/meilisearch-linux-amd64",
+                    sha256 = "12c6169aea785dca2b3d8ae75299e05a840c45cf385b5615e974c33da5f63e8b",
+                },
+                aarch64 = {
+                    url = "https://github.com/meilisearch/meilisearch/releases/download/v1.59.0/meilisearch-linux-aarch64",
+                    sha256 = "657841931d4b6d944e74010eab586e9f3ef59398d1e001665aaf95e68f599e30",
+                },
+            },
         },
         macosx = {
             source = {
@@ -97,7 +107,7 @@ package = {
                 GLOBAL = "https://github.com/meilisearch/meilisearch/releases/download/v${version}/meilisearch-macos-${arch_alias}",
                 CN = "https://gitcode.com/xlings-res/meilisearch/releases/download/${version}/meilisearch-macos-${arch_alias}",
             },
-            ["latest"] = { ref = "1.58.0" },
+            ["latest"] = { ref = "1.59.0" },
             ["1.58.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "apple-silicon" },
                 sha256 = {
@@ -105,6 +115,16 @@ package = {
                     aarch64 = "9b700b556f33932d8960569e867e137eb4cbc657dd6ac0e0f59578d3cdb54bf4",
                 },
                 revision = 1,
+            },
+            ["1.59.0"] = {
+                x86_64 = {
+                    url = "https://github.com/meilisearch/meilisearch/releases/download/v1.59.0/meilisearch-macos-amd64",
+                    sha256 = "555e137586973d0fb92cc5c6ce4d11a5ab738361f47a7f100c00721e0fd33c53",
+                },
+                aarch64 = {
+                    url = "https://github.com/meilisearch/meilisearch/releases/download/v1.59.0/meilisearch-macos-apple-silicon",
+                    sha256 = "2a6c4dda0fcb3645bda7c5f02e90e3ce8c36f695bb01c8124bed8c2d7da12085",
+                },
             },
         },
         windows = {
@@ -116,13 +136,19 @@ package = {
                 GLOBAL = "https://github.com/meilisearch/meilisearch/releases/download/v${version}/meilisearch-windows-${arch_alias}.exe",
                 CN = "https://gitcode.com/xlings-res/meilisearch/releases/download/${version}/meilisearch-windows-${arch_alias}.exe",
             },
-            ["latest"] = { ref = "1.58.0" },
+            ["latest"] = { ref = "1.59.0" },
             ["1.58.0"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "9199197db4a260ca079296de89364a1e2e725703dcefc44340c36f62d3bcf8fe",
                 },
                 revision = 1,
+            },
+            ["1.59.0"] = {
+                x86_64 = {
+                    url = "https://github.com/meilisearch/meilisearch/releases/download/v1.59.0/meilisearch-windows-amd64.exe",
+                    sha256 = "3cb7767a8bd6cfc83270fe7f01abdbc0159cac5e1ada6446aa2e9d51a3b54868",
+                },
             },
         },
     },
