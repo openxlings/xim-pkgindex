@@ -18,6 +18,7 @@ package = {
     keywords = {"atlantis", "terraform", "pull-request", "automation"},
     programs = {"atlantis"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
