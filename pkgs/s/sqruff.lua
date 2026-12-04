@@ -15,6 +15,7 @@ package = {
     keywords = {"sql", "formatter", "linter", "sqruff"},
     programs = {"sqruff"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
