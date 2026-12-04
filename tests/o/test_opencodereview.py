@@ -30,7 +30,7 @@ from tests.lib.xpkg_parser import parse_xpkg
 
 PKG = "opencodereview"
 PKG_FILE = "pkgs/o/opencodereview.lua"
-VERSION = "1.14.6"
+VERSION = "1.14.8"
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -97,14 +97,14 @@ local names = {
 }
 for _, platform in ipairs({"linux", "macosx", "windows"}) do
     local section = assert(package.xpm[platform])
-    assert(section.latest.ref == "1.14.6")
+    assert(section.latest.ref == "1.14.8")
     if platform ~= "macosx" then
         assert(section.deps.runtime[1] == "xim:git@>=2.41.0")
     end
-    local entry = assert(section["1.14.6"])
+    local entry = assert(section["1.14.8"])
     for arch, alias in pairs(aliases) do
         local resource = assert(entry[arch], platform .. "/" .. arch .. " missing")
-        assert(resource.url:find("/v1.14.6/" .. names[platform] .. alias, 1, true))
+        assert(resource.url:find("/v1.14.8/" .. names[platform] .. alias, 1, true))
         assert(#resource.sha256 == 64 and resource.sha256:match("^[0-9a-f]+$"))
         local template = assert(auto.resources.GLOBAL.url[platform][arch])
         assert(template:find("${tag}", 1, true))
