@@ -86,12 +86,16 @@ local global_url = assert(auto.resources and auto.resources.GLOBAL and auto.reso
 
 for _, plat in ipairs({"linux", "macosx", "windows"}) do
     local section = assert(package.xpm[plat], "missing xpm." .. plat)
-    assert(section.latest and section.latest.ref == "6.23.0")
-    local ver = assert(section["6.23.0"], "missing 6.23.0 in " .. plat)
-    assert(ver.arch_alias and ver.arch_alias.x86_64 == "amd64" and ver.arch_alias.aarch64 == "arm64")
-    assert(ver.sha256)
+    assert(section.latest and section.latest.ref == "6.23.1")
+    local ver = assert(section["6.23.1"], "missing 6.23.1 in " .. plat)
+    -- the template form keeps an alias and a digest table; the updater's explicit form a url and a digest per architecture
+    if ver.arch_alias then
+        assert(ver.arch_alias.x86_64 == "amd64" and ver.arch_alias.aarch64 == "arm64")
+        assert(ver.sha256)
+    end
     for _, arch in ipairs({"x86_64", "aarch64"}) do
-        local h = assert(ver.sha256[arch], "missing sha256 for " .. plat .. "/" .. arch)
+        local h = ver.sha256 and assert(ver.sha256[arch], "missing sha256 for " .. plat .. "/" .. arch)
+            or assert(ver[arch].sha256, "missing sha256 for " .. plat .. "/" .. arch)
         assert(#h == 64 and h:match("^%x+$"), "invalid sha256 for " .. plat .. "/" .. arch)
         local tpl = assert(global_url[plat] and global_url[plat][arch], "missing autoupdate url for " .. plat .. "/" .. arch)
         assert(tpl:find("${tag}", 1, true) and tpl:find("${version}", 1, true), "missing ${tag}/${version} in " .. tpl)
@@ -111,21 +115,21 @@ payload = assert(loadfile("libs/payload.lua"))()
 dofile(arg[1])
 
 local files, dirs, execs, xvm_adds, xvm_rms = {}, {}, {}, {}, {}
-dirs["/cache/miller-6.23.0-linux-amd64"] = true
+dirs["/cache/miller-6.23.1-linux-amd64"] = true
 
 pkginfo = {
     name = function() return "miller" end,
-    version = function() return "6.23.0" end,
-    install_file = function() return "/cache/miller-6.23.0-linux-amd64.tar.gz" end,
-    install_dir = function() return "/xpkgs/miller/6.23.0" end,
+    version = function() return "6.23.1" end,
+    install_file = function() return "/cache/miller-6.23.1-linux-amd64.tar.gz" end,
+    install_dir = function() return "/xpkgs/miller/6.23.1" end,
 }
 os.host = function() return "linux" end
 os.isfile = function(p) return files[p] == true end
 os.isdir = function(p) return dirs[p] == true end
 os.tryrm = function(p) dirs[p] = nil end
 os.mv = function(src, dst)
-    assert(src == "/cache/miller-6.23.0-linux-amd64")
-    assert(dst == "/xpkgs/miller/6.23.0")
+    assert(src == "/cache/miller-6.23.1-linux-amd64")
+    assert(dst == "/xpkgs/miller/6.23.1")
     dirs[src] = nil
     dirs[dst] = true
     files[dst .. "/mlr"] = true
@@ -144,20 +148,20 @@ xvm = {
 assert(not installed())
 assert(install())
 assert(#execs == 1)
-assert(execs[1] == 'chmod +x "/xpkgs/miller/6.23.0/mlr"')
+assert(execs[1] == 'chmod +x "/xpkgs/miller/6.23.1/mlr"')
 assert(installed())
 
-files["/xpkgs/miller/6.23.0/mlr"] = nil
+files["/xpkgs/miller/6.23.1/mlr"] = nil
 assert(not installed(), "accepted missing mlr binary")
-files["/xpkgs/miller/6.23.0/mlr"] = true
-files["/xpkgs/miller/6.23.0/LICENSE.txt"] = nil
+files["/xpkgs/miller/6.23.1/mlr"] = true
+files["/xpkgs/miller/6.23.1/LICENSE.txt"] = nil
 assert(not installed(), "accepted missing LICENSE.txt")
-files["/xpkgs/miller/6.23.0/LICENSE.txt"] = true
+files["/xpkgs/miller/6.23.1/LICENSE.txt"] = true
 
 assert(config())
 assert(#xvm_adds == 2)
 assert(xvm_adds[1][1] == "miller" and xvm_adds[1][2].type == "group")
-assert(xvm_adds[2][1] == "mlr" and xvm_adds[2][2].bindir == "/xpkgs/miller/6.23.0")
+assert(xvm_adds[2][1] == "mlr" and xvm_adds[2][2].bindir == "/xpkgs/miller/6.23.1")
 
 assert(uninstall())
 assert(#xvm_rms == 2)
@@ -179,9 +183,9 @@ local files, dirs, execs, xvm_adds, xvm_rms = {}, {}, {}, {}, {}
 
 pkginfo = {
     name = function() return "miller" end,
-    version = function() return "6.23.0" end,
-    install_file = function() return "C:/cache/miller-6.23.0-windows-amd64.zip" end,
-    install_dir = function() return "C:/xpkgs/miller/6.23.0" end,
+    version = function() return "6.23.1" end,
+    install_file = function() return "C:/cache/miller-6.23.1-windows-amd64.zip" end,
+    install_dir = function() return "C:/xpkgs/miller/6.23.1" end,
 }
 os.host = function() return "windows" end
 os.getenv = function(k) return k == "SystemRoot" and "C:\\\\Windows" or nil end
@@ -197,8 +201,8 @@ xvm = {
 system = {
     exec = function(cmd)
         table.insert(execs, cmd)
-        files["C:/xpkgs/miller/6.23.0/mlr.exe"] = true
-        files["C:/xpkgs/miller/6.23.0/LICENSE.txt"] = true
+        files["C:/xpkgs/miller/6.23.1/mlr.exe"] = true
+        files["C:/xpkgs/miller/6.23.1/LICENSE.txt"] = true
     end,
 }
 
@@ -211,7 +215,7 @@ assert(installed())
 assert(config())
 assert(#xvm_adds == 2)
 assert(xvm_adds[1][1] == "miller" and xvm_adds[1][2].type == "group")
-assert(xvm_adds[2][1] == "mlr" and xvm_adds[2][2].bindir == "C:/xpkgs/miller/6.23.0")
+assert(xvm_adds[2][1] == "mlr" and xvm_adds[2][2].bindir == "C:/xpkgs/miller/6.23.1")
 
 assert(uninstall())
 assert(#xvm_rms == 2)
@@ -290,7 +294,7 @@ class TestVerify:
     @skip_if_not("linux")
     def test_version(self):
         out = self._run_mlr("--version")
-        expected = os.environ.get("XLINGS_TEST_VERSION", "6.23.0")
+        expected = os.environ.get("XLINGS_TEST_VERSION", "6.23.1")
         assert f"mlr {expected}" in out, out
 
     @pytest.mark.verify
