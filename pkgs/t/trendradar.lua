@@ -35,7 +35,7 @@ package = {
 
     xpm = {
         linux = {
-            deps = {"xim:python"},
+            deps = {"xim:python@3.13"},
             ["latest"] = { ref = "6.12.0" },
             ["6.6.1"] = {
                 url = "https://github.com/sansan0/TrendRadar/archive/refs/tags/v6.6.1.tar.gz",
@@ -80,11 +80,12 @@ function __venv_dir()
     return path.join(pkginfo.install_dir(), "venv")
 end
 
--- The venv is made by the python this package declares, not by the `python3`
--- first on PATH: another installed version may be the active one, and a
--- dependency built through PyO3 (fastuuid) refuses an interpreter newer than
--- the PyO3 it pins -- python 3.15 failed the wheel build. Only the Linux entry
--- declares xim:python; macOS keeps the interpreter on PATH.
+-- The venv is made by the python this package declares, at the version line it
+-- declares (3.13, the index's latest), not by the `python3` first on PATH nor by
+-- whichever version is installed: a dependency built through PyO3 (fastuuid)
+-- refuses an interpreter newer than the PyO3 it pins, and python 3.15 failed the
+-- wheel build. Only the Linux entry declares xim:python; macOS keeps the
+-- interpreter on PATH.
 function __python()
     if not is_host("linux") then return "python3" end
     local dir = assert(pkginfo.dep_install_dir("xim:python"),
