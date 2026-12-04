@@ -402,3 +402,42 @@ def test_candidate_verification_receives_the_installed_version(index, monkeypatc
     assert len(verified) == 1
     evidence = json.loads((recipe.parents[2] / 'candidate-evidence.json').read_text())
     assert evidence['version'] == '1.1.0' and evidence['status'] == 'verified-and-removed'
+
+
+def _removed(index, listing=None):
+    """foo.lua published at the base, deleted in the change; `listing` is the removal list."""
+    import subprocess
+    module, recipe = index
+    subprocess.run(['git', 'init', '-q'], cwd=module.ROOT, check=True)
+    recipe.write_text(PUBLISHED)
+    base = commit_fixture(module.ROOT, 'baseline')
+    recipe.unlink()
+    if listing is not None:
+        (module.ROOT / '.github').mkdir(exist_ok=True)
+        (module.ROOT / module.REMOVALS).write_text(listing)
+    return module, base
+
+
+def test_a_package_leaves_only_by_a_reviewed_change_that_names_it(index):
+    module, base = _removed(index, '# removed\npkgs/f/foo.lua 2026-12-05, at the maintainers\' request\n')
+    assert module.guard(base, reviewed=True)['changed'] == [{'path': 'pkgs/f/foo.lua', 'rules': 'removed'}]
+    # an updater branch never removes a package, listed or not
+    with pytest.raises(module.Invalid, match='existing descriptor was removed'):
+        module.guard(base)
+
+
+def test_an_unlisted_deletion_is_refused_even_when_reviewed(index):
+    module, base = _removed(index)
+    with pytest.raises(module.Invalid, match='existing descriptor was removed: pkgs/f/foo.lua'):
+        module.guard(base, reviewed=True)
+
+
+@pytest.mark.parametrize('listing,message', [
+    ('pkgs/f/foo.lua\n', 'names no reason'),
+    ('pkgs/f/bar.lua kept by mistake\n', 'listed as removed but is present'),
+])
+def test_the_removal_list_names_a_reason_and_only_absent_recipes(index, listing, message):
+    module, base = _removed(index, listing)
+    (module.ROOT / 'pkgs/f/bar.lua').write_text(PUBLISHED)
+    with pytest.raises(module.Invalid, match=message):
+        module.guard(base, reviewed=True)

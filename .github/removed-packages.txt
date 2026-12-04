@@ -1,0 +1,5 @@
+# Recipes removed from the index by the maintainers: `<path> <reason>`, one per line.
+# Package CI refuses a deleted recipe that is not named here, and a deletion on an
+# updater branch (.github/scripts/autoupdate-ci.py, guard). A line stays as the record;
+# a package that returns drops its line.
+pkgs/c/clash-flux.lua 2026-12-05, at the maintainers' request (#1995)
