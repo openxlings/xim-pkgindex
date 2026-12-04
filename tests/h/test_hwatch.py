@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 import re
+import shlex
 import subprocess
 import sys
 import time
@@ -99,7 +100,7 @@ class TestVerify:
     def test_watch_changes(self, shim, tmp_path):
         # Direct execution avoids assuming sh exists on Windows. Changing the
         # second line exercises real multiline command output, not CLI help.
-        script = tmp_path / "changing.py"
+        script = tmp_path / "changing output.py"
         script.write_text(
             "from pathlib import Path\n"
             "p = Path(__file__).with_suffix('.state')\n"
@@ -109,14 +110,33 @@ class TestVerify:
             "print('before-change' if n == 0 else 'after-change')\n",
             encoding="utf-8",
         )
-        result = subprocess.run(
-            [str(shim), "--batch", "--interval", "0.1", "--chgexit=1",
-             "--exec", "--", sys.executable, str(script)],
-            cwd=tmp_path, capture_output=True, text=True, timeout=15, check=True,
-        )
-        assert "stable-line" in result.stdout
-        assert "before-change" in result.stdout
-        assert "after-change" in result.stdout
+        # hwatch --exec parses a shell_words command string, even on Windows.
+        # Preserve backslashes and spaces through that parser, not cmd.exe.
+        command = shlex.join([sys.executable, str(script)])
+        with (tmp_path / "watch.log").open("w+", encoding="utf-8") as output:
+            process = subprocess.Popen(
+                [str(shim), "--batch", "--interval", "0.1", "--chgexit=1",
+                 "--exec", "--", command],
+                cwd=tmp_path, stdout=output, stderr=subprocess.STDOUT,
+            )
+            try:
+                code = process.wait(timeout=15)
+            except subprocess.TimeoutExpired:
+                # Windows' xlings shim launches a child: stop the tree, not
+                # just its waiting dispatcher, and never wait on child pipes.
+                if os.name == "nt":
+                    subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"],
+                                   capture_output=True, timeout=10, check=True)
+                else:
+                    process.kill()
+                process.wait(timeout=5)
+                raise
+            output.seek(0)
+            text = output.read()
+        assert code == 0, text
+        assert "stable-line" in text
+        assert "before-change" in text
+        assert "after-change" in text
         assert int(script.with_suffix(".state").read_text()) >= 1
 
     @pytest.mark.verify
@@ -137,7 +157,7 @@ class TestVerify:
         if pid == 0:
             os.environ["TERM"] = "xterm-256color"
             os.execv(str(shim), [str(shim), "--interval", "0.1", "--exec", "--",
-                                sys.executable, str(script)])
+                                shlex.join([sys.executable, str(script)])])
         output = bytearray()
         exited = False
         try:
