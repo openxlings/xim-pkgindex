@@ -23,9 +23,9 @@ runs:
           # while the release train is publishing it. Install local: first.
           if [ -f pkgs/g/gitany.lua ]; then
             xlings config --add-xpkg pkgs/g/gitany.lua
-            xlings install local:gitany -y || xlings install gitany@2026.12.3.3 -y
+            xlings install local:gitany -y || xlings install gitany@2026.12.3.5 -y
           else
-            xlings install gitany@2026.12.3.3 -y
+            xlings install gitany@2026.12.3.5 -y
           fi
         fi
         gitany --version

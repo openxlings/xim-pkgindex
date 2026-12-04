@@ -86,6 +86,7 @@ rm -rf "$TREE/.git"
 [[ -d "$TREE/pkgs" ]] || fail "index tree missing pkgs/ after fetch"
 
 ARTIFACT="$OUT_DIR/${ARTIFACT_BASE}.tar.gz"
+MANIFEST="$OUT_DIR/${ARTIFACT_BASE}.manifest.json"
 
 # THE BYTES FOR AN INDEX COMMIT ARE DECIDED ONCE.
 #
@@ -110,16 +111,27 @@ ARTIFACT="$OUT_DIR/${ARTIFACT_BASE}.tar.gz"
 # keeps its catch-up purpose -- it can still reach a mirror that missed the
 # upload, or refresh the pointer -- but it can no longer change what a version
 # means. XLINGS_INDEX_NO_REUSE=1 forces a rebuild.
+#
+# The manifest carries that artifact's sha256 and size, so it is part of the
+# immutable pair. Regenerating it with a new generated_at made an idempotent
+# republish fail as a conflicting asset (2026-12-04, sub-index v45dfd93).
 REUSE_BASE="${XLINGS_INDEX_REUSE_BASE:-https://github.com/xlings-res/xim-index/releases/download}"
 reused=0
 if [[ "${XLINGS_INDEX_NO_REUSE:-0}" != 1 ]]; then
   reuse_url="${REUSE_BASE}/v${VERSION}/${ARTIFACT_BASE}.tar.gz"
+  reuse_manifest_url="${REUSE_BASE}/v${VERSION}/${ARTIFACT_BASE}.manifest.json"
   if curl -fsSL --retry 3 --retry-all-errors -o "${ARTIFACT}.reuse" "$reuse_url" 2>/dev/null \
      && [[ -s "${ARTIFACT}.reuse" ]]; then
-    mv -f "${ARTIFACT}.reuse" "$ARTIFACT"
-    reused=1
-    info "Reusing the artifact already published for $VERSION"
-    info "  $reuse_url"
+    if curl -fsSL --retry 3 --retry-all-errors -o "${MANIFEST}.reuse" "$reuse_manifest_url" 2>/dev/null \
+       && [[ -s "${MANIFEST}.reuse" ]]; then
+      mv -f "${ARTIFACT}.reuse" "$ARTIFACT"
+      reused=1
+      info "Reusing the artifact and manifest already published for $VERSION"
+      info "  $reuse_url"
+    else
+      rm -f "${ARTIFACT}.reuse" "${MANIFEST}.reuse"
+      fail "published artifact has no reusable manifest: $reuse_manifest_url"
+    fi
   else
     rm -f "${ARTIFACT}.reuse"
   fi
@@ -138,29 +150,52 @@ fi
 
 SHA="$(sha256_of "$ARTIFACT")"
 SIZE="$(wc -c < "$ARTIFACT" | tr -d ' ')"
-GENERATED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
-# #476: the index tree may declare which client versions it needs, in
-# `index-compat.json` at its root:
-#
-#   { "requires": { "xlings": { "min": "2026.8.4.1" } } }
-#
-# Carried into the manifest verbatim. xlings evaluates only the "xlings" key
-# and routes clients that do not satisfy it to an older snapshot; every other
-# key is passed through for whichever consumer owns it. Absent file = no
-# constraint = today's behaviour.
-REQUIRES_JSON="{}"
-# From the assembled TREE, not --src: the clone path has no SRC_DIR, and the
-# tree is what actually ships.
-COMPAT_FILE="$TREE/index-compat.json"
-if [[ -f "$COMPAT_FILE" ]]; then
-  REQUIRES_JSON="$(python3 "$SCRIPT_DIR/read_index_compat.py" "$COMPAT_FILE")" \
-    || fail "index-compat.json rejected"
-  info "  requires: $REQUIRES_JSON"
-fi
+if [[ "$reused" == 1 ]]; then
+  mv -f "${MANIFEST}.reuse" "$MANIFEST"
+  python3 - "$MANIFEST" "${ARTIFACT_BASE}.tar.gz" "$VERSION" "${NAME:-xim}" "$SHA" "$SIZE" <<'PY'
+import json
+import sys
 
-MANIFEST="$OUT_DIR/${ARTIFACT_BASE}.manifest.json"
-cat > "$MANIFEST" <<JSON
+path, name, version, index_name, sha, size = sys.argv[1:]
+with open(path, encoding='utf-8') as stream:
+    manifest = json.load(stream)
+artifact = manifest.get('artifact', {})
+checks = {
+    'artifact.name': (artifact.get('name'), name),
+    'artifact.sha256': (artifact.get('sha256'), sha),
+    'artifact.size': (str(artifact.get('size')), size),
+    'index_version': (manifest.get('index_version'), version),
+    'index_name': (manifest.get('index_name'), index_name),
+}
+bad = [f'{key}: {got!r} != {want!r}' for key, (got, want) in checks.items() if got != want]
+if bad:
+    raise SystemExit('published manifest does not describe the reused artifact: ' + '; '.join(bad))
+PY
+  info "Reusing the manifest already published for $VERSION"
+else
+  GENERATED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+
+  # #476: the index tree may declare which client versions it needs, in
+  # `index-compat.json` at its root:
+  #
+  #   { "requires": { "xlings": { "min": "2026.8.4.1" } } }
+  #
+  # Carried into the manifest verbatim. xlings evaluates only the "xlings" key
+  # and routes clients that do not satisfy it to an older snapshot; every other
+  # key is passed through for whichever consumer owns it. Absent file = no
+  # constraint = today's behaviour.
+  REQUIRES_JSON="{}"
+  # From the assembled TREE, not --src: the clone path has no SRC_DIR, and the
+  # tree is what actually ships.
+  COMPAT_FILE="$TREE/index-compat.json"
+  if [[ -f "$COMPAT_FILE" ]]; then
+    REQUIRES_JSON="$(python3 "$SCRIPT_DIR/read_index_compat.py" "$COMPAT_FILE")" \
+      || fail "index-compat.json rejected"
+    info "  requires: $REQUIRES_JSON"
+  fi
+
+  cat > "$MANIFEST" <<JSON
 {
   "format_version": 1,
   "index_version": "${VERSION}",
@@ -176,6 +211,7 @@ cat > "$MANIFEST" <<JSON
   "signature": null
 }
 JSON
+fi
 
 info "Done:"
 info "  artifact: $ARTIFACT"
