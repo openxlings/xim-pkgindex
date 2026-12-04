@@ -78,21 +78,22 @@ for platform, target in pairs(targets) do
     local p = assert(package.xpm[platform])
     assert(p.deps == nil)
     local version = assert(p.latest.ref)
-    assert(version == "1.1.21")
+    assert(version == "1.1.22")
     local entry = assert(p[version])
     for _, arch in ipairs(package.archs) do
-        local hash = assert(entry.sha256[arch])
+        -- the template form keeps a digest table; the updater's explicit form a url and a digest per architecture
+        local hash = entry.sha256 and entry.sha256[arch] or assert(entry[arch].sha256)
         assert(#hash == 64 and hash:match("^[0-9a-f]+$"))
         local expected = "https://github.com/AlexsJones/llmfit/releases/download/v" .. version
             .. "/llmfit-v" .. version .. "-" .. arch .. "-" .. target
-        local url = p.source.GLOBAL:gsub("%${version}", version):gsub("%${arch}", arch)
+        local url = entry.sha256 and p.source.GLOBAL:gsub("%${version}", version):gsub("%${arch}", arch) or assert(entry[arch].url)
         assert(url == expected, url)
         local update = assert(auto.resources.GLOBAL.url[platform][arch])
         update = update:gsub("%${tag}", "v" .. version):gsub("%${version}", version)
         assert(update == expected, update)
         count = count + 1
     end
-    for arch in pairs(entry.sha256) do assert(arch == "x86_64" or arch == "aarch64") end
+    for arch in pairs(entry.sha256 or {}) do assert(arch == "x86_64" or arch == "aarch64") end
 end
 assert(count == 6)
 ''')
@@ -153,10 +154,10 @@ for _, platform in ipairs({"linux", "macosx", "windows"}) do
         host = platform
         local target = platform == "linux" and "unknown-linux-musl"
             or (platform == "macosx" and "apple-darwin" or "pc-windows-msvc")
-        local stem = "llmfit-v1.1.21-" .. arch .. "-" .. target
+        local stem = "llmfit-v1.1.22-" .. arch .. "-" .. target
         archive = (host == "windows" and "C:/dl/" or "/tmp/dl/") .. stem
             .. (host == "windows" and ".zip" or ".tar.gz")
-        dest = host == "windows" and "C:/store/llmfit/1.1.21" or "/store/llmfit/1.1.21"
+        dest = host == "windows" and "C:/store/llmfit/1.1.22" or "/store/llmfit/1.1.22"
         local exe = host == "windows" and "llmfit.exe" or "llmfit"
         if host ~= "windows" then
             local src = "/tmp/dl/" .. stem
@@ -170,7 +171,7 @@ for _, platform in ipairs({"linux", "macosx", "windows"}) do
             assert(execs[1]:find("C:\\Windows\\System32\\tar.exe", 1, true) == 1)
             assert(execs[1]:find("--strip-components=1", 1, true))
         else
-            assert(execs[1] == "'chmod' '+x' '/store/llmfit/1.1.21/llmfit'")
+            assert(execs[1] == "'chmod' '+x' '/store/llmfit/1.1.22/llmfit'")
         end
         for _, f in ipairs({exe, "LICENSE", "README.md"}) do
             files[dest .. "/" .. f] = nil
@@ -236,7 +237,7 @@ class TestVerify:
     def test_version(self):
         proc = subprocess.run([self._shim(), "--version"], capture_output=True,
                               text=True, check=True, timeout=10)
-        assert f"llmfit {os.environ.get('XLINGS_TEST_VERSION', '1.1.21')}" in proc.stdout
+        assert f"llmfit {os.environ.get('XLINGS_TEST_VERSION', '1.1.22')}" in proc.stdout
 
     @pytest.mark.verify
     def test_xvm_registered(self, monkeypatch):
