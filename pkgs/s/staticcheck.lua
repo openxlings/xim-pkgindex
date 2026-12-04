@@ -19,6 +19,7 @@ package = {
     keywords = {"staticcheck", "go", "golang", "static-analysis", "linter"},
     programs = {"staticcheck"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
