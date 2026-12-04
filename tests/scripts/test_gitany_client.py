@@ -118,3 +118,18 @@ def test_a_call_that_never_returns_is_a_timeout(fake_gitany, monkeypatch):
 def test_the_blob_id_is_git_s():
     # `git hash-object` of "hello\n"
     assert gitany_client.git_blob_id(b"hello\n") == "ce013625030ba8dba906f756967f9e9ca394464a"
+
+
+def test_a_failed_plan_is_an_error_with_the_failed_step_s_kind(fake_gitany, monkeypatch, tmp_path):
+    def fake_run(args, *, check=True, json_mode=True, timeout=0):
+        steps = [{"op": "release.create", "ok": True, "result": "ensured", "target": {"tag": "v1"}},
+                 {"op": "asset.upload", "ok": False, "file": "a.tar.gz", "result": "failed",
+                  "error": {"kind": "conflict", "http": 0, "message": "other bytes"}}]
+        return gitany_client.Answer(8, {"steps": steps}, {}, "", "")
+
+    monkeypatch.setattr(gitany_client, "_run", fake_run)
+    with pytest.raises(gitany_client.GitanyError) as caught:
+        gitany_client.mirror(tmp_path / "plan.json", execute=True)
+    assert caught.value.kind == "conflict"
+    assert caught.value.returncode == 8
+    assert "asset.upload a.tar.gz: conflict" in str(caught.value)

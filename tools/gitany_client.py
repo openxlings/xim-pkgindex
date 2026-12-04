@@ -192,9 +192,20 @@ def mirror(plan_path: Path, *, execute: bool, parallel: int = 2, verify: bool = 
         args.append("--verify")
     elif not execute:
         args.append("--dry-run")
-    answer = _run(args, timeout=TRANSFER_TIMEOUT)
+    answer = _run(args, check=False, timeout=TRANSFER_TIMEOUT)
     data = answer.data or {}
-    return list(data.get("steps") or []) if isinstance(data, dict) else list(data)
+    steps = list(data.get("steps") or []) if isinstance(data, dict) else list(data or [])
+    if answer.returncode != 0:
+        # the plan ran; its failed steps say what failed, each with its own kind
+        failed = [st for st in steps if not st.get("ok", True)]
+        if not failed:
+            _raise(answer, "mirror")
+        first = failed[0].get("error") or {}
+        names = ", ".join(f"{st.get('op')} {st.get('file') or (st.get('target') or {}).get('tag', '')}: "
+                          f"{(st.get('error') or {}).get('kind', '?')}" for st in failed)
+        raise GitanyError(f"{len(failed)} of {len(steps)} plan steps failed ({names})",
+                          returncode=answer.returncode, kind=str(first.get("kind") or ""), http=first.get("http"))
+    return steps
 
 
 # --- files of a repository ----------------------------------------------------------------
