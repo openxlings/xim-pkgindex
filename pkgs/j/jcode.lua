@@ -16,6 +16,7 @@ package = {
     keywords = {"coding", "agent", "cli", "rust"},
     programs = {"jcode"},
     xvm_enable = true,
+    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/1jehuang/jcode/releases",
