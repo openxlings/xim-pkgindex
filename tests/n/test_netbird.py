@@ -14,7 +14,7 @@ from tests.lib.platform_utils import skip_if_not, under_test, xlings_home
 
 PKG = "netbird"
 PKG_FILE = "pkgs/n/netbird.lua"
-VERSION = "0.84.0"
+VERSION = "0.84.1"
 
 
 @pytest.fixture(scope="module")
