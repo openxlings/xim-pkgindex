@@ -173,6 +173,7 @@ class TestVerify:
         fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", 30, 120, 0, 0))
         process = subprocess.Popen(
             [_shim()], stdin=slave, stdout=slave, stderr=slave, env=env,
+            start_new_session=True,
         )
         os.close(slave)
         output = bytearray()
@@ -193,11 +194,10 @@ class TestVerify:
             try:
                 return_code = process.wait(timeout=1)
             except subprocess.TimeoutExpired:
-                # Avoid leaving Bubble Tea's event loop behind on runners where
-                # the PTY does not deliver its quit key as expected.
-                process.send_signal(signal.SIGINT)
+                # Some hosted macOS PTYs do not deliver bubbletea's quit key.
+                os.killpg(process.pid, signal.SIGTERM)
                 return_code = process.wait(timeout=5)
-            assert return_code in (0, -signal.SIGINT), screen
+            assert return_code in (0, -signal.SIGTERM), screen
             assert _nap(env, "Checks/Terminal.py") == 'print("terminal snippet")\n'
         finally:
             if process.poll() is None:
