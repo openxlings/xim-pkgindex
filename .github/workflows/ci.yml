@@ -277,7 +277,7 @@ jobs:
           jobs="$RUNNER_TEMP/jobs.json"
           tmp="$jobs.tmp"
           for attempt in 1 2 3; do
-            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --paginate --slurp > "$tmp"; then
+            if timeout 30s gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --paginate --slurp > "$tmp"; then
               mv "$tmp" "$jobs"
               exit 0
             fi
