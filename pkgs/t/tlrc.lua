@@ -20,6 +20,7 @@ package = {
     keywords = {"tlrc", "tldr", "documentation", "command examples"},
     programs = {"tlrc"},
     xvm_enable = true,
+    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/tldr-pages/tlrc/releases",
