@@ -46,7 +46,7 @@ jobs:
           PYTHONPATH: .updater/src
         run: |
           python3 -m pip install pytest pyyaml # host-dep-ok: CI test harness
-          python3 -m pytest tests/test_ci_architecture.py tests/test_autoupdate_dispatch.py tests/test_autoupdate_state.py tests/test_autoupdate_workflow.py tests/scripts/test_redaction.py tests/scripts/test_gitcode_freeze.py tests/scripts/test_gitany_client.py tests/scripts/test_mirror_orgs.py tests/scripts/test_select_index_tests.py tests/scripts/test_check_repo_security.py tests/scripts/test_mirror_backlog.py tests/scripts/test_build_xim_index_artifact.py -q
+          python3 -m pytest tests/test_ci_architecture.py tests/test_autoupdate_dispatch.py tests/test_autoupdate_state.py tests/test_autoupdate_workflow.py tests/scripts/test_redaction.py tests/scripts/test_gitcode_freeze.py tests/scripts/test_gitany_client.py tests/scripts/test_mirror_orgs.py tests/scripts/test_select_index_tests.py tests/scripts/test_check_repo_security.py tests/scripts/test_mirror_backlog.py tests/scripts/test_build_xim_index_artifact.py tests/scripts/test_publish_xim_index.py -q
 
       - name: Shell scripts parse
         run: |
