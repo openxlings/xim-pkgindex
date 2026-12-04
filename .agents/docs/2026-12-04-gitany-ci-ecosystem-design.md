@@ -23,9 +23,11 @@ How the facts were established, on 2026-12-04:
 2. **gitany is a general tool; xim-pkgindex and local work are its cases.** Every gitany item
    below is justified by a CI scenario *and* a local one (table in 4.1). Nothing in gitany names
    a consumer, and nothing is added that only this repository needs.
-3. **gitany's weak layer is transport.** Reads have no deadline (up to 20 minutes per request);
-   bodies are held whole in memory with a 256 MiB cap, and eleven existing `xlings-res` assets
-   are larger; the credential-free download hop still fails on some hosts (gitany#14).
+3. **gitany's weak layer is transport.** A read that stalls inside a TLS record never times
+   out: the cause is in tinyhttps, reproduced natively and under OpenKal (N10), and it is what
+   the `kal_stream_read` stalls were. Bodies are held whole in memory with a 256 MiB cap, and
+   eleven existing `xlings-res` assets are larger; the credential-free download hop still fails
+   on some hosts (gitany#14).
 4. **The CI side gets simpler with what gitany already has.** `GITANY_TOKEN_<PLATFORM>` creates
    an account from the environment and a runner's `CI` variable already turns on the CI rules
    (*verified*, *from source*). A step names its token in its own `env:`. No `auth add`, no home
@@ -38,10 +40,11 @@ How the facts were established, on 2026-12-04:
    (7.2):** tinyhttps (streamed request body), gitany (the profile release), xim-pkgindex (CI on
    that release). xlings gets issues only and is outside this plan. Settings changes are not
    pull requests and go first.
-7. **Two things fail open today and do not wait for any pull request.** All five secrets are
-   repository-level, so the environment gate does not hold them. The CN index is frozen at
-   `464dc9b9` with no alarm, and `push_index_pointers.sh` reports a failed push as
-   "non-blocking".
+7. **Settings are done; the CN index is still frozen, and now for a code reason.** Since
+   2026-12-04 the publishing secrets live in their environments and a branch is refused by the
+   gate (2.4). Re-enabling the GitCode index was tried the same day and rolled back: the
+   publisher has two defects that only a real run shows (2.4). The CN pointer stays at
+   `464dc9b9` until the xim-pkgindex pull request fixes them, and nothing alarms on it.
 8. **Measured cost:** release train 8 failures in 18 runs since 2026-12-03; push to
    train-complete 73–523 s; the index leg itself is 9 s. Time is lost to failures and silent
    freezes, not to slow steps.
@@ -112,6 +115,8 @@ What it says:
 | N7 | The Windows OpenKal image reads no root store (the remedy says to set `SSL_CERT_FILE`); the xim recipe sets none. | from source; not run on Windows |
 | N8 | Start-up through the okrun loader is under 10 ms and 7 MB. | verified |
 | N9 | tinyhttps already has `download_to_file` (streams to disk, progress, cancel), stop tokens and socket deadlines. A request body is a `std::string`: a streamed *upload* needs a tinyhttps change. | from source |
+| N10 | **The read timeout does not bound a stall inside a TLS record.** tinyhttps polls with `readTimeoutMs` before a read, but once bytes have arrived mbedtls completes the record through `bio_recv`, which calls a blocking `recv` with no wait unless a stop token or handshake deadline is set. Against a local server that stops mid-record with the connection open, gitany with `[http] timeout = 5` was still waiting after 60 s, in `kal_stream_read`; a native tinyhttps 0.3.6 client (glibc, no OpenKal) with `readTimeoutMs = 5000` was still waiting after 40 s. Both give up at 5.1 s when no byte arrives at all. So it is tinyhttps's, on every system; OpenKal only names the call. No tinyhttps issue covers it (#25 bounded the handshake only). | verified, both runtimes |
+| N11 | `mirror` hashes whatever the download answers: a 404 JSON body became "sha256 mismatch" (exit 6) instead of a failed download. | verified (2.4) |
 
 ### 2.3 xim-pkgindex CI today
 
@@ -150,6 +155,31 @@ Root causes, in the order they compound: the provider accepts a token in the que
 denylist redactor is always one shape behind; a public, versioned sink was fed free text; one
 token served every lane. gitany's contract answers the first two structurally. The last two are
 this repository's (5.3 and 6).
+
+State after the settings work of 2026-12-04:
+
+- The five publishing secrets exist as environment secrets and work: `token-check` passed, the
+  Gitee sync passed, `mirror-provision` created a GitCode project, and the release train wrote
+  to `xlings-res/xim-index` on GitHub with them.
+- All three environments allow `main` only (two were re-created while the secrets were added
+  and lost the policy; it was restored). A dispatch of `token-check` from a branch was refused:
+  "Branch … is not allowed to deploy to xlings-res-publish".
+- The repository-level copies are still there, to be deleted after the xim-pkgindex pull
+  request (the backup workflow reads one).
+- `security-audit.yml` fails with 403 on `actions/permissions`: it wants an admin-capable
+  token and reads `XLINGS_RES_TOKEN`, which rightly is not one (R10).
+
+Two defects in the publisher, found by running the re-enable sequence, both needing only
+gitany 3.5 to fix:
+
+1. **Per-package mirror:** `tools/xpkg_ci.py mirror` never creates the release before
+   `gitany mirror --plan`, so a new version answers 404 on its tag. The first `execute=true`
+   run of `mirror-publish.yml` ever (package `chsrc`) failed on it.
+2. **GitCode index leg:** the artifact was uploaded to the rolling `latest` release (listed,
+   with the right size) but its download answers 404 "path does not exist", at once and a
+   quarter of an hour later, while an older asset of the same release downloads. The cause is
+   not established. gitany reported it as a digest mismatch (N11), the script stopped before
+   the versioned tag, and the flag was set back to `false`. No pointer moved.
 
 Why `xim:gitany` stays at 2026.12.3.3 on a CN machine (*verified*, fresh home, `mirror=CN`):
 GitHub's pointer names `93717998`, GitCode's names `464dc9b9`, and `INDEX_GITCODE_ENABLED` is
@@ -256,8 +286,10 @@ output. One pull request, one release.
 - **T1 Deadlines.** Idle read 30 s by default (connect stays 10 s). A whole-command bound,
   `--timeout` / `GITANY_TIMEOUT`, unset by default so a large transfer on a slow link is not
   cut; under `CI` it defaults to 120 s for verbs that move no file. Every `[http]` key gets an
-  environment name. A bound that fires answers `error.kind = "timeout"` under exit 5. Needs no
-  tinyhttps change (read timeout and stop token exist). Closes G1, N3.
+  environment name. A bound that fires answers `error.kind = "timeout"` under exit 5. The idle
+  bound is only real once tinyhttps waits before every `recv` (N10, 7.1); until then gitany
+  can enforce the whole-command bound through the stop token. A failed download is a remote
+  error, never a digest mismatch (N11). Closes G1, N3, N10, N11.
 - **T2 Streaming.** Download through tinyhttps `download_to_file`, hashing as bytes arrive,
   resumable with `Range`. Upload from the file, which needs the tinyhttps change in 7.1. The
   cap goes; `--dry-run` states a platform limit it knows. Closes N1, N2.
@@ -427,7 +459,7 @@ Threat model: a writer account or a merged pull request; fork pull requests neve
 
 | Id | Sev | Finding | Proposal |
 |---|---|---|---|
-| R1 | high | All five secrets are repository-level; the three environments hold none. The branch policy only stops jobs that declare `environment:`. `xim-index-rolling-backup.yml` reads `XLINGS_RES_TOKEN` with no environment and accepts dispatch on any ref. | Environment secrets; delete the repository copies; the backup job joins `xlings-res-publish`; the static test of 5.3. `GITEE_TOKEN` and `XPKG_BOT_TOKEN` are referenced by no workflow on main: delete if unused. |
+| R1 | high | *Settings done 2026-12-04 (2.4); the code part remains.* All five secrets were repository-level; the three environments held none. The branch policy only stops jobs that declare `environment:`. `xim-index-rolling-backup.yml` reads `XLINGS_RES_TOKEN` with no environment and accepts dispatch on any ref. | Environment secrets; delete the repository copies; the backup job joins `xlings-res-publish`; the static test of 5.3. `GITEE_TOKEN` and `XPKG_BOT_TOKEN` are referenced by no workflow on main: delete if unused. |
 | R2 | high | The GitCode freeze failed open and silent; the pointer push swallows failures. | Re-enable now (7.5); 5.4.4; 5.6. |
 | R3 | medium | Tokens at job level in `release-train`, `publish-sub-indexes`, `token-check`. | 5.2. |
 | R4 | medium | The binary that receives both tokens follows the branch's recipe. | 5.2. |
@@ -435,6 +467,7 @@ Threat model: a writer account or a merged pull request; fork pull requests neve
 | R6 | medium | Free text reaches public, versioned sinks. | 5.3, last bullet. |
 | R7 | low-medium | One GitCode token provisions and publishes; `XLINGS_RES_TOKEN` is a long-lived PAT. | Separate tokens per environment; a GitHub App installation token for `xlings-res`; rotate GitCode every 90 days, recorded by `token-check`. |
 | R8 | low | `mirror-provision` has no reviewer. | Require one. |
+| R10 | low | `security-audit.yml` needs an admin-capable token and reads the publishing PAT, which answers 403. Its weekly run fails. | A read-only settings token of its own, in its own environment; the publishing PAT stays without admin rights. |
 | R9 | low | Incident loose ends. | Delete the removed workflow's logs from the exposure window; record the GitCode audit-log review and close #1688; confirm the stray asset `rolling-9bb-now.tar.gz`. |
 
 ---
@@ -445,7 +478,7 @@ Threat model: a writer account or a merged pull request; fork pull requests neve
 
 | Order | Repository | One pull request | Depends on |
 |---|---|---|---|
-| 1 | tinyhttps | A request body read from a source of known length, so a client can stream an upload. | — |
+| 1 | tinyhttps | The read timeout bounds every `recv` (N10), with a test that cuts a TLS record; and a request body read from a source of known length, so a client can stream an upload. | — |
 | 2 | gitany | The profile release (section 4), in the commit order below. | 1, for the upload half of T2 |
 | 3 | xim-pkgindex | CI on the profile release (section 5), with this document as its first commit. | 2 released, and its recipe bumped (7.3) |
 
@@ -467,7 +500,9 @@ the cut line, not history):
 2. `gitany_client.py`: `timeout=`, the new helpers, the structured error record; tests.
 3. `setup-gitany` v2 with its pin and digest, CODEOWNERS, the redact names.
 4. Workflows: step-scoped tokens; an environment on every job that names a publishing secret.
-5. The Python publisher: one plan, frozen legacy pointer, pointer by `file put`.
+5. The Python publisher: one plan, frozen legacy pointer, pointer by `file put`. It fixes the
+   two defects of 2.4 (the mirror lane creates its release; the GitCode index leg is diagnosed
+   and publishes to the versioned tag clients read), then the GitCode index is re-enabled.
 6. The remaining `gh` and `urllib` call sites; `res-build` source-run validation.
 7. Watch and guard: the freshness workflow, the static tests, the conformance dry-run list, the
    three-system smoke; the maintainer skill where its commands change.
@@ -529,10 +564,12 @@ nothing new.
 These need gitany 3.5 only and no merge:
 
 1. Create the publishing secrets as environment secrets (they take precedence in jobs that
-   declare the environment). Require a reviewer on `mirror-provision`.
-2. Re-enable the GitCode index with the companion's sequence (`token-check`, `mirror-publish`
-   dry then real on one package, `INDEX_GITCODE_ENABLED=true`). CN users are on a stale index
-   now; this must not wait for a pull request.
+   declare the environment). *Done 2026-12-04.* Require a reviewer on `mirror-provision`
+   (open).
+2. Re-enable the GitCode index with the companion's sequence. *Tried on 2026-12-04 and rolled
+   back (2.4): it needs the two publisher fixes, so it now follows commit 5 of the xim-pkgindex
+   pull request.* CN users stay on the stale index until then; the cut line of 7.6 is the way
+   to shorten that.
 3. Post the D3 comment on gitany#20 once this document is pushed; open the proposal issue and
    the two xlings issues after the final confirmation.
 
@@ -633,8 +670,8 @@ not remove them, because `--list-xpkg` calls them `unique` (X1).
 
 - Filed: G1–G6 and the #14/#16 status as
   [gitany#20](https://github.com/Sunrisepeak/gitany/issues/20).
-- To post per D3: N1–N4 and N7 as a comment on gitany#20, with the permalink of this document;
-  then the proposal issue.
+- Posted per D3: N1–N4 and N7 as a comment on gitany#20. Still to post: N11 there; N10 as a
+  tinyhttps issue with its reproduction; then the gitany proposal issue.
 - xlings 2026.11.23.1: X1 and X2 as two issues (7.4). Also observed in a fresh `XLINGS_HOME`:
   shims are not built until `xlings self init`, and gitany's home is not isolated by
   `XLINGS_HOME` (set `GITANY_HOME` when testing).
