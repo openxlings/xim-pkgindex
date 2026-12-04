@@ -203,7 +203,7 @@ import("xim.libxpkg.utils")
 
 ### Hook 执行流程
 
-1. `installed()` - 检测是否已安装
+1. `installed()` - 检测是否已安装（可选）
 2. download - 自动下载资源 (框架处理)
 3. deps - 处理依赖 (框架处理)
 4. `build()` - 构建 (可选)
@@ -213,11 +213,12 @@ import("xim.libxpkg.utils")
 
 ### Hook 函数说明
 
-**installed()** - 检测包是否已安装
+**installed()** - 检测包是否已安装（可选；客户端只在 payload 缺失或记录为安装未完成时调用）
 
 ```lua
 function installed()
-    -- 返回 boolean 或 包含版本号的字符串
+    -- 返回包含版本号的字符串 = 已安装；当前客户端只把非空字符串当作正向答案，
+    -- boolean 不构成“已安装”。同一版本只改布局请提升版本项的 revision。
     return os.iorun("program --version")
 end
 ```

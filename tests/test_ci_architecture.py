@@ -152,6 +152,34 @@ def test_planned_job_must_succeed(state):
                           'install': {'result': state}})
 
 
+@pytest.mark.parametrize('result', ['cancelled', 'abandoned'])
+def test_cancelled_with_zero_steps_is_infra_not_code(result):
+    jobs = [{'name': 'install / install (macosx)', 'conclusion': 'cancelled', 'steps': []}]
+    assert gate.failures({'plan': {'result': 'success', 'outputs': {'install': 'true'}},
+                          'install': {'result': result}}, jobs) == []
+
+
+def test_missing_job_data_falls_back_to_needs_only(tmp_path, capsys):
+    assert gate.load_jobs(str(tmp_path / 'missing.json')) is None
+    assert 'classifying from needs only' in capsys.readouterr().err
+
+
+def test_truncated_job_data_falls_back_to_needs_only(tmp_path, capsys):
+    path = tmp_path / 'truncated.json'
+    path.write_text('{"jobs": [', encoding='utf-8')
+    assert gate.load_jobs(str(path)) is None
+    assert 'classifying from needs only' in capsys.readouterr().err
+
+
+def test_needs_only_fallback_keeps_a_cancelled_job_red():
+    assert gate.failures({'plan': {'result': 'success', 'outputs': {'install': 'true'}},
+                          'install': {'result': 'cancelled'}}, None) == ['install: cancelled']
+
+
+def test_index_full_is_a_plan_hint_not_a_job():
+    assert gate.failures({'plan': {'result': 'success', 'outputs': {'index_full': 'true'}}}) == []
+
+
 def test_missing_planned_job_is_not_green():
     assert gate.failures({'plan': {'result': 'success', 'outputs': {'install': 'true'}}})
 
@@ -182,6 +210,12 @@ def test_one_pr_entry_and_no_feature_push_duplication():
     expected = set(PROFILES) | {'ci_candidates', 'install', 'plan'}
     assert set(d['jobs']['required']['needs']) == expected
     assert expected <= set(d['jobs'])
+
+
+def test_workflow_only_change_does_not_schedule_package_acceptance():
+    p = planner.plan(['.github/workflows/luban-agent-workspace.yml'], {}, {}, PROFILES)
+    assert not p['flags']['luban_agent_workspace']
+    assert p['flags']['ci_tools']
 
 
 def test_profile_routes_watch_their_own_executors():
@@ -236,35 +270,24 @@ def test_publication_follows_build_inputs_too():
     assert mod.selected(['libs/sysroot.lua'], 'index')
     assert not mod.selected(['docs/guide.md'], 'index')
     assert mod.selected(['docs/guide.md'], 'site')
-    for filename in ['publish-artifact.yml', 'pkgindex-deloy.yml', 'xpkg-mirror.yml']:
+    for filename in ['release-train.yml']:
         d, on = workflow(filename)
         assert on['workflow_run']['workflows'] == ['CI']
         assert on['workflow_run']['branches'] == ['main']
         assert 'pull_request' not in on
         # The workflow_run head_sha must stay in the checkout chain: a manual
-        # dispatch may prepend its own ref (publish-artifact.yml's `ref`
-        # input), but the CI-verified fallback can never be dropped.
+        # dispatch may prepend its own ref, but the CI-verified fallback can
+        # never be dropped.
         assert any('github.event.workflow_run.head_sha || github.sha' in (step.get('with', {}).get('ref') or '')
                    for job in d['jobs'].values() for step in job.get('steps', []))
 
 
-def test_a_failed_mirror_can_be_retried_for_one_package_on_main():
-    """A retry names one package; the planner still requires ci.mirror; the retry runs only from main."""
+def test_automatic_mirror_is_frozen_and_retry_requires_ci_mirror():
+    """The auto mirror is gone during token rotation; the queue still refuses a non-mirror package."""
     import subprocess
-    d, on = workflow('xpkg-mirror.yml')
-    inputs = on['workflow_dispatch']['inputs']
-    assert inputs['package']['default'] == '' and inputs['manifest']['required'] is False
-    assert "inputs.package != ''" in d['jobs']['plan']['if']
-    assert "github.ref == 'refs/heads/main'" in d['jobs']['plan']['if']
-    assert "inputs.manifest != ''" in d['jobs']['publish-manual']['if']
-    step = next(s for s in d['jobs']['plan']['steps'] if s.get('id') == 'plan')
-    assert '--only "$PACKAGE"' in step['run']
+    assert not (ROOT / '.github/workflows/xpkg-mirror.yml').exists()
     out = ROOT / '.pytest-mirror-plan.json'
     try:
-        ok = subprocess.run(['python3', 'tools/xpkg_mirror_queue.py', '--workspace', '.', 'plan', '--head', 'HEAD',
-                             '--only', 'pnpm', '--out', str(out)], cwd=ROOT, capture_output=True, text=True)
-        assert ok.returncode == 0, ok.stderr
-        assert json.loads(out.read_text())['packages'] == ['pnpm']
         refused = subprocess.run(['python3', 'tools/xpkg_mirror_queue.py', '--workspace', '.', 'plan', '--head', 'HEAD',
                                   '--only', 'cmake', '--out', str(out)], cwd=ROOT, capture_output=True, text=True)
         assert refused.returncode != 0 and 'ci = { mirror = true }' in refused.stderr

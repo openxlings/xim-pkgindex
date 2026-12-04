@@ -55,11 +55,11 @@ the mirrors first, then change the index.
 
 ## Publishing the CN side
 
-With the maintainers' GitCode CLI (`gtc`, see `tools/gtc`):
+With `gitany` (GitCode account registered via `gitany auth`):
 
 ```bash
-gtc release create xlings-res/<pkg> --tag <version> --name "<pkg> <version>"
-gtc release upload xlings-res/<pkg> --tag <version> <files...>
+gitany -R gitcode.com/xlings-res/<pkg> release create <version> -n "<pkg> <version>"
+gitany asset upload <file> -T <version> -R gitcode.com/xlings-res/<pkg>
 ```
 
 Upload the upstream bytes unchanged plus the `<file>.sha256` sidecar, then download each file back
