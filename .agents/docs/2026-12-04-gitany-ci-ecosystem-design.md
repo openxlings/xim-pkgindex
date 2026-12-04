@@ -673,13 +673,13 @@ What remains weak:
 - **Defect 1 had two causes.** The mirror lane created no release, and a release that gitany
   created from a plan had no name, which GitCode answers with 400. Both are fixed: the plan
   ensures each release, and gitany names a release after its tag.
-- **gh remains in four places, each named by the static test.** The two xlings installation
+- **gh remains in two places, each named by the static test.** The two xlings installation
   tests (`native-binary-hosts`, `luban-agent-workspace`) install xlings into the runner's home;
-  installing gitany through xlings first would change the system under test. The updater's
-  state store and its CI dispatch (`autoupdate-state.py`, `autoupdate-dispatch.py`) run in a job
-  that installs no xlings and have their own compare-and-swap tests; moving them is the
-  updater's own change. `xim_index_rolling.py backup` keeps its `urllib` transfers; its trim,
-  used on every publish, is on gitany.
+  installing gitany through xlings first would change the system under test.
+  `xim_index_rolling.py backup` keeps its `urllib` transfers; its trim, used on every publish,
+  is on gitany. The updater's state store and its CI dispatch moved in a follow-up pull request
+  (9.4); the updater itself (`openxlings/xpkgindex-update`) still proposes through `gh`, which is
+  that repository's change.
 - **The recipe bump is in this pull request.** The pin and the recipe must name the same
   version (the static test checks it), and the goal for this work was one pull request per
   repository.
@@ -696,6 +696,38 @@ What remains weak:
 - The publisher was rehearsed against scratch repositories on both platforms: a fresh version
   (every step `uploaded`), the same version again (every step `unchanged`), and the pointer
   created, left `unchanged`, then `updated` at the sha it was read.
+
+### 9.4 Follow-up: the updater's state store and CI dispatch
+
+`autoupdate-state.py` and `autoupdate-dispatch.py` reach GitHub through `gitany_client`; the
+three steps that run them (scan, propose, persist of `xpkgindex-update.yml`) install the pin with
+`setup-xlings` and `setup-gitany` and name `GITANY_TOKEN_GITHUB`. The updater's own steps keep
+`GH_TOKEN`.
+
+- **State.** `file get --ref auto/update-state` reads `state.json` with its blob sha; `file put
+  --branch --expect-sha` writes it only while it is at that sha, and without a sha only creates
+  it. A read whose text does not hash to the stated sha is refused: GitHub's contents API serves
+  a file over 1 MB with its sha and without its bytes, and gitany 2026.12.4.1 reports such a
+  file as empty. The live file is 95 KB.
+- **Dispatch.** The pull request is read with `api` (gitany's `pr get` states neither the base
+  commit nor the head's repository, and the dispatch checks both); the runs with `run list`,
+  whose phases (`queued`, `running`, `done`) replace GitHub's status words; `run cancel` and
+  `workflow start` carry `--yes`.
+- **A defect of #1980.** gitany counts `workflow start` as destructive and refuses it off a
+  terminal without `--yes` (exit 2, before any request). #1980 moved
+  `xpkgindex-update-request.yml` from `gh workflow run` to `workflow start` without it, so the
+  next relayed request would have failed; none arrived in between (the last ran on 2026-11-14).
+  A static test now requires `--yes` on each of gitany's twelve destructive verbs in workflows
+  and in `gitany_client`.
+- **Verified against GitHub.** `load` read the production state (blob `2899a4f`, 39 queued). On a
+  scratch repository, `save` created the branch and wrote the production state as the same blob
+  `2899a4f` (the serialisation is unchanged, so the first save after the switch is `unchanged`),
+  a second save was `unchanged`, and a stale writer was refused. The dispatch, run on three past
+  updater pull requests with cancel and start recorded instead of sent, found each head
+  dispatched; with `--retry-failed` it chose the one head whose CI had failed.
+- **Observed, outside this change.** The updater's `propose` ended 18 of 20 proposals of the
+  2026-12-04 run with "PR base advanced since discovery; regenerate the plan" and exits 1 on any
+  such outcome, so its runs fail every few days and dispatch nothing.
 
 ---
 
@@ -720,6 +752,9 @@ not remove them, because `--list-xpkg` calls them `unique` (X1).
   tinyhttps#28. All are closed by the releases of 9.1.
 - Posted per D3: N1–N4 and N7 as a comment on gitany#20. Still to post: N11 there; N10 as a
   tinyhttps issue with its reproduction; then the gitany proposal issue.
+- gitany 2026.12.4.1, met in 9.4, not filed: `file get` reports a GitHub file over 1 MB as
+  empty with its true sha; `pr get` states neither the base commit nor the head's repository; a
+  search hit's `repo` reads null though GitHub states it.
 - xlings 2026.11.23.1: X1 and X2 as two issues (7.4). Also observed in a fresh `XLINGS_HOME`:
   shims are not built until `xlings self init`, and gitany's home is not isolated by
   `XLINGS_HOME` (set `GITANY_HOME` when testing).

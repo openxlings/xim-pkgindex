@@ -21,10 +21,10 @@ PUBLISHING = ("XLINGS_RES_TOKEN", "GITCODE_TOKEN", "GITCODE_MIRROR_TOKEN")
 # gh stays where gitany cannot be installed without changing what is tested:
 # these jobs test the xlings they install into the runner's home.
 GH_ALLOWED = {"luban-agent-workspace.yml", "native-binary-hosts.yml"}
-# The updater's state store and its CI dispatch: the updater job installs no
-# xlings, and its compare-and-swap of state.json has its own tests. Moving them
-# is the updater's own change (design 5.5), not this one's.
-GH_ALLOWED_TOOLS = {".github/scripts/autoupdate-state.py", ".github/scripts/autoupdate-dispatch.py"}
+# The verbs gitany refuses off a terminal without --yes (`gitany schema`,
+# 2026.12.4.1: exit 2, before any request is sent).
+DESTRUCTIVE = ("asset delete", "branch delete", "issue close", "label delete", "pr close", "pr merge",
+               "release delete", "repo archive", "repo delete", "run cancel", "tag delete", "workflow start")
 
 
 def jobs(path: Path) -> dict:
@@ -36,8 +36,25 @@ def test_no_gh_call_outside_the_stated_exceptions():
     for tool in sorted((ROOT / "tools").rglob("*.py")) + sorted((ROOT / "tools").rglob("*.sh")) \
             + sorted((ROOT / ".github" / "scripts").glob("*.py")):
         name = str(tool.relative_to(ROOT))
-        if name not in GH_ALLOWED_TOOLS and re.search(r"""\[['"]gh['"],|subprocess\.\w+\(\s*\[?\s*['"]gh['"]""", tool.read_text(encoding="utf-8")):
+        if re.search(r"""\[['"]gh['"],|subprocess\.\w+\(\s*\[?\s*['"]gh['"]""", tool.read_text(encoding="utf-8")):
             offenders.append(name)
+    assert offenders == []
+
+
+def test_a_destructive_gitany_verb_says_yes():
+    """A dispatch, a cancel or a delete that omits --yes fails in CI and nowhere else."""
+    offenders = []
+    for path in WORKFLOWS:
+        text = path.read_text(encoding="utf-8").replace("\\\n", " ")
+        for line in text.splitlines():
+            if "gitany " in line and any(re.search(rf"\b{v}\b", line) for v in DESTRUCTIVE) \
+                    and not re.search(r"(^|\s)(--yes|-y)(\s|$)", line):
+                offenders.append(f"{path.name}: {line.strip()}")
+    client = (ROOT / "tools" / "gitany_client.py").read_text(encoding="utf-8")
+    for line in client.splitlines():
+        words = re.findall(r'"([a-z]+)"', line)
+        if any(v in " ".join(words) for v in DESTRUCTIVE) and '"--yes"' not in line:
+            offenders.append(f"gitany_client.py: {line.strip()}")
     assert offenders == []
 
 

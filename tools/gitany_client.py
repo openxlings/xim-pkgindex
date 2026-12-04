@@ -236,7 +236,7 @@ def file_put(host: str, repo: str, path: str, source: Path, message: str, *,
     return _run(args).data or {}
 
 
-# --- runs, issues, workflows, the raw API ---------------------------------------------------
+# --- branches, runs, issues, workflows, the raw API -----------------------------------------
 
 def run_download(host: str, repo: str, run_id: str, out_dir: Path, *, names: list[str] | None = None) -> list[dict[str, Any]]:
     args = ["-R", target(host, repo), "run", "download", str(run_id), "-D", str(out_dir)]
@@ -252,9 +252,35 @@ def issue_list(host: str, repo: str, *, label: str = "", state: str = "open") ->
     return list(_run(args).data or [])
 
 
+def run_list(host: str, repo: str, *, workflow: str = "", branch: str = "", sha: str = "",
+             event: str = "", limit: int = 100) -> list[dict[str, Any]]:
+    """The runs, newest first. `status` is gitany's phase (queued, running, done);
+    `conclusion` is the platform's word (success, failure, timed_out, ...; none while running)."""
+    args = ["-R", target(host, repo), "run", "list", "-L", str(limit)]
+    for flag, value in (("--workflow", workflow), ("--branch", branch), ("--sha", sha), ("--event", event)):
+        if value:
+            args += [flag, value]
+    return list(_run(args).data or [])
+
+
+def run_get(host: str, repo: str, run_id: str) -> dict[str, Any]:
+    return _run(["-R", target(host, repo), "run", "view", str(run_id)]).data or {}
+
+
+# gitany counts a cancel and a dispatch as destructive: off a terminal each needs --yes.
+
+def run_cancel(host: str, repo: str, run_id: str) -> None:
+    _run(["-R", target(host, repo), "run", "cancel", str(run_id), "--yes"])
+
+
 def workflow_start(host: str, repo: str, workflow: str, ref: str, inputs: dict[str, str]) -> None:
-    _run(["-R", target(host, repo), "workflow", "start", workflow, "--ref", ref,
+    _run(["-R", target(host, repo), "workflow", "start", workflow, "--ref", ref, "--yes",
           *[f"{k}={v}" for k, v in inputs.items()]])
+
+
+def branch_create(host: str, repo: str, name: str, ref: str) -> dict[str, Any]:
+    """The branch `name` at `ref` (a full commit id is taken as it is)."""
+    return _run(["-R", target(host, repo), "branch", "create", name, "--ref", ref]).data or {}
 
 
 def api(host: str, repo: str, path: str) -> Any:

@@ -41,5 +41,6 @@ jobs:
             echo "::error::client_payload.package names one package as xim:<name> (got '$PACKAGE')"
             exit 1
           fi
-          gitany -R "github.com/$GITHUB_REPOSITORY" workflow start xpkgindex-update.yml --ref "$BRANCH" "package=$PACKAGE"
+          # gitany counts a dispatch as destructive: off a terminal it needs --yes
+          gitany -R "github.com/$GITHUB_REPOSITORY" workflow start xpkgindex-update.yml --ref "$BRANCH" --yes "package=$PACKAGE"
           echo "requested an update proposal of $PACKAGE on $BRANCH"
