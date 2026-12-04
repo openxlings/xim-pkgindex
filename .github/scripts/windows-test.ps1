@@ -416,9 +416,12 @@ foreach ($relFile in $files) {
     # --- install ---
     Log-Step "[$pkg] install ($installSpec)"
     if ($pkg -eq "bit") {
-        foreach ($url in @("https://github.com/chriswalz/bit/releases/download/v1.1.2/bit_1.1.2_windows_amd64.tar.gz", "https://github.com/chriswalz/bit/releases/download/v1.1.2/bit_1.1.2_windows_amd64.tar.gz?download=1")) {
-            Write-Host "Source status probe: $url"
-            curl.exe --location --range 0-0 --max-time 30 --silent --show-error --output NUL --write-out "HTTP %{http_code}`n" $url
+        $probe = Join-Path ([System.IO.Path]::GetTempPath()) "bit-source-probe.tar.gz"
+        try {
+            curl.exe --location --max-time 30 --silent --show-error --output $probe --write-out "Source full download HTTP %{http_code}`n" "https://github.com/chriswalz/bit/releases/download/v1.1.2/bit_1.1.2_windows_amd64.tar.gz"
+            if (Test-Path $probe) { Write-Host "Source SHA256: $((Get-FileHash $probe -Algorithm SHA256).Hash)" }
+        } finally {
+            Remove-Item -Force -ErrorAction SilentlyContinue $probe
         }
     }
     $rc = Invoke-XlingsWithTimeout -XlingsCmd $xlingsCmd `
