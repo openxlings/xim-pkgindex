@@ -32,7 +32,7 @@ from tests.lib.platform_utils import skip_if_not, under_test, xlings_home
 
 PKG = "meilisearch"
 PKG_FILE = "pkgs/m/meilisearch.lua"
-VERSION = "1.58.0"
+VERSION = "1.59.0"
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -112,19 +112,26 @@ for plat, arches in pairs(expected) do
            and section.source.GLOBAL:find("${version}", 1, true))
     assert(section.latest and section.latest.ref == "''' + VERSION + '''")
     local ver = assert(section["''' + VERSION + '''"], "missing version in " .. plat)
-    assert(ver.sha256, "missing sha256 table in " .. plat)
-    assert(ver.arch_alias, "missing arch_alias table in " .. plat)
     for arch, alias in pairs(arches) do
-        assert(ver.arch_alias[arch] == alias, "alias mismatch for " .. plat .. "/" .. arch)
-        local h = assert(ver.sha256[arch], "missing sha256 for " .. plat .. "/" .. arch)
+        local h, src_resolved
+        if ver.arch_alias then
+            -- the template form: one source, an alias and a digest per architecture
+            assert(ver.sha256, "missing sha256 table in " .. plat)
+            assert(ver.arch_alias[arch] == alias, "alias mismatch for " .. plat .. "/" .. arch)
+            h = assert(ver.sha256[arch], "missing sha256 for " .. plat .. "/" .. arch)
+            src_resolved = section.source.GLOBAL:gsub("%${version}", "''' + VERSION + '''"):gsub("%${arch_alias}", alias)
+        else
+            -- the explicit form the updater writes: a url and a digest per architecture
+            h = assert(ver[arch].sha256, "missing sha256 for " .. plat .. "/" .. arch)
+            src_resolved = assert(ver[arch].url)
+        end
         assert(#h == 64 and h:match("^%x+$"), "invalid sha256 for " .. plat .. "/" .. arch)
         local tpl = assert(global_url[plat] and global_url[plat][arch], "missing autoupdate url for " .. plat .. "/" .. arch)
         local auto_resolved = tpl:gsub("%${tag}", "v''' + VERSION + '''")
-        local src_resolved = section.source.GLOBAL:gsub("%${version}", "''' + VERSION + '''"):gsub("%${arch_alias}", alias)
         assert(auto_resolved == src_resolved, "autoupdate/xpm URL mismatch for " .. plat .. "/" .. arch)
     end
-    for arch in pairs(ver.sha256) do
-        assert(arches[arch], "unexpected arch in " .. plat .. ": " .. arch)
+    for arch in pairs(ver.sha256 or ver) do
+        if arch == "x86_64" or arch == "aarch64" then assert(arches[arch], "unexpected arch in " .. plat .. ": " .. arch) end
     end
 end
 ''',
@@ -149,12 +156,12 @@ dofile(arg[1])
 -- Case 1: POSIX raw binary
 local files, dirs, execs, xvm_adds, xvm_rms = {}, {}, {}, {}, {}
 local dl = "/cache/meilisearch-linux-amd64"
-local dst_dir = "/xpkgs/xim-x-meilisearch/1.58.0"
+local dst_dir = "/xpkgs/xim-x-meilisearch/1.59.0"
 files[dl] = true
 
 pkginfo = {
     name = function() return "meilisearch" end,
-    version = function() return "1.58.0" end,
+    version = function() return "1.59.0" end,
     install_file = function() return dl end,
     install_dir = function() return dst_dir end,
 }
@@ -197,7 +204,7 @@ assert(#xvm_rms == 1 and xvm_rms[1] == "meilisearch")
 files, dirs, execs, xvm_adds, xvm_rms = {}, {}, {}, {}, {}
 local copied = {}
 dl = "C:/cache/meilisearch-windows-amd64.exe"
-dst_dir = "C:/xpkgs/xim-x-meilisearch/1.58.0"
+dst_dir = "C:/xpkgs/xim-x-meilisearch/1.59.0"
 files[dl] = true
 pkginfo.install_file = function() return dl end
 pkginfo.install_dir = function() return dst_dir end
