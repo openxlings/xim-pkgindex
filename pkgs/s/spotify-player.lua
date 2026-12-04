@@ -14,6 +14,7 @@ package = {
     keywords = {"spotify", "music", "terminal", "player"},
     programs = {"spotify_player"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
