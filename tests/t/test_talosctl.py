@@ -137,7 +137,7 @@ class TestIndex:
         result = subprocess.run(["xlings", "search", PKG, "--agent"],
                                 capture_output=True, text=True, timeout=45)
         assert result.returncode == 0, result.stderr
-        assert f"local:{PKG}" in result.stdout
+        assert under_test(PKG) in result.stdout
 
 
 class TestLifecycle:
