@@ -186,6 +186,9 @@ deps = {
 - A published key is never renamed or removed. Keys made before this rule
   stay as they are (`binutils` 2.42.1, the 2.42 payload); later versions
   follow it.
+- A package leaves the index only by the maintainers: the change deletes its
+  recipe and names it, with the reason, in `.github/removed-packages.txt`.
+  Package CI refuses any other deletion, and an updater branch never deletes.
 
 ## Rules that keep packages correct
 
