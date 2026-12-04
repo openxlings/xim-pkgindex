@@ -16,6 +16,7 @@ package = {
     keywords = {"ssh", "tssh", "trzsz", "terminal", "file-transfer"},
     programs = {"tssh"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
