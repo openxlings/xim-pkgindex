@@ -84,7 +84,14 @@ import("xim.pkgindex.selfcontain")
 
 local function required_files()
     if os.isfile(pkginfo.install_dir() .. "/bin/sshs.exe") then
-        return {"bin/sshs.exe", "bin/vcruntime140.dll"}
+        local files = {"bin/sshs.exe"}
+        local crt = assert(pkginfo.dep_install_dir("xim:vcruntime"), "sshs: vcruntime dependency is missing")
+        local dlls = fs.files(crt .. "/bin") or {}
+        assert(#dlls > 0, "sshs: vcruntime dependency contains no DLLs")
+        for _, dll in ipairs(dlls) do
+            files[#files + 1] = "bin/" .. dll:gsub("\\", "/"):match("([^/]+)$")
+        end
+        return files
     end
     return {"bin/sshs"}
 end
@@ -102,7 +109,9 @@ function install()
     os.mv(source, dir .. "/bin/" .. executable)
     if windows then
         local crt = assert(pkginfo.dep_install_dir("xim:vcruntime"), "sshs: vcruntime dependency is missing")
-        os.cp(crt .. "/bin/vcruntime140.dll", dir .. "/bin/vcruntime140.dll")
+        for _, dll in ipairs(fs.files(crt .. "/bin") or {}) do
+            os.cp(dll, dir .. "/bin")
+        end
     else
         system.exec(string.format([[chmod +x "%s"]], dir .. "/bin/" .. executable))
     end
