@@ -18,6 +18,7 @@ package = {
     keywords = {"gokapi", "file-sharing", "server", "download"},
     programs = {"gokapi"},
     xvm_enable = true,
+    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/Forceu/Gokapi/releases",
