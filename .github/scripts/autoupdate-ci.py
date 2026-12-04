@@ -265,6 +265,26 @@ def _reviewed_mirror_addition(before, after):
     return changed
 
 
+REMOVALS = '.github/removed-packages.txt'
+
+
+def removals():
+    """The recipes the maintainers removed from the index: `<path> <reason>` per line
+    (`#` starts a comment line). The file is maintainer-owned (.github/CODEOWNERS)."""
+    path = ROOT / REMOVALS
+    out = {}
+    for line in (path.read_text(encoding='utf-8').splitlines() if path.exists() else []):
+        if not line.strip() or line.lstrip().startswith('#'):
+            continue
+        name, _, reason = line.strip().partition(' ')
+        if not reason.strip():
+            raise Invalid(f'{REMOVALS}: {name} names no reason')
+        if (ROOT / name).exists():
+            raise Invalid(f'{REMOVALS}: {name} is listed as removed but is present')
+        out[name] = reason.strip()
+    return out
+
+
 def guard(base, reviewed=False):
     """A pull request's recipes against its base. Published versions are kept in
     every recipe. A recipe declaring extensions.autoupdate also keeps its latest
@@ -273,15 +293,24 @@ def guard(base, reviewed=False):
     is frozen unless the change is reviewed (anything but an updater branch,
     ci-candidates.yml): a reviewed change may correct a hook, and package CI
     installs it. One nobody's bot writes (a hand-kept edition, a package xlings'
-    release writes: tests/test_release_owned.py) moves its latest by review."""
+    release writes: tests/test_release_owned.py) moves its latest by review.
+    A recipe leaves the index only by a reviewed change that names it in
+    .github/removed-packages.txt with the reason."""
     files = git('ls-tree', '-r', '--name-only', base, '--', 'pkgs').splitlines()
+    removed = removals()
     changed = []
     for filename in files:
         if not filename.endswith('.lua'):
             continue
         path = ROOT / filename
         if not path.exists():
-            raise Invalid(f'existing descriptor was removed: {filename}')
+            # A package leaves the index only by a reviewed change that names it in
+            # the removal list; an updater branch never removes one.
+            if reviewed and filename in removed:
+                changed.append({'path': filename, 'rules': 'removed'})
+                continue
+            raise Invalid(f'existing descriptor was removed: {filename} '
+                          f'(a removal by the maintainers names it in {REMOVALS})')
         before = subprocess.check_output(['git', 'show', f'{base}:{filename}'], cwd=ROOT, text=True, encoding='utf-8')
         after = path.read_text(encoding='utf-8')
         if before == after:
