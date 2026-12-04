@@ -36,7 +36,7 @@ jobs:
       WHEN_OVER: '900'
       BACKUP_EXECUTE: ${{ github.event_name == 'schedule' || inputs.execute }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
       - name: Back up and trim the rolling release
         run: |
           n="$(gh api repos/xlings-res/xim-index/releases/tags/latest --jq '.assets | length')"

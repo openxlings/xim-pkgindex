@@ -147,23 +147,33 @@ def isolated_index():
         for index in ("xim-pkgindex", "xim-pkgindex-local"):
             shutil.copytree(ROOT / "libs", home / "data" / index / "libs", dirs_exist_ok=True)
         run("config", "--add-xpkg", PKG_FILE)
-        yield home, env, run
-        run("config", "--remove-xpkg", "trdsql")
+        # The synced index may already ship this recipe. `--add-xpkg` then
+        # refuses the byte-identical copy and leaves no local overlay, so the
+        # namespace under test is the one the overlay file answers: `local:`
+        # while this checkout is the only provider, `xim:` after it has
+        # landed. The same file is what `--remove-xpkg` looks for, so the
+        # teardown cannot fail on a recipe the add refused.
+        overlay = home / "data/xim-pkgindex-local/pkgs/t/trdsql.lua"
+        spec = ("local:trdsql@" if overlay.is_file() else "xim:trdsql@") + VERSION
+        yield home, env, run, spec
+        if overlay.is_file():
+            run("config", "--remove-xpkg", "trdsql")
 
 
 @pytest.mark.index
 def test_index_registration(isolated_index):
-    _, _, run = isolated_index
+    _, _, run, spec = isolated_index
     result = run("search", "trdsql")
-    assert "local:trdsql" in result.stdout
+    registry = spec.split("@")[0]
+    assert registry in result.stdout
 
 
 @pytest.fixture(scope="module")
 def installed_trdsql(isolated_index):
-    home, env, run = isolated_index
-    spec = "local:trdsql@" + VERSION
+    home, env, run, spec = isolated_index
     run("install", spec, "--subos", "default", "-y", timeout=180)
-    payload = home / "data/xpkgs/local-x-trdsql" / VERSION
+    namespace = spec.split(":")[0]
+    payload = home / "data/xpkgs" / (namespace + "-x-trdsql") / VERSION
     exe = "trdsql.exe" if os.name == "nt" else "trdsql"
     shim = home / "subos/default/bin" / exe
     try:

@@ -7,9 +7,10 @@ from pathlib import Path
 
 INDEX = ['pkgs/**', 'libs/**', 'xim-indexrepos.lua', 'index-compat.json', '.xpkgindex.json',
          'tools/build_xim_index_artifact.sh', 'tools/publish_xim_index.sh',
-         'tools/push_index_pointers.sh', '.github/workflows/publish-artifact.yml',
+         'tools/push_index_pointers.sh', 'tools/gitany_client.py', 'tools/mirror_orgs.py',
+         '.github/workflows/release-train.yml', '.github/actions/setup-gitany/**',
          '.github/scripts/ci-publication-scope.py', '.github/scripts/ci-verified-source.py']
-SITE = ['pkgs/**', 'docs/**', 'README.md', 'README.zh.md', '.xpkgindex/**', '.xpkgindex.json', '.github/workflows/pkgindex-deloy.yml',
+SITE = ['pkgs/**', 'docs/**', 'README.md', 'README.zh.md', '.xpkgindex/**', '.xpkgindex.json', '.github/workflows/release-train.yml',
         '.github/scripts/ci-publication-scope.py', '.github/scripts/ci-verified-source.py']
 
 
