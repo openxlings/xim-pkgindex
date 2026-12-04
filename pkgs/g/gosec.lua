@@ -20,6 +20,7 @@ package = {
     keywords = {"go", "golang", "security", "sast", "static-analysis"},
     programs = {"gosec"},
     xvm_enable = true,
+    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/securego/gosec/releases",
