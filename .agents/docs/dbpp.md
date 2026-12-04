@@ -3,7 +3,7 @@
 SQLite-first ADBC database manager & CLI (`db++` / `dbpp`), `status = "dev"`.
 
 - Upstream: https://github.com/FarnaHerry/dbpp (MIT)
-- Namespace: `farnaherry` (`farnaherry:dbpp`, matching `tinynext`, `clash-flux`, `llm-switch`)
+- Namespace: `farnaherry` (`farnaherry:dbpp`, matching `tinynext`, `llm-switch`)
 - Platforms: `linux` (`x86_64`, `aarch64`), `macosx` (`aarch64` only — upstream `v0.2.3` publishes `macos-arm64` only), `windows` (`x86_64` only — upstream publishes no Windows ARM64 archive).
 
 ## Source

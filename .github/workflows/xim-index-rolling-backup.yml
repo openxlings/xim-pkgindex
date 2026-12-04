@@ -4,7 +4,7 @@ name: xim-index rolling backup
 # (GitHub's 1000 assets): what is beyond the newest versions of each index is
 # packed into one tar with a manifest, uploaded to the `rolling-backup`
 # release and read back, and only then removed (tools/xim_index_rolling.py).
-# publish_xim_index.sh trims before each upload; this daily run catches what
+# tools/publish_index.py trims before each upload; this daily run catches what
 # that does not (an xlings release's sub-indexes), past WHEN_OVER assets. First run 2026-10-14 (798 assets;
 # rolling-backup/xim-index-rolling-backup-20261013T194115Z.tar).
 on:
@@ -29,17 +29,27 @@ jobs:
   backup:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    # the publishing token is an environment secret: main only
+    environment: xlings-res-publish
     env:
-      GH_TOKEN: ${{ secrets.XLINGS_RES_TOKEN }}
       KEEP: ${{ inputs.keep || '50' }}
       # A scheduled run acts past this many assets (of GitHub's 1000).
       WHEN_OVER: '900'
       BACKUP_EXECUTE: ${{ github.event_name == 'schedule' || inputs.execute }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-xlings
+      - uses: ./.github/actions/setup-gitany
       - name: Back up and trim the rolling release
+        env:
+          GITANY_TOKEN_GITHUB: ${{ secrets.XLINGS_RES_TOKEN }}
+          # the backup's own transfers (tools/xim_index_rolling.py backup)
+          XLINGS_RES_TOKEN: ${{ secrets.XLINGS_RES_TOKEN }}
         run: |
-          n="$(gh api repos/xlings-res/xim-index/releases/tags/latest --jq '.assets | length')"
+          set -euo pipefail
+          n="$(gitany -R github.com/xlings-res/xim-index asset list -T latest -L 0 --json --jq '.data | length')"
           if [ "${{ github.event_name }}" = schedule ] && [ "$n" -le "$WHEN_OVER" ]; then
             echo "rolling release: $n assets (acts past $WHEN_OVER)"; exit 0
           fi
