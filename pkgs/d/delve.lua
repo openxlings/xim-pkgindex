@@ -25,7 +25,14 @@ package = {
     xpm = {
         linux = {
             source = "https://github.com/go-delve/delve/releases/download/v${version}/dlv_${version}_linux_${arch_alias}.tar.gz",
-            deps = { runtime = { "xim:glibc@>=2.34" } },
+            deps = {
+                runtime = { "xim:glibc@>=2.34" },
+                -- elfpatch stamps INTERP/RPATH with patchelf. Without a
+                -- declared build dep it falls back to whatever patchelf is on
+                -- the host PATH, and CI's 0.18.0 corrupts Go binaries that
+                -- carry a PT_NOTE after PT_INTERP (dlv segfaults on exec).
+                build = { "xim:patchelf@0.19.3" },
+            },
             ["latest"] = { ref = "1.27.2" },
             ["1.27.2"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
