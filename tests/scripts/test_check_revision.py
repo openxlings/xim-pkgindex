@@ -79,7 +79,7 @@ def _git(repo, *args):
                           capture_output=True, text=True).stdout.strip()
 
 
-def check(head_text, base_text=BASE, path="pkgs/f/foo.lua"):
+def check(head_text, base_text=BASE, path="pkgs/f/foo.lua", extra=()):
     """Commit base_text, then head_text, and run the checker between them.
     base_text None: the recipe is new in the head commit."""
     with tempfile.TemporaryDirectory() as temp:
@@ -100,7 +100,7 @@ def check(head_text, base_text=BASE, path="pkgs/f/foo.lua"):
         _git(repo, "add", "-A")
         _git(repo, "commit", "-q", "--allow-empty", "-m", "head")
         head = _git(repo, "rev-parse", "HEAD")
-        result = subprocess.run([LUA, str(CHECKER), "--base", base, "--head", head, str(repo)],
+        result = subprocess.run([LUA, str(CHECKER), "--base", base, "--head", head, *extra, str(repo)],
                                 capture_output=True, text=True)
         return result.returncode, result.stdout + result.stderr
 
@@ -338,6 +338,20 @@ class TestPerArchitectureIdentity:
                                   '["1"]={aarch64={url="https://ex/foo-1-arm64.tar.gz",sha256="aaaa"}}')
         code, out = check(equivalent, base)
         assert code == 0, out
+
+    def test_the_same_resource_under_a_raised_revision_is_listed_as_revised(self):
+        # A hook correction on a published entry: its resource and floor stay,
+        # its revision rises. The guard reads it as unchanged in a reviewed
+        # change only; a change of form alone stays `equivalent`.
+        base = '''package={name="foo",archs={"x86_64"},xpm={linux={
+          ["1"]={url="https://ex/foo-1.tar.gz",sha256="aaaa"}}}}'''
+        code, out = check(base.replace('sha256="aaaa"}', 'sha256="aaaa",revision=1}'), base, extra=["--equivalent"])
+        assert code == 0, out
+        assert "revised\tpkgs/f/foo.lua\tlinux\t1" in out, out
+        code, out = check(base.replace('sha256="aaaa"}', 'sha256={x86_64="aaaa"}}'), base, extra=["--equivalent"])
+        assert code == 0, out
+        assert "equivalent\tpkgs/f/foo.lua\tlinux\t1" in out, out
+        assert "revised\t" not in out, out
 
     def test_unsupported_official_mac_shape_conversion_fails_closed(self):
         base = '''package={name="foo",archs={"arm64"},xpm={macosx={ ["1"]="XLINGS_RES" }}}'''

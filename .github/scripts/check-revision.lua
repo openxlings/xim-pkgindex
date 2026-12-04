@@ -62,7 +62,10 @@
 -- still gets the same resource at the same revision and floor: a change of
 -- form only (a digest written per architecture, a URL picked by os.arch()
 -- written as a template). The published-version guard of the updater
--- (autoupdate-ci.py guard) reads those as unchanged.
+-- (autoupdate-ci.py guard) reads those as unchanged. It prints
+-- `revised<TAB>...` for an entry whose every architecture still gets the same
+-- resource and floor under a raised revision: a configuration-only repack,
+-- which the guard reads as unchanged in a reviewed change only.
 --
 
 local SCRIPT_DIR = (arg and arg[0] or ""):match("^(.*)/[^/]*$") or "."
@@ -529,10 +532,11 @@ for _, file in ipairs(changed) do
                             .. "entry for a different payload and reinstall it.",
                             where, base_rev, head_rev, base_rev))
                     elseif not resource_changed(old, base_pkg, plat, ver, loaded) then
-                        if head_rev == base_rev
-                           and rawget(type(entry) == "table" and entry or {}, "floor")
-                               == rawget(type(old) == "table" and old or {}, "floor") then
-                            equivalent[#equivalent + 1] = string.format("equivalent\t%s\t%s\t%s", file, plat, ver)
+                        local same_floor = rawget(type(entry) == "table" and entry or {}, "floor")
+                            == rawget(type(old) == "table" and old or {}, "floor")
+                        if same_floor then
+                            equivalent[#equivalent + 1] = string.format("%s\t%s\t%s\t%s",
+                                head_rev == base_rev and "equivalent" or "revised", file, plat, ver)
                         end
                     elseif head_rev <= base_rev then
                         err(file, string.format(

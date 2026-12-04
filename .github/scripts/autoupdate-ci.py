@@ -235,11 +235,14 @@ def _lua():
     return None
 
 
-def equivalent_entries(base):
+def equivalent_entries(base, reviewed=False):
     """Published entries whose text changed while every architecture still
     installs the same resource at the same revision and floor (check-revision.lua
     --equivalent): a digest written per architecture, a URL a recipe picked with
-    os.arch() written as a template. Empty without Lua 5.3+, and then a changed
+    os.arch() written as a template. A reviewed change also counts the ones
+    whose resources and floor stayed under a raised revision (`revised`: a
+    configuration-only repack, the form a hook correction takes -- an automatic
+    one never raises a revision). Empty without Lua 5.3+, and then a changed
     text is a changed entry, as before."""
     lua = _lua()
     if not lua:
@@ -249,7 +252,7 @@ def equivalent_entries(base):
     found = set()
     for line in result.stdout.splitlines():
         parts = line.split('\t')
-        if len(parts) == 4 and parts[0] == 'equivalent':
+        if len(parts) == 4 and (parts[0] == 'equivalent' or (reviewed and parts[0] == 'revised')):
             found.add((parts[1], parts[2], parts[3]))
     return found
 
@@ -294,7 +297,7 @@ def guard(base, reviewed=False):
     release writes: tests/test_release_owned.py) moves its latest by review."""
     files = git('ls-tree', '-r', '--name-only', base, '--', 'pkgs').splitlines()
     changed = []
-    equivalent = equivalent_entries(base)
+    equivalent = equivalent_entries(base, reviewed)
     for filename in files:
         if not filename.endswith('.lua'):
             continue
@@ -328,7 +331,7 @@ def verify(base, reviewed=False, output=None):
     policy = updater_config(ROOT)
     github = GitHub(None, request_budget=policy['request_budget'], resource_bytes=policy['resource_bytes'],
                     download_bytes=policy['download_bytes'])
-    equivalent = equivalent_entries(base)
+    equivalent = equivalent_entries(base, reviewed)
     records = []
     for filename in git('diff', '--name-only', '--diff-filter=M', base, 'HEAD', '--', 'pkgs').splitlines():
         path = ROOT / filename
