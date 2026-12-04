@@ -72,10 +72,24 @@ import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
-local WINDOWS_FILES = {"sqruff.exe", "vcruntime140.dll", "vcruntime140_1.dll"}
+local function windows_files()
+    local crt = assert(pkginfo.dep_install_dir("xim:vcruntime"),
+                       "sqruff: vcruntime dependency is missing")
+    local sources = fs.files(crt .. "/bin") or {}
+    assert(#sources > 0, "sqruff: vcruntime payload is empty")
+    local required = {"sqruff.exe"}
+    for _, source in ipairs(sources) do
+        required[#required + 1] = source:gsub("\\", "/"):match("([^/]+)$")
+    end
+    return sources, required
+end
 
 function installed()
-    return payload.present({"sqruff"}) or payload.present(WINDOWS_FILES)
+    if os.isfile(pkginfo.install_dir() .. "/sqruff.exe") then
+        local _, required = windows_files()
+        return payload.present(required)
+    end
+    return payload.present({"sqruff"})
 end
 
 function install()
@@ -97,16 +111,18 @@ function install()
         os.mv(parent .. "/" .. exe, dir .. "/" .. exe)
     end
 
+    local required = {"sqruff"}
     if windows then
-        local crt = assert(pkginfo.dep_install_dir("xim:vcruntime"),
-                           "sqruff: vcruntime dependency is missing")
-        for _, dll in ipairs({"vcruntime140.dll", "vcruntime140_1.dll"}) do
-            os.cp(crt .. "/bin/" .. dll, dir .. "/" .. dll)
+        -- The runtime package owns its DLL manifest; deploy that complete set.
+        local sources
+        sources, required = windows_files()
+        for _, source in ipairs(sources) do
+            os.cp(source, dir)
         end
     else
         system.exec(string.format('chmod +x "%s/sqruff"', dir))
     end
-    payload.require(windows and WINDOWS_FILES or {"sqruff"})
+    payload.require(required)
     return true
 end
 
