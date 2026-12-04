@@ -18,6 +18,7 @@ package = {
 
     programs = {"anew"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
