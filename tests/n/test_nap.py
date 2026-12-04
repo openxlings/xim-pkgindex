@@ -182,7 +182,17 @@ class TestVerify:
             assert "Folders" in screen and "Terminal" in screen, screen
             assert "terminal snippet" in screen, screen
             process.terminate()
-            process.wait(timeout=5)
+            # Bubble Tea restores the terminal on SIGTERM. Keep draining its
+            # final render: macOS PTYs can fill before the child finishes.
+            deadline = time.monotonic() + 5
+            while process.poll() is None and time.monotonic() < deadline:
+                if select.select([master], [], [], 0.1)[0]:
+                    try:
+                        if not os.read(master, 65536):
+                            break
+                    except OSError:
+                        break
+            process.wait(timeout=1)
         finally:
             if process.poll() is None:
                 process.kill()
