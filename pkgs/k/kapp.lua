@@ -16,6 +16,7 @@ package = {
     keywords = {"kapp", "carvel", "kubernetes", "deployment", "diff"},
     programs = {"kapp"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     -- Upstream raw executables; no archive extraction or mirror is needed.
     extensions = {
