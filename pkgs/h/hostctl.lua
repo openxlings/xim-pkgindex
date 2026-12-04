@@ -18,6 +18,7 @@ package = {
     keywords = {"hosts", "profiles", "network", "cli"},
     programs = {"hostctl"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     xpm = {
         linux = {
