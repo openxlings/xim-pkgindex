@@ -415,6 +415,12 @@ foreach ($relFile in $files) {
 
     # --- install ---
     Log-Step "[$pkg] install ($installSpec)"
+    if ($pkg -eq "bit") {
+        foreach ($url in @("https://github.com/chriswalz/bit/releases/download/v1.1.2/bit_1.1.2_windows_amd64.tar.gz", "https://github.com/chriswalz/bit/releases/download/v1.1.2/bit_1.1.2_windows_amd64.tar.gz?download=1")) {
+            Write-Host "Source status probe: $url"
+            curl.exe --location --range 0-0 --max-time 30 --silent --show-error --output NUL --write-out "HTTP %{http_code}`n" $url
+        }
+    }
     $rc = Invoke-XlingsWithTimeout -XlingsCmd $xlingsCmd `
               -XlingsArgs @("--verbose", "--agent", "install", $installSpec, "-y") -Label "[$pkg] install"
     if ($rc -eq 124) {
