@@ -22,6 +22,7 @@ set -uo pipefail
 
 DIST="${1:?usage: publish.sh <distdir> [pkg ...]}"; shift || true
 ORG=xlings-res
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
@@ -30,8 +31,8 @@ warn() { echo "[publish] WARN: $*" >&2; }
 fail() { echo "[publish] FAIL: $*" >&2; exit 1; }
 
 command -v gh  >/dev/null || fail "gh not found"
-HAVE_GTC=1
-command -v gtc >/dev/null || { HAVE_GTC=0; warn "gtc not found — CN mirror will be skipped"; }
+HAVE_GITANY=1
+command -v gitany >/dev/null || { HAVE_GITANY=0; warn "gitany not found — CN mirror will be skipped"; }
 
 shopt -s nullglob
 FILES=("$DIST"/*.tar.gz)
@@ -108,25 +109,18 @@ for f in "${FILES[@]}"; do
     GLOBAL="https://github.com/$ORG/$name/releases/download/$version/$base"
     CN="https://gitcode.com/$ORG/$name/releases/download/$version/$base"
 
-    if command -v gtc >/dev/null; then
-        # The CN repo has to exist first — gtc reports a missing one as
-        # `404 project not found` from the releases endpoint, which reads like
-        # a release problem rather than a repository problem. Creating is
-        # idempotent enough: an existing repo just errors and is ignored.
-        gtc repo create "$ORG/$name" --description "xlings-res payload: $name" \
-            >/dev/null 2>&1 || true
-        # And the same first-commit requirement as GitHub, reported differently:
-        # gitcode answers `400 main is not exist` from the releases endpoint,
-        # which reads like a release problem rather than an empty repository.
-        if [[ -d "$README_DIR/$name" ]]; then
-            gtc repo push "$ORG/$name" "$README_DIR/$name" \
-                -m "docs: how this payload is built" >/dev/null 2>&1 || true
-        fi
-        gtc release publish "$ORG/$name" --tag "$version" --asset "$f" >/dev/null 2>&1 \
-          || warn "$name: gtc publish reported a problem"
+    if command -v gitany >/dev/null; then
+        python3 "$ROOT/tools/xpkg_ci.py" --workspace "$ROOT" ensure-repo "$name" >/dev/null 2>&1 \
+          || warn "$name: could not provision the GitCode repo"
+        gitany -R "gitcode.com/$ORG/$name" release create "$version" -n "$version" \
+          -b "${XLINGS_RES_NOTES:-Built from source against the xlings subos glibc.}" \
+          --on-exists skip --target main >/dev/null 2>&1 \
+          || warn "$name: could not create the GitCode release"
+        gitany asset upload "$f" -T "$version" -R "gitcode.com/$ORG/$name" >/dev/null 2>&1 \
+          || warn "$name: GitCode asset upload reported a problem"
         if [[ -f "$f.sha256" ]]; then
-            gtc release upload "$ORG/$name" --tag "$version" "$f.sha256" >/dev/null 2>&1 \
-              || warn "$name: gtc sidecar upload reported a problem"
+            gitany asset upload "$f.sha256" -T "$version" -R "gitcode.com/$ORG/$name" >/dev/null 2>&1 \
+              || warn "$name: GitCode sidecar upload reported a problem"
         fi
     fi
 
@@ -158,6 +152,6 @@ if [[ "$BADGLOBAL" -gt 0 ]]; then
     fail "$BADGLOBAL package(s): the GLOBAL asset does not match the local file"
 fi
 if [[ $HAVE_GTC -eq 0 ]]; then
-    echo "[publish] NOT DONE: no gtc, so the CN mirror was not published or verified" >&2
+    echo "[publish] NOT DONE: no gitany, so the CN mirror was not published or verified" >&2
     exit 3
 fi

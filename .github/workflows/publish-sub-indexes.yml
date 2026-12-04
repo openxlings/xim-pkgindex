@@ -2,13 +2,14 @@ name: Publish Sub-Index Artifacts (manual)
 
 # Manually (or release-time) re-publish the DEFAULT sub-index artifacts
 # (awesome / scode / d2x) to xlings-res/xim-index, so artifact-source clients
-# pick up sub-index changes without waiting for the next xlings release.
+# pick up sub-index changes without waiting for the next xlings release. The
+# GitCode leg is frozen during the 2026-12-03 token rotation and gitany migration.
 #
 # Why manual-only: the sub-index contents live in their OWN repos
 # (xim-pkgindex-{awesome,scode}, d2learn/xim-pkgindex-d2x), so a push to THIS
 # repo can't know they changed. xlings `release.yml` already republishes the
 # full set at release time; this workflow is the on-demand top-up in between.
-# The main `xim` key keeps its own push-triggered publish-artifact.yml.
+# The main `xim` key is handled by release-train.yml.
 #
 # Plan: openxlings/xlings .agents/docs/2026-06-25-index-ecosystem-unification-plan.md (C2)
 
@@ -33,19 +34,20 @@ permissions:
 jobs:
   publish-sub:
     runs-on: ubuntu-latest
+    environment: xlings-res-publish
     env:
       # PAT with write to xlings-res/xim-index (release assets + pointer file).
       XLINGS_RES_TOKEN: ${{ secrets.XLINGS_RES_TOKEN }}
-      GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
+      # GitCode index publishing is frozen until the token rotation and the
+      # gitany migration land. No GitCode token is exported here.
       # gh CLI (publish_xim_index.sh) targets xlings-res -> needs the cross-repo PAT.
       GH_TOKEN: ${{ secrets.XLINGS_RES_TOKEN }}
     steps:
-      - uses: actions/checkout@v4   # for the vendored tools/
-
-      - name: Enable vendored gtc (gitcode-cli)
-        run: |
-          chmod +x tools/gtc
-          echo "$PWD/tools" >> "$GITHUB_PATH"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2   # for the vendored tools/
+      - uses: ./.github/actions/setup-xlings
+      - uses: ./.github/actions/setup-gitany
+        with:
+          github_token: ${{ secrets.XLINGS_RES_TOKEN }}
 
       - name: Build + publish selected sub-indexes (content-hash version)
         if: ${{ env.XLINGS_RES_TOKEN != '' }}
@@ -73,11 +75,8 @@ jobs:
             echo "publishing sub-index '$n' @ $sha ($url)"
             XLINGS_RELEASE_PKGINDEX_URL="$url" \
               bash tools/build_xim_index_artifact.sh --name "$n" --version "$sha" --out build/index
-            if [ -n "${GITCODE_TOKEN:-}" ]; then
-              bash tools/publish_xim_index.sh --version "$sha" --name "$n" --dir build/index
-            else
-              bash tools/publish_xim_index.sh --version "$sha" --name "$n" --dir build/index --skip-gitcode
-            fi
+            # GitHub only: the GitCode index leg is frozen during token rotation.
+            bash tools/publish_xim_index.sh --version "$sha" --name "$n" --dir build/index --skip-gitcode
           done
 
           # Merge ONLY the rebuilt sub-index keys into the combined pointer; the

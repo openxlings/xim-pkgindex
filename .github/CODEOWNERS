@@ -1,0 +1,4 @@
+# CI and the publishing tools are maintainer-owned.
+/.github/ @Sunrisepeak
+/tools/ @Sunrisepeak
+/tests/lib/ @Sunrisepeak
