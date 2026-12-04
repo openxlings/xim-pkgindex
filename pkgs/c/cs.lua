@@ -15,6 +15,7 @@ package = {
     keywords = {"code-search", "search", "source-code"},
     programs = {"cs"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
