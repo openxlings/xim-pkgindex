@@ -14,6 +14,7 @@ package = {
     keywords = {"watch", "diff", "history", "terminal"},
     programs = {"hwatch"},
     xvm_enable = true,
+    ci = { mirror = true },
     -- Official upstream assets only; no CN mirror has been verified.
     extensions = {
         autoupdate = {
