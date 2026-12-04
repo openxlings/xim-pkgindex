@@ -21,6 +21,8 @@ import gitany_client as g  # noqa: E402
 
 ACTIVE = ('queued', 'running')  # gitany's phases of a run that has not finished
 RETRIED = ('failure', 'cancelled', 'timed_out', 'startup_failure')
+# A run GitHub holds for approval never ran: it covers no head and is not retried.
+HELD = 'action_required'
 
 
 def pull(repo, number):
@@ -55,7 +57,8 @@ def main():
         branch, sha = pr['head']['ref'], pr['head']['sha']
         workflows = ['ci.yml']
         for workflow in workflows:
-            runs = g.run_list(g.GITHUB, repo, workflow=workflow, branch=branch, limit=100)
+            runs = [run for run in g.run_list(g.GITHUB, repo, workflow=workflow, branch=branch, limit=100)
+                    if run.get('conclusion') != HELD]
             matching = [run for run in runs if run.get('sha') == sha]
             latest = max(matching, key=lambda run: int(run.get('id') or 0), default=None)
             protected = any(run.get('status') != 'done' or run.get('conclusion') == 'success'

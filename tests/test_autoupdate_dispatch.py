@@ -184,3 +184,16 @@ def test_head_race_never_cancels_newer_ci_or_dispatches_a_stale_head(context, mo
     mod.main()
     assert posts == []
     assert json.loads(Path('dispatches.json').read_text())['dispatches'][0]['status'] == 'head-moved'
+
+
+@pytest.mark.parametrize('retry', [False, True])
+def test_a_run_held_for_approval_does_not_count_as_ci(context, monkeypatch, retry):
+    """GitHub holds the PR-triggered run of a bot's pull request (action_required): it never ran."""
+    pr, posts = context
+    if retry:
+        monkeypatch.setattr('sys.argv', ['dispatch', '--proposals', 'proposals.json', '--base', 'validation', '--retry-failed'])
+    platform(monkeypatch, pr, [{'id': '7', 'sha': pr['head']['sha'], 'status': 'done',
+                                'conclusion': 'action_required', 'event': 'pull_request'}], posts)
+    mod.main()
+    assert len(posts) == 1 and posts[0]['inputs']['head_sha'] == pr['head']['sha']
+    assert json.loads(Path('dispatches.json').read_text())['dispatches'][0]['status'] == 'dispatched'
