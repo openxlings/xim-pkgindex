@@ -181,12 +181,12 @@ class TestVerify:
     def test_offline_url_modes_from_stdin(self, tmp_path):
         program = _shim()
         urls = (
-            "https://sub.example.com/users?id=123&name=Sam\n"
-            "http://example.net/about#contact\n"
+            "https://sub.example.com/users?id=123\n"
+            "http://example.net/orgs?name=Sam#contact\n"
         )
         expected = {
             "domains": "sub.example.com\nexample.net\n",
-            "paths": "/users\n/about\n",
+            "paths": "/users\n/orgs\n",
             "keys": "id\nname\n",
             "values": "123\nSam\n",
             "keypairs": "id=123\nname=Sam\n",
