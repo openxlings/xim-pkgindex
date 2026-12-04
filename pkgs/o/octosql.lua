@@ -15,6 +15,7 @@ package = {
     keywords = {"sql", "csv", "json", "query", "analytics"},
     programs = {"octosql"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
