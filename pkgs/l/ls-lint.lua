@@ -17,6 +17,7 @@ package = {
     keywords = {"lint", "filenames", "directories", "filesystem"},
     programs = {"ls-lint"},
     xvm_enable = true,
+    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/loeffel-io/ls-lint/releases",
