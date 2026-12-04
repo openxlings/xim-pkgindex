@@ -209,7 +209,7 @@ system = {
 assert(not installed())
 assert(install())
 assert(#execs == 1)
-assert(execs[1]:match('^C:\\\\Windows\\\\System32\\\\tar%.exe %-xf "C:\\\\cache\\\\miller%-6%.23%.0%-windows%-amd64%.zip" %-%-strip%-components=1 %-C "C:\\\\xpkgs\\\\miller\\\\6%.23%.0"$'))
+assert(execs[1]:match('^C:\\\\Windows\\\\System32\\\\tar%.exe %-xf "C:\\\\cache\\\\miller%-6%.23%.1%-windows%-amd64%.zip" %-%-strip%-components=1 %-C "C:\\\\xpkgs\\\\miller\\\\6%.23%.1"$'))
 assert(installed())
 
 assert(config())
