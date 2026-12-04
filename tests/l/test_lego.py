@@ -27,7 +27,7 @@ from tests.lib.xpkg_parser import parse_xpkg
 
 PKG = "lego"
 PKG_FILE = "pkgs/l/lego.lua"
-VERSION = "5.8.1"
+VERSION = "5.8.2"
 REPO = Path(__file__).resolve().parents[2]
 
 
@@ -72,15 +72,24 @@ for _, platform in ipairs({"linux", "macosx", "windows"}) do
     local version = assert(section.latest.ref)
     local release = assert(section[version])
     local count = 0
-    for _ in pairs(release.sha256) do count = count + 1 end
+    -- the template form keeps an alias and a digest table; the updater's explicit form a url and a digest per architecture
+    for _, arch in ipairs(package.archs) do
+        if (release.sha256 and release.sha256[arch]) or (release[arch] and release[arch].sha256) then count = count + 1 end
+    end
     assert(count == 2, "each platform must cover both architectures")
     for _, arch in ipairs(package.archs) do
-        local url = section.source.GLOBAL:gsub("%${version}", version)
-            :gsub("%${arch_alias}", assert(release.arch_alias[arch]))
+        local url, digest
+        if release.arch_alias then
+            url = section.source.GLOBAL:gsub("%${version}", version)
+                :gsub("%${arch_alias}", assert(release.arch_alias[arch]))
+            digest = assert(release.sha256[arch])
+        else
+            url, digest = assert(release[arch].url), assert(release[arch].sha256)
+        end
         local update = assert(auto.resources.GLOBAL.url[platform][arch])
             :gsub("%${tag}", "v" .. version):gsub("%${version}", version)
         assert(url == update, "runtime/update resource mismatch")
-        print(table.concat({platform, arch, version, url, assert(release.sha256[arch])}, "\t"))
+        print(table.concat({platform, arch, version, url, digest}, "\t"))
     end
 end
 ''',
