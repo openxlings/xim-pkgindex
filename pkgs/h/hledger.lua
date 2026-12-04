@@ -14,6 +14,7 @@ package = {
     keywords = {"accounting", "ledger", "finance", "cli"},
     programs = {"hledger"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
