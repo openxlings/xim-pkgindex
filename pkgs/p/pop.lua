@@ -16,6 +16,7 @@ package = {
     keywords = {"pop", "email", "smtp", "resend", "tui"},
     programs = {"pop"},
     xvm_enable = true,
+    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/charmbracelet/pop/releases",
