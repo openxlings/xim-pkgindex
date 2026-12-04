@@ -19,6 +19,7 @@ package = {
     keywords = {"terraform", "linter", "iac", "tflint"},
     programs = {"tflint"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
