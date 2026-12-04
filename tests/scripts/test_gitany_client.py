@@ -133,3 +133,28 @@ def test_a_failed_plan_is_an_error_with_the_failed_step_s_kind(fake_gitany, monk
     assert caught.value.kind == "conflict"
     assert caught.value.returncode == 8
     assert "asset.upload a.tar.gz: conflict" in str(caught.value)
+
+
+def test_a_dispatch_and_a_cancel_say_yes_and_carry_no_credential(fake_gitany):
+    # gitany refuses both off a terminal without --yes (exit 2, before any request)
+    gitany_client.workflow_start("github.com", "acme/index", "ci.yml", "auto/bump-xim-foo",
+                                 {"base_sha": "b" * 40, "head_sha": "a" * 40})
+    args = json.loads(fake_gitany.read_text())
+    assert args[args.index("start") - 1:args.index("start") + 1] == ["workflow", "start"]
+    assert args[args.index("--ref") + 1] == "auto/bump-xim-foo" and "--yes" in args
+    assert args[-2:] == ["base_sha=" + "b" * 40, "head_sha=" + "a" * 40]
+    gitany_client.run_cancel("github.com", "acme/index", "99")
+    assert json.loads(fake_gitany.read_text())[-4:] == ["run", "cancel", "99", "--yes"]
+
+
+def test_run_list_names_only_the_filters_given(fake_gitany):
+    gitany_client.run_list("github.com", "acme/index", workflow="ci.yml", branch="auto/bump-xim-foo")
+    args = json.loads(fake_gitany.read_text())
+    assert args[args.index("run"):] == ["run", "list", "-L", "100", "--workflow", "ci.yml",
+                                        "--branch", "auto/bump-xim-foo"]
+
+
+def test_branch_create_points_at_the_commit(fake_gitany):
+    gitany_client.branch_create("github.com", "acme/index", "auto/update-state", "a" * 40)
+    args = json.loads(fake_gitany.read_text())
+    assert args[1:] == ["-R", "github.com/acme/index", "branch", "create", "auto/update-state", "--ref", "a" * 40]

@@ -104,7 +104,10 @@ The initial rollout can migrate the old Actions cache, but durable state takes
 precedence thereafter. The final persistence job saves post-proposal state with
 compare-and-swap; on proposal failure it preserves the latest available checkpoint.
 A concurrent writer is rejected instead of overwriting newer progress. This state
-branch publishes no package changes and is not automatically merged.
+branch publishes no package changes and is not automatically merged. The state
+store and the CI dispatch reach GitHub through gitany (`tools/gitany_client.py`):
+`file get` and `file put --expect-sha` on the state branch; `run list`,
+`run cancel` and `workflow start` for candidate CI.
 
 Candidate platform concurrency is four per workflow, and dispatch is capped at
 20 new workflows per invocation. Successful or active CI for the same head,
@@ -122,7 +125,8 @@ production cursor. Proposal creation remains restricted to the default branch.
 For example, validate an integration branch before rollout:
 
 ```sh
-gh workflow run xpkgindex-update.yml --ref fix/autoupdate-batching-ci -f dry_run=true -f max_batches=20
+gitany -R github.com/openxlings/xim-pkgindex workflow start xpkgindex-update.yml \
+  --ref fix/autoupdate-batching-ci --yes dry_run=true max_batches=20
 ```
 
 A project's release requests the proposal of its new version with a
@@ -133,8 +137,8 @@ single-package `workflow_dispatch` above, on the default branch, with this
 repository's token; a project's token needs no Actions permission here.
 
 ```sh
-gh api -X POST repos/openxlings/xim-pkgindex/dispatches \
-  -f event_type=xpkgindex-update -f 'client_payload[package]=xim:mcpp'
+gitany -R github.com/openxlings/xim-pkgindex api -X POST 'repos/{owner}/{repo}/dispatches' \
+  -f event_type=xpkgindex-update -F 'client_payload={"package":"xim:mcpp"}'
 ```
 
 Candidate installers are fetched from the pinned xlings release tag. Native
