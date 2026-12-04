@@ -39,7 +39,7 @@ package = {
                 GLOBAL = "https://github.com/JanDeDobbeleer/oh-my-posh/releases/download/v${version}/posh-linux-${arch_alias}",
                 CN = "https://gitcode.com/xlings-res/oh-my-posh/releases/download/${version}/posh-linux-${arch_alias}",
             },
-            ["latest"] = { ref = "33.4.1" },
+            ["latest"] = { ref = "33.4.2" },
             ["33.4.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
@@ -48,6 +48,16 @@ package = {
                 },
                 revision = 1,
             },
+            ["33.4.2"] = {
+                x86_64 = {
+                    url = "https://github.com/JanDeDobbeleer/oh-my-posh/releases/download/v33.4.2/posh-linux-amd64",
+                    sha256 = "87817a0cdc77ebb8d037784bc13544966e4a3010dd4f18ebf0ebcb306e284aa2",
+                },
+                aarch64 = {
+                    url = "https://github.com/JanDeDobbeleer/oh-my-posh/releases/download/v33.4.2/posh-linux-arm64",
+                    sha256 = "0b7624ee34f11d616d8d0f03a3762518d379b14e89d2d34928281975eccbd0f2",
+                },
+            },
         },
         macosx = {
             source = {
@@ -55,7 +65,7 @@ package = {
                 GLOBAL = "https://github.com/JanDeDobbeleer/oh-my-posh/releases/download/v${version}/posh-darwin-${arch_alias}",
                 CN = "https://gitcode.com/xlings-res/oh-my-posh/releases/download/${version}/posh-darwin-${arch_alias}",
             },
-            ["latest"] = { ref = "33.4.1" },
+            ["latest"] = { ref = "33.4.2" },
             ["33.4.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
@@ -64,6 +74,16 @@ package = {
                 },
                 revision = 1,
             },
+            ["33.4.2"] = {
+                x86_64 = {
+                    url = "https://github.com/JanDeDobbeleer/oh-my-posh/releases/download/v33.4.2/posh-darwin-amd64",
+                    sha256 = "fe17794faf9bcde2ac398281253ae01a58d48d677ce0900d8cdc23a23c8d43e7",
+                },
+                aarch64 = {
+                    url = "https://github.com/JanDeDobbeleer/oh-my-posh/releases/download/v33.4.2/posh-darwin-arm64",
+                    sha256 = "821f476b1f81863cbb53eeab17a1aff682aaadcc7293c04b80bac0c0f922398c",
+                },
+            },
         },
         windows = {
             source = {
@@ -71,7 +91,7 @@ package = {
                 GLOBAL = "https://github.com/JanDeDobbeleer/oh-my-posh/releases/download/v${version}/posh-windows-${arch_alias}.exe",
                 CN = "https://gitcode.com/xlings-res/oh-my-posh/releases/download/${version}/posh-windows-${arch_alias}.exe",
             },
-            ["latest"] = { ref = "33.4.1" },
+            ["latest"] = { ref = "33.4.2" },
             ["33.4.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
@@ -79,6 +99,16 @@ package = {
                     aarch64 = "ecd288b918e652f187bc49212a9684aa6eb14ae4c1dbf237c418ce25ff55a0ff",
                 },
                 revision = 1,
+            },
+            ["33.4.2"] = {
+                x86_64 = {
+                    url = "https://github.com/JanDeDobbeleer/oh-my-posh/releases/download/v33.4.2/posh-windows-amd64.exe",
+                    sha256 = "7b1b5ad40df59c2fe39eb87edb44b335f5d006634d521ad02d17886f585c4aa4",
+                },
+                aarch64 = {
+                    url = "https://github.com/JanDeDobbeleer/oh-my-posh/releases/download/v33.4.2/posh-windows-arm64.exe",
+                    sha256 = "dab388f1832bae1d0eb3d0d67a609ffa12e6125bd847f464dc16c5e66eefa70b",
+                },
             },
         },
     },
