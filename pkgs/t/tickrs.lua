@@ -88,7 +88,6 @@ function install()
             os.cp(src, dir .. "/" .. name)
             files[#files + 1] = name
         end
-        files[#files + 1] = "vcruntime140.dll"
     else
         os.tryrm(dir)
         fs.mkdir_p(dir)
