@@ -16,6 +16,7 @@ package = {
     keywords = {"git", "github", "cli"},
     programs = {"hub"},
     xvm_enable = true,
+    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/mislav/hub/releases",
