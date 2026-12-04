@@ -126,6 +126,10 @@ end
   the archive's entries.
 - `config()` registers commands, links into the sysroot, declares environment —
   once per scope, recorded by revision.
+- `installed()` is optional. The client asks it only when the payload is missing or the
+  records say the install did not finish, and reads "installed" only from a non-empty
+  version string (not a boolean). A layout change at an unchanged version is a
+  `revision` bump, not a reason to write it.
 - Hooks use standard Lua and `xim.libxpkg.*` only: never a host package manager,
   never `.bashrc`, never `PATH` directly (the isolation tests fail them).
 - Shared modules under `libs/` answer what several xpkgs would otherwise spell

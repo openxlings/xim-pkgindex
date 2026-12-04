@@ -10,4 +10,4 @@
 .github/workflows/chatgpt-runtime.yml   xvfb, strace
 .github/workflows/baremetal-riscv-smoke.yml pytest
 .github/workflows/site-check.yml        the site generator (pip)
-.github/workflows/pkgindex-deloy.yml    the site generator (pip)
+.github/workflows/release-train.yml    the site generator (pip)
