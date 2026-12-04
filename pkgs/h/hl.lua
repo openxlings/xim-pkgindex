@@ -15,6 +15,7 @@ package = {
     keywords = {"hl", "logs", "json", "logfmt", "viewer"},
     programs = {"hl"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
