@@ -14,6 +14,7 @@ package = {
     keywords = {"tessera", "wtf", "dashboard", "terminal", "tui"},
     programs = {"tessera"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
