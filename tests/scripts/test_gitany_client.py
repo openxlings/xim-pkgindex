@@ -85,12 +85,14 @@ def test_mirror_plan_ensures_the_release_then_uploads_both_platforms_and_dedupes
         ],
     }
     plan = gitany_client.mirror_plan(manifest, "xlings-res/foo", "xlings-res-2/foo")
-    # a release entry (one step), then its assets waiting for that step
+    # the releases first (one step each), then each one's assets waiting for its step
     assert [(e["platform"], len(e["assets"]), e.get("after")) for e in plan] == [
-        ("github", 0, None), ("github", 2, 0), ("gitcode", 0, None), ("gitcode", 2, 3)]
+        ("github", 0, None), ("gitcode", 0, None), ("github", 2, 0), ("gitcode", 2, 1)]
     assert [(e["org"], e["repo"]) for e in plan] == [
-        ("xlings-res", "foo"), ("xlings-res", "foo"), ("xlings-res-2", "foo"), ("xlings-res-2", "foo")]
-    for entry in plan[1::2]:
+        ("xlings-res", "foo"), ("xlings-res-2", "foo"), ("xlings-res", "foo"), ("xlings-res-2", "foo")]
+    for index, entry in enumerate(plan):
+        assert entry.get("after") != index, "gitany refuses an after equal to its own entry's index"
+    for entry in plan[2:]:
         names = [Path(asset["file"]).name for asset in entry["assets"]]
         assert names == ["foo.tar.gz", "foo.tar.gz.sha256"]
         assert entry["assets"][0]["sha256"] == "a" * 64

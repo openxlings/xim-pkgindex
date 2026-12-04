@@ -79,8 +79,8 @@ def test_mirror_dry_run_prints_both_platforms(tmp_path, monkeypatch, capsys):
     assert out["status"] == "dry-run"
     # per platform: the release ensured, then its assets (which wait for it)
     assert [(entry["org"], entry["repo"], bool(entry["assets"])) for entry in out["plan"]] == [
-        ("xlings-res", "foo", False), ("xlings-res", "foo", True),
-        ("xlings-res-2", "foo", False), ("xlings-res-2", "foo", True)]
+        ("xlings-res", "foo", False), ("xlings-res-2", "foo", False),
+        ("xlings-res", "foo", True), ("xlings-res-2", "foo", True)]
 
 
 def test_mirror_execute_requires_existing_repos(tmp_path, monkeypatch):

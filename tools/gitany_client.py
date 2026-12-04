@@ -266,29 +266,23 @@ def git_blob_id(data: bytes) -> str:
     return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
 
 
-def plan_entries(platform: str, repo: str, tags: list[str], files: dict[str, dict[str, str]],
-                 first_step: int = 0) -> list[dict[str, Any]]:
-    """For each tag: a release entry (ensured), then its assets, which wait for it.
+def plan_for(targets: list[tuple[str, str, str, dict[str, dict[str, str]]]]) -> list[dict[str, Any]]:
+    """A plan that ensures each release, then uploads its files once it exists.
 
-    `after` names a step; a release entry is one step, an asset entry one step
-    per asset. `first_step` is the number of steps already in the plan.
+    `targets` is `(platform, owner/repo, tag, {name: {file, sha256}})`. The
+    release entries come first, one step each, so a release's step index is its
+    position; every asset entry waits for its release's step (`after`). Kept in
+    this order, an `after` never equals the index of the entry that carries it,
+    which gitany 2026.12.4.1 refuses as a step following itself.
     """
-    org, name = repo.split("/", 1)
-    entries: list[dict[str, Any]] = []
-    step = first_step
-    for tag in tags:
-        release_step = step
-        entries.append({"platform": platform, "org": org, "repo": name, "tag": tag, "assets": []})
-        step += 1
-        entries.append({"platform": platform, "org": org, "repo": name, "tag": tag, "after": release_step,
-                        "assets": [{"file": Path(meta["file"]).name, "sha256": meta["sha256"], "path": meta["file"]}
-                                   for meta in files.values()]})
-        step += len(files)
-    return entries
-
-
-def plan_steps(entries: list[dict[str, Any]]) -> int:
-    return sum(max(1, len(e.get("assets") or [])) for e in entries)
+    releases, assets = [], []
+    for position, (platform, repo, tag, files) in enumerate(targets):
+        org, name = repo.split("/", 1)
+        releases.append({"platform": platform, "org": org, "repo": name, "tag": tag, "assets": []})
+        assets.append({"platform": platform, "org": org, "repo": name, "tag": tag, "after": position,
+                       "assets": [{"file": Path(meta["file"]).name, "sha256": meta["sha256"], "path": meta["file"]}
+                                  for meta in files.values()]})
+    return releases + assets
 
 
 def mirror_plan(manifest: dict[str, Any], github_repo: str, gitcode_repo: str | None) -> list[dict[str, Any]]:
@@ -316,7 +310,7 @@ def mirror_plan(manifest: dict[str, Any], github_repo: str, gitcode_repo: str | 
     if not files:
         raise GitanyError("manifest has no assets")
     tag = str(manifest["version"])
-    entries = plan_entries("github", github_repo, [tag], files)
+    targets = [("github", github_repo, tag, files)]
     if gitcode_repo:
-        entries += plan_entries("gitcode", gitcode_repo, [tag], files, plan_steps(entries))
-    return entries
+        targets.append(("gitcode", gitcode_repo, tag, files))
+    return plan_for(targets)

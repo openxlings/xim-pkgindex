@@ -72,6 +72,13 @@ def parse(name):
     return (m.group(1) or "", m.group(2)) if m else None
 
 
+def age(asset):
+    """Upload order: GitHub's `created_at` where the answer has it; otherwise the
+    asset id, which GitHub assigns in increasing order (gitany's asset states no time)."""
+    ident = str(asset.get("id") or "")
+    return (asset.get("created_at") or "", int(ident) if ident.isdigit() else 0)
+
+
 def beyond(items, keep, base=None):
     """The assets of every index (or of `base`) beyond its newest `keep` versions."""
     by_index = {}
@@ -82,7 +89,7 @@ def beyond(items, keep, base=None):
     out = []
     for rows in by_index.values():
         order = []
-        for a, v in sorted(rows, key=lambda r: r[0]["created_at"]):
+        for a, v in sorted(rows, key=lambda r: age(r[0])):
             if v not in order:
                 order.append(v)
         kept = set(order[-keep:]) if keep > 0 else set()

@@ -77,22 +77,21 @@ def latest_name(name: str) -> str:
 
 def artifact_plan(args, art: Path, man: Path) -> list[dict]:
     archive = f"v{args.version}"
-    entries: list[dict] = []
+    artifact = {art.name: {"file": str(art), "sha256": g.sha256_file(art)}}
+    targets = []
     for platform, _host, repo in platforms(args):
-        # GitHub's archive keeps the manifest beside the artifact; the rolling
-        # release and GitCode carry the artifact alone, as before.
-        archive_files = {art.name: {"file": str(art), "sha256": g.sha256_file(art)}}
+        # GitHub's archive keeps the manifest beside the artifact
+        files = dict(artifact)
         if platform == "github":
-            archive_files[man.name] = {"file": str(man), "sha256": g.sha256_file(man)}
-        entries += g.plan_entries(platform, repo, [archive], archive_files, g.plan_steps(entries))
+            files[man.name] = {"file": str(man), "sha256": g.sha256_file(man)}
+        targets.append((platform, repo, archive, files))
         # GitCode's rolling release lists 1427 assets and serves almost none of them
         # (11 of 12 sampled answer 404 "path does not exist", 2026-12-04), while its
         # archive releases serve: a client reads v<version> first, so GitCode gets
         # the archive alone and its rolling release is left as it is.
         if platform == "github":
-            rolling_files = {art.name: archive_files[art.name]}
-            entries += g.plan_entries(platform, repo, [ROLLING_TAG], rolling_files, g.plan_steps(entries))
-    return entries
+            targets.append((platform, repo, ROLLING_TAG, dict(artifact)))
+    return g.plan_for(targets)
 
 
 def cmd_artifact(args) -> int:

@@ -44,15 +44,12 @@ def test_the_artifact_is_one_plan_of_ensured_releases_and_no_legacy_pointer(buil
     assert files[("github", "vabc1234")] == ["xim-index-abc1234.tar.gz", "xim-index-abc1234.manifest.json"]
     assert files[("github", "latest")] == ["xim-index-abc1234.tar.gz"]
     assert files[("gitcode", "vabc1234")] == ["xim-index-abc1234.tar.gz"]
-    # every asset entry waits for its release's step
-    step = 0
-    for e in plan:
-        if not e["assets"]:
-            release_step = step
-            step += 1
-        else:
-            assert e["after"] == release_step
-            step += len(e["assets"])
+    # the releases come first, one step each; every asset entry waits for its release's step
+    releases_at = {(e["platform"], e["tag"]): i for i, e in enumerate(plan) if not e["assets"]}
+    assert sorted(releases_at.values()) == list(range(len(releases_at)))
+    for i, e in enumerate(plan):
+        if e["assets"]:
+            assert e["after"] == releases_at[(e["platform"], e["tag"])] != i
     # the legacy release-asset pointer is never uploaded (frozen)
     assert all(a["file"] != "xim-index-latest.json" for e in plan for a in e["assets"])
     assert (built / "xim-index-latest.json").is_file()
