@@ -17,6 +17,7 @@ package = {
     keywords = {"javascript", "nodejs", "toolchain", "version-manager"},
     programs = {"volta"},
     xvm_enable = true,
+    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/volta-cli/volta/releases",
