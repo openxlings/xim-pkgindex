@@ -108,6 +108,13 @@ def test_latest_platform_resources_select_compatible_native_jobs():
     assert p['flags']['ci_candidates']
 
 
+def test_a_32_bit_x86_resource_is_verified_without_a_native_job():
+    pytest.importorskip('xpkgindex_update')
+    source = ('package = {name="test", archs={"x86_64", "aarch64", "x86"}, xpm={linux={'
+              '["latest"]={ref="1"}, ["1"]={sha256={x86_64="x", aarch64="a", x86="i"}}}}}')
+    assert planner.installation_runner(source, 'linux') == 'ubuntu-latest'
+
+
 def test_opaque_target_metadata_stays_conservative():
     assert planner.installation_runner('package = make_recipe()', 'macosx') == 'macos-latest'
 
