@@ -156,6 +156,25 @@ def summarize_coverage(report):
                      'See coverage.json for each package and candidate-evidence.json for actual installations.\n')
 
 
+def use_checkout_as_index(home):
+    """The default index is this checkout, read in place (xlings design
+    2026-11-27 P14): `source = git` skips the published artifact, and a local
+    path is linked, not cloned, so the candidate and every dependency resolve
+    as this tree has them."""
+    config = home / '.xlings.json'
+    data = json.loads(config.read_text(encoding='utf-8')) if config.exists() else {}
+    if not isinstance(data, dict):
+        raise Invalid(f'{config} is not a JSON object')
+    root = ROOT.as_posix()
+    repos = [r for r in data.get('index_repos') or [] if not (isinstance(r, dict) and r.get('name') == 'xim')]
+    data['index_repos'] = [{'name': 'xim', 'url': root, 'source': 'git'}] + repos
+    xim_config = data.get('xim') if isinstance(data.get('xim'), dict) else {}
+    xim_config['index-repo'] = root
+    data['xim'] = xim_config
+    config.parent.mkdir(parents=True, exist_ok=True)
+    config.write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8')
+
+
 def run_candidate(identity, filename, version, expected_arch=None):
     path = ROOT / filename
     info = xim.package_info(path, ROOT)
@@ -167,16 +186,19 @@ def run_candidate(identity, filename, version, expected_arch=None):
         if actual != expected_arch:
             raise Invalid(f'candidate runner architecture differs: {actual} != {expected_arch}')
     xlings = 'xlings'
-    subprocess.run([xlings, 'update', '--yes', '--agent'], check=True)
-    subprocess.run([xlings, 'config', '--add-xpkg', str(path)], check=True)
-    name = identity.split(':', 1)[-1]
-    # Registration preserves an explicit descriptor namespace; only omitted ones become local.
-    namespace = info['package'].get('namespace')
-    target = (namespace.string() if namespace else 'local') + ':' + name + '@' + version
-    subprocess.run([xlings, 'install', target, '-y'], check=True)
     home = Path(os.environ.get('XLINGS_HOME', Path.home() / '.xlings'))
+    use_checkout_as_index(home)
+    subprocess.run([xlings, 'update', '--yes', '--agent'], check=True)
+    name = identity.split(':', 1)[-1]
+    # The candidate by its own identity: the index is this checkout, so no
+    # overlay decides which recipe answers (an overlay of a name the index has
+    # is the index's, xlings 2026.12; #747).
+    target = identity + '@' + version
+    subprocess.run([xlings, 'install', target, '-y', '--agent'], check=True)
     installs = list((home / 'data/xpkgs').glob('*-x-' + name + '/' + version))
-    if not installs or not any((d / '.xpkg.lua').exists() for d in installs):
+    # The recipe the payload keeps for its later hooks: an index of one recipe
+    # (.xpkg/pkgs/, xlings 2026.12) or, from an older client, .xpkg.lua.
+    if not installs or not any((d / '.xpkg' / 'pkgs').is_dir() or (d / '.xpkg.lua').exists() for d in installs):
         raise Invalid('candidate installation metadata not found')
     if not any(len(list(d.iterdir())) > 1 for d in installs):
         raise Invalid('candidate installation has metadata but no payload')

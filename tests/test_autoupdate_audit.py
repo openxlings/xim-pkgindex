@@ -425,7 +425,8 @@ def test_candidate_verification_receives_the_installed_version(index, monkeypatc
     module, recipe = index
     if namespace:
         recipe.write_text(RECIPE.replace('name = "foo",', f'name = "foo", namespace = "{namespace}",'))
-    registered_namespace = namespace or 'local'
+    # The index is the checkout: the candidate is installed by its identity.
+    registered_namespace = namespace or 'xim'
     target = f'{registered_namespace}:foo@1.1.0'
     home = recipe.parents[2] / 'home'
     install = home / f'data/xpkgs/{registered_namespace}-x-foo/1.1.0'
@@ -440,9 +441,9 @@ def test_candidate_verification_receives_the_installed_version(index, monkeypatc
     runner_python = module.sys.executable
     def run(command, **kwargs):
         if command[:2] == ['xlings', 'install']:
-            assert command[2] == target
+            assert command[2] == target and '--agent' in command
             install.mkdir(parents=True)
-            (install / '.xpkg.lua').write_text('metadata')
+            (install / '.xpkg' / 'pkgs').mkdir(parents=True)
             (install / 'payload').write_text('candidate')
             # Installing a Python dependency can shadow the runner interpreter.
             bindir = home / 'subos/default/bin'
@@ -463,6 +464,8 @@ def test_candidate_verification_receives_the_installed_version(index, monkeypatc
     monkeypatch.setattr(module.subprocess, 'run', run)
     module.run_candidate(f'{namespace or "xim"}:foo', 'pkgs/f/foo.lua', '1.1.0')
     assert len(verified) == 1
+    config = json.loads((home / '.xlings.json').read_text())
+    assert config['index_repos'][0] == {'name': 'xim', 'url': module.ROOT.as_posix(), 'source': 'git'}
     evidence = json.loads((recipe.parents[2] / 'candidate-evidence.json').read_text())
     assert evidence['version'] == '1.1.0' and evidence['status'] == 'verified-and-removed'
 
