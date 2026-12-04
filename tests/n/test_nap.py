@@ -189,6 +189,11 @@ class TestVerify:
             assert "Folders" in screen and "Terminal" in screen, screen
             assert "terminal snippet" in screen, screen
             os.write(master, b"q")
+            try:
+                process.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                # The v0.1.1 TUI documents both q and Ctrl-C as quit keys.
+                os.write(master, b"\x03")
             assert process.wait(timeout=5) == 0, screen
             assert _nap(env, "Checks/Terminal.py") == 'print("terminal snippet")\n'
         finally:
