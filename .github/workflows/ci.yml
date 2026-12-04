@@ -272,7 +272,20 @@ jobs:
       - name: Collect job results for infrastructure classification
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --paginate --slurp > "$RUNNER_TEMP/jobs.json"
+        run: |
+          set -uo pipefail
+          jobs="$RUNNER_TEMP/jobs.json"
+          tmp="$jobs.tmp"
+          for attempt in 1 2 3; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --paginate --slurp > "$tmp"; then
+              mv "$tmp" "$jobs"
+              exit 0
+            fi
+            echo "::warning::jobs API attempt ${attempt} failed"
+            sleep $((attempt * 5))
+          done
+          rm -f "$tmp"
+          echo "::warning::jobs API unavailable; required gate will classify from needs only"
       - name: Every planned validation must succeed
         env:
           RESULTS: ${{ toJSON(needs) }}
