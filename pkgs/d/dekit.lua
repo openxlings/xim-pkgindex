@@ -76,12 +76,6 @@ import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 import("xim.pkgindex.shell")
 
-function installed()
-    if payload.present({"dekit", "LICENSE"})
-        or payload.present({"dekit.exe", "LICENSE", "vcruntime140.dll"}) then
-        return pkginfo.version()
-    end
-end
 
 function install()
     local archive = tostring(pkginfo.install_file())
@@ -92,10 +86,12 @@ function install()
         payload.unpack{}
         local crt = assert(pkginfo.dep_install_dir("xim:vcruntime"),
                            "dekit: missing xim:vcruntime payload")
-        for _, dll in ipairs(fs.files(crt .. "/bin")) do
+        local dlls = fs.files(crt .. "/bin")
+        assert(#dlls > 0, "dekit: xim:vcruntime contains no runtime DLLs")
+        for _, dll in ipairs(dlls) do
             os.cp(dll, dir)
+            payload.require({dll:gsub("\\", "/"):match("([^/]+)$")})
         end
-        payload.require({"vcruntime140.dll"})
     else
         os.tryrm(dir)
         fs.mkdir_p(dir)

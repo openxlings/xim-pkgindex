@@ -6,6 +6,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 
 import pytest
@@ -94,8 +95,10 @@ class TestLifecycle:
 def project(tmp_path):
     root = tmp_path / "task project"
     root.mkdir()
-    runtime = tmp_path / "run"
-    runtime.mkdir(mode=0o700)
+    # macOS Unix sockets have a short SUN_LEN; pytest's native temp root can
+    # already exceed it before dekit adds its socket name.
+    runtime_dir = tempfile.TemporaryDirectory(prefix="dk-", dir="/tmp" if os.name != "nt" else None)
+    runtime = Path(runtime_dir.name)
     env = dict(os.environ, DEKIT_DATA_DIR=str(tmp_path / "data"),
                XDG_RUNTIME_DIR=str(runtime), XDG_CONFIG_HOME=str(tmp_path / "config"),
                APPDATA=str(tmp_path / "config"), TERM="xterm-256color")
@@ -127,6 +130,7 @@ def project(tmp_path):
         # Only the runner for this throwaway project is ever selected.
         subprocess.run([binary, "-C", str(root), "runner", "stop"], env=env,
                        capture_output=True, timeout=20)
+        runtime_dir.cleanup()
 
 
 class TestVerify:
