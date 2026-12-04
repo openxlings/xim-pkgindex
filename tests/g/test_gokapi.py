@@ -186,11 +186,21 @@ def test_loopback_sqlite_and_download_ui(tmp_path):
             with sqlite3.connect(database) as connection:
                 assert connection.execute("PRAGMA integrity_check").fetchone() == ("ok",)
         finally:
-            process.terminate()
-            try:
-                process.wait(timeout=10)
-            except subprocess.TimeoutExpired:
-                process.kill()
+            if os.name == "nt":
+                # Windows xvm shims launch a child instead of exec()ing it.
+                # Terminating only the shim leaves the HTTP server running.
+                taskkill = Path(os.environ["SystemRoot"]) / "System32" / "taskkill.exe"
+                subprocess.run(
+                    [str(taskkill), "/PID", str(process.pid), "/T", "/F"],
+                    check=True, capture_output=True, timeout=10,
+                )
                 process.wait(timeout=5)
+            else:
+                process.terminate()
+                try:
+                    process.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait(timeout=5)
     with socket.socket() as sock:
         assert sock.connect_ex(("127.0.0.1", port)) != 0, "Server survived cleanup"
