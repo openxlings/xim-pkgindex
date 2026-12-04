@@ -329,13 +329,14 @@ def test_display_metadata_is_excluded_but_hooks_and_coordinates_stay():
     assert planner.runtime_inputs(a) != planner.runtime_inputs((a[0], a[1], 'changed hook'))
 
 
-@pytest.mark.parametrize('field,value', [('head_sha', 'other'), ('head_branch', 'feature'),
-    ('event', 'pull_request'), ('status', 'in_progress'), ('conclusion', 'failure'),
-    ('head_repository', {'full_name': 'foreign/repo'})])
+@pytest.mark.parametrize('field,value', [('sha', 'other'), ('branch', 'feature'),
+    ('event', 'pull_request'), ('status', 'running'), ('conclusion', 'failure'),
+    ('head_repo', 'foreign/repo')])
 def test_publication_cannot_bypass_source_gate(field, value):
     mod = module('ci-verified-source')
-    run = dict(head_sha='a' * 40, head_branch='main', event='push', status='completed',
-               conclusion='success', head_repository={'full_name': 'acme/index'})
+    # gitany's run shape (gitany.v1)
+    run = dict(sha='a' * 40, branch='main', event='push', status='done',
+               conclusion='success', head_repo='acme/index')
     assert mod.verified(run, 'acme/index', 'a' * 40)
     run[field] = value
     assert not mod.verified(run, 'acme/index', 'a' * 40)

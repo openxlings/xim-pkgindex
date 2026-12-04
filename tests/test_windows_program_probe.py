@@ -38,8 +38,11 @@ Invoke-ProgramProbe -FilePath $env:PROBE_EXE -ProbeArgs $argsList -TimeoutMs ([i
         args = ["-c", code] if code is not None else []
         env = dict(os.environ, PROBE_HARNESS=str(HARNESS), PROBE_EXE=executable,
                    PROBE_ARGS=json.dumps(args), PROBE_TIMEOUT=str(timeout))
+        # The bound is PowerShell's own start plus the probe: the first pwsh of a
+        # fresh Windows runner took more than 10 s twice on 2026-12-04 (the rest of
+        # the file's starts take about 3 s), and the probe's own timeout is PROBE_TIMEOUT.
         result = subprocess.run([pwsh, "-NoProfile", "-File", str(runner)], env=env,
-                                text=True, capture_output=True, timeout=10)
+                                text=True, capture_output=True, timeout=60)
         assert result.returncode == 0, result.stdout + result.stderr
         return json.loads(result.stdout)
 
