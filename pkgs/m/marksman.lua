@@ -17,6 +17,7 @@ package = {
     keywords = { "markdown", "lsp", "language-server" },
     programs = { "marksman" },
     xvm_enable = true,
+    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/artempyanykh/marksman/releases",
