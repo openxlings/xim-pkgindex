@@ -16,6 +16,7 @@ package = {
     keywords = {"ticker", "finance", "stocks", "portfolio", "tui"},
     programs = {"ticker"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
