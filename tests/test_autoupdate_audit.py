@@ -274,6 +274,56 @@ def test_a_recipe_no_bot_writes_moves_its_latest_by_review(index):
     assert module.guard(base)['changed'] == [{'path': 'pkgs/f/foo.lua', 'rules': 'preserved'}]
 
 
+PUBLISHED = '''package = {
+    name = "foo",
+    xpm = { linux = {
+        ["latest"] = { ref = "1.0.0" },
+        ["1.0.0"] = {
+            url = "https://example.org/foo-1.0.0.tar.gz",
+            sha256 = { x86_64 = "''' + 'a' * 64 + '''", },
+        },
+    } },
+}'''
+
+
+def mirrored(sha="a" * 64, revision=1):
+    rev = f"\n            revision = {revision}," if revision is not None else ""
+    return (PUBLISHED
+            .replace('url = "https://example.org/foo-1.0.0.tar.gz"',
+                     'url = {\n                GLOBAL = "https://example.org/foo-1.0.0.tar.gz",\n'
+                     '                CN = "https://gitcode.com/xlings-res-1/foo/releases/download/v1.0.0/foo-1.0.0.tar.gz",\n'
+                     '            }')
+            .replace('sha256 = { x86_64 = "' + 'a' * 64 + '", },',
+                     'sha256 = { x86_64 = "' + sha + '", },' + rev))
+
+
+def test_a_reviewed_mirror_addition_keeps_the_published_bytes(index):
+    module, base = _guarded(index, PUBLISHED, mirrored())
+    assert module.guard(base, reviewed=True)['status'] == 'preserved'
+    with pytest.raises(module.Invalid, match='existing version changed'):
+        module.guard(base)
+
+
+def test_a_mirror_addition_cannot_change_the_digest(index):
+    module, base = _guarded(index, PUBLISHED, mirrored(sha="b" * 64))
+    with pytest.raises(module.Invalid, match='existing version changed'):
+        module.guard(base, reviewed=True)
+
+
+def test_a_mirror_addition_requires_a_revision(index):
+    module, base = _guarded(index, PUBLISHED, mirrored(revision=None))
+    with pytest.raises(module.Invalid, match='existing version changed'):
+        module.guard(base, reviewed=True)
+
+
+def test_a_reviewed_change_cannot_replace_the_published_url(index):
+    replaced = PUBLISHED.replace('https://example.org/foo-1.0.0.tar.gz',
+                                 'https://gitcode.com/xlings-res-1/foo/releases/download/v1.0.0/foo-1.0.0.tar.gz')
+    module, base = _guarded(index, PUBLISHED, replaced)
+    with pytest.raises(module.Invalid, match='existing version changed'):
+        module.guard(base, reviewed=True)
+
+
 def test_a_published_version_is_kept_in_every_recipe(index):
     module, base = _guarded(index, MANUAL, MANUAL.replace('a' * 64, 'c' * 64))
     with pytest.raises(module.Invalid, match='existing version changed'):
