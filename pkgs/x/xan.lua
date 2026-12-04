@@ -17,6 +17,7 @@ package = {
     keywords = {"csv", "data", "table", "filter", "rust"},
     programs = {"xan"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
