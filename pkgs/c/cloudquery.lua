@@ -29,6 +29,7 @@ package = {
 
     programs = {"cloudquery"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
