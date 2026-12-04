@@ -76,9 +76,12 @@ PR 检查和人工触发不受该门禁限制。到期运行连续扫描多个�
 游标和队列保存在独立的运行状态分支 `auto/update-state`。首次接入可以迁移旧 Actions 缓存，
 之后以持久状态为准。最终持久化任务通过版本比较保存提案后的状态；提案失败时保留最新可用检查点。
 并发写入会被拒绝，不能覆盖更新的进度。状态分支不发布包变更，也不会自动合入。
+状态存储和 CI 分发经 gitany（`tools/gitany_client.py`）访问 GitHub：状态分支用 `file get` 和
+`file put --expect-sha`，候选 CI 用 `run list`、`run cancel` 和 `workflow start`。
 
 每个候选工作流最多并发 4 个平台任务，每轮最多分发 20 次新工作流。
-相同 head 已成功或仍在运行的 CI（包括普通 PR 触发）不会重复分发；刷新 head 后重新验证，
+相同 head 已成功或仍在运行的 CI（包括普通 PR 触发）不会重复分发；GitHub 待批准（`action_required`）
+的 PR 触发运行从未执行，不计入。刷新 head 后重新验证，
 重新确认 PR head 未变化后才取消旧任务。显式使用 `autoupdate-dispatch.py --retry-failed`
 可重试未变化的失败 head，仍保留 bot、仓库和 base 校验。部分提案失败时，成功项仍会分发 CI，
 最终门禁仍保留失败状态。
@@ -89,7 +92,8 @@ PR 检查和人工触发不受该门禁限制。到期运行连续扫描多个�
 例如，发布前验证接入分支：
 
 ```sh
-gh workflow run xpkgindex-update.yml --ref fix/autoupdate-batching-ci -f dry_run=true -f max_batches=20
+gitany -R github.com/openxlings/xim-pkgindex workflow start xpkgindex-update.yml \
+  --ref fix/autoupdate-batching-ci --yes dry_run=true max_batches=20
 ```
 
 项目发布时以类型为 `xpkgindex-update`、`client_payload.package = "xim:<name>"` 的 `repository_dispatch`
@@ -97,8 +101,8 @@ gh workflow run xpkgindex-update.yml --ref fix/autoupdate-batching-ci -f dry_run
 把它转为上面的单包 `workflow_dispatch`（默认分支），项目的令牌在此不需要 Actions 权限。
 
 ```sh
-gh api -X POST repos/openxlings/xim-pkgindex/dispatches \
-  -f event_type=xpkgindex-update -f 'client_payload[package]=xim:mcpp'
+gitany -R github.com/openxlings/xim-pkgindex api -X POST 'repos/{owner}/{repo}/dispatches' \
+  -f event_type=xpkgindex-update -F 'client_payload={"package":"xim:mcpp"}'
 ```
 
 候选安装脚本从固定的 xlings release tag 获取。原生安装任务仅覆盖 Linux x86_64/ARM64、

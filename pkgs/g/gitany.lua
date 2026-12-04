@@ -10,8 +10,8 @@
 -- (docs/14-openkal-programs.md); which systems the loader serves is the
 -- loader's to declare (pkgs/o/okrun.lua).
 -- GLOBAL is the upstream release; CN is the same bytes at
--- gitcode.com/xlings-res-1/gitany (created with `gitany release create` and the
--- four assets uploaded with `gitany asset upload`, verified by download), so
+-- gitcode.com/xlings-res-1/gitany (one `gitany mirror --plan`: the release
+-- ensured, the four assets uploaded, then `mirror --verify` read back), so
 -- one sha256 serves both. The second organisation:
 -- xlings-res holds its limit of 500 projects.
 -- Maintained by hand: the upstream declares no automatic update.
@@ -28,13 +28,27 @@
 -- their versions").
 local versions = {
     deps = { "xim:okrun" },
-    ["latest"] = { ref = "2026.12.3.5" },
+    ["latest"] = { ref = "2026.12.4.1" },
+    ["2026.12.4.1"] = {
+        url = {
+            GLOBAL = "https://github.com/Sunrisepeak/gitany/releases/download/v2026.12.4.1/gitany-2026.12.4.1-openkal.tar.gz",
+            CN = "https://gitcode.com/xlings-res-1/gitany/releases/download/v2026.12.4.1/gitany-2026.12.4.1-openkal.tar.gz",
+        },
+        sha256 = {
+            ["aarch64"] = "adb41770f9930f37cbb1cae484d6b02108b7191aeb21c8d392c393f763ab2ff4",
+            ["x86_64"] = "adb41770f9930f37cbb1cae484d6b02108b7191aeb21c8d392c393f763ab2ff4",
+        },
+    },
     ["2026.12.3.5"] = {
-        url = "https://github.com/Sunrisepeak/gitany/releases/download/v2026.12.3.5/gitany-2026.12.3.5-openkal.tar.gz",
+        url = {
+            GLOBAL = "https://github.com/Sunrisepeak/gitany/releases/download/v2026.12.3.5/gitany-2026.12.3.5-openkal.tar.gz",
+            CN = "https://gitcode.com/xlings-res-1/gitany/releases/download/v2026.12.3.5/gitany-2026.12.3.5-openkal.tar.gz",
+        },
         sha256 = {
             ["aarch64"] = "55b62a33a2dbf5c9cc858dc5c9aa5bc6b2be72923437ab33b91e68c8d6bde2d6",
             ["x86_64"] = "55b62a33a2dbf5c9cc858dc5c9aa5bc6b2be72923437ab33b91e68c8d6bde2d6",
         },
+        revision = 1,
     },
     ["2026.12.3.4"] = {
         url = "https://github.com/Sunrisepeak/gitany/releases/download/v2026.12.3.4/gitany-2026.12.3.4-openkal.tar.gz",
