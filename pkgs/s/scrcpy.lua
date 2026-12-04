@@ -17,6 +17,7 @@ package = {
     keywords = {"scrcpy", "android", "screen", "mirror", "adb"},
     programs = {"scrcpy"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
