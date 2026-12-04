@@ -24,6 +24,7 @@ from tests.lib.assertions import (
     assert_valid_type,
     assert_valid_xvm_node_kinds,
 )
+from tests.lib.platform_utils import under_test
 from tests.lib.xpkg_parser import parse_xpkg
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -213,19 +214,20 @@ def isolated_home():
 @pytest.fixture(scope="module")
 def installed(isolated_home):
     home, env, run = isolated_home
-    target = f"local:goreman@{VERSION}"
+    target = under_test("goreman", VERSION, home=str(home))
+    namespace = target.split(":", 1)[0]
     run("install", target, "--subos", "default", "-y")
     try:
         suffix = ".exe" if os.name == "nt" else ""
         shims = list((home / "subos").glob(f"*/bin/goreman{suffix}"))
         assert shims and shims[0].is_file(), "installation must create a real xvm shim"
-        payload = home / "data/xpkgs/local-x-goreman" / VERSION
+        payload = home / "data/xpkgs" / f"{namespace}-x-goreman" / VERSION
         assert (payload / f"goreman{suffix}").is_file()
         assert (payload / "LICENSE").is_file()
         yield shims[0], env, payload
     finally:
         run("remove", target, "--subos", "default", "-y")
-        assert not (home / "data/xpkgs/local-x-goreman" / VERSION).exists()
+        assert not (home / "data/xpkgs" / f"{namespace}-x-goreman" / VERSION).exists()
         assert not list((home / "subos").glob("*/bin/goreman*")), "owned shims must be removed"
         for config in (home / "subos").glob("*/.xlings.json"):
             workspace = json.loads(config.read_text(encoding="utf-8")).get("workspace") or {}
