@@ -18,6 +18,7 @@ package = {
     keywords = {"bioinformatics", "fasta", "fastq", "sequence"},
     programs = {"seqkit"},
     xvm_enable = true,
+    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/shenwei356/seqkit/releases",
