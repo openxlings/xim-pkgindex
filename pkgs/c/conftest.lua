@@ -20,6 +20,7 @@ package = {
     keywords = {"conftest", "opa", "rego", "policy", "configuration"},
     programs = {"conftest"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
