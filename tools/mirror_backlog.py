@@ -21,13 +21,18 @@ except ImportError:  # imported as tools.mirror_backlog
 
 
 def body_from_issue(repo: str, issue: int) -> str:
+    """The issue's text, through gitany (GITANY_TOKEN_GITHUB, or --anonymous for a public one)."""
     done = subprocess.run(
-        ["gh", "issue", "view", str(issue), "-R", repo, "--json", "body", "--jq", ".body"],
-        text=True, capture_output=True, check=False,
+        ["gitany", "--json", "-R", repo if repo.count("/") >= 2 else f"github.com/{repo}", "issue", "get", str(issue)],
+        text=True, capture_output=True, check=False, timeout=300,
     )
     if done.returncode != 0:
-        raise SystemExit(done.stderr.strip() or f"cannot read issue {issue}")
-    return done.stdout
+        try:
+            error = json.loads(done.stdout).get("error") or {}
+        except json.JSONDecodeError:
+            error = {}
+        raise SystemExit(f"cannot read issue {issue}: kind={error.get('kind')} exit={done.returncode}")
+    return (json.loads(done.stdout).get("data") or {}).get("body") or ""
 
 
 def report(pending: dict[str, dict], workspace: Path, validate: bool) -> dict:
