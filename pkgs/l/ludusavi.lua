@@ -19,6 +19,7 @@ package = {
     keywords = {"ludusavi", "game-saves", "backup", "restore"},
     programs = {"ludusavi"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
