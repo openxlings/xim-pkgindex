@@ -20,7 +20,6 @@ package = {
     repo = "https://github.com/johnkerl/miller",
     docs = "https://miller.readthedocs.io",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -58,7 +57,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/johnkerl/miller/releases/download/v${version}/miller-${version}-linux-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/miller
+                GLOBAL = "https://github.com/johnkerl/miller/releases/download/v${version}/miller-${version}-linux-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/miller/releases/download/${version}/miller-${version}-linux-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "6.23.0" },
             ["6.23.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -66,10 +69,15 @@ package = {
                     x86_64 = "3d9b22ee1269b46c864ffc64e5696abe3352a7f91530bb01be51967a4ceeeac3",
                     aarch64 = "2d5e66474c5c5143f40e671a429a18ef05b91b06dbde8ec253978e5a35d20c7d",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/johnkerl/miller/releases/download/v${version}/miller-${version}-darwin-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/miller
+                GLOBAL = "https://github.com/johnkerl/miller/releases/download/v${version}/miller-${version}-darwin-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/miller/releases/download/${version}/miller-${version}-darwin-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "6.23.0" },
             ["6.23.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -77,10 +85,15 @@ package = {
                     x86_64 = "c75ac2aab422e96cb59a642e39659e2664ceb80639ff8a0c5387fc56d2e9ebc7",
                     aarch64 = "b91a8daafface9c1c4f93f82c3daa32c5db44001cce83c9aa4ea0ed56e46041d",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/johnkerl/miller/releases/download/v${version}/miller-${version}-windows-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/miller
+                GLOBAL = "https://github.com/johnkerl/miller/releases/download/v${version}/miller-${version}-windows-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/miller/releases/download/${version}/miller-${version}-windows-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "6.23.0" },
             ["6.23.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -88,6 +101,7 @@ package = {
                     x86_64 = "8192fbc5e959637f4112b34dcfdc518c1b59701bc34777ca528dc749ece15a1a",
                     aarch64 = "86a14238d63d441e10a1d979a882afc444eedc291f5c98d8650a8f9b40162cbc",
                 },
+                revision = 1,
             },
         },
     },

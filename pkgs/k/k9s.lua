@@ -28,7 +28,6 @@ package = {
 
     programs = {"k9s"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -57,7 +56,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/derailed/k9s/releases/download/v${version}/k9s_Linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/k9s
+                GLOBAL = "https://github.com/derailed/k9s/releases/download/v${version}/k9s_Linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/k9s/releases/download/${version}/k9s_Linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.51.0" },
             ["0.51.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -65,10 +68,15 @@ package = {
                     x86_64 = "c3752ad51a5a4015a113819c4eeb6e55a4d0e4b8e652494797532f6fc8161dd7",
                     aarch64 = "3ee05c82e5f9198928a4e86133608ba6a2c10a2244d6a7789e820f78319d640c",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/derailed/k9s/releases/download/v${version}/k9s_Darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/k9s
+                GLOBAL = "https://github.com/derailed/k9s/releases/download/v${version}/k9s_Darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/k9s/releases/download/${version}/k9s_Darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.51.0" },
             ["0.51.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -76,10 +84,15 @@ package = {
                     x86_64 = "7e8802c57c45a0cd389e8fc38472243fe4cf48d8ad5957e189ce370e19e5eda0",
                     aarch64 = "9b8c0e8f461e5d33aeee43a67f5ef4aff646a008a786887b8266cbb153c610cc",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/derailed/k9s/releases/download/v${version}/k9s_Windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/k9s
+                GLOBAL = "https://github.com/derailed/k9s/releases/download/v${version}/k9s_Windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/k9s/releases/download/${version}/k9s_Windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.51.0" },
             ["0.51.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -87,6 +100,7 @@ package = {
                     x86_64 = "bba299f1877913979831543a008f2e104995d2ea4ac8f23d7f49c0444857d973",
                     aarch64 = "a61c11ac1e9c64e02ce852dd43b630abafda8f0a2c5fd46c752a39f0670a0244",
                 },
+                revision = 1,
             },
         },
     },

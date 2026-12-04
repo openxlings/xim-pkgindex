@@ -25,12 +25,16 @@ package = {
 
     xpm = {
         windows = {
-            ["latest"] = { ref = "9.0" },
+            ["latest"] = { ref = "11.0" },
+            ["11.0"] = { url = windows_install_script, sha256 = nil },
+            ["10.0"] = { url = windows_install_script, sha256 = nil },
             ["9.0"] = { url = windows_install_script, sha256 = nil },
             ["8.0"] = { url = windows_install_script, sha256 = nil },
         },
         linux = {
-            ["latest"] = { ref = "9.0" },
+            ["latest"] = { ref = "11.0" },
+            ["11.0"] = { url = linux_install_script, sha256 = { x86_64 = "082f7685e156738a1b2e2ed8381a621870d4ce8e8c59278034556f05c186eb2e", aarch64 = "082f7685e156738a1b2e2ed8381a621870d4ce8e8c59278034556f05c186eb2e" } },
+            ["10.0"] = { url = linux_install_script, sha256 = { x86_64 = "082f7685e156738a1b2e2ed8381a621870d4ce8e8c59278034556f05c186eb2e", aarch64 = "082f7685e156738a1b2e2ed8381a621870d4ce8e8c59278034556f05c186eb2e" } },
             ["9.0"] = { url = linux_install_script, sha256 = { x86_64 = "082f7685e156738a1b2e2ed8381a621870d4ce8e8c59278034556f05c186eb2e", aarch64 = "082f7685e156738a1b2e2ed8381a621870d4ce8e8c59278034556f05c186eb2e" } },
             ["8.0"] = { url = linux_install_script, sha256 = { x86_64 = "082f7685e156738a1b2e2ed8381a621870d4ce8e8c59278034556f05c186eb2e", aarch64 = "082f7685e156738a1b2e2ed8381a621870d4ce8e8c59278034556f05c186eb2e" } },
         },

@@ -64,7 +64,10 @@ class TestStatic:
 function import() end
 assert(loadfile(arg[1]))()
 assert(package.spec == "2", "spec must be 2")
-assert(package.ci and package.ci.mirror == true, "ci.mirror must be true")
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 local expected = {
     linux = {x86_64="amd64", aarch64="arm64"},
     macosx = {x86_64="amd64", aarch64="arm64"},
@@ -79,7 +82,7 @@ for platform, arches in pairs(expected) do
         assert(entry.arch_alias[arch] == alias, platform .. "/" .. arch)
         assert(entry.sha256[arch]:match("^[0-9a-f]+$") and #entry.sha256[arch] == 64, platform .. "/" .. arch)
         local auto = package.extensions.autoupdate.resources.GLOBAL.url[platform][arch]
-        local resolved = p.source:gsub("%${arch_alias}", alias)
+        local resolved = p.source.GLOBAL:gsub("%${arch_alias}", alias)
         assert(auto == resolved, "installer/updater URLs disagree for " .. platform .. "/" .. arch)
         count = count + 1
     end

@@ -15,7 +15,6 @@ why, what was deliberately left out, and the command to rebuild it.
 Usage:  readme.py <manifest> [--push]
 """
 import pathlib
-import subprocess
 import sys
 
 LICENSES = {"libllvm": "Apache-2.0 WITH LLVM-exception"}
@@ -309,24 +308,15 @@ def main():
         (out / "README.md").write_text(body)
         print(f"  {name}: README ({len(body)} bytes)")
         if push:
+            # Through gitany, the index's one platform client: create, or
+            # replace the README at the sha it has now.
+            sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
+            from tools import gitany_client as g
             repo = f"xlings-res/{name}"
-            r = subprocess.run(
-                ["gh", "api", f"repos/{repo}/contents/README.md",
-                 "-X", "PUT", "-f", "message=docs: record how this payload is built",
-                 "-f", f"content={__import__('base64').b64encode(body.encode()).decode()}"],
-                capture_output=True, text=True)
-            if r.returncode != 0 and "sha" in r.stderr:
-                # already exists — needs the current blob sha to replace
-                cur = subprocess.run(
-                    ["gh", "api", f"repos/{repo}/contents/README.md", "-q", ".sha"],
-                    capture_output=True, text=True)
-                if cur.returncode == 0:
-                    subprocess.run(
-                        ["gh", "api", f"repos/{repo}/contents/README.md",
-                         "-X", "PUT", "-f", "message=docs: record how this payload is built",
-                         "-f", f"content={__import__('base64').b64encode(body.encode()).decode()}",
-                         "-f", f"sha={cur.stdout.strip()}"],
-                        capture_output=True, text=True)
+            current = g.file_get("github", repo, "README.md")
+            g.file_put("github", repo, "README.md", out / "README.md",
+                       "docs: record how this payload is built",
+                       expect_sha=(current or {}).get("sha", ""))
             print(f"    → pushed to {repo}")
 
 

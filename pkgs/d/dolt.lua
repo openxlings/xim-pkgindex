@@ -33,7 +33,6 @@ package = {
     repo = "https://github.com/dolthub/dolt",
     docs = "https://docs.dolthub.com",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -70,7 +69,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/dolthub/dolt/releases/download/v${version}/dolt-linux-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/dolt
+                GLOBAL = "https://github.com/dolthub/dolt/releases/download/v${version}/dolt-linux-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/dolt/releases/download/${version}/dolt-linux-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "2.7.7" },
             ["2.7.7"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -78,10 +81,15 @@ package = {
                     x86_64 = "087d3bca4f8cde61281bee451f6018bf52f567454f578a149339ef91f466bd92",
                     aarch64 = "15fb45826f3edf64aad062789e051f5769f8a04ac24a9536f4d69cd6665b19d2",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/dolthub/dolt/releases/download/v${version}/dolt-darwin-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/dolt
+                GLOBAL = "https://github.com/dolthub/dolt/releases/download/v${version}/dolt-darwin-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/dolt/releases/download/${version}/dolt-darwin-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "2.7.7" },
             ["2.7.7"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -89,16 +97,22 @@ package = {
                     x86_64 = "a0395781759eff171c45aa00f77020e7090222afcda7778ce929c96368c5db08",
                     aarch64 = "4c053c9651717e5141fc94027510a65bf9053f64c5b4757d392b58644122a75c",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/dolthub/dolt/releases/download/v${version}/dolt-windows-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/dolt
+                GLOBAL = "https://github.com/dolthub/dolt/releases/download/v${version}/dolt-windows-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/dolt/releases/download/${version}/dolt-windows-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "2.7.7" },
             ["2.7.7"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "ff365ab0f5ceaaaf5ea797069dc2cfb693aa7a610771790de54d9a6c4c613048",
                 },
+                revision = 1,
             },
         },
     },

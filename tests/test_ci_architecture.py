@@ -68,6 +68,72 @@ def test_only_supported_platform_allocated(monkeypatch):
     assert [t['platform'] for t in p['install_matrix']['include']] == ['linux']
 
 
+
+def test_htmlq_intel_macos_resource_does_not_allocate_an_arm_runner():
+    pytest.importorskip('xpkgindex_update')
+    path = 'pkgs/h/htmlq.lua'
+    source = (ROOT / path).read_text()
+    p = planner.plan([path], {}, {path: source}, PROFILES)
+    assert {(job['platform'], job['os']) for job in p['install_matrix']['include']} == {
+        ('linux', 'ubuntu-latest'), ('windows', 'windows-latest'),
+    }
+    assert p['packages'] == [path]
+    assert p['flags']['ci_candidates'], 'resource validation must remain selected'
+
+
+def test_latest_platform_resources_select_compatible_native_jobs():
+    pytest.importorskip('xpkgindex_update')
+    def recipe(arches, platform='macosx'):
+        hashes = ', '.join(arch + ' = "hash"' for arch in arches)
+        return ('package = {name="test", archs={"x86_64", "aarch64"}, xpm={' + platform + '={'
+                '["latest"]={ref="2"}, ["1"]={sha256={x86_64="old"}},'
+                '["2"]={sha256={' + hashes + '}}}}}')
+    files = {
+        'pkgs/i/intel.lua': recipe(['x86_64']),
+        'pkgs/a/arm.lua': recipe(['aarch64']),
+        'pkgs/m/mixed.lua': recipe(['x86_64', 'aarch64']),
+        'pkgs/l/linux-arm.lua': recipe(['aarch64'], 'linux'),
+    }
+    p = planner.plan(list(files), {}, files, PROFILES)
+    jobs = p['install_matrix']['include']
+    mac = next(job for job in jobs if job['platform'] == 'macosx')
+    assert mac['os'] == 'macos-latest'
+    assert mac['files'].split() == ['pkgs/a/arm.lua', 'pkgs/m/mixed.lua']
+    assert mac['edited'] == mac['files']
+    assert mac['overlay'].split() == ['pkgs/a/arm.lua', 'pkgs/i/intel.lua', 'pkgs/m/mixed.lua']
+    linux = next(job for job in jobs if job['platform'] == 'linux')
+    assert linux['os'] == 'ubuntu-24.04-arm'
+    assert linux['files'] == 'pkgs/l/linux-arm.lua'
+    assert len(jobs) == 2
+    assert p['flags']['ci_candidates']
+
+
+def test_opaque_target_metadata_stays_conservative():
+    assert planner.installation_runner('package = make_recipe()', 'macosx') == 'macos-latest'
+
+
+def test_declared_architecture_limit_intersects_the_latest_resources():
+    pytest.importorskip('xpkgindex_update')
+    source = ('package = {name="test", archs={"amd64"}, xpm={macosx={'
+              '["latest"]={ref="1"}, ["1"]={sha256={x86_64="x", aarch64="a"}}}}}')
+    assert planner.installation_runner(source, 'macosx') is None
+
+
+def test_shared_native_policy_changes_validate_both_planners():
+    p = planner.plan(['tools/ci_targets.py'], {}, {}, PROFILES)
+    assert p['framework']
+    assert p['flags']['ci_tools'] and p['flags']['ci_candidates']
+
+
+def test_planner_regressions_use_the_same_pinned_parser_as_planning():
+    jobs = yaml.safe_load((ROOT / '.github/workflows/ci-tools.yml').read_text())['jobs']
+    steps = jobs['tools']['steps']
+    parser = next(step for step in steps if step.get('with', {}).get('repository') == 'openxlings/xpkgindex-update')
+    assert parser['with']['ref'] == 'c60835a1f00f902dd02f85739d5be9680cd52754'
+    tests = next(step for step in steps if step.get('name') == 'CI architecture regression tests')
+    assert tests['env']['PYTHONPATH'] == '.updater/src'
+
+
 def test_framework_uses_real_cross_platform_canaries():
     files = {p: pkg() for p in ('pkgs/e/eden.lua', 'pkgs/e/eden-android.lua')}
     p = planner.plan(['.github/scripts/ci-plan.py'], files, files, PROFILES)
@@ -84,6 +150,34 @@ def test_dependency_cycles_terminate():
 def test_planned_job_must_succeed(state):
     assert gate.failures({'plan': {'result': 'success', 'outputs': {'install': 'true'}},
                           'install': {'result': state}})
+
+
+@pytest.mark.parametrize('result', ['cancelled', 'abandoned'])
+def test_cancelled_with_zero_steps_is_infra_not_code(result):
+    jobs = [{'name': 'install / install (macosx)', 'conclusion': 'cancelled', 'steps': []}]
+    assert gate.failures({'plan': {'result': 'success', 'outputs': {'install': 'true'}},
+                          'install': {'result': result}}, jobs) == []
+
+
+def test_missing_job_data_falls_back_to_needs_only(tmp_path, capsys):
+    assert gate.load_jobs(str(tmp_path / 'missing.json')) is None
+    assert 'classifying from needs only' in capsys.readouterr().err
+
+
+def test_truncated_job_data_falls_back_to_needs_only(tmp_path, capsys):
+    path = tmp_path / 'truncated.json'
+    path.write_text('{"jobs": [', encoding='utf-8')
+    assert gate.load_jobs(str(path)) is None
+    assert 'classifying from needs only' in capsys.readouterr().err
+
+
+def test_needs_only_fallback_keeps_a_cancelled_job_red():
+    assert gate.failures({'plan': {'result': 'success', 'outputs': {'install': 'true'}},
+                          'install': {'result': 'cancelled'}}, None) == ['install: cancelled']
+
+
+def test_index_full_is_a_plan_hint_not_a_job():
+    assert gate.failures({'plan': {'result': 'success', 'outputs': {'index_full': 'true'}}}) == []
 
 
 def test_missing_planned_job_is_not_green():
@@ -116,6 +210,12 @@ def test_one_pr_entry_and_no_feature_push_duplication():
     expected = set(PROFILES) | {'ci_candidates', 'install', 'plan'}
     assert set(d['jobs']['required']['needs']) == expected
     assert expected <= set(d['jobs'])
+
+
+def test_workflow_only_change_does_not_schedule_package_acceptance():
+    p = planner.plan(['.github/workflows/luban-agent-workspace.yml'], {}, {}, PROFILES)
+    assert not p['flags']['luban_agent_workspace']
+    assert p['flags']['ci_tools']
 
 
 def test_profile_routes_watch_their_own_executors():
@@ -170,35 +270,24 @@ def test_publication_follows_build_inputs_too():
     assert mod.selected(['libs/sysroot.lua'], 'index')
     assert not mod.selected(['docs/guide.md'], 'index')
     assert mod.selected(['docs/guide.md'], 'site')
-    for filename in ['publish-artifact.yml', 'pkgindex-deloy.yml', 'xpkg-mirror.yml']:
+    for filename in ['release-train.yml']:
         d, on = workflow(filename)
         assert on['workflow_run']['workflows'] == ['CI']
         assert on['workflow_run']['branches'] == ['main']
         assert 'pull_request' not in on
         # The workflow_run head_sha must stay in the checkout chain: a manual
-        # dispatch may prepend its own ref (publish-artifact.yml's `ref`
-        # input), but the CI-verified fallback can never be dropped.
+        # dispatch may prepend its own ref, but the CI-verified fallback can
+        # never be dropped.
         assert any('github.event.workflow_run.head_sha || github.sha' in (step.get('with', {}).get('ref') or '')
                    for job in d['jobs'].values() for step in job.get('steps', []))
 
 
-def test_a_failed_mirror_can_be_retried_for_one_package_on_main():
-    """A retry names one package; the planner still requires ci.mirror; the retry runs only from main."""
+def test_automatic_mirror_is_frozen_and_retry_requires_ci_mirror():
+    """The auto mirror is gone during token rotation; the queue still refuses a non-mirror package."""
     import subprocess
-    d, on = workflow('xpkg-mirror.yml')
-    inputs = on['workflow_dispatch']['inputs']
-    assert inputs['package']['default'] == '' and inputs['manifest']['required'] is False
-    assert "inputs.package != ''" in d['jobs']['plan']['if']
-    assert "github.ref == 'refs/heads/main'" in d['jobs']['plan']['if']
-    assert "inputs.manifest != ''" in d['jobs']['publish-manual']['if']
-    step = next(s for s in d['jobs']['plan']['steps'] if s.get('id') == 'plan')
-    assert '--only "$PACKAGE"' in step['run']
+    assert not (ROOT / '.github/workflows/xpkg-mirror.yml').exists()
     out = ROOT / '.pytest-mirror-plan.json'
     try:
-        ok = subprocess.run(['python3', 'tools/xpkg_mirror_queue.py', '--workspace', '.', 'plan', '--head', 'HEAD',
-                             '--only', 'pnpm', '--out', str(out)], cwd=ROOT, capture_output=True, text=True)
-        assert ok.returncode == 0, ok.stderr
-        assert json.loads(out.read_text())['packages'] == ['pnpm']
         refused = subprocess.run(['python3', 'tools/xpkg_mirror_queue.py', '--workspace', '.', 'plan', '--head', 'HEAD',
                                   '--only', 'cmake', '--out', str(out)], cwd=ROOT, capture_output=True, text=True)
         assert refused.returncode != 0 and 'ci = { mirror = true }' in refused.stderr
@@ -240,13 +329,14 @@ def test_display_metadata_is_excluded_but_hooks_and_coordinates_stay():
     assert planner.runtime_inputs(a) != planner.runtime_inputs((a[0], a[1], 'changed hook'))
 
 
-@pytest.mark.parametrize('field,value', [('head_sha', 'other'), ('head_branch', 'feature'),
-    ('event', 'pull_request'), ('status', 'in_progress'), ('conclusion', 'failure'),
-    ('head_repository', {'full_name': 'foreign/repo'})])
+@pytest.mark.parametrize('field,value', [('sha', 'other'), ('branch', 'feature'),
+    ('event', 'pull_request'), ('status', 'running'), ('conclusion', 'failure'),
+    ('head_repo', 'foreign/repo')])
 def test_publication_cannot_bypass_source_gate(field, value):
     mod = module('ci-verified-source')
-    run = dict(head_sha='a' * 40, head_branch='main', event='push', status='completed',
-               conclusion='success', head_repository={'full_name': 'acme/index'})
+    # gitany's run shape (gitany.v1)
+    run = dict(sha='a' * 40, branch='main', event='push', status='done',
+               conclusion='success', head_repo='acme/index')
     assert mod.verified(run, 'acme/index', 'a' * 40)
     run[field] = value
     assert not mod.verified(run, 'acme/index', 'a' * 40)

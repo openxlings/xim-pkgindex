@@ -30,7 +30,6 @@ package = {
 
     programs = {"lazydocker"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -59,7 +58,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/jesseduffield/lazydocker/releases/download/v${version}/lazydocker_${version}_Linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/lazydocker
+                GLOBAL = "https://github.com/jesseduffield/lazydocker/releases/download/v${version}/lazydocker_${version}_Linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/lazydocker/releases/download/${version}/lazydocker_${version}_Linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.25.2" },
             ["0.25.2"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -67,10 +70,15 @@ package = {
                     x86_64 = "0d9dbfc26068b218e7ed84b104748cadc6e3cf733c0afd35465306fb39b9523c",
                     aarch64 = "005c38b685aaa557e7d646d83a3dadb5024340eeed8c6a2e1949eee6f530de23",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/jesseduffield/lazydocker/releases/download/v${version}/lazydocker_${version}_Darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/lazydocker
+                GLOBAL = "https://github.com/jesseduffield/lazydocker/releases/download/v${version}/lazydocker_${version}_Darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/lazydocker/releases/download/${version}/lazydocker_${version}_Darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.25.2" },
             ["0.25.2"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -78,10 +86,15 @@ package = {
                     x86_64 = "af70b6e234089aa24924db25fc201d17f224e76d334e743e4595d30cf83a013b",
                     aarch64 = "4a54d7b4abdf255b2bce9806641eac5568d5b7fbc820c1b5d3f9e34ea1367d60",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/jesseduffield/lazydocker/releases/download/v${version}/lazydocker_${version}_Windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/lazydocker
+                GLOBAL = "https://github.com/jesseduffield/lazydocker/releases/download/v${version}/lazydocker_${version}_Windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/lazydocker/releases/download/${version}/lazydocker_${version}_Windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.25.2" },
             ["0.25.2"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -89,6 +102,7 @@ package = {
                     x86_64 = "facae8869c1bf144468191c563002162273a2c2761f052659170530cae3fa8a9",
                     aarch64 = "25a4f4708b7f73a0aeadde13c8d7a172baa5a1ebabccb062765c28ae93029903",
                 },
+                revision = 1,
             },
         },
     },

@@ -19,7 +19,6 @@ package = {
     repo = "https://github.com/infracost/infracost",
     docs = "https://www.infracost.io/docs/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -57,7 +56,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/infracost/infracost/releases/download/v${version}/infracost-linux-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/infracost
+                GLOBAL = "https://github.com/infracost/infracost/releases/download/v${version}/infracost-linux-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/infracost/releases/download/${version}/infracost-linux-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.10.51" },
             ["0.10.51"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -65,10 +68,15 @@ package = {
                     x86_64 = "aa4a308eb24ad8e177780cea015a7501bfd511ed1e658e1bd9a6c1f55c2334b5",
                     aarch64 = "2ac5d00b54365c18aa148d0f715ed4f8548b0d158ca7409ebae0b7ab3f1e6663",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/infracost/infracost/releases/download/v${version}/infracost-darwin-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/infracost
+                GLOBAL = "https://github.com/infracost/infracost/releases/download/v${version}/infracost-darwin-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/infracost/releases/download/${version}/infracost-darwin-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.10.51" },
             ["0.10.51"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -76,10 +84,15 @@ package = {
                     x86_64 = "8e35ae95a5ec2ebc05969b1bc5c36a2f8704fab8d036f8af939359e6b4657ad8",
                     aarch64 = "3c26767efa9cbd1b392ed2be7b67c3ac02401785387dd3a9954602ad0b4576c8",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/infracost/infracost/releases/download/v${version}/infracost-windows-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/infracost
+                GLOBAL = "https://github.com/infracost/infracost/releases/download/v${version}/infracost-windows-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/infracost/releases/download/${version}/infracost-windows-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.10.51" },
             ["0.10.51"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -87,6 +100,7 @@ package = {
                     x86_64 = "f2b6d290d8e4214bfb23ed3b7fd85324dfe0552c689b1920ff0f7f70d374dd9d",
                     aarch64 = "17d41eda4c96c5166de3ad09b0646c29ac9c6397425e6ebad092e57a52c72513",
                 },
+                revision = 1,
             },
         },
     },

@@ -28,7 +28,6 @@ package = {
     licenses = {"MIT"},
     repo = "https://github.com/zellij-org/zellij",
     docs = "https://zellij.dev/documentation/",
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -67,32 +66,47 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/zellij-org/zellij/releases/download/v${version}/zellij-${arch}-unknown-linux-musl.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/zellij
+                GLOBAL = "https://github.com/zellij-org/zellij/releases/download/v${version}/zellij-${arch}-unknown-linux-musl.tar.gz",
+                CN = "https://gitcode.com/xlings-res/zellij/releases/download/${version}/zellij-${arch}-unknown-linux-musl.tar.gz",
+            },
             ["latest"] = { ref = "0.46.1" },
             ["0.46.1"] = {
                 sha256 = {
                     x86_64 = "1633211357c236053b51d1ae6415c23f7ff71aaae8e087315e499ceca1b17fa4",
                     aarch64 = "5371af1eae34a22da0fdc0a2d4c4bff648e3e75345adb341f14d93d678487c5c",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/zellij-org/zellij/releases/download/v${version}/zellij-${arch}-apple-darwin.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/zellij
+                GLOBAL = "https://github.com/zellij-org/zellij/releases/download/v${version}/zellij-${arch}-apple-darwin.tar.gz",
+                CN = "https://gitcode.com/xlings-res/zellij/releases/download/${version}/zellij-${arch}-apple-darwin.tar.gz",
+            },
             ["latest"] = { ref = "0.46.1" },
             ["0.46.1"] = {
                 sha256 = {
                     x86_64 = "39230d4f8306643c6051e76884bb5b1f038e0d41291862da62c9b1830c9a1504",
                     aarch64 = "97ace8e179b98576debd963870424cf208e1ef4fc9bd6180e3c73ff1d798087d",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/zellij-org/zellij/releases/download/v${version}/zellij-${arch}-pc-windows-msvc.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/zellij
+                GLOBAL = "https://github.com/zellij-org/zellij/releases/download/v${version}/zellij-${arch}-pc-windows-msvc.zip",
+                CN = "https://gitcode.com/xlings-res/zellij/releases/download/${version}/zellij-${arch}-pc-windows-msvc.zip",
+            },
             ["latest"] = { ref = "0.46.1" },
             ["0.46.1"] = {
                 sha256 = {
                     x86_64 = "a2fe1b52ba8cd08d75a3a7ee8b9ecf66d8a8bbaf65ed6096a506f65a69a2c77b",
                 },
+                revision = 1,
             },
         },
     },

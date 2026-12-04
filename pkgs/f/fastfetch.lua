@@ -26,7 +26,6 @@ package = {
 
     programs = {"fastfetch", "flashfetch"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -57,7 +56,11 @@ package = {
             deps = {
                 runtime = { "xim:glibc@>=2.39" },
             },
-            source = "https://github.com/fastfetch-cli/fastfetch/releases/download/${version}/fastfetch-linux-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/fastfetch
+                GLOBAL = "https://github.com/fastfetch-cli/fastfetch/releases/download/${version}/fastfetch-linux-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/fastfetch/releases/download/${version}/fastfetch-linux-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "2.71.0" },
             ["2.71.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "aarch64" },
@@ -65,25 +68,36 @@ package = {
                     x86_64 = "abf5c99a3702cce8d3c7fa2cccd3ac205076ae0f2e45bced24a42a68821702d6",
                     aarch64 = "458248f2b3abab9c5e0a5b9df12cdcd1a966b355ddd5f3244a5eb47d17d33412",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/fastfetch-cli/fastfetch/releases/download/${version}/fastfetch-macos-universal.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/fastfetch
+                GLOBAL = "https://github.com/fastfetch-cli/fastfetch/releases/download/${version}/fastfetch-macos-universal.tar.gz",
+                CN = "https://gitcode.com/xlings-res/fastfetch/releases/download/${version}/fastfetch-macos-universal.tar.gz",
+            },
             ["latest"] = { ref = "2.71.0" },
             ["2.71.0"] = {
                 sha256 = {
                     x86_64 = "6e503980ac268b072259f00e5c439eb90a420535f3593704c096b5b3bea64199",
                     aarch64 = "6e503980ac268b072259f00e5c439eb90a420535f3593704c096b5b3bea64199",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/fastfetch-cli/fastfetch/releases/download/${version}/fastfetch-windows-amd64.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/fastfetch
+                GLOBAL = "https://github.com/fastfetch-cli/fastfetch/releases/download/${version}/fastfetch-windows-amd64.zip",
+                CN = "https://gitcode.com/xlings-res/fastfetch/releases/download/${version}/fastfetch-windows-amd64.zip",
+            },
             ["latest"] = { ref = "2.71.0" },
             ["2.71.0"] = {
                 sha256 = {
                     x86_64 = "58eeee82c52120e981891826be1c5810788bc0083b13d870684bbc85b03628e9",
                 },
+                revision = 1,
             },
         },
     },

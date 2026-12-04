@@ -59,7 +59,10 @@ dofile(arg[1])
 
 assert(package.spec == "2", "spec must be 2")
 assert(package.xvm_enable == true, "xvm_enable must be true")
-assert(package.ci and package.ci.mirror == true, "ci.mirror must be true")
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.programs and #package.programs == 2
        and package.programs[1] == "llama-cli"
        and package.programs[2] == "llama-server")
@@ -97,7 +100,8 @@ local global_au = assert(au.resources and au.resources.GLOBAL and au.resources.G
 for plat, arches in pairs(expected_assets) do
     local p = assert(package.xpm[plat], "missing platform: " .. plat)
     assert(p.latest and p.latest.ref == "b12720", plat .. " latest must ref b12720")
-    assert(type(p.source) == "string" and p.source:find("${version}", 1, true),
+    assert(type(p.source) == "table" and type(p.source.GLOBAL) == "string"
+           and p.source.GLOBAL:find("${version}", 1, true),
            plat .. " source must template ${version}")
     local v = assert(p["b12720"], "missing b12720 on " .. plat)
     assert(v.arch_alias and v.arch_alias.x86_64 == "x64", plat .. " x86_64 arch_alias must be x64")
@@ -106,7 +110,7 @@ for plat, arches in pairs(expected_assets) do
         assert(type(h) == "string" and #h == 64 and h:match("^%x+$"),
                "invalid sha256 for " .. plat .. "/" .. arch)
         local expected_url = "https://github.com/ggml-org/llama.cpp/releases/download/b12720/" .. asset
-        local resolved = p.source:gsub("${version}", "b12720"):gsub("${arch_alias}", v.arch_alias[arch])
+        local resolved = p.source.GLOBAL:gsub("${version}", "b12720"):gsub("${arch_alias}", v.arch_alias[arch])
         assert(resolved == expected_url, plat .. "/" .. arch .. " resolved url mismatch: " .. resolved)
         local tmpl = assert(global_au[plat] and global_au[plat][arch],
                             "missing autoupdate template for " .. plat .. "/" .. arch)

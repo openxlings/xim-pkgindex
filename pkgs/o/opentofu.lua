@@ -19,7 +19,6 @@ package = {
     repo = "https://github.com/opentofu/opentofu",
     docs = "https://opentofu.org/docs/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -57,7 +56,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/opentofu/opentofu/releases/download/v${version}/tofu_${version}_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/opentofu
+                GLOBAL = "https://github.com/opentofu/opentofu/releases/download/v${version}/tofu_${version}_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/opentofu/releases/download/${version}/tofu_${version}_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.13.10" },
             ["1.13.10"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -65,10 +68,15 @@ package = {
                     x86_64 = "f606b6117ee03177374806d56d580bde7b512aff69f86d2b9f3148dced4ca375",
                     aarch64 = "9dcdabf93c5209feaa35a7bb6d41f4d71b0880c4c4dfaf275d612f5b6facc28a",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/opentofu/opentofu/releases/download/v${version}/tofu_${version}_darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/opentofu
+                GLOBAL = "https://github.com/opentofu/opentofu/releases/download/v${version}/tofu_${version}_darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/opentofu/releases/download/${version}/tofu_${version}_darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.13.10" },
             ["1.13.10"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -76,10 +84,15 @@ package = {
                     x86_64 = "996b3a4ea0c531e4bfc6cf7d4a819417ac119b88646dbf2a855ca8e2518b575f",
                     aarch64 = "72d39c8492f04bb0fb1642615ad29fdfe35e6a344bd2ad425c5bc8559e7e2b61",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/opentofu/opentofu/releases/download/v${version}/tofu_${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/opentofu
+                GLOBAL = "https://github.com/opentofu/opentofu/releases/download/v${version}/tofu_${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/opentofu/releases/download/${version}/tofu_${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "1.13.10" },
             ["1.13.10"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -87,6 +100,7 @@ package = {
                     x86_64 = "643cbcb8d699a5aaf47da12ce8f9f715362f2fd84f10a407a32d44fbe2fe8e09",
                     aarch64 = "5c7279641fbe5099a000fc6815b295477775dd402997c5937b98d6ef4724cd1c",
                 },
+                revision = 1,
             },
         },
     },

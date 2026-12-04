@@ -29,7 +29,6 @@ package = {
     repo = "https://github.com/kopia/kopia",
     docs = "https://kopia.io/docs/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -66,7 +65,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/kopia/kopia/releases/download/v${version}/kopia-${version}-linux-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/kopia
+                GLOBAL = "https://github.com/kopia/kopia/releases/download/v${version}/kopia-${version}-linux-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/kopia/releases/download/${version}/kopia-${version}-linux-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.23.1" },
             ["0.23.1"] = {
                 arch_alias = { x86_64 = "x64", aarch64 = "arm64" },
@@ -74,10 +77,15 @@ package = {
                     x86_64 = "416d0f84a3dbb321a8b2d8f0997b1a0a6e915babe79ee76fa6e4d2bd1e1c5178",
                     aarch64 = "a4ffbc019e0b0f932e2632054e73ec521dc1e80172a00095369c53ecf4e5a6cb",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/kopia/kopia/releases/download/v${version}/kopia-${version}-macOS-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/kopia
+                GLOBAL = "https://github.com/kopia/kopia/releases/download/v${version}/kopia-${version}-macOS-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/kopia/releases/download/${version}/kopia-${version}-macOS-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.23.1" },
             ["0.23.1"] = {
                 arch_alias = { x86_64 = "x64", aarch64 = "arm64" },
@@ -85,16 +93,22 @@ package = {
                     x86_64 = "89dd7160a1266413c73bd0aa92459c5e739fcaed2ba30a4cca30aef179f11042",
                     aarch64 = "19e6ed637221f4dfd46a46e978ec4c509c386b522d746db2cd6762b217478111",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/kopia/kopia/releases/download/v${version}/kopia-${version}-windows-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/kopia
+                GLOBAL = "https://github.com/kopia/kopia/releases/download/v${version}/kopia-${version}-windows-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/kopia/releases/download/${version}/kopia-${version}-windows-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.23.1" },
             ["0.23.1"] = {
                 arch_alias = { x86_64 = "x64" },
                 sha256 = {
                     x86_64 = "f0369d9657dbe47a1b8b6ff4e308c5958a4813b405d4e32ae9d81b3f2b3d8251",
                 },
+                revision = 1,
             },
         },
     },

@@ -86,7 +86,7 @@ runs:
         XLINGS_VERSION: ${{ inputs.version }}
         XLINGS_NON_INTERACTIVE: '1'
       run: |
-        curl -fsSL --retry 3 --retry-all-errors https://raw.githubusercontent.com/openxlings/xlings/main/tools/other/quick_install.sh | bash
+        curl -fsSL --retry 3 --retry-all-errors https://raw.githubusercontent.com/openxlings/xlings/cb7c42088eac213015765580316f7dd058dcc2cc/tools/other/quick_install.sh | bash
         echo "XLINGS_HOME=$HOME/.xlings" >> "$GITHUB_ENV"
         echo "$HOME/.xlings/bin" >> "$GITHUB_PATH"
         echo "$HOME/.xlings/subos/default/bin" >> "$GITHUB_PATH"
@@ -98,7 +98,7 @@ runs:
         XLINGS_NON_INTERACTIVE: '1'
       run: |
         $ErrorActionPreference = 'Stop'
-        iex (Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/openxlings/xlings/main/tools/other/quick_install.ps1' -UseBasicParsing).Content
+        iex (Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/openxlings/xlings/cb7c42088eac213015765580316f7dd058dcc2cc/tools/other/quick_install.ps1' -UseBasicParsing).Content
         $homeDir = "$env:USERPROFILE\.xlings"
         if (-not (Test-Path "$homeDir\bin\xlings.exe")) { throw 'xlings executable missing' }
         Add-Content $env:GITHUB_ENV "XLINGS_HOME=$homeDir"

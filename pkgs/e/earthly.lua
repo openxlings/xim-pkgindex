@@ -26,7 +26,6 @@ package = {
     repo = "https://github.com/earthly/earthly",
     docs = "https://docs.earthly.dev/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -64,7 +63,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/earthly/earthly/releases/download/v${version}/earthly-linux-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/earthly
+                GLOBAL = "https://github.com/earthly/earthly/releases/download/v${version}/earthly-linux-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/earthly/releases/download/${version}/earthly-linux-${arch_alias}",
+            },
             ["latest"] = { ref = "0.8.16" },
             ["0.8.16"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -72,10 +75,15 @@ package = {
                     x86_64 = "3ef3163c81bdd10e28ab31cd96e35c1856d97478c8ce7f20954b8bea7a598404",
                     aarch64 = "dfdc3957f24754d66cea0c19a46bb542941132c9ccc81df7d71009ed79be54e8",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/earthly/earthly/releases/download/v${version}/earthly-darwin-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/earthly
+                GLOBAL = "https://github.com/earthly/earthly/releases/download/v${version}/earthly-darwin-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/earthly/releases/download/${version}/earthly-darwin-${arch_alias}",
+            },
             ["latest"] = { ref = "0.8.16" },
             ["0.8.16"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -83,17 +91,23 @@ package = {
                     x86_64 = "1592cb497256577a76dda4e827010876eeeec05e76e3a203f60a68c71a80fc3a",
                     aarch64 = "4ac88e47414778f0a5af0f59637148c9b0eabc7c77cd77890e6cd99e3040a2b4",
                 },
+                revision = 1,
             },
         },
         windows = {
             -- Upstream publishes only earthly-windows-amd64.exe (no windows-arm64 asset).
-            source = "https://github.com/earthly/earthly/releases/download/v${version}/earthly-windows-${arch_alias}.exe",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/earthly
+                GLOBAL = "https://github.com/earthly/earthly/releases/download/v${version}/earthly-windows-${arch_alias}.exe",
+                CN = "https://gitcode.com/xlings-res/earthly/releases/download/${version}/earthly-windows-${arch_alias}.exe",
+            },
             ["latest"] = { ref = "0.8.16" },
             ["0.8.16"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "30672f3a3ce73893b30fe47e6e9b0aeed67bd596a156c10762ea7fce3db5d934",
                 },
+                revision = 1,
             },
         },
     },

@@ -30,7 +30,6 @@ package = {
     licenses = {"MIT", "Apache-2.0"},
     repo = "https://github.com/sharkdp/pastel",
     docs = "https://github.com/sharkdp/pastel#readme",
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -72,7 +71,11 @@ package = {
             deps = {
                 runtime = { "xim:glibc@>=2.39", "xim:gcc-runtime@15.1.0" },
             },
-            source = "https://github.com/sharkdp/pastel/releases/download/v${version}/pastel-v${version}-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/pastel
+                GLOBAL = "https://github.com/sharkdp/pastel/releases/download/v${version}/pastel-v${version}-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/pastel/releases/download/${version}/pastel-v${version}-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.12.0" },
             ["0.12.0"] = {
                 arch_alias = {
@@ -83,28 +86,39 @@ package = {
                     x86_64 = "96ddd6593d08fd3868f2423f18ed5c6117a5f1aab335c1fc9e8347db7f219f2a",
                     aarch64 = "f437e19974399ab7ae99fa52b76a2cdfad4fafafde3b48243100d371894935ba",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/sharkdp/pastel/releases/download/v${version}/pastel-v${version}-${arch}-apple-darwin.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/pastel
+                GLOBAL = "https://github.com/sharkdp/pastel/releases/download/v${version}/pastel-v${version}-${arch}-apple-darwin.tar.gz",
+                CN = "https://gitcode.com/xlings-res/pastel/releases/download/${version}/pastel-v${version}-${arch}-apple-darwin.tar.gz",
+            },
             ["latest"] = { ref = "0.12.0" },
             ["0.12.0"] = {
                 sha256 = {
                     x86_64 = "ea941d276c41285b188cd51ff497145a348fa0f0e955e7c2ddd4ea7ca42e712c",
                     aarch64 = "7fd81518fac1dab7bd60e4759194a942c51bb911ef5de4513f4a9e3fb4b8ac1c",
                 },
+                revision = 1,
             },
         },
         windows = {
             deps = {
                 runtime = { "xim:vcruntime" },
             },
-            source = "https://github.com/sharkdp/pastel/releases/download/v${version}/pastel-v${version}-${arch}-pc-windows-msvc.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/pastel
+                GLOBAL = "https://github.com/sharkdp/pastel/releases/download/v${version}/pastel-v${version}-${arch}-pc-windows-msvc.zip",
+                CN = "https://gitcode.com/xlings-res/pastel/releases/download/${version}/pastel-v${version}-${arch}-pc-windows-msvc.zip",
+            },
             ["latest"] = { ref = "0.12.0" },
             ["0.12.0"] = {
                 sha256 = {
                     x86_64 = "51e914b0308b089f032c481e786d67a9f11d8857f4ffe99405f3452e77582393",
                 },
+                revision = 1,
             },
         },
     },

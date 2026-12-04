@@ -30,7 +30,6 @@ package = {
     repo = "https://github.com/goreleaser/goreleaser",
     docs = "https://goreleaser.com/intro/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -68,7 +67,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/goreleaser/goreleaser/releases/download/v${version}/goreleaser_Linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/goreleaser
+                GLOBAL = "https://github.com/goreleaser/goreleaser/releases/download/v${version}/goreleaser_Linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/goreleaser/releases/download/${version}/goreleaser_Linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "2.20.3" },
             ["2.20.3"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -76,10 +79,15 @@ package = {
                     x86_64 = "a36d5d7d07a5e538e052cef2a9f93f1cd4af493cf5a3712b9177c1ebe360f0e7",
                     aarch64 = "cfce0afc7bcc14447df211cc10c0012cfc395646070bcf23e840b16cbce6d204",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/goreleaser/goreleaser/releases/download/v${version}/goreleaser_Darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/goreleaser
+                GLOBAL = "https://github.com/goreleaser/goreleaser/releases/download/v${version}/goreleaser_Darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/goreleaser/releases/download/${version}/goreleaser_Darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "2.20.3" },
             ["2.20.3"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -87,10 +95,15 @@ package = {
                     x86_64 = "8c7ac7f542f3048b2bd87bb49e2f189174087296beee99aad132d58e49660973",
                     aarch64 = "c1423474ab35ab6d7669d87d403dc9ddebf6013a11d3de7309ba840765a19af1",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/goreleaser/goreleaser/releases/download/v${version}/goreleaser_Windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/goreleaser
+                GLOBAL = "https://github.com/goreleaser/goreleaser/releases/download/v${version}/goreleaser_Windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/goreleaser/releases/download/${version}/goreleaser_Windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "2.20.3" },
             ["2.20.3"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -98,6 +111,7 @@ package = {
                     x86_64 = "ef69177888fd7f4048a101f3cca8cc62a56b05b246201798fca5214304ba693d",
                     aarch64 = "77d4be0acc0ece90eb7a067c5b317824c2b99ad7f4636915af2b73f767230219",
                 },
+                revision = 1,
             },
         },
     },

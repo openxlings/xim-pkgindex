@@ -37,7 +37,6 @@ package = {
     repo = "https://github.com/meilisearch/meilisearch",
     docs = "https://www.meilisearch.com/docs",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -77,7 +76,11 @@ package = {
             deps = {
                 runtime = { "xim:glibc@>=2.39", "xim:gcc-runtime" },
             },
-            source = "https://github.com/meilisearch/meilisearch/releases/download/v${version}/meilisearch-linux-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/meilisearch
+                GLOBAL = "https://github.com/meilisearch/meilisearch/releases/download/v${version}/meilisearch-linux-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/meilisearch/releases/download/${version}/meilisearch-linux-${arch_alias}",
+            },
             ["latest"] = { ref = "1.58.0" },
             ["1.58.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "aarch64" },
@@ -85,10 +88,15 @@ package = {
                     x86_64 = "5e217e1694450455dc557c3719a00472e567957e4fbc3bd82de2762ded2155b7",
                     aarch64 = "24851acfd3d97e46448eba05079c2aaefb1771e4baaae2f0281a7b38b7b6392f",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/meilisearch/meilisearch/releases/download/v${version}/meilisearch-macos-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/meilisearch
+                GLOBAL = "https://github.com/meilisearch/meilisearch/releases/download/v${version}/meilisearch-macos-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/meilisearch/releases/download/${version}/meilisearch-macos-${arch_alias}",
+            },
             ["latest"] = { ref = "1.58.0" },
             ["1.58.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "apple-silicon" },
@@ -96,19 +104,25 @@ package = {
                     x86_64 = "4e6bace7db2162a96e742bce672b26072329b7673a2f13600ec4d1e3f811d1b3",
                     aarch64 = "9b700b556f33932d8960569e867e137eb4cbc657dd6ac0e0f59578d3cdb54bf4",
                 },
+                revision = 1,
             },
         },
         windows = {
             deps = {
                 runtime = { "xim:vcruntime" },
             },
-            source = "https://github.com/meilisearch/meilisearch/releases/download/v${version}/meilisearch-windows-${arch_alias}.exe",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/meilisearch
+                GLOBAL = "https://github.com/meilisearch/meilisearch/releases/download/v${version}/meilisearch-windows-${arch_alias}.exe",
+                CN = "https://gitcode.com/xlings-res/meilisearch/releases/download/${version}/meilisearch-windows-${arch_alias}.exe",
+            },
             ["latest"] = { ref = "1.58.0" },
             ["1.58.0"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "9199197db4a260ca079296de89364a1e2e725703dcefc44340c36f62d3bcf8fe",
                 },
+                revision = 1,
             },
         },
     },

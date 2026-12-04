@@ -40,7 +40,6 @@ package = {
 
     programs = {"qdrant"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -68,35 +67,50 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/qdrant/qdrant/releases/download/v${version}/qdrant-${arch}-unknown-linux-musl.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/qdrant
+                GLOBAL = "https://github.com/qdrant/qdrant/releases/download/v${version}/qdrant-${arch}-unknown-linux-musl.tar.gz",
+                CN = "https://gitcode.com/xlings-res/qdrant/releases/download/${version}/qdrant-${arch}-unknown-linux-musl.tar.gz",
+            },
             ["latest"] = { ref = "1.20.2" },
             ["1.20.2"] = {
                 sha256 = {
                     x86_64 = "7c3e956b97830a9faa6391540330380c2fa4aa2f92df99bd8d1880a703b922af",
                     aarch64 = "c0c16a08440213b89facfbd2dd3cf4cd6fa222c1260b057a0ea77b41a75774c0",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/qdrant/qdrant/releases/download/v${version}/qdrant-${arch}-apple-darwin.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/qdrant
+                GLOBAL = "https://github.com/qdrant/qdrant/releases/download/v${version}/qdrant-${arch}-apple-darwin.tar.gz",
+                CN = "https://gitcode.com/xlings-res/qdrant/releases/download/${version}/qdrant-${arch}-apple-darwin.tar.gz",
+            },
             ["latest"] = { ref = "1.20.2" },
             ["1.20.2"] = {
                 sha256 = {
                     x86_64 = "73a6538ccccb892ec2c6fa3431faf1e73fba7eb2179079adbd0c65ae4c55bf6a",
                     aarch64 = "385b244e6283968b2be926358541b5bc19b9ada7ea9586e900684388bc912d5f",
                 },
+                revision = 1,
             },
         },
         windows = {
             deps = {
                 runtime = { "xim:vcruntime" },
             },
-            source = "https://github.com/qdrant/qdrant/releases/download/v${version}/qdrant-${arch}-pc-windows-msvc.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/qdrant
+                GLOBAL = "https://github.com/qdrant/qdrant/releases/download/v${version}/qdrant-${arch}-pc-windows-msvc.zip",
+                CN = "https://gitcode.com/xlings-res/qdrant/releases/download/${version}/qdrant-${arch}-pc-windows-msvc.zip",
+            },
             ["latest"] = { ref = "1.20.2" },
             ["1.20.2"] = {
                 sha256 = {
                     x86_64 = "7a5290b9ef1b204b250a1626ddafec580647ba3cc62ba1630b3a8efdc2718b32",
                 },
+                revision = 1,
             },
         },
     },

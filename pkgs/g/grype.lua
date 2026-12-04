@@ -30,7 +30,6 @@ package = {
     repo = "https://github.com/anchore/grype",
     docs = "https://github.com/anchore/grype#readme",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -67,7 +66,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/anchore/grype/releases/download/v${version}/grype_${version}_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/grype
+                GLOBAL = "https://github.com/anchore/grype/releases/download/v${version}/grype_${version}_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/grype/releases/download/${version}/grype_${version}_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.122.1" },
             ["0.122.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -75,10 +78,15 @@ package = {
                     x86_64 = "f1ba7e2917ee1395618de20a98da0aa7c0fb1788927797651047c50502a37538",
                     aarch64 = "819e5be3d9516432fedb7b6b56df7306c3a16607606dfc05826eefbb00e471da",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/anchore/grype/releases/download/v${version}/grype_${version}_darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/grype
+                GLOBAL = "https://github.com/anchore/grype/releases/download/v${version}/grype_${version}_darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/grype/releases/download/${version}/grype_${version}_darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.122.1" },
             ["0.122.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -86,16 +94,22 @@ package = {
                     x86_64 = "8063aef11b52e6da342068aa6980e92f40b28849eff990c8375a0a8e6b6dfbc5",
                     aarch64 = "8bbb3c01695d1e954875cf9f7403c5d3cdb652caf763867955fad520e3cd6c00",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/anchore/grype/releases/download/v${version}/grype_${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/grype
+                GLOBAL = "https://github.com/anchore/grype/releases/download/v${version}/grype_${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/grype/releases/download/${version}/grype_${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.122.1" },
             ["0.122.1"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "24e19d6378782d2da343b80c632e342bcdd3bd1bf44e415a0ff81cf85ce1043a",
                 },
+                revision = 1,
             },
         },
     },

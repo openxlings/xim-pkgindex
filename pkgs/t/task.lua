@@ -20,7 +20,6 @@ package = {
     repo = "https://github.com/go-task/task",
     docs = "https://taskfile.dev/docs/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -60,7 +59,11 @@ package = {
     -- with no dynamic section or external libc/runtime dependencies.
     xpm = {
         linux = {
-            source = "https://github.com/go-task/task/releases/download/v${version}/task_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/task
+                GLOBAL = "https://github.com/go-task/task/releases/download/v${version}/task_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/task/releases/download/${version}/task_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "3.54.0" },
             ["3.54.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -68,10 +71,15 @@ package = {
                     x86_64 = "680859dbb4d881a9c72d4d9a8f510825450849af8567deacd7302c01124416fb",
                     aarch64 = "d7189d439d4a6058e39e1b2acd7c8b27acd4856691b408f23b242e4294e1df5b",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/go-task/task/releases/download/v${version}/task_darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/task
+                GLOBAL = "https://github.com/go-task/task/releases/download/v${version}/task_darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/task/releases/download/${version}/task_darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "3.54.0" },
             ["3.54.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -79,10 +87,15 @@ package = {
                     x86_64 = "0543b0844a725814c0412d3f4bed12873ce9ed0da207b15775f63a97d734aac0",
                     aarch64 = "12a69fcf37bb8d5bc9150c44f9a936775b73e59ff044c2c245232f198c135637",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/go-task/task/releases/download/v${version}/task_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/task
+                GLOBAL = "https://github.com/go-task/task/releases/download/v${version}/task_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/task/releases/download/${version}/task_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "3.54.0" },
             ["3.54.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -90,6 +103,7 @@ package = {
                     x86_64 = "837f42f71899ea41d07a47acc81d4d6ea80cb41c68292345f915c656473efcb7",
                     aarch64 = "4618ea027582738a056af9a5b78086c402e93c82c1c67df0eab2d20c649608e2",
                 },
+                revision = 1,
             },
         },
     },

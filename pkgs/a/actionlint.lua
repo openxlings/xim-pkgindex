@@ -30,7 +30,6 @@ package = {
 
     programs = {"actionlint"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -59,7 +58,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/rhysd/actionlint/releases/download/v${version}/actionlint_${version}_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/actionlint
+                GLOBAL = "https://github.com/rhysd/actionlint/releases/download/v${version}/actionlint_${version}_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/actionlint/releases/download/${version}/actionlint_${version}_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.7.12" },
             ["1.7.12"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -67,10 +70,15 @@ package = {
                     x86_64 = "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8",
                     aarch64 = "325e971b6ba9bfa504672e29be93c24981eeb1c07576d730e9f7c8805afff0c6",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/rhysd/actionlint/releases/download/v${version}/actionlint_${version}_darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/actionlint
+                GLOBAL = "https://github.com/rhysd/actionlint/releases/download/v${version}/actionlint_${version}_darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/actionlint/releases/download/${version}/actionlint_${version}_darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.7.12" },
             ["1.7.12"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -78,10 +86,15 @@ package = {
                     x86_64 = "5b44c3bc2255115c9b69e30efc0fecdf498fdb63c5d58e17084fd5f16324c644",
                     aarch64 = "aba9ced2dee8d27fecca3dc7feb1a7f9a52caefa1eb46f3271ea66b6e0e6953f",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/rhysd/actionlint/releases/download/v${version}/actionlint_${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/actionlint
+                GLOBAL = "https://github.com/rhysd/actionlint/releases/download/v${version}/actionlint_${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/actionlint/releases/download/${version}/actionlint_${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "1.7.12" },
             ["1.7.12"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -89,6 +102,7 @@ package = {
                     x86_64 = "6e7241b51e6817ea6a047693d8e6fed13b31819c9a0dd6c5a726e1592d22f6e9",
                     aarch64 = "cadcf7ea4efe3a68728893813643cebe1185e5b1d4be5b96245f65c9a4d5ea41",
                 },
+                revision = 1,
             },
         },
     },

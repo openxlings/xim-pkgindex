@@ -32,7 +32,6 @@ package = {
     repo = "https://github.com/xo/usql",
     docs = "https://github.com/xo/usql#readme",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -69,7 +68,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/xo/usql/releases/download/v${version}/usql_static-${version}-linux-${arch_alias}.tar.bz2",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/usql
+                GLOBAL = "https://github.com/xo/usql/releases/download/v${version}/usql_static-${version}-linux-${arch_alias}.tar.bz2",
+                CN = "https://gitcode.com/xlings-res/usql/releases/download/${version}/usql_static-${version}-linux-${arch_alias}.tar.bz2",
+            },
             ["latest"] = { ref = "0.21.6" },
             ["0.21.6"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -77,10 +80,15 @@ package = {
                     x86_64 = "046b25a4ce8d16b200d38a47e85c45c5eb694eb5ae071a21436d39fe08a897bc",
                     aarch64 = "19415f69089431e31e96a9f17e38c7611375c8552efb9f095aaf733860172116",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/xo/usql/releases/download/v${version}/usql-${version}-darwin-${arch_alias}.tar.bz2",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/usql
+                GLOBAL = "https://github.com/xo/usql/releases/download/v${version}/usql-${version}-darwin-${arch_alias}.tar.bz2",
+                CN = "https://gitcode.com/xlings-res/usql/releases/download/${version}/usql-${version}-darwin-${arch_alias}.tar.bz2",
+            },
             ["latest"] = { ref = "0.21.6" },
             ["0.21.6"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -88,16 +96,22 @@ package = {
                     x86_64 = "ece7442e062d25e54fa8f32b9de959a5444830b4d613ced89ac08fb2b17d79c8",
                     aarch64 = "869b969d58b3ffd33ad97de46e3b29130dc337a5ad8027297ce63d5fe535f4b5",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/xo/usql/releases/download/v${version}/usql-${version}-windows-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/usql
+                GLOBAL = "https://github.com/xo/usql/releases/download/v${version}/usql-${version}-windows-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/usql/releases/download/${version}/usql-${version}-windows-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.21.6" },
             ["0.21.6"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "9b5dd191fc13d2619e7cefd9f619093bf151381bc7eb4f01dce88d03bea02a99",
                 },
+                revision = 1,
             },
         },
     },

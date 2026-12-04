@@ -8,7 +8,7 @@ name: res-build
 # nothing; publishing is a separate dispatch (`publish_runs`: the artifacts of
 # runs already made, added to xlings-res releases, never replacing an asset),
 # in the protected `xlings-res-publish` environment. GitCode is then filled
-# from a CN machine with gtc and verified by content.
+# from a CN machine with gitany and verified by content.
 # Dispatched, not run on every pull request: a pull request's runs rebuild
 # all of it (gcc alone is most of an hour) on every push. A change to
 # tools/res is verified by dispatching it on its branch (`only` builds one).
@@ -40,7 +40,7 @@ jobs:
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
       - id: plan
         env:
           ONLY: ${{ inputs.only }}
@@ -57,7 +57,7 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
       - name: Room to build
         if: (matrix.what == 'gcc' || matrix.what == 'mingw-cross-gcc' || matrix.what == 'kernel-virt' || matrix.what == 'llvm' || matrix.what == 'libllvm' || matrix.what == 'mesa')
         run: |
@@ -65,13 +65,13 @@ jobs:
           df -h /
       - name: Build
         run: bash tools/res/build.sh ${{ matrix.what }} ${{ matrix.version }} out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: res-${{ matrix.what }}-${{ matrix.version }}-${{ matrix.arch }}
           path: out/
           if-no-files-found: error
       # What a failed check kept (a screenshot, a log), to look at.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: failure()
         with:
           name: failed-${{ matrix.what }}-${{ matrix.version }}-${{ matrix.arch }}
@@ -80,7 +80,7 @@ jobs:
 
   # Publishing (tools/res/publish.py): an asset its xlings-res release lacks
   # is added, nothing published is replaced. GitCode is filled from a CN
-  # machine with gtc and checked by content -- a runner stalls on its storage.
+  # machine with gitany and checked by content -- a runner stalls on its storage.
   publish:
     concurrency:
       group: resource-publication
@@ -90,23 +90,55 @@ jobs:
     runs-on: ubuntu-24.04
     environment: xlings-res-publish
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+        with:
+          fetch-depth: 0   # a source run's head must be on main
+      - uses: ./.github/actions/setup-xlings
+      - uses: ./.github/actions/setup-gitany
+      # Only a build of this repository's res-build.yml, on main, that succeeded, and
+      # whose head main contains, is published: a run id alone names any run.
       - name: The artifacts
         env:
-          GH_TOKEN: ${{ github.token }}
+          GITANY_TOKEN_GITHUB: ${{ github.token }}
           RUNS: ${{ github.event.inputs.publish_runs }}
         run: |
+          set -euo pipefail
           mkdir -p art merged
-          for r in $RUNS; do gh run download "$r" -R "$GITHUB_REPOSITORY" -D "art/$r" || echo "(run $r: no artifacts)"; done
+          repo="github.com/$GITHUB_REPOSITORY"
+          for r in $RUNS; do
+            gitany -R "$repo" run view "$r" --json > "art/$r.run.json"
+            python3 - "art/$r.run.json" "$GITHUB_REPOSITORY" <<'PY'
+          import json, subprocess, sys
+          run = json.load(open(sys.argv[1]))["data"]
+          problems = []
+          if run.get("workflow_path") != ".github/workflows/res-build.yml": problems.append(f"workflow {run.get('workflow_path')}")
+          if run.get("branch") != "main": problems.append(f"branch {run.get('branch')}")
+          if run.get("conclusion") != "success": problems.append(f"conclusion {run.get('conclusion')}")
+          if run.get("head_repo") not in (None, sys.argv[2]): problems.append(f"head repository {run.get('head_repo')}")
+          if subprocess.run(["git", "merge-base", "--is-ancestor", str(run.get("sha")), "origin/main"]).returncode != 0:
+              problems.append(f"head {run.get('sha')} is not on main")
+          if problems:
+              sys.exit(f"::error::run {run.get('id')} is not a publishable build: " + "; ".join(problems))
+          PY
+            if gitany -R "$repo" run download "$r" -D "art/$r" > /dev/null; then
+              # each artifact is its archive; unpacked to the directory gh used to make
+              for z in "art/$r"/*.zip; do [ -f "$z" ] || continue; mkdir -p "${z%.zip}"; unzip -q -o "$z" -d "${z%.zip}"; rm -f "$z"; done
+            else
+              echo "(run $r: no artifacts)"
+            fi
+          done
           # The newest run's build of a resource wins (runs listed oldest first).
           for r in $RUNS; do for d in art/$r/res-*; do [ -d "$d" ] && rm -rf "merged/$(basename "$d")" && cp -r "$d" merged/; done; done
           ls merged
       - name: Publish
         env:
-          GH_TOKEN: ${{ secrets.XLINGS_RES_TOKEN }}
+          GITANY_TOKEN_GITHUB: ${{ secrets.XLINGS_RES_TOKEN }}
+          GITANY_TOKEN_GITCODE: ${{ secrets.GITCODE_TOKEN }}
+          # the mirror repositories are seeded over git (tools/xpkg_ci.py)
+          XLINGS_RES_TOKEN: ${{ secrets.XLINGS_RES_TOKEN }}
           GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
         run: python3 tools/res/publish.py merged ${{ github.event.inputs.execute == 'true' && '--execute' || '' }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: published
           path: merged/published.json

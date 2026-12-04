@@ -126,6 +126,10 @@ end
   the archive's entries.
 - `config()` registers commands, links into the sysroot, declares environment —
   once per scope, recorded by revision.
+- `installed()` is optional. The client asks it only when the payload is missing or the
+  records say the install did not finish, and reads "installed" only from a non-empty
+  version string (not a boolean). A layout change at an unchanged version is a
+  `revision` bump, not a reason to write it.
 - Hooks use standard Lua and `xim.libxpkg.*` only: never a host package manager,
   never `.bashrc`, never `PATH` directly (the isolation tests fail them).
 - Shared modules under `libs/` answer what several xpkgs would otherwise spell
@@ -182,6 +186,9 @@ deps = {
 - A published key is never renamed or removed. Keys made before this rule
   stay as they are (`binutils` 2.42.1, the 2.42 payload); later versions
   follow it.
+- A package leaves the index only by the maintainers: the change deletes its
+  recipe and names it, with the reason, in `.github/removed-packages.txt`.
+  Package CI refuses any other deletion, and an updater branch never deletes.
 
 ## Rules that keep packages correct
 
