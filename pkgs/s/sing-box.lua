@@ -79,8 +79,15 @@ package = {
                 revision = 1,
             },
             ["1.14.6"] = {
-                url = "https://github.com/SagerNet/sing-box/releases/download/v1.14.6/sing-box-1.14.6-linux-amd64.tar.gz",
-                sha256 = "273e16c1c7881bee94d71e2e38f5bbb5e14971995fd8dd4e145394bf6d23311b",
+                x86_64 = {
+                    url = "https://github.com/SagerNet/sing-box/releases/download/v1.14.6/sing-box-1.14.6-linux-amd64.tar.gz",
+                    sha256 = "273e16c1c7881bee94d71e2e38f5bbb5e14971995fd8dd4e145394bf6d23311b",
+                },
+                aarch64 = {
+                    url = "https://github.com/SagerNet/sing-box/releases/download/v1.14.6/sing-box-1.14.6-linux-arm64.tar.gz",
+                    sha256 = "7c38264607307de3d2d715f231833b329d84720da4cfd820400ff7ec7ca0d5ea",
+                },
+                revision = 1,
             },
         },
         macosx = {
