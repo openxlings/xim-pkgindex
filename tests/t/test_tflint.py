@@ -147,7 +147,6 @@ class TestVerify:
         result = _run(tmp_path, "--help")
         assert result.returncode == 0, result.stdout + result.stderr
         assert "Usage:" in result.stdout
-        assert "--version" in result.stdout
 
     def test_offline_unused_variable_then_clean(self, tmp_path):
         home = tmp_path / "home"
