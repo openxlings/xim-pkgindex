@@ -159,6 +159,23 @@ def test_cancelled_with_zero_steps_is_infra_not_code(result):
                           'install': {'result': result}}, jobs) == []
 
 
+def test_missing_job_data_falls_back_to_needs_only(tmp_path, capsys):
+    assert gate.load_jobs(str(tmp_path / 'missing.json')) is None
+    assert 'classifying from needs only' in capsys.readouterr().err
+
+
+def test_truncated_job_data_falls_back_to_needs_only(tmp_path, capsys):
+    path = tmp_path / 'truncated.json'
+    path.write_text('{"jobs": [', encoding='utf-8')
+    assert gate.load_jobs(str(path)) is None
+    assert 'classifying from needs only' in capsys.readouterr().err
+
+
+def test_needs_only_fallback_keeps_a_cancelled_job_red():
+    assert gate.failures({'plan': {'result': 'success', 'outputs': {'install': 'true'}},
+                          'install': {'result': 'cancelled'}}, None) == ['install: cancelled']
+
+
 def test_index_full_is_a_plan_hint_not_a_job():
     assert gate.failures({'plan': {'result': 'success', 'outputs': {'index_full': 'true'}}}) == []
 
@@ -312,13 +329,14 @@ def test_display_metadata_is_excluded_but_hooks_and_coordinates_stay():
     assert planner.runtime_inputs(a) != planner.runtime_inputs((a[0], a[1], 'changed hook'))
 
 
-@pytest.mark.parametrize('field,value', [('head_sha', 'other'), ('head_branch', 'feature'),
-    ('event', 'pull_request'), ('status', 'in_progress'), ('conclusion', 'failure'),
-    ('head_repository', {'full_name': 'foreign/repo'})])
+@pytest.mark.parametrize('field,value', [('sha', 'other'), ('branch', 'feature'),
+    ('event', 'pull_request'), ('status', 'running'), ('conclusion', 'failure'),
+    ('head_repo', 'foreign/repo')])
 def test_publication_cannot_bypass_source_gate(field, value):
     mod = module('ci-verified-source')
-    run = dict(head_sha='a' * 40, head_branch='main', event='push', status='completed',
-               conclusion='success', head_repository={'full_name': 'acme/index'})
+    # gitany's run shape (gitany.v1)
+    run = dict(sha='a' * 40, branch='main', event='push', status='done',
+               conclusion='success', head_repo='acme/index')
     assert mod.verified(run, 'acme/index', 'a' * 40)
     run[field] = value
     assert not mod.verified(run, 'acme/index', 'a' * 40)
