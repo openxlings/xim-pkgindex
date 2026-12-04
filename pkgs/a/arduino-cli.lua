@@ -17,6 +17,7 @@ package = {
     keywords = {"arduino", "microcontroller", "sketch", "cli"},
     programs = {"arduino-cli"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
