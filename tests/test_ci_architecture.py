@@ -159,6 +159,23 @@ def test_cancelled_with_zero_steps_is_infra_not_code(result):
                           'install': {'result': result}}, jobs) == []
 
 
+def test_missing_job_data_falls_back_to_needs_only(tmp_path, capsys):
+    assert gate.load_jobs(str(tmp_path / 'missing.json')) is None
+    assert 'classifying from needs only' in capsys.readouterr().err
+
+
+def test_truncated_job_data_falls_back_to_needs_only(tmp_path, capsys):
+    path = tmp_path / 'truncated.json'
+    path.write_text('{"jobs": [', encoding='utf-8')
+    assert gate.load_jobs(str(path)) is None
+    assert 'classifying from needs only' in capsys.readouterr().err
+
+
+def test_needs_only_fallback_keeps_a_cancelled_job_red():
+    assert gate.failures({'plan': {'result': 'success', 'outputs': {'install': 'true'}},
+                          'install': {'result': 'cancelled'}}, None) == ['install: cancelled']
+
+
 def test_index_full_is_a_plan_hint_not_a_job():
     assert gate.failures({'plan': {'result': 'success', 'outputs': {'index_full': 'true'}}}) == []
 
