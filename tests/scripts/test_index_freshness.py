@@ -45,3 +45,19 @@ def test_an_unpublished_index_commit_alarms_after_the_grace_only():
     assert run(gh, None, fresh, contained=False) == []
     assert len(run(gh, None, stale, contained=False)) == 1
     assert run(gh, None, stale, contained=True) == []
+
+
+def test_a_refused_raw_read_falls_back_to_the_api_and_warns(monkeypatch, capsys):
+    import io, urllib.error
+    calls = []
+
+    def urlopen(request, timeout=0):
+        calls.append(request.full_url)
+        if "raw.gitcode.com" in request.full_url:
+            raise urllib.error.HTTPError(request.full_url, 403, "Forbidden", {}, io.BytesIO(b""))
+        return io.BytesIO(b'{"indexes": {}}')
+
+    monkeypatch.setattr(f.urllib.request, "urlopen", urlopen)
+    assert f.fetch(f.GITCODE_RAW.format(repo="o/r"), f.GITCODE_API.format(repo="o/r")) == {"indexes": {}}
+    assert [u.split("/")[2] for u in calls] == ["raw.gitcode.com", "api.gitcode.com"]
+    assert "answered 403" in capsys.readouterr().out

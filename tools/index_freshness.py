@@ -22,17 +22,29 @@ import importlib.util
 import json
 import subprocess
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 GITHUB_RAW = "https://raw.githubusercontent.com/{repo}/main/xim-index-pointers.json"
 GITCODE_RAW = "https://raw.gitcode.com/{repo}/raw/main/xim-index-pointers.json"
+# The same file through GitCode's API, anonymous. raw.gitcode.com answered 403
+# "暂不支持预览" for about fifteen minutes after the pointer was rewritten
+# (2026-12-04), while older commits and other files were served; a client falls
+# back to the GLOBAL pointer then. The alarm reads the API instead and warns.
+GITCODE_API = "https://api.gitcode.com/api/v5/repos/{repo}/raw/xim-index-pointers.json?ref=main"
 
 
-def fetch(url: str) -> dict:
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "xim-pkgindex-freshness"}), timeout=60) as r:
-        return json.loads(r.read())
+def fetch(url: str, fallback: str = "") -> dict:
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "xim-pkgindex-freshness"}), timeout=60) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as exc:
+        if not fallback:
+            raise
+        print(f"::warning title=index freshness::{url} answered {exc.code}; read through {fallback.split('?')[0]}")
+        return fetch(fallback)
 
 
 def when(stamp: str) -> dt.datetime:
@@ -77,7 +89,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--skip-gitcode", action="store_true")
     args = ap.parse_args(argv)
     github = fetch(GITHUB_RAW.format(repo=args.repo))
-    gitcode = None if args.skip_gitcode else fetch(GITCODE_RAW.format(repo=args.repo))
+    gitcode = None if args.skip_gitcode else fetch(GITCODE_RAW.format(repo=args.repo), GITCODE_API.format(repo=args.repo))
     pathspec = [f":(glob){p}" for p in index_scope()]
     line = git("log", "-1", "--format=%H %ct", "origin/main", "--", *pathspec)
     last = None
