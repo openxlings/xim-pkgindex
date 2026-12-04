@@ -16,6 +16,7 @@ package = {
     keywords = {"yaml", "templating", "carvel", "starlark"},
     programs = {"ytt"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
