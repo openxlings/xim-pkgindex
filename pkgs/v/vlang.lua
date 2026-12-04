@@ -16,6 +16,7 @@ package = {
     keywords = {"v", "vlang", "compiler", "programming-language"},
     programs = {"v"},
     xvm_enable = true,
+    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/vlang/v/releases",
