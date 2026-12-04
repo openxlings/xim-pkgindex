@@ -12,7 +12,7 @@ and a .sha256 beside each.
 A release is immutable: an asset is added when its release lacks it, never
 replaced. An asset of the same name already published is compared by digest
 and, when it differs (a rebuild of something published), the published one is
-kept and said so. The GitCode mirror is filled from a CN machine with gtc and
+kept and said so. The GitCode mirror is filled with gitany and
 verified by content (GitHub runners stall on GitCode's object storage).
 """
 from __future__ import annotations
@@ -85,20 +85,36 @@ def main() -> int:
         results.append({**item, "action": action})
         if not execute:
             continue
-        problem = xpkg_ci.ensure_mirror_repos(item["package"], repo, repo)
+        try:
+            gitcode_repo = xpkg_ci.resolve_gitcode_repo(item["package"])
+            problem = xpkg_ci.ensure_mirror_repos(item["package"], repo, gitcode_repo)
+        except xpkg_ci.gitany_client.GitanyError as exc:
+            print(f"::error::{repo}@{item['tag']}: {exc}")
+            return 1
         if problem:
             print(f"::error::{problem}")
             return 1
-        if action == "create-release":
-            r = gh("release", "create", item["tag"], "--repo", repo, "--title", item["tag"],
-                   "--notes", f"{item['package']} {item['tag']}, built by xim-pkgindex tools/res/build.sh "
-                              f"(provenance inside each payload).", item["file"], item["sidecar"])
-            if r.returncode != 0 and "already exists" in r.stderr:
-                r = gh("release", "upload", item["tag"], "--repo", repo, item["file"], item["sidecar"])
-        else:
-            r = gh("release", "upload", item["tag"], "--repo", repo, item["file"], item["sidecar"])
-        if r.returncode != 0:
-            print(f"::error::{repo}@{item['tag']} {name}: {r.stderr.strip()}")
+        try:
+            if action == "create-release":
+                xpkg_ci.gitany_client.release_create(
+                    xpkg_ci.gitany_client.GITHUB, repo, item["tag"], item["tag"],
+                    f"{item['package']} {item['tag']}, built by xim-pkgindex tools/res/build.sh "
+                    f"(provenance inside each payload).")
+            org, name = repo.split("/", 1)
+            plan = [{
+                "platform": "github", "org": org, "repo": name, "tag": item["tag"],
+                "assets": [
+                    {"file": Path(item["file"]).name, "sha256": item["sha256"],
+                     "path": item["file"]},
+                    {"file": Path(item["sidecar"]).name,
+                     "sha256": xpkg_ci.gitany_client.sha256_file(Path(item["sidecar"])),
+                     "path": item["sidecar"]},
+                ],
+            }]
+            plan_path.write_text(json.dumps(plan, indent=2), encoding="utf-8")
+            xpkg_ci.gitany_client.mirror(plan_path, execute=True)
+        except xpkg_ci.gitany_client.GitanyError as exc:
+            print(f"::error::{repo}@{item['tag']} {name}: {exc}")
             return 1
     for r in results:
         print(f"{r['action']:<15} {r['package']:<16} {r['tag']:<22} {Path(r['file']).name}  {r['sha256']}")

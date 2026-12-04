@@ -195,7 +195,7 @@ class TestIndex:
         )
         assert result.returncode == 0, result.stdout + result.stderr
         result = subprocess.run(
-            [xlings, "search", "local:lnav"], env=env,
+            [xlings, "search", under_test("lnav", home=str(home))], env=env,
             capture_output=True, text=True, timeout=45,
         )
         assert result.returncode == 0, result.stdout + result.stderr

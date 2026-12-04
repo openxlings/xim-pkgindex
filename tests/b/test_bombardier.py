@@ -182,7 +182,7 @@ def test_subos_compliance():
 def test_register_and_search(tmp_path):
     env = dict(os.environ, XLINGS_HOME=str(tmp_path / "xlings"))
     run_xlings("config", "--add-xpkg", str(RECIPE), env=env)
-    assert "local:bombardier" in run_xlings("search", "bombardier", env=env)
+    assert under_test("bombardier", home=env["XLINGS_HOME"]) in run_xlings("search", "bombardier", env=env)
 
 
 @pytest.mark.lifecycle
