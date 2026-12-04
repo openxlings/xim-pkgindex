@@ -119,7 +119,8 @@ def test_compile_and_execute_offline(installed_cli, tmp_path):
     # postprocessor. Bash 3.2 is also the macOS system Bash target.
     source = tmp_path / "source with spaces.ab"
     output = tmp_path / "output with spaces.sh"
-    source.write_text('let message = "Amber spaces & punctuation!"\necho(message)\n', encoding="utf-8")
+    source.write_text('let message = "Amber spaces & punctuation!"\necho(message)\n',
+                      encoding="utf-8", newline="\n")
     result = run_cli(installed_cli, "build", "--target", "bash-3.2", "--no-proc", "*", source, output)
     assert result.returncode == 0, result.stdout + result.stderr
     script = output.read_text(encoding="utf-8")
@@ -127,7 +128,7 @@ def test_compile_and_execute_offline(installed_cli, tmp_path):
     bash = shutil.which("bash")
     if bash is None:
         pytest.skip("Bash is required to execute generated scripts; compiler output was verified")
-    result = subprocess.run([bash, str(output)], capture_output=True, text=True, timeout=30)
+    result = subprocess.run([bash, output.as_posix()], capture_output=True, text=True, timeout=30)
     assert result.returncode == 0, result.stderr
     assert result.stdout == "Amber spaces & punctuation!\n"
 
@@ -136,7 +137,7 @@ def test_compile_and_execute_offline(installed_cli, tmp_path):
 def test_invalid_source_does_not_emit_script(installed_cli, tmp_path):
     source = tmp_path / "invalid.ab"
     output = tmp_path / "invalid.sh"
-    source.write_text("let message =\n", encoding="utf-8")
+    source.write_text("let message =\n", encoding="utf-8", newline="\n")
     result = run_cli(installed_cli, "build", source, output)
     assert result.returncode != 0
     assert not output.exists()

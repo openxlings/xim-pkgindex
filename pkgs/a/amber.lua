@@ -60,9 +60,28 @@ import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 import("xim.pkgindex.winpath")
 
+local function runtime_dlls()
+    local crt = assert(pkginfo.dep_install_dir("xim:vcruntime"),
+        "amber: xim:vcruntime payload directory is unavailable")
+    local dlls = fs.files(crt .. "/bin")
+    assert(dlls and #dlls > 0, "amber: no provider DLLs in " .. crt .. "/bin")
+    return dlls
+end
+
+local function required_files(windows)
+    local files = { windows and "amber.exe" or "amber" }
+    if windows then
+        for _, dll in ipairs(runtime_dlls()) do
+            files[#files + 1] = assert(dll:match("([^/\\]+)$"))
+        end
+    end
+    return files
+end
+
 function installed()
-    return payload.present{ "amber" }
-        or payload.present{ "amber.exe", "vcruntime140.dll" }
+    if payload.present{ "amber" } then return true end
+    if not payload.present{ "amber.exe" } then return false end
+    return payload.present(required_files(true))
 end
 
 function install()
@@ -80,14 +99,14 @@ function install()
             systemroot, winpath.native(archive), winpath.native(dir)))
         -- The official PE imports VCRUNTIME140.dll; deploy from its provider,
         -- not from a machine-wide redistributable or a bundled stale runtime.
-        local crt = assert(pkginfo.dep_install_dir("xim:vcruntime"),
-            "amber: xim:vcruntime payload directory is unavailable")
-        os.cp(crt .. "/bin/vcruntime140.dll", dir .. "/vcruntime140.dll")
-        payload.require{ "vcruntime140.dll" }
+        for _, dll in ipairs(runtime_dlls()) do
+            assert(os.isfile(dll), "amber: missing provider DLL: " .. dll)
+            os.cp(dll, dir)
+        end
     else
         system.exec(string.format('tar -xJf "%s" -C "%s"', archive, dir))
     end
-    payload.require{ exe }
+    payload.require(required_files(exe == "amber.exe"))
     return true
 end
 
