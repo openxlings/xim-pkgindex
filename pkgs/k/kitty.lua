@@ -19,6 +19,7 @@ package = {
     keywords = {"kitty", "terminal", "kitten", "gpu"},
     programs = {"kitty", "kitten"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
