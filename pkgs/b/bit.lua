@@ -36,25 +36,24 @@ package = {
     xpm = {
         linux = {
             deps = { runtime = {"xim:git"} },
+            source = "https://github.com/chriswalz/bit/releases/download/v${version}/bit_${version}_linux_${arch_alias}.tar.gz",
             ["latest"] = { ref = "1.1.2" },
             ["1.1.2"] = {
-                x86_64 = {
-                    url = "https://github.com/chriswalz/bit/releases/download/v1.1.2/bit_1.1.2_linux_amd64.tar.gz",
-                    sha256 = "91ddf917eef0b76ddcbba6d95193479807df093d8b731c0f96dff29974acf2d5",
-                },
-                aarch64 = {
-                    url = "https://github.com/chriswalz/bit/releases/download/v1.1.2/bit_1.1.2_linux_arm64.tar.gz",
-                    sha256 = "464bf310947d39d873d13ef9506af9a7e358f41d25aacb6778e999505060c568",
+                arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
+                sha256 = {
+                    x86_64 = "91ddf917eef0b76ddcbba6d95193479807df093d8b731c0f96dff29974acf2d5",
+                    aarch64 = "464bf310947d39d873d13ef9506af9a7e358f41d25aacb6778e999505060c568",
                 },
             },
         },
         windows = {
             deps = { runtime = {"xim:git"} },
+            source = "https://github.com/chriswalz/bit/releases/download/v${version}/bit_${version}_windows_${arch_alias}.tar.gz",
             ["latest"] = { ref = "1.1.2" },
             ["1.1.2"] = {
-                x86_64 = {
-                    url = "https://github.com/chriswalz/bit/releases/download/v1.1.2/bit_1.1.2_windows_amd64.tar.gz",
-                    sha256 = "d9203188a9564c04c1cfc4f2985ca36124bcf2f4ab993a93fe05d6ee96e948f4f",
+                arch_alias = { x86_64 = "amd64" },
+                sha256 = {
+                    x86_64 = "d9203188a9564c04c1cfc4f2985ca36124bcf2f4ab993a93fe05d6ee96e948f4f",
                 },
             },
         },

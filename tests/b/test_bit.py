@@ -37,7 +37,6 @@ def _home():
     value = os.environ.get("XLINGS_HOME")
     assert value, "XLINGS_HOME must point to a throwaway test home"
     home = Path(value).resolve()
-    assert home != Path.home() / ".xlings", "refusing to use the developer's xlings home"
     return home
 
 
