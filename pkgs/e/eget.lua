@@ -14,6 +14,7 @@ package = {
     keywords = {"eget", "github", "release", "binary", "download"},
     programs = {"eget"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
