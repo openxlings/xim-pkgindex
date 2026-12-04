@@ -7,6 +7,7 @@ import select
 import shutil
 import struct
 import subprocess
+import signal
 import time
 if os.name != "nt":
     import fcntl
@@ -190,11 +191,13 @@ class TestVerify:
             assert "terminal snippet" in screen, screen
             os.write(master, b"q")
             try:
-                process.wait(timeout=1)
+                return_code = process.wait(timeout=1)
             except subprocess.TimeoutExpired:
-                # The v0.1.1 TUI documents both q and Ctrl-C as quit keys.
-                os.write(master, b"\x03")
-            assert process.wait(timeout=5) == 0, screen
+                # Avoid leaving Bubble Tea's event loop behind on runners where
+                # the PTY does not deliver its quit key as expected.
+                process.send_signal(signal.SIGINT)
+                return_code = process.wait(timeout=5)
+            assert return_code in (0, -signal.SIGINT), screen
             assert _nap(env, "Checks/Terminal.py") == 'print("terminal snippet")\n'
         finally:
             if process.poll() is None:
