@@ -23,9 +23,14 @@ jobs:
   relay:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-xlings
+      - uses: ./.github/actions/setup-gitany
       - name: The named package, passed to xpkgindex-update.yml
         env:
-          GH_TOKEN: ${{ github.token }}
+          GITANY_TOKEN_GITHUB: ${{ github.token }}
           PACKAGE: ${{ github.event.client_payload.package }}
           BRANCH: ${{ github.event.repository.default_branch }}
         run: |
@@ -36,5 +41,5 @@ jobs:
             echo "::error::client_payload.package names one package as xim:<name> (got '$PACKAGE')"
             exit 1
           fi
-          gh workflow run xpkgindex-update.yml -R "$GITHUB_REPOSITORY" --ref "$BRANCH" -f "package=$PACKAGE"
+          gitany -R "github.com/$GITHUB_REPOSITORY" workflow start xpkgindex-update.yml --ref "$BRANCH" "package=$PACKAGE"
           echo "requested an update proposal of $PACKAGE on $BRANCH"

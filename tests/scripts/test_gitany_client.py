@@ -29,6 +29,9 @@ if mode == "missing":
 if mode == "token":
     print("access_token=abc123", file=sys.stderr)
     sys.exit(5)
+if mode == "hang":
+    import time
+    time.sleep(30)
 print(json.dumps({"data": {"ok": True}}))
 """
 
@@ -67,7 +70,7 @@ def test_error_message_is_redacted(fake_gitany, monkeypatch):
     assert caught.value.returncode == 5
 
 
-def test_mirror_plan_covers_both_platforms_and_dedupes(tmp_path):
+def test_mirror_plan_ensures_the_release_then_uploads_both_platforms_and_dedupes(tmp_path):
     payload = tmp_path / "foo.tar.gz"
     payload.write_bytes(b"payload")
     sidecar = tmp_path / "foo.tar.gz.sha256"
@@ -82,10 +85,14 @@ def test_mirror_plan_covers_both_platforms_and_dedupes(tmp_path):
         ],
     }
     plan = gitany_client.mirror_plan(manifest, "xlings-res/foo", "xlings-res-2/foo")
-    assert [entry["platform"] for entry in plan] == ["github", "gitcode"]
-    assert [(entry["org"], entry["repo"]) for entry in plan] == [
-        ("xlings-res", "foo"), ("xlings-res-2", "foo")]
-    for entry in plan:
+    # the releases first (one step each), then each one's assets waiting for its step
+    assert [(e["platform"], len(e["assets"]), e.get("after")) for e in plan] == [
+        ("github", 0, None), ("gitcode", 0, None), ("github", 2, 0), ("gitcode", 2, 1)]
+    assert [(e["org"], e["repo"]) for e in plan] == [
+        ("xlings-res", "foo"), ("xlings-res-2", "foo"), ("xlings-res", "foo"), ("xlings-res-2", "foo")]
+    for index, entry in enumerate(plan):
+        assert entry.get("after") != index, "gitany refuses an after equal to its own entry's index"
+    for entry in plan[2:]:
         names = [Path(asset["file"]).name for asset in entry["assets"]]
         assert names == ["foo.tar.gz", "foo.tar.gz.sha256"]
         assert entry["assets"][0]["sha256"] == "a" * 64
@@ -97,27 +104,32 @@ def test_mirror_plan_github_only(tmp_path):
     payload.write_bytes(b"payload")
     manifest = {"version": "1.2.3", "assets": [{"path": str(payload), "sha256": "a" * 64}]}
     plan = gitany_client.mirror_plan(manifest, "xlings-res/foo", None)
-    assert [entry["platform"] for entry in plan] == ["github"]
+    assert {entry["platform"] for entry in plan} == {"github"}
 
 
-def test_mirror_retries_verification_without_reuploading(tmp_path, monkeypatch):
-    plan = tmp_path / "plan.json"
-    plan.write_text(json.dumps([{
-        "platform": "github", "org": "xlings-res", "repo": "foo", "tag": "1.0.0",
-        "assets": [{"file": "foo.tar.gz", "sha256": "a" * 64, "path": "/tmp/foo.tar.gz"}],
-    }]), encoding="utf-8")
-    calls = []
+def test_a_call_that_never_returns_is_a_timeout(fake_gitany, monkeypatch):
+    monkeypatch.setenv("FAKE_MODE", "hang")
+    with pytest.raises(gitany_client.GitanyError) as caught:
+        gitany_client._run(["repo", "get"], timeout=1)
+    assert caught.value.kind == "timeout"
+    assert caught.value.record() == {"kind": "timeout", "exit": 5, "http": None}
 
-    def fake_run(args, *, json_mode=True):
-        calls.append(args)
-        if len(calls) == 1:
-            raise gitany_client.GitanyError("uploaded, verify mismatch", returncode=6)
-        return None, None
+
+def test_the_blob_id_is_git_s():
+    # `git hash-object` of "hello\n"
+    assert gitany_client.git_blob_id(b"hello\n") == "ce013625030ba8dba906f756967f9e9ca394464a"
+
+
+def test_a_failed_plan_is_an_error_with_the_failed_step_s_kind(fake_gitany, monkeypatch, tmp_path):
+    def fake_run(args, *, check=True, json_mode=True, timeout=0):
+        steps = [{"op": "release.create", "ok": True, "result": "ensured", "target": {"tag": "v1"}},
+                 {"op": "asset.upload", "ok": False, "file": "a.tar.gz", "result": "failed",
+                  "error": {"kind": "conflict", "http": 0, "message": "other bytes"}}]
+        return gitany_client.Answer(8, {"steps": steps}, {}, "", "")
 
     monkeypatch.setattr(gitany_client, "_run", fake_run)
-    monkeypatch.setattr(gitany_client.time, "sleep", lambda _: None)
-    gitany_client.mirror(plan, execute=True)
-    assert len(calls) == 2
-    assert calls[1][2].endswith(".verify")
-    retry_plan = json.loads(Path(calls[1][2]).read_text())
-    assert "path" not in retry_plan[0]["assets"][0]
+    with pytest.raises(gitany_client.GitanyError) as caught:
+        gitany_client.mirror(tmp_path / "plan.json", execute=True)
+    assert caught.value.kind == "conflict"
+    assert caught.value.returncode == 8
+    assert "asset.upload a.tar.gz: conflict" in str(caught.value)
