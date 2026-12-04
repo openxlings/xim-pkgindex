@@ -16,6 +16,7 @@ package = {
     keywords = {"elf", "binary", "analysis", "tui"},
     programs = {"binsider"},
     xvm_enable = true,
+    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/orhun/binsider/releases",
