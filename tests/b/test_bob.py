@@ -40,6 +40,8 @@ def run_xlings(*args, env=None):
 
 def bob_environment(home):
     env = os.environ.copy()
+    # A routed shim must still find xlings when Bob's user home is isolated.
+    env["XLINGS_HOME"] = xlings_home()
     for key in ("HOME", "USERPROFILE", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "APPDATA", "LOCALAPPDATA"):
         directory = home / key.lower()
         directory.mkdir()
@@ -79,8 +81,6 @@ def test_register():
 @pytest.mark.lifecycle
 def test_install_does_not_initialize_bob_or_neovim(tmp_path):
     env = bob_environment(tmp_path)
-    # Keep xlings' storage independent of the throwaway application HOME.
-    env["XLINGS_HOME"] = xlings_home()
     run_xlings("install", under_test("bob", VERSION), "--yes", env=env)
     for key in ("HOME", "USERPROFILE", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "APPDATA", "LOCALAPPDATA"):
         assert not (Path(env[key]) / "bob").exists(), f"install initialized Bob under {key}"
