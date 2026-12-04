@@ -18,6 +18,7 @@ package = {
 
     programs = {"code2prompt"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
