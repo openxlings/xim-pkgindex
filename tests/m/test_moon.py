@@ -140,6 +140,13 @@ def test_native_monorepo_task(tmp_path):
         **os.environ, "HOME": str(home), "USERPROFILE": str(home),
         "MOON_TELEMETRY": "0", "MOON_VERSION_CHECK": "0",
     }
+    if os.name == "nt":
+        # Windows known-folder APIs verify these directories exist. Redirecting
+        # USERPROFILE alone leaves an invalid profile for Wasmtime's cache.
+        for name, leaf in (("APPDATA", "Roaming"), ("LOCALAPPDATA", "Local")):
+            directory = home / "AppData" / leaf
+            directory.mkdir(parents=True)
+            env[name] = str(directory)
     assert VERSION in _moon("moon", "--version", cwd=tmp_path, env=env)
     assert VERSION in _moon("moonx", "--version", cwd=tmp_path, env=env)
     assert_xvm_registered("moon")
