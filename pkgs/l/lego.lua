@@ -60,13 +60,10 @@ package = {
                 revision = 1,
             },
             ["5.8.2"] = {
-                x86_64 = {
-                    url = "https://github.com/go-acme/lego/releases/download/v5.8.2/lego_v5.8.2_linux_amd64.tar.gz",
-                    sha256 = "01ed18fc73c85dba576ebeba4d29e685be975dbacb305831dd353c9f8b6f6907",
-                },
-                aarch64 = {
-                    url = "https://github.com/go-acme/lego/releases/download/v5.8.2/lego_v5.8.2_linux_arm64.tar.gz",
-                    sha256 = "02d61ed21d6361353425fec36305c354cd7666c40079a240f54bcf056dd0bb4b",
+                arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
+                sha256 = {
+                    x86_64 = "01ed18fc73c85dba576ebeba4d29e685be975dbacb305831dd353c9f8b6f6907",
+                    aarch64 = "02d61ed21d6361353425fec36305c354cd7666c40079a240f54bcf056dd0bb4b",
                 },
             },
         },
@@ -86,13 +83,10 @@ package = {
                 revision = 1,
             },
             ["5.8.2"] = {
-                x86_64 = {
-                    url = "https://github.com/go-acme/lego/releases/download/v5.8.2/lego_v5.8.2_darwin_amd64.tar.gz",
-                    sha256 = "4068a62fed15af87ebd17f03f07f9a99d1b6e881707df46c966bd2c22d660156",
-                },
-                aarch64 = {
-                    url = "https://github.com/go-acme/lego/releases/download/v5.8.2/lego_v5.8.2_darwin_arm64.tar.gz",
-                    sha256 = "96f7a10b82b0de96af10377149faa40e00bdd3271df23391b6b3aba32f2ea3d4",
+                arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
+                sha256 = {
+                    x86_64 = "4068a62fed15af87ebd17f03f07f9a99d1b6e881707df46c966bd2c22d660156",
+                    aarch64 = "96f7a10b82b0de96af10377149faa40e00bdd3271df23391b6b3aba32f2ea3d4",
                 },
             },
         },
@@ -112,13 +106,10 @@ package = {
                 revision = 1,
             },
             ["5.8.2"] = {
-                x86_64 = {
-                    url = "https://github.com/go-acme/lego/releases/download/v5.8.2/lego_v5.8.2_windows_amd64.zip",
-                    sha256 = "56034ce9625107393068ccc738900fd6fe82b253ca468410d5a161681f121938",
-                },
-                aarch64 = {
-                    url = "https://github.com/go-acme/lego/releases/download/v5.8.2/lego_v5.8.2_windows_arm64.zip",
-                    sha256 = "0b7f364677596b0267b04ff1fcb3a0b88e0322e3169d6b48fc367bd847fbc1bd",
+                arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
+                sha256 = {
+                    x86_64 = "56034ce9625107393068ccc738900fd6fe82b253ca468410d5a161681f121938",
+                    aarch64 = "0b7f364677596b0267b04ff1fcb3a0b88e0322e3169d6b48fc367bd847fbc1bd",
                 },
             },
         },
