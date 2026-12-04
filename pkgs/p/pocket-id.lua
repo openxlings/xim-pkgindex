@@ -16,6 +16,7 @@ package = {
 
     programs = { "pocket-id" },
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
