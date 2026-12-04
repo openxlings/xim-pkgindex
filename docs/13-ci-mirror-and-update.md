@@ -111,8 +111,10 @@ store and the CI dispatch reach GitHub through gitany (`tools/gitany_client.py`)
 
 Candidate platform concurrency is four per workflow, and dispatch is capped at
 20 new workflows per invocation. Successful or active CI for the same head,
-including ordinary PR-triggered CI, is not duplicated. A refreshed head gets new
-validation; obsolete runs are cancelled only after rechecking the PR head.
+including ordinary PR-triggered CI, is not duplicated; a PR-triggered run that
+GitHub holds for approval (`action_required`) never ran and does not count. A
+refreshed head gets new validation; obsolete runs are cancelled only after
+rechecking the PR head.
 `autoupdate-dispatch.py --retry-failed` explicitly retries unchanged failed heads,
 retaining bot/repository/base checks. Partial proposal failure still dispatches
 successful proposals and remains a failure in the final gate.

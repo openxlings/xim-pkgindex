@@ -80,7 +80,8 @@ PR 检查和人工触发不受该门禁限制。到期运行连续扫描多个�
 `file put --expect-sha`，候选 CI 用 `run list`、`run cancel` 和 `workflow start`。
 
 每个候选工作流最多并发 4 个平台任务，每轮最多分发 20 次新工作流。
-相同 head 已成功或仍在运行的 CI（包括普通 PR 触发）不会重复分发；刷新 head 后重新验证，
+相同 head 已成功或仍在运行的 CI（包括普通 PR 触发）不会重复分发；GitHub 待批准（`action_required`）
+的 PR 触发运行从未执行，不计入。刷新 head 后重新验证，
 重新确认 PR head 未变化后才取消旧任务。显式使用 `autoupdate-dispatch.py --retry-failed`
 可重试未变化的失败 head，仍保留 bot、仓库和 base 校验。部分提案失败时，成功项仍会分发 CI，
 最终门禁仍保留失败状态。
