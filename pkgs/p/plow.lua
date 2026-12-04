@@ -16,6 +16,7 @@ package = {
     keywords = {"plow", "http", "benchmark", "load-testing", "go"},
     programs = {"plow"},
     xvm_enable = true,
+    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/six-ddc/plow/releases",
