@@ -17,6 +17,7 @@ package = {
     keywords = { "amber", "bash", "compiler", "shell" },
     programs = { "amber" },
     xvm_enable = true,
+    ci = { mirror = true },
     -- Manual updates: pinned updater c60835a1 reports policy-required because
     -- this upstream publishes alpha tags, not matching stable/numeric tags.
     xpm = {
