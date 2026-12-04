@@ -48,7 +48,7 @@ package = {
     xpm = {
         linux = {
             deps = { runtime = { "xim:git@>=2.41.0" } },
-            latest = { ref = "1.14.6" },
+            latest = { ref = "1.14.8" },
             ["1.14.6"] = {
                 x86_64 = {
                     url = "https://github.com/alibaba/open-code-review/releases/download/v1.14.6/opencodereview-linux-amd64",
@@ -59,10 +59,20 @@ package = {
                     sha256 = "14178ea02994a1857181ce8cba26cb0fd3ca7c9fbaf95cddd6e356d96314b9c3",
                 },
             },
+            ["1.14.8"] = {
+                x86_64 = {
+                    url = "https://github.com/alibaba/open-code-review/releases/download/v1.14.8/opencodereview-linux-amd64",
+                    sha256 = "fd82b5ddc1599fbad0680231a74e5292d4d7158522642e06c9229ed6ef32365f",
+                },
+                aarch64 = {
+                    url = "https://github.com/alibaba/open-code-review/releases/download/v1.14.8/opencodereview-linux-arm64",
+                    sha256 = "09b9eef03fc433742ba224dfdc9036603ca4d4e5c9b58cb8716009332bded040",
+                },
+            },
         },
         -- xlings' xim:git package currently has no macOS build; macOS users need the host Git prerequisite.
         macosx = {
-            latest = { ref = "1.14.6" },
+            latest = { ref = "1.14.8" },
             ["1.14.6"] = {
                 x86_64 = {
                     url = "https://github.com/alibaba/open-code-review/releases/download/v1.14.6/opencodereview-darwin-amd64",
@@ -73,10 +83,20 @@ package = {
                     sha256 = "24d043eefd63dadfbf64b1dcc49eb3430bf63c518d6b4d7627985a4e5f0c87a8",
                 },
             },
+            ["1.14.8"] = {
+                x86_64 = {
+                    url = "https://github.com/alibaba/open-code-review/releases/download/v1.14.8/opencodereview-darwin-amd64",
+                    sha256 = "0f9354d1d16b1d0bcd035a29c36227b6f29cfa347860f3dff64fd59953f2bdc5",
+                },
+                aarch64 = {
+                    url = "https://github.com/alibaba/open-code-review/releases/download/v1.14.8/opencodereview-darwin-arm64",
+                    sha256 = "efde9b9a0555b9ac3ede6a2ec478d5581cb9a0338769339275e604a097ec3ac4",
+                },
+            },
         },
         windows = {
             deps = { runtime = { "xim:git@>=2.41.0" } },
-            latest = { ref = "1.14.6" },
+            latest = { ref = "1.14.8" },
             ["1.14.6"] = {
                 x86_64 = {
                     url = "https://github.com/alibaba/open-code-review/releases/download/v1.14.6/opencodereview-windows-amd64.exe",
@@ -85,6 +105,16 @@ package = {
                 aarch64 = {
                     url = "https://github.com/alibaba/open-code-review/releases/download/v1.14.6/opencodereview-windows-arm64.exe",
                     sha256 = "289a12a3595a42b3c9ca89d3f189ea7c69b2c602d2126c9094050cd43c6b81e6",
+                },
+            },
+            ["1.14.8"] = {
+                x86_64 = {
+                    url = "https://github.com/alibaba/open-code-review/releases/download/v1.14.8/opencodereview-windows-amd64.exe",
+                    sha256 = "5c5c6475c4c3131620c2f2dd33cba92fbe5e554430454cb0ba01e01c3fccd1a3",
+                },
+                aarch64 = {
+                    url = "https://github.com/alibaba/open-code-review/releases/download/v1.14.8/opencodereview-windows-arm64.exe",
+                    sha256 = "b37bf33b8ab822670813b68e30a190045b6d951888d32edc4fe6db928c205d2f",
                 },
             },
         },
