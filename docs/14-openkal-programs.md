@@ -55,5 +55,5 @@ A program whose package is not universal (one archive per system, such as
 ## Resources
 
 GLOBAL is the upstream release; CN is the same bytes on
-`gitcode.com/xlings-res/<package>` (uploaded with `gtc release upload` and
+`gitcode.com/xlings-res/<package>` (uploaded with `gitany asset upload` and
 verified by download), so one sha256 serves both regions.
