@@ -415,17 +415,8 @@ foreach ($relFile in $files) {
 
     # --- install ---
     Log-Step "[$pkg] install ($installSpec)"
-    if ($pkg -eq "bit") {
-        $probe = Join-Path ([System.IO.Path]::GetTempPath()) "bit-source-probe.tar.gz"
-        try {
-            curl.exe --location --max-time 30 --silent --show-error --output $probe --write-out "Source full download HTTP %{http_code}`n" "https://github.com/chriswalz/bit/releases/download/v1.1.2/bit_1.1.2_windows_amd64.tar.gz"
-            if (Test-Path $probe) { Write-Host "Source SHA256: $((Get-FileHash $probe -Algorithm SHA256).Hash)" }
-        } finally {
-            Remove-Item -Force -ErrorAction SilentlyContinue $probe
-        }
-    }
     $rc = Invoke-XlingsWithTimeout -XlingsCmd $xlingsCmd `
-              -XlingsArgs @("--verbose", "--agent", "install", $installSpec, "-y") -Label "[$pkg] install"
+              -XlingsArgs @("install", $installSpec, "-y") -Label "[$pkg] install"
     if ($rc -eq 124) {
         Log-Fail "install TIMED OUT (a hook is blocking; see the tail above)"
         $failures += "$relFile (install-timeout)"
