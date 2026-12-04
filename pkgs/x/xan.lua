@@ -87,13 +87,21 @@ import("xim.pkgindex.shell")
 
 local function required_files()
     if tostring(pkginfo.install_file() or ""):lower():match("%.zip$") then
-        return {"xan.exe", "vcruntime140.dll"}
+        local crt = pkginfo.dep_install_dir("xim:vcruntime")
+        if not crt then return nil end
+        local files = {"xan.exe"}
+        for _, dll in ipairs(fs.files(crt .. "/bin") or {}) do
+            files[#files + 1] = dll:gsub("\\", "/"):match("([^/]+)$")
+        end
+        if #files == 1 then return nil end
+        return files
     end
     return {"xan"}
 end
 
 function installed()
-    return payload.present(required_files())
+    local files = required_files()
+    return files ~= nil and payload.present(files)
 end
 
 function install()
@@ -120,7 +128,7 @@ function install()
         end
         shell.exec({"chmod", "+x", dir .. "/xan"})
     end
-    payload.require(required_files())
+    payload.require(assert(required_files(), "xan: missing dependency runtime files"))
     return true
 end
 
