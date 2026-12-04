@@ -12,6 +12,7 @@ package = {
     keywords = {"bed", "binary", "hex", "editor", "terminal"},
     programs = {"bed"},
     xvm_enable = true,
+    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/itchyny/bed/releases",
