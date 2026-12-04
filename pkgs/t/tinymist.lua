@@ -17,6 +17,7 @@ package = {
     keywords = {"typst", "lsp", "language-server", "pdf"},
     programs = {"tinymist"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
