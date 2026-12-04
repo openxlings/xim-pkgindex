@@ -9,6 +9,7 @@ package = {
     keywords = { "shell", "pipeline", "terminal", "tui" },
     programs = { "up" },
     xvm_enable = true,
+    ci = { mirror = true },
     homepage = "https://github.com/akavel/up",
     repo = "https://github.com/akavel/up",
     licenses = { "Apache-2.0" },
