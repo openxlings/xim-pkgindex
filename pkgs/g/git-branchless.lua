@@ -17,6 +17,7 @@ package = {
     keywords = {"git", "branchless", "commits", "workflow"},
     programs = {"git-branchless"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
