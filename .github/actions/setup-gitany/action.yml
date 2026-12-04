@@ -26,6 +26,8 @@ runs:
         else
           xlings install "gitany@${GITANY_PIN}" -y
         fi
+        # an install beside another version leaves that one active: name the pin
+        xlings use gitany "${GITANY_PIN}"
         got="$(gitany --version)"
         if [ "$got" != "$GITANY_PIN" ]; then
           echo "::error title=setup-gitany::gitany states ${got}, the pin is ${GITANY_PIN}"
