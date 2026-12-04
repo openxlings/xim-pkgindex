@@ -1,7 +1,7 @@
 # gitany × xim-pkgindex: one platform client for the ecosystem's CI
 
-Status: design for review. No workflow, tool or setting is changed by this document. The
-decisions in section 3 are recommendations until the maintainer confirms them.
+Status: implemented on 2026-12-04 (section 9 records what was built, what differs from the
+design, and what was measured on the way). Sections 2 to 8 are the design as it was reviewed.
 Base: `origin/main` at `93717998`; gitany `2026.12.3.5` (`95d83dc`); tinyhttps `0.3.6`.
 Supersedes `2026-12-04-ci-supplement-2-residual-risks.md`. Companion:
 `2026-12-04-ci-supplement-optimization.md` (token readiness, GitCode enablement sequence).
@@ -652,6 +652,53 @@ What remains weak:
 
 ---
 
+## 9. Implementation record
+
+### 9.1 What was released
+
+| Repository | Change | State |
+|---|---|---|
+| tinyhttps | 0.3.7: the idle bound on every `recv` and `send` (N10), a request body from a source of known length | released, in the mcpp index |
+| gitany | 2026.12.4.1: sections 4.2 to 4.5 (T1–T4, V1–V8, U1–U4, C1–C4) | released; GitCode mirror at `xlings-res-1/gitany` |
+| xim-pkgindex | section 5 on 2026.12.4.1, and the recipe | this pull request |
+
+### 9.2 Differences from the design
+
+- **GitCode's index leg publishes the archive tag only.** Its rolling release `latest` lists 1427
+  assets and serves almost none of them: 11 of 12 sampled downloads answer 404 "path does not
+  exist", including the artifact the re-enable attempt uploaded, while the archive releases
+  (`v<version>`) serve. A client reads the archive first, so GitCode's rolling release is left
+  as it is. This is defect 2 of 2.4; the earlier publisher uploaded to the rolling release
+  first and stopped there.
+- **Defect 1 had two causes.** The mirror lane created no release, and a release that gitany
+  created from a plan had no name, which GitCode answers with 400. Both are fixed: the plan
+  ensures each release, and gitany names a release after its tag.
+- **gh remains in four places, each named by the static test.** The two xlings installation
+  tests (`native-binary-hosts`, `luban-agent-workspace`) install xlings into the runner's home;
+  installing gitany through xlings first would change the system under test. The updater's
+  state store and its CI dispatch (`autoupdate-state.py`, `autoupdate-dispatch.py`) run in a job
+  that installs no xlings and have their own compare-and-swap tests; moving them is the
+  updater's own change. `xim_index_rolling.py backup` keeps its `urllib` transfers; its trim,
+  used on every publish, is on gitany.
+- **The recipe bump is in this pull request.** The pin and the recipe must name the same
+  version (the static test checks it), and the goal for this work was one pull request per
+  repository.
+
+### 9.3 Facts measured while building
+
+- GitCode refuses a release create without notes and without a name (400 for each); it refuses
+  an edit without a name ("name must not be empty").
+- gitany's asset lookup read the first page only (30); an asset past it was taken for absent and
+  an ensured upload sent it again. That is the "listing stops at 30" of 2.3; fixed in gitany.
+- On GitCode, which states no asset digest, an ensured upload of the same bytes was a conflict
+  (8); gitany now reads the bytes. A private GitCode release's asset cannot be read back without
+  a credential (403): the mirror repositories are public, a scratch repository must be too.
+- The publisher was rehearsed against scratch repositories on both platforms: a fresh version
+  (every step `uploaded`), the same version again (every step `unchanged`), and the pointer
+  created, left `unchanged`, then `updated` at the sha it was read.
+
+---
+
 ## Appendix A. The `subos:luban-*` warnings
 
 ```text
@@ -669,7 +716,8 @@ not remove them, because `--list-xpkg` calls them `unique` (X1).
 ## Appendix B. Tool findings
 
 - Filed: G1–G6 and the #14/#16 status as
-  [gitany#20](https://github.com/Sunrisepeak/gitany/issues/20).
+  [gitany#20](https://github.com/Sunrisepeak/gitany/issues/20); the proposal as gitany#21; N10 as
+  tinyhttps#28. All are closed by the releases of 9.1.
 - Posted per D3: N1–N4 and N7 as a comment on gitany#20. Still to post: N11 there; N10 as a
   tinyhttps issue with its reproduction; then the gitany proposal issue.
 - xlings 2026.11.23.1: X1 and X2 as two issues (7.4). Also observed in a fresh `XLINGS_HOME`:
