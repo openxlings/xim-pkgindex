@@ -184,7 +184,16 @@ class TestVerify:
                     break
             assert b"smoke" in screen and b"Tasks" in screen, screen.decode(errors="replace")
             os.write(master, b"\x01d")  # documented detach binding
-            assert proc.wait(timeout=5) == 0
+            # Keep draining while it restores the terminal. macOS PTYs have a
+            # small output buffer; waiting without reading can block teardown.
+            deadline = time.monotonic() + 5
+            while proc.poll() is None and time.monotonic() < deadline:
+                if select.select([master], [], [], 0.1)[0]:
+                    try:
+                        screen.extend(os.read(master, 65536))
+                    except OSError:
+                        break
+            assert proc.wait(timeout=1) == 0
         finally:
             if proc.poll() is None:
                 proc.kill()
