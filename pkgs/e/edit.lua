@@ -22,6 +22,7 @@ package = {
 
     programs = {"edit"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
