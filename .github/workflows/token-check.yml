@@ -20,8 +20,6 @@ jobs:
     timeout-minutes: 15
     environment: xlings-res-publish
     env:
-      XLINGS_RES_TOKEN: ${{ secrets.XLINGS_RES_TOKEN }}
-      GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
       INDEX_GITCODE_ENABLED: ${{ vars.INDEX_GITCODE_ENABLED || 'false' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
@@ -32,19 +30,18 @@ jobs:
         with:
           version: v2026.11.23.1
       - uses: ./.github/actions/setup-gitany
-        with:
-          github_token: ${{ secrets.XLINGS_RES_TOKEN }}
-          gitcode_token: ${{ secrets.GITCODE_TOKEN }}
-          gitcode: 'true'
       - name: Verify both tokens are accepted
+        env:
+          GITANY_TOKEN_GITHUB: ${{ secrets.XLINGS_RES_TOKEN }}
+          GITANY_TOKEN_GITCODE: ${{ secrets.GITCODE_TOKEN }}
         run: |
           set -euo pipefail
-          test -n "${XLINGS_RES_TOKEN:-}" || { echo "::error::XLINGS_RES_TOKEN is empty"; exit 1; }
-          test -n "${GITCODE_TOKEN:-}" || { echo "::error::GITCODE_TOKEN is empty"; exit 1; }
-          gitany auth test github-res
-          gitany auth test gitcode-res
+          test -n "${GITANY_TOKEN_GITHUB:-}" || { echo "::error::XLINGS_RES_TOKEN is empty"; exit 1; }
+          test -n "${GITANY_TOKEN_GITCODE:-}" || { echo "::error::GITCODE_TOKEN is empty"; exit 1; }
+          gitany auth test env:github
+          gitany auth test env:gitcode
           gitany repo get -R github.com/xlings-res/xim-index --json >/dev/null
           gitany repo get -R gitcode.com/xlings-res/xim-index --json >/dev/null
-          echo "both new tokens authenticate and can read the index repositories"
+          echo "both tokens authenticate and can read the index repositories"
           echo "INDEX_GITCODE_ENABLED=${INDEX_GITCODE_ENABLED} (writes remain gated)"
           echo "old-token revocation is not testable without the old value; confirmed by the maintainer"

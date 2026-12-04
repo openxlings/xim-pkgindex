@@ -36,21 +36,20 @@ jobs:
     runs-on: ubuntu-latest
     environment: xlings-res-publish
     env:
-      # PAT with write to xlings-res/xim-index (release assets + pointer file).
-      XLINGS_RES_TOKEN: ${{ secrets.XLINGS_RES_TOKEN }}
-      # GitCode index publishing is frozen until the token rotation and the
-      # gitany migration land. No GitCode token is exported here.
-      # gh CLI (publish_xim_index.sh) targets xlings-res -> needs the cross-repo PAT.
-      GH_TOKEN: ${{ secrets.XLINGS_RES_TOKEN }}
+      # Whether the publishing token is there, not the token: the PAT with write to
+      # xlings-res/xim-index is in the environment of the steps that write and no other.
+      HAS_RES_TOKEN: ${{ secrets.XLINGS_RES_TOKEN != '' }}
+      INDEX_GITCODE_ENABLED: ${{ vars.INDEX_GITCODE_ENABLED || 'false' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2   # for the vendored tools/
       - uses: ./.github/actions/setup-xlings
       - uses: ./.github/actions/setup-gitany
-        with:
-          github_token: ${{ secrets.XLINGS_RES_TOKEN }}
 
       - name: Build + publish selected sub-indexes (content-hash version)
-        if: ${{ env.XLINGS_RES_TOKEN != '' }}
+        if: ${{ env.HAS_RES_TOKEN == 'true' }}
+        env:
+          GITANY_TOKEN_GITHUB: ${{ secrets.XLINGS_RES_TOKEN }}
+          GITANY_TOKEN_GITCODE: ${{ vars.INDEX_GITCODE_ENABLED == 'true' && secrets.GITCODE_TOKEN || '' }}
         run: |
           set -euo pipefail
           mkdir -p build/index
@@ -65,6 +64,7 @@ jobs:
           )
 
           if [ "$TARGET" = all ]; then SUBS="awesome scode d2x"; else SUBS="$TARGET"; fi
+          gitcode=(); [ "$INDEX_GITCODE_ENABLED" = true ] || gitcode=(--skip-gitcode)
 
           for n in $SUBS; do
             url="${URLS[$n]}"
@@ -75,16 +75,15 @@ jobs:
             echo "publishing sub-index '$n' @ $sha ($url)"
             XLINGS_RELEASE_PKGINDEX_URL="$url" \
               bash tools/build_xim_index_artifact.sh --name "$n" --version "$sha" --out build/index
-            # GitHub only: the GitCode index leg is frozen during token rotation.
-            bash tools/publish_xim_index.sh --version "$sha" --name "$n" --dir build/index --skip-gitcode
+            python3 tools/publish_index.py artifact --version "$sha" --name "$n" --dir build/index "${gitcode[@]}"
           done
 
           # Merge ONLY the rebuilt sub-index keys into the combined pointer; the
           # sibling 'xim' key (and any non-rebuilt subs) are preserved.
-          export XLINGS_CLIENT_LATEST="$(gh api repos/openxlings/xlings/releases/latest --jq '.tag_name | ltrimstr("v")')"
-          test -n "$XLINGS_CLIENT_LATEST"
-          bash tools/push_index_pointers.sh build/index
+          tag="$(gitany -R github.com/openxlings/xlings release get --latest --json --jq .data.tag)"
+          test -n "$tag"
+          python3 tools/publish_index.py pointers --dir build/index --client-latest "${tag#v}" "${gitcode[@]}"
 
       - name: Skipped (no XLINGS_RES_TOKEN)
-        if: ${{ env.XLINGS_RES_TOKEN == '' }}
+        if: ${{ env.HAS_RES_TOKEN != 'true' }}
         run: echo "XLINGS_RES_TOKEN not set — skipping publish (fork/no-secret run)."

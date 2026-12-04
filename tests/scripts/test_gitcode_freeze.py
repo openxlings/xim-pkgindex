@@ -1,8 +1,5 @@
-"""The hotfix keeps GitCode writes frozen while the token is rotated.
-
-The assertions are intentionally about the current freeze, not a permanent
-policy: the migration PR replaces them with the gitany path and its own tests.
-"""
+"""GitCode index writes stay behind INDEX_GITCODE_ENABLED, and the pointer is a
+compare-and-swap through gitany: no token in a URL, no git push."""
 
 from pathlib import Path
 
@@ -14,11 +11,11 @@ ROOT = Path(__file__).resolve().parents[2]
 WORKFLOWS = ROOT / ".github" / "workflows"
 
 
-def test_pointer_script_has_no_token_in_url():
-    text = (ROOT / "tools/push_index_pointers.sh").read_text(encoding="utf-8")
-    assert "x-access-token:${" not in text
-    assert "oauth2:${" not in text
-    assert "GIT_ASKPASS" in text
+def test_the_pointer_is_written_through_gitany_not_git_over_https():
+    text = (ROOT / "tools/publish_index.py").read_text(encoding="utf-8")
+    assert "file_put" in text and "expect_sha" in text
+    assert "git push" not in text and "GIT_ASKPASS" not in text
+    assert not (ROOT / "tools/push_index_pointers.sh").exists()
 
 
 def test_gitcode_index_is_behind_the_release_train_flag():

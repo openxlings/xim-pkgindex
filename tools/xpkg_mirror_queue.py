@@ -106,10 +106,13 @@ def read_pending(body: str) -> dict[str, dict]:
 
 
 def current_state(path: str) -> tuple[int | None, str | None, dict[str, dict]]:
-    """The tracking issue as `gh issue list --json number,state,body` printed it (or nothing)."""
+    """The tracking issue as `gitany issue list --label <label> --state all --json` answered
+    (its envelope, or the bare list of its `data`), or nothing."""
     if not path or not Path(path).exists():
         return None, None, {}
     items = json.loads(Path(path).read_text(encoding="utf-8") or "[]")
+    if isinstance(items, dict):
+        items = items.get("data") or []
     if not items:
         return None, None, {}
     item = items[0]
