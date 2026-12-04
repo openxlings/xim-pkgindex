@@ -13,6 +13,7 @@ package = {
     keywords = { "grpc", "health", "probe", "kubernetes" },
     programs = { "grpc_health_probe", "grpc-health-probe" },
     xvm_enable = true,
+    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/grpc-ecosystem/grpc-health-probe/releases",
