@@ -17,6 +17,7 @@ package = {
     keywords = { "argc", "bash", "arguments", "task-runner", "completion" },
     programs = { "argc" },
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
