@@ -416,7 +416,7 @@ foreach ($relFile in $files) {
     # --- install ---
     Log-Step "[$pkg] install ($installSpec)"
     $rc = Invoke-XlingsWithTimeout -XlingsCmd $xlingsCmd `
-              -XlingsArgs @("install", $installSpec, "-y") -Label "[$pkg] install"
+              -XlingsArgs @("--verbose", "--agent", "install", $installSpec, "-y") -Label "[$pkg] install"
     if ($rc -eq 124) {
         Log-Fail "install TIMED OUT (a hook is blocking; see the tail above)"
         $failures += "$relFile (install-timeout)"
