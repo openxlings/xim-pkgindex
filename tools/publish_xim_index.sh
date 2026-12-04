@@ -121,13 +121,13 @@ PY
   fi
   rm -f "$plan" "$plan.verify"
 }
-publish_gh_pointer() {  # <tag> <pointer-json>
-  local tag="$1" pointer="$2"
+publish_gh_asset() {  # <tag> <file>
+  local tag="$1" file="$2"
   if [[ "$DRY" == 1 ]]; then
-    echo "[dry-run] gh release upload $tag $pointer -R $GH_REPO --clobber"
+    echo "[dry-run] gh release upload $tag $file -R $GH_REPO --clobber"
     return
   fi
-  gh release upload "$tag" "$pointer" -R "$GH_REPO" --clobber
+  gh release upload "$tag" "$file" -R "$GH_REPO" --clobber
 }
 publish_gitcode() {  # <tag> <file...>
   local tag="$1"; shift
@@ -154,10 +154,12 @@ if [[ "$SKIP_GH" == 0 ]]; then
       trim --base "$NAME" --keep "${XIM_INDEX_ROLLING_KEEP:-50}"
   fi
   ensure_release github.com "$GH_REPO" "$ROLLING_TAG"
-  # gitany is ensure-by-digest; the legacy pointer is overwritten by design and
-  # stays on gh until gitany#16 provides an explicit replace.
-  publish_plan github "$GH_REPO" "$ROLLING_TAG" "$ART"
-  publish_gh_pointer "$ROLLING_TAG" "$LATEST_JSON"
+  # gitany's asset listing stops at 30 entries. The rolling release carries
+  # hundreds, so a version whose name falls outside that window looks absent:
+  # a rerun then tries to upload it again and gets 422. gh addresses the release
+  # directly, and --clobber is safe because the build reuses published bytes.
+  publish_gh_asset "$ROLLING_TAG" "$ART"
+  publish_gh_asset "$ROLLING_TAG" "$LATEST_JSON"
 fi
 if [[ "$SKIP_GTC" == 0 ]]; then
   info "GitCode $GTC_REPO: artifact -> rolling '$ROLLING_TAG' + archive '$ARCHIVE_TAG'"
