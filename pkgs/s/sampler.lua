@@ -18,6 +18,7 @@ package = {
     keywords = {"sampler", "dashboard", "terminal", "monitoring", "tui"},
     programs = {"sampler"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
