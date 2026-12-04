@@ -28,6 +28,9 @@ KNOWN_SECRET_ENV = (
     "XLINGS_RES_TOKEN",
     "GITEE_TOKEN",
     "GITEE_SSH_KEY",
+    # gitany's accounts, set on the steps that call it
+    "GITANY_TOKEN_GITHUB",
+    "GITANY_TOKEN_GITCODE",
 )
 
 PATTERNS = (
