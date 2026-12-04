@@ -16,6 +16,7 @@ package = {
     keywords = {"ssh", "sshs", "tui"},
     programs = {"sshs"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
