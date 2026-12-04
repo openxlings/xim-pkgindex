@@ -17,6 +17,7 @@ package = {
     keywords = {"kubernetes", "cue", "oci", "gitops"},
     programs = {"timoni"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
