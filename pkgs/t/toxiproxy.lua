@@ -15,6 +15,7 @@ package = {
     keywords = {"toxiproxy", "tcp", "proxy", "chaos", "resilience"},
     programs = {"toxiproxy-server", "toxiproxy-cli"},
     xvm_enable = true,
+    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/Shopify/toxiproxy/releases",
