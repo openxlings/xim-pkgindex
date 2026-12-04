@@ -171,12 +171,26 @@ def test_local_dashboard_renders_and_quits(tmp_path):
         "TERM": "xterm-256color",
     }
     env.pop("WTF_CONFIG", None)
-    executable = shutil.which(PKG)
-    assert executable, "installed tessera shim must be on PATH"
+    # Run the payload, not the subos shim. Under XLINGS_TEST_SUBOS the shim is
+    # a symlink to the xlings client. Giving that client this test's throwaway
+    # HOME makes it start a fresh home inside the pty instead of rendering the
+    # dashboard; the read loop times out and the cleanup then waits on a child
+    # that never leaves the pty. The payload is what `tessera --version` above
+    # already exercises.
+    from tests.lib.platform_utils import xpkgs_dir
+
+    namespace = under_test(PKG, VERSION).split(":", 1)[0]
+    executable = os.path.join(xpkgs_dir(), f"{namespace}-x-tessera", VERSION, PKG)
+    assert os.path.isfile(executable), f"installed payload is missing: {executable}"
     pid, master = pty.fork()
     if pid == 0:
-        fcntl.ioctl(0, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
-        os.execve(executable, [PKG, "--config", str(config)], env)
+        try:
+            fcntl.ioctl(0, termios.TIOCSWINSZ, struct.pack("HHHH", 24, 80, 0, 0))
+            os.execve(executable, [PKG, "--config", str(config)], env)
+        finally:
+            # execve only returns on failure; never fall back into pytest in
+            # the child, where its traceback would hold this pty open.
+            os._exit(127)
 
     output = bytearray()
     status = None
@@ -211,6 +225,19 @@ def test_local_dashboard_renders_and_quits(tmp_path):
         assert not (home / "config" / "wtf" / "config.yml").exists()
     finally:
         if status is None:
-            os.kill(pid, signal.SIGKILL)
-            os.waitpid(pid, 0)
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            # Reap with the same bound the loops above use. An unbounded
+            # waitpid is what turned one unrendered dashboard into a 60-minute
+            # CI cancellation instead of a failure.
+            deadline = time.monotonic() + 5
+            while time.monotonic() < deadline:
+                waited, _ = os.waitpid(pid, os.WNOHANG)
+                if waited:
+                    break
+                time.sleep(0.05)
+            else:
+                pytest.fail("tessera did not exit after SIGKILL")
         os.close(master)
