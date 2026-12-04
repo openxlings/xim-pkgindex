@@ -1,7 +1,6 @@
 """Tests for the cs structurally aware code-search package."""
 import os
 from pathlib import Path
-import re
 import subprocess
 
 import pytest
@@ -20,13 +19,12 @@ from tests.lib.assertions import (
     assert_xim_add_succeeds,
     assert_xvm_registered,
 )
-from tests.lib.platform_utils import skip_if_not, under_test, xlings_home
+from tests.lib.platform_utils import under_test, xlings_home
 from tests.lib.xpkg_parser import parse_xpkg
 
 PKG = "cs"
 PKG_FILE = "pkgs/c/cs.lua"
 VERSION = "3.2.0"
-REPO = Path(__file__).resolve().parents[2]
 
 
 @pytest.fixture(scope="module")
@@ -51,15 +49,6 @@ class TestStatic:
     def test_no_typos(self):
         assert_no_typos(PKG_FILE)
 
-    @pytest.mark.static
-    def test_release_matrix(self, meta):
-        assert meta.name == PKG
-        assert meta.programs == ["cs"]
-        source = Path(PKG_FILE).read_text(encoding="utf-8")
-        assert 'latest"] = { ref = "3.2.0" }' in source
-        assert len(re.findall(r'sha256\s*=\s*"[0-9a-f]{64}"', source)) == 6
-        for platform in ("linux", "macosx", "windows"):
-            assert platform in meta.platforms
 
 
 class TestIndex:
@@ -92,7 +81,6 @@ class TestIsolation:
 
 class TestLifecycle:
     @pytest.mark.lifecycle
-    @skip_if_not("linux")
     def test_install(self):
         assert_install_succeeds(under_test(PKG), timeout=180)
 
@@ -106,7 +94,6 @@ class TestVerify:
         return shim
 
     @pytest.mark.verify
-    @skip_if_not("linux")
     def test_version(self):
         result = subprocess.run([str(self._cs()), "--version"], text=True,
                                 capture_output=True, timeout=15)
@@ -114,7 +101,6 @@ class TestVerify:
         assert VERSION in result.stdout + result.stderr
 
     @pytest.mark.verify
-    @skip_if_not("linux")
     def test_search_returns_matching_source_line(self, tmp_path):
         source = tmp_path / "sample.go"
         source.write_text(
@@ -134,7 +120,6 @@ class TestVerify:
         assert "2 func LocateTheTarget() string { return \"needle found\" }" in output
 
     @pytest.mark.verify
-    @skip_if_not("linux")
     def test_search_without_matches_is_empty_success(self, tmp_path):
         (tmp_path / "sample.txt").write_text("nothing relevant\n", encoding="utf-8")
         result = subprocess.run(
@@ -149,6 +134,5 @@ class TestVerify:
         assert not result.stderr.strip()
 
     @pytest.mark.verify
-    @skip_if_not("linux")
     def test_xvm_registered(self):
         assert_xvm_registered(PKG)

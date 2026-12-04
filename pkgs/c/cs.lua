@@ -84,30 +84,31 @@ package = {
     },
 }
 
+import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
+import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
-local function binary_name()
-    return is_host("windows") and "cs.exe" or "cs"
-end
 
 function installed()
-    return os.isfile(path.join(pkginfo.install_dir(), binary_name()))
+    return payload.present({"cs", "LICENSE", "README.md"})
+        or payload.present({"cs.exe", "LICENSE", "README.md"})
 end
 
 function install()
-    if is_host("windows") then
+    local archive = tostring(pkginfo.install_file())
+    local dir = pkginfo.install_dir()
+    local windows = archive:match("%.zip$") ~= nil
+    if windows then
         payload.unpack()
-        payload.require({"cs.exe"})
     else
-        local extracted = tostring(pkginfo.install_file()):gsub("%.tar%.gz$", "")
-        os.tryrm(pkginfo.install_dir())
-        os.mkdir(pkginfo.install_dir())
-        os.mv(path.join(extracted, "cs"), path.join(pkginfo.install_dir(), "cs"))
-        os.tryrm(extracted)
-        payload.require({"cs"})
+        -- The upstream tarball is flat; extract only this archive, not the shared runtime directory.
+        os.tryrm(dir)
+        fs.mkdir_p(dir)
+        system.exec(string.format('tar -xzf "%s" -C "%s"', archive, dir))
     end
+    payload.require({windows and "cs.exe" or "cs", "LICENSE", "README.md"})
     return true
 end
 
