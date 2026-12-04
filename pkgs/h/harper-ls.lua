@@ -17,6 +17,7 @@ package = {
     archs = {"x86_64", "aarch64"},
     programs = {"harper-ls"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
