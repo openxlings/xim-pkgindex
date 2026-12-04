@@ -16,6 +16,7 @@ package = {
     keywords = { "rust", "cargo", "dependencies", "unused" },
     programs = { "cargo-machete" },
     xvm_enable = true,
+    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/bnjbvr/cargo-machete/releases",
