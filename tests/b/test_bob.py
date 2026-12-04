@@ -1,0 +1,110 @@
+"""Bob installs only its CLI; Neovim management remains an explicit user action."""
+import os
+from pathlib import Path
+import shutil
+import subprocess
+
+import pytest
+
+from tests.lib.assertions import (
+    assert_config_registers_package_name,
+    assert_no_bashrc_modification,
+    assert_no_direct_path_modification,
+    assert_no_direct_pkg_manager,
+    assert_no_exec_xvm,
+    assert_no_typos,
+    assert_required_fields,
+    assert_uses_new_api,
+    assert_valid_spec,
+    assert_valid_type,
+    assert_valid_xvm_node_kinds,
+)
+from tests.lib.platform_utils import under_test, xlings_home
+from tests.lib.xpkg_parser import parse_xpkg
+
+RECIPE = "pkgs/b/bob.lua"
+VERSION = os.environ.get("XLINGS_TEST_VERSION", "4.3.0")
+SUFFIX = ".exe" if os.name == "nt" else ""
+
+
+def run_xlings(*args, env=None):
+    executable = Path(xlings_home()) / "bin" / ("xlings" + SUFFIX)
+    if not executable.is_file():
+        executable = shutil.which("xlings" + SUFFIX)
+    assert executable, "missing xlings executable"
+    return subprocess.run(
+        [str(executable), *args, "--agent"], env=env,
+        check=True, capture_output=True, text=True, timeout=180,
+    )
+
+
+def bob_environment(home):
+    env = os.environ.copy()
+    for key in ("HOME", "USERPROFILE", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "APPDATA", "LOCALAPPDATA"):
+        directory = home / key.lower()
+        directory.mkdir()
+        env[key] = str(directory)
+    env.pop("BOB_CONFIG", None)
+    return env
+
+
+@pytest.mark.static
+def test_metadata():
+    meta = parse_xpkg(RECIPE)
+    assert_required_fields(meta)
+    assert_valid_spec(meta)
+    assert_valid_type(meta)
+    assert_valid_xvm_node_kinds(meta)
+    assert_config_registers_package_name(meta)
+    assert_no_typos(RECIPE)
+    assert meta.spec == "2" and meta.has_xvm_enable
+    assert meta.programs == ["bob"]
+    assert set(meta.platforms) == {"linux", "macosx", "windows"}
+
+
+@pytest.mark.isolation
+def test_subos_isolation():
+    assert_no_bashrc_modification(RECIPE)
+    assert_no_direct_path_modification(RECIPE)
+    assert_no_direct_pkg_manager(RECIPE)
+    assert_no_exec_xvm(RECIPE)
+    assert_uses_new_api(RECIPE)
+
+
+@pytest.mark.index
+def test_register():
+    run_xlings("config", "--add-xpkg", str(Path(RECIPE).resolve()))
+
+
+@pytest.mark.lifecycle
+def test_install_does_not_initialize_bob_or_neovim(tmp_path):
+    env = bob_environment(tmp_path)
+    # Keep xlings' storage independent of the throwaway application HOME.
+    env["XLINGS_HOME"] = xlings_home()
+    run_xlings("install", under_test("bob", VERSION), "--yes", env=env)
+    for key in ("HOME", "USERPROFILE", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "APPDATA", "LOCALAPPDATA"):
+        assert not (Path(env[key]) / "bob").exists(), f"install initialized Bob under {key}"
+        assert not (Path(env[key]) / "nvim").exists(), f"install initialized Neovim under {key}"
+    assert not (Path(env["HOME"]) / ".config" / "bob").exists()
+    assert not (Path(env["HOME"]) / ".local" / "share" / "bob").exists()
+
+
+@pytest.mark.verify
+def test_cli_generates_completions_without_neovim(tmp_path):
+    subos = Path(xlings_home()) / "subos"
+    active = subos / "current" if (subos / "current").is_dir() else subos / "default"
+    executable = active / "bin" / ("bob" + SUFFIX)
+    assert executable.is_file(), f"missing Bob shim: {executable}"
+    env = bob_environment(tmp_path)
+    version = subprocess.run(
+        [str(executable), "--version"], env=env,
+        check=True, capture_output=True, text=True, timeout=15,
+    )
+    assert version.stdout.strip() == f"bob-nvim {VERSION}"
+    result = subprocess.run(
+        [str(executable), "complete", "bash"], env=env,
+        check=True, capture_output=True, text=True, timeout=15,
+    )
+    assert "complete " in result.stdout and "bob" in result.stdout
+    assert "list-remote" in result.stdout and "rollback" in result.stdout
+    assert not (Path(env["XDG_DATA_HOME"]) / "bob").exists()
