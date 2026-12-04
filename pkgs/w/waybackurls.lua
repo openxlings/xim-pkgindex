@@ -15,6 +15,7 @@ package = {
     keywords = {"waybackurls", "wayback-machine", "urls", "recon"},
     programs = {"waybackurls"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     -- Only the upstream GLOBAL release is verified; no CN mirror is declared.
     extensions = {
