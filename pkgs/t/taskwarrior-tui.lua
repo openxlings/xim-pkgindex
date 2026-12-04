@@ -13,6 +13,7 @@ package = {
     keywords = {"taskwarrior", "tui", "tasks", "productivity"},
     programs = {"taskwarrior-tui"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
