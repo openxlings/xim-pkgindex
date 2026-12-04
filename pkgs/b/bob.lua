@@ -1,5 +1,6 @@
 -- Upstream zip files contain one bob-<platform>-<arch>/ directory. Unix
--- executables are stored as 0644; Windows also ships vcruntime140.dll.
+-- executables are stored as 0644. Replace the bundled Windows runtime with
+-- app-local DLLs from the index's maintained xim:vcruntime provider.
 package = {
     spec = "2",
     name = "bob",
@@ -59,6 +60,7 @@ package = {
             },
         },
         windows = {
+            deps = { runtime = { "xim:vcruntime" } },
             source = "https://github.com/MordechaiHadad/bob/releases/download/v${version}/bob-windows-${arch}.zip",
             ["latest"] = { ref = "4.3.0" },
             ["4.3.0"] = {
@@ -70,6 +72,7 @@ package = {
     },
 }
 
+import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
@@ -77,7 +80,16 @@ import("xim.pkgindex.shell")
 
 local function required_files()
     if tostring(pkginfo.install_file()):match("bob%-windows%-") then
-        return { "bob.exe", "vcruntime140.dll" }
+        local crt = assert(pkginfo.dep_install_dir("xim:vcruntime"),
+                           "bob: xim:vcruntime payload directory is missing")
+        local files = { "bob.exe" }
+        local runtime_files = fs.files(crt .. "/bin")
+        assert(#runtime_files > 0, "bob: xim:vcruntime file inventory is empty")
+        for _, src in ipairs(runtime_files) do
+            assert(os.isfile(src), "bob: runtime provider file is missing: " .. src)
+            files[#files + 1] = assert(src:gsub("\\", "/"):match("([^/]+)$"))
+        end
+        return files, runtime_files
     end
     return { "bob" }
 end
@@ -90,12 +102,15 @@ function install()
     local archive = tostring(pkginfo.install_file()):gsub("\\", "/")
     local extracted = archive:match("([^/]+)%.zip$")
     payload.unpack { extracted = extracted, strip = 1 }
-    local files = required_files()
-    payload.require(files)
-    if files[1] == "bob" then
+    local files, runtime_files = required_files()
+    if runtime_files then
+        for i, src in ipairs(runtime_files) do
+            os.cp(src, pkginfo.install_dir() .. "/" .. files[i + 1])
+        end
+    else
         shell.exec { "chmod", "+x", pkginfo.install_dir() .. "/bob" }
     end
-    return true
+    return payload.require(files)
 end
 
 function config()
