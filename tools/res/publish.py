@@ -4,7 +4,7 @@
     tools/res/publish.py <artifacts-dir>        # dry run: what it would do
     tools/res/publish.py <artifacts-dir> --execute
 
-<artifacts-dir> holds `gh run download` output: one directory per artifact,
+<artifacts-dir> holds the artifacts of the build runs, unpacked: one directory per artifact,
 named res-<what>-<version>-<arch>, each with its payloads (one, or one per
 host a build makes on that architecture: llvm's Linux and Windows archives)
 and a .sha256 beside each.
@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import subprocess
 import sys
 from pathlib import Path
 
@@ -36,10 +35,6 @@ def sha256(path: Path) -> str:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
-
-
-def gh(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["gh", *args], text=True, capture_output=True)
 
 
 def main() -> int:
@@ -71,17 +66,18 @@ def main() -> int:
     for item in plan:
         repo = f"xlings-res/{item['package']}"
         name = Path(item["file"]).name
-        view = gh("release", "view", item["tag"], "--repo", repo, "--json", "assets")
-        existing = {}
-        if view.returncode == 0:
-            existing = {a["name"]: (a.get("digest") or "").removeprefix("sha256:")
-                        for a in json.loads(view.stdout).get("assets", [])}
+        try:
+            listed = xpkg_ci.gitany_client.asset_list(xpkg_ci.gitany_client.GITHUB, repo, item["tag"])
+        except xpkg_ci.gitany_client.GitanyError as exc:
+            print(f"::error::{repo}@{item['tag']}: {exc}")
+            return 1
+        existing = {a["name"]: (a.get("digest") or "").removeprefix("sha256:") for a in listed or []}
         if name in existing:
             same = existing[name] == item["sha256"]
             results.append({**item, "action": "published" if same else "kept-published",
                             "published_sha256": existing[name]})
             continue
-        action = "create-release" if view.returncode != 0 else "upload"
+        action = "create-release" if listed is None else "upload"
         results.append({**item, "action": action})
         if not execute:
             continue
