@@ -17,6 +17,7 @@ package = {
     keywords = {"git", "history", "rewrite", "filter-repo"},
     programs = {"git-filter-repo"},
     xvm_enable = true,
+    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/newren/git-filter-repo/releases",
