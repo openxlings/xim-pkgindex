@@ -87,7 +87,7 @@ jobs:
           python-version: '3.12'
       - uses: ./.github/actions/setup-xlings
         with:
-          version: v2026.11.23.1
+          version: v2026.12.5.2
       - uses: ./.github/actions/setup-gitany
       - name: Mirror ${{ matrix.package }}
         env:

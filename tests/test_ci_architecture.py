@@ -108,6 +108,13 @@ def test_latest_platform_resources_select_compatible_native_jobs():
     assert p['flags']['ci_candidates']
 
 
+def test_a_32_bit_x86_resource_is_verified_without_a_native_job():
+    pytest.importorskip('xpkgindex_update')
+    source = ('package = {name="test", archs={"x86_64", "aarch64", "x86"}, xpm={linux={'
+              '["latest"]={ref="1"}, ["1"]={sha256={x86_64="x", aarch64="a", x86="i"}}}}}')
+    assert planner.installation_runner(source, 'linux') == 'ubuntu-latest'
+
+
 def test_opaque_target_metadata_stays_conservative():
     assert planner.installation_runner('package = make_recipe()', 'macosx') == 'macos-latest'
 
@@ -129,7 +136,7 @@ def test_planner_regressions_use_the_same_pinned_parser_as_planning():
     jobs = yaml.safe_load((ROOT / '.github/workflows/ci-tools.yml').read_text())['jobs']
     steps = jobs['tools']['steps']
     parser = next(step for step in steps if step.get('with', {}).get('repository') == 'openxlings/xpkgindex-update')
-    assert parser['with']['ref'] == '44475867afdaacfc4ee0cc901f7a2b694c4b2ebb'
+    assert parser['with']['ref'] == '4324e8eb35fbc6c7205e10a86e04a36c63400922'
     tests = next(step for step in steps if step.get('name') == 'CI architecture regression tests')
     assert tests['env']['PYTHONPATH'] == '.updater/src'
 
@@ -393,6 +400,27 @@ def test_a_large_install_plan_is_sharded(monkeypatch):
     assert all(sorted(s['overlay'].split()) == sorted(files) for s in shards)
 
 
+def test_the_jobs_receive_each_platforms_overlay_once(monkeypatch):
+    """The plan's job outputs are capped at 1 MiB; the overlay is not repeated per shard."""
+    monkeypatch.setattr(planner, 'supported_platforms', lambda src: {'linux'})
+    files = {f'pkgs/p/p{i:03}.lua': pkg() for i in range(planner.INSTALL_SHARD_SIZE * 2 + 1)}
+    p = planner.plan(sorted(files), {}, files, PROFILES)
+    matrix, overlays = planner.job_matrix(p['install_matrix'])
+    assert len(matrix['include']) == 3
+    assert all('overlay' not in e for e in matrix['include'])
+    assert sorted(overlays['linux'].split()) == sorted(files)
+    # what the jobs read is what the plan says, entry for entry
+    for job, planned in zip(matrix['include'], p['install_matrix']['include']):
+        assert overlays[job['platform']] == planned['overlay']
+        assert job == {k: v for k, v in planned.items() if k != 'overlay'}
+    test = yaml.safe_load((ROOT / '.github/workflows/ci-test.yml').read_text())
+    steps = test['jobs']['install']['steps']
+    overlay_env = [s['env']['OVERLAY'] for s in steps if 'OVERLAY' in s.get('env', {})]
+    assert overlay_env and all('inputs.overlays' in v for v in overlay_env)
+    ci = yaml.safe_load((ROOT / '.github/workflows/ci.yml').read_text())
+    assert ci['jobs']['install']['with']['overlays'] == '${{ needs.plan.outputs.overlays }}'
+
+
 def test_the_edited_recipes_are_named_once_for_their_own_tests(monkeypatch):
     """A recipe the change edits runs its lifecycle and verify tests; one it only reaches does not."""
     monkeypatch.setattr(planner, 'supported_platforms', lambda src: {'linux'})
@@ -402,6 +430,17 @@ def test_the_edited_recipes_are_named_once_for_their_own_tests(monkeypatch):
     entries = p['install_matrix']['include']
     assert [e['edited'] for e in entries] == ['pkgs/a/a.lua']
     assert sorted(entries[0]['files'].split()) == ['pkgs/a/a.lua', 'pkgs/b/b.lua']
+
+
+def test_an_edited_recipe_is_tested_under_the_name_the_install_step_registered():
+    """A declared namespace is the recipe's name; a name the home does not know refreshes the index."""
+    recipes = module('recipe-tests')
+    assert recipes.name_of('pkgs/f/fontconfig-user-moyingji.lua', 'config') == 'config:fontconfig-user-moyingji'
+    assert recipes.name_of('pkgs/d/dbpp.lua', 'farnaherry') == 'farnaherry:dbpp'
+    assert recipes.name_of('pkgs/luban/luban-core.lua', 'subos') == 'luban:luban-core'
+    assert recipes.name_of('pkgs/g/genact.lua', '').split(':')[0] in ('xim', 'local')
+    # Install step: "skip (install/uninstall not asserted for namespace='config')".
+    assert recipes.main(['pkgs/f/fontconfig-user-moyingji.lua']) == 0
 
 
 def test_a_small_install_plan_is_one_unnamed_job(monkeypatch):
@@ -470,3 +509,25 @@ def test_direct_only_profile_ignores_dependency_expansion(monkeypatch):
 def test_direct_only_profile_keeps_manual_dispatch():
     d, on = workflow(PROFILES['luban_agent_workspace']['workflow'])
     assert 'workflow_dispatch' in on
+
+
+def test_the_gate_reads_the_needs_from_a_file_not_a_variable():
+    """A large plan's needs are over the 128 KiB one variable holds: bash would not start."""
+    steps = yaml.safe_load((ROOT / '.github/workflows/ci.yml').read_text())['jobs']['required']['steps']
+    gate_step = next(s for s in steps if 'ci-required.py' in s.get('run', ''))
+    assert 'toJSON(needs)' not in json.dumps(gate_step.get('env', {}))
+    assert "<<'NEEDS_JSON'" in gate_step['run'] and '${{ toJSON(needs) }}' in gate_step['run']
+    # The script the runner writes: the expression's value, then the delimiter alone.
+    needs = {'plan': {'result': 'success', 'outputs': {'install': 'true', 'matrix': 'x' * 200000}},
+             'install': {'result': 'success', 'outputs': {}}}
+    script = gate_step['run'].replace('${{ toJSON(needs) }}', json.dumps(needs, indent=2))
+    script = script.replace('"$RUNNER_TEMP', '"$TMPDIR_GATE').replace('.github/scripts', str(ROOT / '.github/scripts'))
+    import os, tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        # The runner writes the step to a file and runs it, as here.
+        path = Path(tmp) / 'gate.sh'
+        path.write_text(script)
+        result = subprocess.run(['bash', str(path)], env=dict(os.environ, TMPDIR_GATE=tmp),
+                                capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert 'Every planned validation succeeded' in result.stdout
