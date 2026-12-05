@@ -1,6 +1,9 @@
 """Validate Neovide's verified Linux release and isolated xvm hooks."""
 
+import os
 from pathlib import Path
+import shutil
+import subprocess
 
 import pytest
 
@@ -15,12 +18,38 @@ from tests.lib.assertions import (
     assert_valid_spec,
     assert_valid_type,
     assert_valid_xvm_node_kinds,
+    assert_xvm_registered,
 )
+from tests.lib.platform_utils import under_test, xlings_home
 from tests.lib.xpkg_parser import parse_xpkg
 
 
 RECIPE = "pkgs/n/neovide.lua"
 ROOT = Path(__file__).resolve().parents[2]
+PKG = "neovide"
+VERSION = "0.17.5"
+
+
+def xlings(*args):
+    executable = Path(xlings_home()) / "bin" / "xlings"
+    command = str(executable) if executable.is_file() else shutil.which("xlings")
+    assert command, "xlings is required"
+    result = subprocess.run([command, *args], capture_output=True, text=True,
+                            encoding="utf-8", errors="replace", timeout=240)
+    output = result.stdout + result.stderr
+    assert result.returncode == 0 and "[error]" not in output.lower(), output
+    return output
+
+
+def shim():
+    base = Path(xlings_home()) / "subos"
+    subos = os.environ.get("XLINGS_TEST_SUBOS", "current")
+    bindir = base / subos / "bin"
+    if subos == "current" and not bindir.is_dir():
+        bindir = base / "default" / "bin"
+    executable = bindir / PKG
+    assert executable.is_file(), f"missing shim: {executable}"
+    return str(executable)
 
 
 @pytest.mark.static
@@ -56,3 +85,29 @@ def test_hooks_stay_in_subos():
     assert_no_direct_pkg_manager(RECIPE)
     assert_no_exec_xvm(RECIPE)
     assert_uses_new_api(RECIPE)
+
+
+@pytest.mark.index
+def test_registration():
+    xlings("config", "--add-xpkg", str((ROOT / RECIPE).resolve()), "--agent")
+
+
+@pytest.mark.lifecycle
+def test_install():
+    xlings("install", under_test(PKG, VERSION), "--yes", "--agent")
+    assert Path(shim()).is_file()
+
+
+@pytest.mark.verify
+def test_version():
+    result = subprocess.run([shim(), "--version"], stdin=subprocess.DEVNULL,
+                            capture_output=True, text=True, timeout=60)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert VERSION in result.stdout
+
+
+@pytest.mark.verify
+def test_xvm(monkeypatch):
+    if not os.environ.get("XLINGS_TEST_SUBOS"):
+        monkeypatch.setenv("XLINGS_TEST_SUBOS", "default")
+    assert_xvm_registered(PKG)

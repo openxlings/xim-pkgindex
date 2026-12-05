@@ -15,6 +15,7 @@ package = {
     keywords = { "neovim", "editor", "gui" },
     programs = { "neovide" },
     xvm_enable = true,
+    ci = { mirror = true },
 
     xpm = {
         linux = {
