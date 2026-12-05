@@ -48,6 +48,15 @@ import("xim.libxpkg.log")
 import("xim.libxpkg.path")
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
+import("xim.libxpkg.fs")
+
+-- The toolchain lives in the user's ~/.cargo and ~/.rustup, outside the
+-- payload. The payload records that this install ran rustup-init; only then is
+-- removing the package removing the toolchain. A machine that had Rust already
+-- (installed() said so, install() did not run) keeps it.
+local function _marker()
+    return path.join(pkginfo.install_dir(), "rustup-init-ran")
+end
 
 function installed()
     system.exec("rustc --version")
@@ -68,6 +77,7 @@ function install()
     else
         system.exec("rustup-init -v -y")
     end
+    fs.write(_marker(), "rustup-init installed the toolchain in the user's home\n")
     return true
 end
 
@@ -95,8 +105,12 @@ function config()
 end
 
 function uninstall()
-    -- -y: there is nobody to answer its "Continue? (y/N)", and no answer is no.
-    system.exec("rustup self uninstall -y")
+    if fs.is_file(_marker()) then
+        -- -y: there is nobody to answer its "Continue? (y/N)", and no answer is no.
+        system.exec("rustup self uninstall -y")
+    else
+        log.info("rust: the toolchain was on this machine before; it is left in place")
+    end
     xvm.remove("rustc")
     xvm.remove("cargo")
     xvm.remove("rustup")

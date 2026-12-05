@@ -95,11 +95,10 @@ local binname = {
 
 function install()
     if os.host() == "windows" then
-        log.debug("安装tips:")
-        log.debug("\t 0.打开安装提示")
-        log.debug("\t 1.选择对应语言")
-        log.debug('\t 2.点击"下一步"直到安装完成')
-        os.exec(pkginfo.install_file() .. " /SILENT")
+        -- The setup is NSIS (Tauri): /S installs without its wizard, for the
+        -- current user, in %LOCALAPPDATA%\Project Graph. (/SILENT is Inno
+        -- Setup's; NSIS ignored it and waited on the wizard.)
+        os.exec(pkginfo.install_file() .. " /S")
     elseif os.host() == "linux" then
         os.tryrm("project-graph")
         os.tryrm(pkginfo.install_dir())
@@ -128,7 +127,7 @@ end
 
 function uninstall()
     if os.host() == "windows" then
-        os.exec("\"C:\\Users\\" .. os.getenv("USERNAME") .. "\\AppData\\Local\\Project Graph\\uninstall.exe\"")
+        os.exec("\"C:\\Users\\" .. os.getenv("USERNAME") .. "\\AppData\\Local\\Project Graph\\uninstall.exe\" /S")
     elseif os.host() == "linux" then
         _config_desktop_shortcut("delete")
     end
