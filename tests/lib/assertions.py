@@ -1,4 +1,5 @@
 """通用断言函数 — 覆盖静态分析、隔离合规、生命周期、功能验证"""
+import json
 import re
 import os
 import subprocess
@@ -248,12 +249,32 @@ def assert_no_direct_pkg_manager(lua_path: str):
 #  L1: 索引注册
 # ═══════════════════════════════════════════
 
+def _reserved_namespaces() -> set:
+    """The namespaces this index keeps for itself (index-compat.json)."""
+    from tests.lib.platform_utils import project_root
+    try:
+        with open(os.path.join(project_root(), "index-compat.json"), encoding="utf-8") as f:
+            return set(json.load(f).get("namespaces", {}).get("reserved", []))
+    except FileNotFoundError:
+        return set()
+
+
 def assert_xim_add_succeeds(lua_path: str):
-    """xlings config --add-xpkg 能成功注册"""
+    """xlings config --add-xpkg 能成功注册。
+
+    A recipe in a namespace this index reserves (`config`, `subos`, ...) is the
+    index's own: a client refuses to take it into the local overlay (xlings
+    2026.12.5.1, #750) and says why, which is what is asserted for it.
+    """
     if not os.path.isabs(lua_path):
         from tests.lib.platform_utils import project_root
         lua_path = os.path.join(project_root(), lua_path)
     ok, out = XlingsClient.xim_add_xpkg(lua_path)
+    namespace = parse_xpkg(lua_path).namespace
+    if namespace in _reserved_namespaces():
+        assert not ok and f"the namespace '{namespace}'" in out, \
+            f"--add-xpkg of a recipe in the reserved namespace '{namespace}' was not refused: {out}"
+        return
     assert ok, f"xlings config --add-xpkg 失败: {out}"
 
 
