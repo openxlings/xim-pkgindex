@@ -43,6 +43,13 @@ README_DIR="${XLINGS_GFX_README_DIR:-/tmp/xlings-res-readme}"
 MANIFEST="$DIST/RECIPE-DATA.txt"
 : > "$MANIFEST"
 BADGLOBAL=0
+BADCN=()
+# GitCode answers 401 (not 429) to the upload after a few in a row, and the
+# same token works again minutes later: the CN half is tried until it reads
+# back, with a pause between tries, and a package whose CN copy never did
+# fails the run (exit 3) by name.
+CN_TRIES="${XLINGS_RES_CN_TRIES:-5}"
+CN_PAUSE="${XLINGS_RES_CN_PAUSE:-60}"
 
 for f in "${FILES[@]}"; do
     base="$(basename "$f")"                       # name-version-linux-<arch>.tar.gz
@@ -109,29 +116,33 @@ for f in "${FILES[@]}"; do
     GLOBAL="https://github.com/$ORG/$name/releases/download/$version/$base"
     CN="https://gitcode.com/$ORG/$name/releases/download/$version/$base"
 
-    if command -v gitany >/dev/null; then
-        python3 "$ROOT/tools/xpkg_ci.py" --workspace "$ROOT" ensure-repo "$name" >/dev/null 2>&1 \
-          || warn "$name: could not provision the GitCode repo"
-        gitany -R "gitcode.com/$ORG/$name" release create "$version" -n "$version" \
-          -b "${XLINGS_RES_NOTES:-Built from source against the xlings subos glibc.}" \
-          --on-exists skip --target main >/dev/null 2>&1 \
-          || warn "$name: could not create the GitCode release"
-        gitany asset upload "$f" -T "$version" -R "gitcode.com/$ORG/$name" >/dev/null 2>&1 \
-          || warn "$name: GitCode asset upload reported a problem"
-        if [[ -f "$f.sha256" ]]; then
-            gitany asset upload "$f.sha256" -T "$version" -R "gitcode.com/$ORG/$name" >/dev/null 2>&1 \
-              || warn "$name: GitCode sidecar upload reported a problem"
-        fi
-    fi
-
     # Verify by downloading, from both regions, and comparing bytes. A mirror
     # that 200s with different content is the failure this catches; a digest
     # in the recipe would then be right for one region and wrong for the other.
     ok_global=no ok_cn=no
     if curl -fsSL --retry 2 --max-time 300 -o "$TMP/g.bin" "$GLOBAL" 2>/dev/null \
        && cmp -s "$TMP/g.bin" "$f"; then ok_global=yes; fi
-    if curl -fsSL --retry 2 --max-time 300 -o "$TMP/c.bin" "$CN" 2>/dev/null \
-       && cmp -s "$TMP/c.bin" "$f"; then ok_cn=yes; fi
+
+    if [[ $HAVE_GITANY -eq 1 ]]; then
+        python3 "$ROOT/tools/xpkg_ci.py" --workspace "$ROOT" ensure-repo "$name" >/dev/null 2>&1 \
+          || warn "$name: could not provision the GitCode repo"
+        for try in $(seq 1 "$CN_TRIES"); do
+            gitany -R "gitcode.com/$ORG/$name" release create "$version" -n "$version" \
+              -b "${XLINGS_RES_NOTES:-Built from source against the xlings subos glibc.}" \
+              --on-exists skip --target main >/dev/null 2>&1 \
+              || warn "$name: could not create the GitCode release (try $try)"
+            gitany asset upload "$f" -T "$version" -R "gitcode.com/$ORG/$name" >/dev/null 2>&1 \
+              || warn "$name: GitCode asset upload reported a problem (try $try)"
+            if [[ -f "$f.sha256" ]]; then
+                gitany asset upload "$f.sha256" -T "$version" -R "gitcode.com/$ORG/$name" >/dev/null 2>&1 \
+                  || warn "$name: GitCode sidecar upload reported a problem (try $try)"
+            fi
+            if curl -fsSL --retry 2 --max-time 300 -o "$TMP/c.bin" "$CN" 2>/dev/null \
+               && cmp -s "$TMP/c.bin" "$f"; then ok_cn=yes; break; fi
+            [[ $try -lt $CN_TRIES ]] && { log "  CN not read back yet; again in ${CN_PAUSE}s"; sleep "$CN_PAUSE"; }
+        done
+        [[ "$ok_cn" == yes ]] || BADCN+=("$name $version")
+    fi
 
     log "  GLOBAL=$ok_global  CN=$ok_cn  sha256=${sha:0:16}…"
     [[ "$ok_global" == yes ]] || { warn "$name: GLOBAL asset does not match the local file"; BADGLOBAL=$((BADGLOBAL+1)); }
@@ -147,11 +158,19 @@ log "recipe data → $MANIFEST"
 # code is the only part a caller reads.
 #
 # 1 if a GLOBAL asset does not match what we uploaded; 3 if the CN half was
-# never attempted (a publish that reached one region of two is not a publish).
+# never attempted or did not read back (a publish that reached one region of
+# two is not a publish: after xim-pkgindex #1477 the whole aarch64 graphics
+# closure was on GitHub and answered 404 on GitCode, and the run had exited 0).
 if [[ "$BADGLOBAL" -gt 0 ]]; then
     fail "$BADGLOBAL package(s): the GLOBAL asset does not match the local file"
 fi
-if [[ $HAVE_GTC -eq 0 ]]; then
+if [[ $HAVE_GITANY -eq 0 ]]; then
     echo "[publish] NOT DONE: no gitany, so the CN mirror was not published or verified" >&2
+    exit 3
+fi
+if [[ ${#BADCN[@]} -gt 0 ]]; then
+    echo "[publish] NOT DONE: the CN copy of ${#BADCN[@]} package(s) did not read back after $CN_TRIES tries:" >&2
+    printf '[publish]   %s\n' "${BADCN[@]}" >&2
+    echo "[publish] run publish.sh again for them (an asset GitCode already has is not uploaded twice)" >&2
     exit 3
 fi
