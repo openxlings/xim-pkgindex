@@ -1,5 +1,5 @@
 package = {
-    spec = "3",
+    spec = "1",
     -- base info
     name = "wsl-ubuntu",
     description = "Windows Subsystem for Linux (WSL) Ubuntu",
@@ -7,28 +7,25 @@ package = {
 
     -- xim pkg info
     type = "config",
-    archs = {"x86_64"},
     status = "stable", -- dev, stable, deprecated
     categories = {"windows", "subsystem", "ubuntu"},
     keywords = {"linux", "subsystem", "ubuntu"},
 
     xpm = {
         windows = {
-            -- No dependency: `wsl --install -d Ubuntu` (install()) installs WSL
-            -- where it is missing. `wsl@winget` was the host package manager's
-            -- name (pmwrapper.lua), which no client resolves.
+            deps = { "wsl@winget" },
             ["latest"] = { },
         },
     },
 }
 
 function installed()
-    local output = system.run("wsl --list --verbose").out
+    local output = os.iorun("wsl --list --verbose")
     return string.find(output, "Ubuntu", 1, true) ~= nil
 end
 
 function install()
-    system.exec("wsl --install -d Ubuntu")
+    os.exec("wsl --install -d Ubuntu")
 
     log.debug("\n\n  ${yellow}Note${clear}: maybe need to restart your computer to complete WSL installation")
     log.debug("  ${yellow}注意${clear}: 可能需要重启让WSL安装和配置生效\n\n")
@@ -39,12 +36,11 @@ function install()
 end
 
 function uninstall()
-    system.exec("wsl --unregister Ubuntu")
+    os.exec("wsl --unregister Ubuntu")
     return true
 end
 
 import("xim.libxpkg.log")
-import("xim.libxpkg.system")
 
 function guide_wsl_setup()
     log.debug([[
