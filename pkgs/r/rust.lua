@@ -51,11 +51,21 @@ import("xim.libxpkg.system")
 import("xim.libxpkg.fs")
 
 -- The toolchain lives in the user's ~/.cargo and ~/.rustup, outside the
--- payload. The payload records that this install ran rustup-init; only then is
--- removing the package removing the toolchain. A machine that had Rust already
--- (installed() said so, install() did not run) keeps it.
+-- payload. A machine whose rustup already answers keeps its toolchain: install()
+-- uses it as it is, and removing the package leaves it. Otherwise install() runs
+-- rustup-init and the payload records it; only then is removing the package
+-- removing the toolchain.
 local function _marker()
     return path.join(pkginfo.install_dir(), "rustup-init-ran")
+end
+
+local function _rustup_answers()
+    local home = pkginfo.platform() == "windows" and os.getenv("USERPROFILE") or os.getenv("HOME")
+    local cargo_home = os.getenv("CARGO_HOME") or path.join(home, ".cargo")
+    local exe = pkginfo.platform() == "windows" and "rustup.exe" or "rustup"
+    if fs.is_file(path.join(cargo_home, "bin", exe)) then return true end
+    local ok, r = pcall(system.run, { "rustup", "--version" })
+    return ok and r.ok
 end
 
 function installed()
@@ -66,6 +76,10 @@ function installed()
 end
 
 function install()
+    if _rustup_answers() then
+        log.info("rust: rustup is already on this machine; its toolchain is used as it is")
+        return true
+    end
     if pkginfo.platform() == "windows" then
         local toolchain_abi = _choice_toolchain()
         system.exec(
