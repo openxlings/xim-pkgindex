@@ -439,6 +439,14 @@ gates a pin bump.
   for more than 6 hours; or GitHub's does not contain the last commit on main that touches the
   index scope (the `INDEX` list in `ci-publication-scope.py`) after 30 minutes. A commit
   outside that scope does not publish and must not alarm.
+- **The index scope reaches back to the published commit.** A main-CI run decides what to
+  publish from the diff between the commit the published index was built from (the pointer's
+  `source_commit`) and its own head, not from its own commit alone. A commit whose main CI
+  failed publishes nothing; without this, the next green commit that touched only a test file
+  would report no index change and leave the earlier ones unpublished until the 18:00 UTC
+  catch-up (2026-12-05: 28 commits, after a plow test teardown failed). An unreadable pointer
+  or a published commit that is not an ancestor of head falls back to the commit's own diff.
+  The site keeps the commit's own diff.
 - **Tell users:** the pointer carries `frozen_since`; xlings prints it with the `mirror=CN`
   index line (7.4, an xlings feature request).
 - **Nothing needs speeding up.** Set-up is 10 s, the index leg 9 s, and the site runs after the

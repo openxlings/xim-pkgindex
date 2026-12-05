@@ -35,7 +35,7 @@ package = {
 
     xpm = {
         linux = {
-            deps = {"xim:python"},
+            deps = {"xim:python@3.13"},
             ["latest"] = { ref = "6.12.0" },
             ["6.6.1"] = {
                 url = "https://github.com/sansan0/TrendRadar/archive/refs/tags/v6.6.1.tar.gz",
@@ -78,6 +78,19 @@ end
 
 function __venv_dir()
     return path.join(pkginfo.install_dir(), "venv")
+end
+
+-- The venv is made by the python this package declares, at the version line it
+-- declares (3.13, the index's latest), not by the `python3` first on PATH nor by
+-- whichever version is installed: a dependency built through PyO3 (fastuuid)
+-- refuses an interpreter newer than the PyO3 it pins, and python 3.15 failed the
+-- wheel build. Only the Linux entry declares xim:python; macOS keeps the
+-- interpreter on PATH.
+function __python()
+    if not is_host("linux") then return "python3" end
+    local dir = assert(pkginfo.dep_install_dir("xim:python"),
+                       "trendradar: xim:python payload not found (this package's deps declare it)")
+    return path.join(dir, "bin", "python3")
 end
 
 function __venv_bindir()
@@ -139,7 +152,7 @@ function install()
         verbose = true,
     })
 
-    system.exec(string.format([[python3 -m venv "%s"]], __venv_dir()))
+    system.exec(string.format([["%s" -m venv "%s"]], __python(), __venv_dir()))
     local venv_pip = path.join(__venv_bindir(), "pip")
     system.exec(string.format([["%s" install --upgrade pip]], venv_pip))
     system.exec(string.format([["%s" install "%s"]], venv_pip, __source_dir()))

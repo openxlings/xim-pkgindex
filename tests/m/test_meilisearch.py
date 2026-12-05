@@ -32,7 +32,7 @@ from tests.lib.platform_utils import skip_if_not, under_test, xlings_home
 
 PKG = "meilisearch"
 PKG_FILE = "pkgs/m/meilisearch.lua"
-VERSION = "1.58.0"
+VERSION = "1.59.0"
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -134,8 +134,9 @@ end
     @pytest.mark.static
     def test_all_five_sha256_unique(self, meta):
         sha_matches = re.findall(r'(?:x86_64|aarch64)\s*=\s*"([0-9a-f]{64})"', meta.raw_content)
-        assert len(sha_matches) == 5
-        assert len(set(sha_matches)) == 5
+        # five digests per version kept in the file
+        assert len(sha_matches) % 5 == 0
+        assert len(set(sha_matches)) == len(sha_matches)
 
     @pytest.mark.static
     def test_hooks_posix_and_windows_in_lua_sandbox(self):
@@ -149,12 +150,12 @@ dofile(arg[1])
 -- Case 1: POSIX raw binary
 local files, dirs, execs, xvm_adds, xvm_rms = {}, {}, {}, {}, {}
 local dl = "/cache/meilisearch-linux-amd64"
-local dst_dir = "/xpkgs/xim-x-meilisearch/1.58.0"
+local dst_dir = "/xpkgs/xim-x-meilisearch/1.59.0"
 files[dl] = true
 
 pkginfo = {
     name = function() return "meilisearch" end,
-    version = function() return "1.58.0" end,
+    version = function() return "1.59.0" end,
     install_file = function() return dl end,
     install_dir = function() return dst_dir end,
 }
@@ -197,7 +198,7 @@ assert(#xvm_rms == 1 and xvm_rms[1] == "meilisearch")
 files, dirs, execs, xvm_adds, xvm_rms = {}, {}, {}, {}, {}
 local copied = {}
 dl = "C:/cache/meilisearch-windows-amd64.exe"
-dst_dir = "C:/xpkgs/xim-x-meilisearch/1.58.0"
+dst_dir = "C:/xpkgs/xim-x-meilisearch/1.59.0"
 files[dl] = true
 pkginfo.install_file = function() return dl end
 pkginfo.install_dir = function() return dst_dir end

@@ -25,7 +25,7 @@ from tests.lib.xpkg_parser import parse_xpkg
 
 PKG = "mediamtx"
 PKG_FILE = "pkgs/m/mediamtx.lua"
-VERSION = "1.22.0"
+VERSION = "1.22.1"
 
 
 @pytest.fixture(scope="module")
