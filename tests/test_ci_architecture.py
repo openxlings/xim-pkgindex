@@ -509,3 +509,25 @@ def test_direct_only_profile_ignores_dependency_expansion(monkeypatch):
 def test_direct_only_profile_keeps_manual_dispatch():
     d, on = workflow(PROFILES['luban_agent_workspace']['workflow'])
     assert 'workflow_dispatch' in on
+
+
+def test_the_gate_reads_the_needs_from_a_file_not_a_variable():
+    """A large plan's needs are over the 128 KiB one variable holds: bash would not start."""
+    steps = yaml.safe_load((ROOT / '.github/workflows/ci.yml').read_text())['jobs']['required']['steps']
+    gate_step = next(s for s in steps if 'ci-required.py' in s.get('run', ''))
+    assert 'toJSON(needs)' not in json.dumps(gate_step.get('env', {}))
+    assert "<<'NEEDS_JSON'" in gate_step['run'] and '${{ toJSON(needs) }}' in gate_step['run']
+    # The script the runner writes: the expression's value, then the delimiter alone.
+    needs = {'plan': {'result': 'success', 'outputs': {'install': 'true', 'matrix': 'x' * 200000}},
+             'install': {'result': 'success', 'outputs': {}}}
+    script = gate_step['run'].replace('${{ toJSON(needs) }}', json.dumps(needs, indent=2))
+    script = script.replace('"$RUNNER_TEMP', '"$TMPDIR_GATE').replace('.github/scripts', str(ROOT / '.github/scripts'))
+    import os, tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        # The runner writes the step to a file and runs it, as here.
+        path = Path(tmp) / 'gate.sh'
+        path.write_text(script)
+        result = subprocess.run(['bash', str(path)], env=dict(os.environ, TMPDIR_GATE=tmp),
+                                capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert 'Every planned validation succeeded' in result.stdout

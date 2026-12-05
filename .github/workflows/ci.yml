@@ -298,7 +298,13 @@ jobs:
           done
           rm -f "$tmp"
           echo "::warning::jobs API unavailable; required gate will classify from needs only"
+      # The needs are written to a file, not given as a variable: with a large plan
+      # (matrix, overlays, files) they are over the 128 KiB one variable may hold,
+      # and bash did not start ("Argument list too long"). A JSON line is never the
+      # quoted delimiter alone (its strings keep their newlines escaped).
       - name: Every planned validation must succeed
-        env:
-          RESULTS: ${{ toJSON(needs) }}
-        run: printf '%s' "$RESULTS" | python3 .github/scripts/ci-required.py --jobs "$RUNNER_TEMP/jobs.json"
+        run: |
+          cat > "$RUNNER_TEMP/needs.json" <<'NEEDS_JSON'
+          ${{ toJSON(needs) }}
+          NEEDS_JSON
+          python3 .github/scripts/ci-required.py --jobs "$RUNNER_TEMP/jobs.json" < "$RUNNER_TEMP/needs.json"
