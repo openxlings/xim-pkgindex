@@ -51,21 +51,22 @@ import("xim.libxpkg.system")
 import("xim.libxpkg.fs")
 
 -- The toolchain lives in the user's ~/.cargo and ~/.rustup, outside the
--- payload. A machine whose rustup already answers keeps its toolchain: install()
--- uses it as it is, and removing the package leaves it. Otherwise install() runs
--- rustup-init and the payload records it; only then is removing the package
--- removing the toolchain.
-local function _marker()
-    return path.join(pkginfo.install_dir(), "rustup-init-ran")
+-- payload; config() registers ~/.cargo/bin. A machine with a rustup there keeps
+-- its toolchain: install() uses it as it is, and removing the package leaves it.
+-- Otherwise install() runs rustup-init and the payload records it; only then does
+-- the removal run that rustup's `self uninstall`, by its path (a rustup earlier
+-- on the PATH may be another one: Homebrew's refuses to uninstall itself).
+local function _cargo_bin()
+    local home = pkginfo.platform() == "windows" and os.getenv("USERPROFILE") or os.getenv("HOME")
+    return path.join(home, ".cargo", "bin")
 end
 
-local function _rustup_answers()
-    local home = pkginfo.platform() == "windows" and os.getenv("USERPROFILE") or os.getenv("HOME")
-    local cargo_home = os.getenv("CARGO_HOME") or path.join(home, ".cargo")
-    local exe = pkginfo.platform() == "windows" and "rustup.exe" or "rustup"
-    if fs.is_file(path.join(cargo_home, "bin", exe)) then return true end
-    local ok, r = pcall(system.run, { "rustup", "--version" })
-    return ok and r.ok
+local function _rustup()
+    return path.join(_cargo_bin(), pkginfo.platform() == "windows" and "rustup.exe" or "rustup")
+end
+
+local function _marker()
+    return path.join(pkginfo.install_dir(), "rustup-init-ran")
 end
 
 function installed()
@@ -76,8 +77,8 @@ function installed()
 end
 
 function install()
-    if _rustup_answers() then
-        log.info("rust: rustup is already on this machine; its toolchain is used as it is")
+    if fs.is_file(_rustup()) then
+        log.info("rust: " .. _rustup() .. " is already there; its toolchain is used as it is")
         return true
     end
     if pkginfo.platform() == "windows" then
@@ -96,8 +97,7 @@ function install()
 end
 
 function config()
-    local home = pkginfo.platform() == "windows" and os.getenv("USERPROFILE") or os.getenv("HOME")
-    local cargo_bin = path.join(home, ".cargo", "bin")
+    local cargo_bin = _cargo_bin()
 
     xvm.add("rustc", { bindir = cargo_bin })
     xvm.add("cargo", { bindir = cargo_bin, binding = "rustc@" .. "latest" })
@@ -121,7 +121,7 @@ end
 function uninstall()
     if fs.is_file(_marker()) then
         -- -y: there is nobody to answer its "Continue? (y/N)", and no answer is no.
-        system.exec("rustup self uninstall -y")
+        system.exec({ _rustup(), "self", "uninstall", "-y" })
     else
         log.info("rust: the toolchain was on this machine before; it is left in place")
     end
