@@ -96,7 +96,10 @@ package = {
                     CN = "https://mirrors.cloud.tencent.com/apache/maven/maven-3/3.10.2/binaries/apache-maven-3.10.2-bin.zip",
                     GLOBAL = "https://archive.apache.org/dist/maven/maven-3/3.10.2/binaries/apache-maven-3.10.2-bin.zip",
                 },
-                sha256 = "7d69999d218e025cf1c14691ba748a09706e47999bd505009403cef9d757c2df",
+                sha256 = {
+                    x86_64 = "7d69999d218e025cf1c14691ba748a09706e47999bd505009403cef9d757c2df",
+                    aarch64 = "7d69999d218e025cf1c14691ba748a09706e47999bd505009403cef9d757c2df",
+                },
             },
         },
         macosx = {
