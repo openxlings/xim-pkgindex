@@ -441,6 +441,8 @@ def test_an_edited_recipe_is_tested_under_the_name_the_install_step_registered()
     assert recipes.name_of('pkgs/g/genact.lua', '').split(':')[0] in ('xim', 'local')
     # Install step: "skip (install/uninstall not asserted for namespace='config')".
     assert recipes.main(['pkgs/f/fontconfig-user-moyingji.lua']) == 0
+    # And "skip (ci.install = false: ...)": nothing is installed, nothing fails.
+    assert recipes.main(['pkgs/w/wsl-ubuntu.lua']) == 0
 
 
 def test_a_small_install_plan_is_one_unnamed_job(monkeypatch):

@@ -394,6 +394,7 @@ for rel_file in "${files[@]}"; do
     is_ref=$(printf '%s' "$meta_json"   | python3 -c "import json,sys; print(json.loads(sys.stdin.read())['is_ref'])")
     has_plat=$(printf '%s' "$meta_json" | python3 -c "import json,sys; print(json.loads(sys.stdin.read()).get('$HAS_KEY', False))")
     programs=$(printf '%s' "$meta_json" | python3 -c "import json,sys; print(' '.join(json.loads(sys.stdin.read())['programs']))")
+    ci_why=$(printf '%s' "$meta_json"   | python3 -c "import json,sys; m=json.loads(sys.stdin.read()); print('' if m.get('ci_install', True) else (m.get('ci_why') or 'no reason given'))")
     info "name=$pkg  type=$pkg_type  namespace=$pkg_ns  programs=[$programs]  is_ref=$is_ref  $HAS_KEY=$has_plat"
 
     if [[ "$is_ref" == "True" ]]; then
@@ -435,6 +436,13 @@ for rel_file in "${files[@]}"; do
     # Other namespaces remain full lifecycle tests.
     if [[ "$pkg_ns" == "config" ]]; then
         info "skip (install/uninstall not asserted for namespace='config')"
+        continue
+    fi
+    # `ci = { install = false, why = ... }`: what its install does a hosted
+    # runner cannot take (an administrator's step and a reboot). Registered and
+    # read above; the static suite requires the reason.
+    if [[ -n "$ci_why" ]]; then
+        info "skip (ci.install = false: $ci_why)"
         continue
     fi
 

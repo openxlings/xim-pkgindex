@@ -17,7 +17,8 @@ A recipe without a module, or whose module has no test of these levels for
 this host, is named in the summary and is not a failure: the levels below
 (static, isolation) and the install itself have run for it. A recipe of
 `namespace = "config"` is skipped by the same rule as the install step's (its
-install writes the user's configuration). A failing test fails the job.
+install writes the user's configuration), and so is one that states
+`ci = { install = false, why = ... }`. A failing test fails the job.
 
 The name is the one the install step registered: the namespace the recipe
 declares, else `xim:` or `local:` (tests.lib.platform_utils.under_test). A
@@ -55,9 +56,13 @@ def name_of(recipe, namespace=""):
 def main(recipes):
     without, failed = [], []
     for recipe in recipes:
-        namespace = parse_xpkg(str(ROOT / recipe)).namespace
+        meta = parse_xpkg(str(ROOT / recipe))
+        namespace = meta.namespace
         if namespace == "config":
             without.append(f"{recipe}: namespace 'config', not installed in CI (as in the install step)")
+            continue
+        if not meta.ci_install:
+            without.append(f"{recipe}: ci.install = false ({meta.ci_why}), not installed in CI")
             continue
         module = module_of(recipe)
         if not module.is_file():
