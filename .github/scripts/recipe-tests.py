@@ -4,9 +4,11 @@
 A recipe's test module states what its installed payload must be: the files a
 consumer reads, the manifest of a base package, the output of its programs
 (docs/20-testing.md, levels L3 and L4). The install job installs and removes
-the planned recipes; this step runs the module of each recipe the change
-edits, on the host of the job, so the statement is checked where the payload
-was just installed.
+the planned recipes; this step installs each recipe the change edits again,
+on the host of the job, and runs its module, so the statement is checked of a
+payload that is there. (A removal takes the payload and its registration with
+it: xlings 2026.12.5.1 found a verify test reading what an older client's
+removal had left behind.)
 
     recipe-tests.py pkgs/a/aarch64-linux-gnu-sysroot.lua ...
 
@@ -21,11 +23,21 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 NO_TESTS = 5   # pytest: nothing was collected or everything was deselected
+LEVELS = ["-m", "lifecycle or verify"]
+
+sys.path.insert(0, str(ROOT))
+from tests.lib.platform_utils import under_test  # noqa: E402
 
 
 def module_of(recipe):
     path = pathlib.PurePosixPath(recipe)
     return ROOT / "tests" / path.parent.name / ("test_" + path.stem.replace("-", "_") + ".py")
+
+
+def name_of(recipe):
+    """The name that installs the recipe under test (tests.lib.platform_utils)."""
+    path = pathlib.PurePosixPath(recipe)
+    return f"luban:{path.stem}" if path.parent.name == "luban" else under_test(path.stem)
 
 
 def main(recipes):
@@ -35,8 +47,18 @@ def main(recipes):
         if not module.is_file():
             without.append(f"{recipe}: no test module ({module.relative_to(ROOT)})")
             continue
+        collected = subprocess.call([sys.executable, "-m", "pytest", str(module), *LEVELS,
+                                     "--collect-only", "-q"], cwd=ROOT, stdout=subprocess.DEVNULL)
+        if collected == NO_TESTS:
+            without.append(f"{recipe}: no lifecycle or verify test")
+            continue
         print(f"::group::{recipe}", flush=True)
-        code = subprocess.call([sys.executable, "-m", "pytest", str(module), "-m", "lifecycle or verify",
+        name = name_of(recipe)
+        print(f"$ xlings install {name} -y", flush=True)
+        installed = subprocess.call(["xlings", "install", name, "-y"], cwd=ROOT)
+        if installed != 0:
+            print(f"::warning::{recipe}: `xlings install {name}` exited {installed}; its tests say what is missing")
+        code = subprocess.call([sys.executable, "-m", "pytest", str(module), *LEVELS,
                                 "--tb=short", "-q", "-x", "-rs"], cwd=ROOT)
         print("::endgroup::", flush=True)
         if code == NO_TESTS:
