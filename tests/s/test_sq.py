@@ -20,13 +20,15 @@ from tests.lib.assertions import (
     assert_valid_type,
     assert_valid_xvm_node_kinds,
 )
+from tests.lib.platform_utils import under_test
 from tests.lib.xpkg_parser import parse_xpkg
 
 ROOT = Path(__file__).resolve().parents[2]
 PKG_FILE = "pkgs/s/sq.lua"
 VERSION = "0.55.0"
 SUFFIX = ".exe" if os.name == "nt" else ""
-TARGET = "local:sq@" + VERSION
+TARGET = "serene:sq@" + VERSION  # set by isolated_xlings
+NAMESPACE = "serene"
 
 
 def run_lua(source):
@@ -76,14 +78,17 @@ def isolated_xlings(tmp_path_factory):
         return output
 
     run("config", "--add-xpkg", str(ROOT / PKG_FILE))
+    global TARGET, NAMESPACE
+    TARGET = under_test("sq", VERSION, home=str(home))
+    NAMESPACE = TARGET.split(":", 1)[0]
     yield home, env, run
     # A failed functional assertion must not leave an installed test package.
-    if list((home / "data" / "xpkgs").glob("local-x-sq/*/sq" + SUFFIX)):
+    if list((home / "data" / "xpkgs").glob("*-x-sq/*/sq" + SUFFIX)):
         run("remove", TARGET, "--yes", "--agent")
 
 
 def installation(home):
-    payload = home / "data" / "xpkgs" / "local-x-sq" / VERSION
+    payload = home / "data" / "xpkgs" / f"{NAMESPACE}-x-sq" / VERSION
     assert payload.is_relative_to(home), "Payload must belong to the throwaway home"
     executable = payload / ("sq" + SUFFIX)
     assert executable.is_file(), "A successful install must contain the real sq payload"
@@ -233,7 +238,7 @@ class TestIndex:
     @pytest.mark.index
     def test_register_and_search(self, isolated_xlings):
         _, _, run = isolated_xlings
-        assert "sq" in run("search", "local:sq", "--agent")
+        assert "sq" in run("search", under_test("sq", home=str(isolated_xlings[0])), "--agent")
 
 
 class TestLifecycle:

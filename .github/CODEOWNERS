@@ -1,0 +1,8 @@
+# CI and the publishing tools are maintainer-owned.
+/.github/ @Sunrisepeak
+/tools/ @Sunrisepeak
+/tests/lib/ @Sunrisepeak
+# The client every publishing job installs, and its loader: their recipes name
+# the binary that receives the publishing tokens.
+/pkgs/g/gitany.lua @Sunrisepeak
+/pkgs/o/okrun.lua @Sunrisepeak

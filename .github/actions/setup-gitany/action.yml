@@ -1,0 +1,44 @@
+name: Set up gitany
+description: >-
+  Install the pinned gitany and give it a private home. It registers no account:
+  a step that calls gitany names its own GITANY_TOKEN_<PLATFORM>, so a token is
+  in the environment of the steps that use it and of no other.
+inputs:
+  version:
+    description: The gitany version every job runs; the recipe in this checkout carries it.
+    default: "2026.12.4.1"
+
+runs:
+  using: composite
+  steps:
+    - name: Install gitany ${{ inputs.version }}
+      shell: bash
+      env:
+        GITANY_PIN: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        # The pin is installed from this checkout's recipe, whose digest xlings checks:
+        # the binary that receives the tokens is the one this commit names, never one
+        # already on the runner.
+        if [ -f pkgs/g/gitany.lua ]; then
+          xlings config --add-xpkg pkgs/g/gitany.lua
+          xlings install "local:gitany@${GITANY_PIN}" -y || xlings install "gitany@${GITANY_PIN}" -y
+        else
+          xlings install "gitany@${GITANY_PIN}" -y
+        fi
+        # an install beside another version leaves that one active: name the pin
+        xlings use gitany "${GITANY_PIN}"
+        got="$(gitany --version)"
+        if [ "$got" != "$GITANY_PIN" ]; then
+          echo "::error title=setup-gitany::gitany states ${got}, the pin is ${GITANY_PIN}"
+          exit 1
+        fi
+        # A home of its own, outside the workspace: no config, no account file,
+        # no history a later step or an artifact could pick up.
+        home="${RUNNER_TEMP}/gitany-home"
+        mkdir -p "$home"
+        chmod 700 "$home"
+        {
+          echo "GITANY_HOME=$home"
+          echo "GITANY_NO_HISTORY=1"
+        } >> "$GITHUB_ENV"
