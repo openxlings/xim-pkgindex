@@ -28,7 +28,17 @@
 -- their versions").
 local versions = {
     deps = { "xim:okrun" },
-    ["latest"] = { ref = "2026.12.4.1" },
+    ["latest"] = { ref = "2026.12.5.1" },
+    ["2026.12.5.1"] = {
+        url = {
+            GLOBAL = "https://github.com/Sunrisepeak/gitany/releases/download/v2026.12.5.1/gitany-2026.12.5.1-openkal.tar.gz",
+            CN = "https://gitcode.com/xlings-res-1/gitany/releases/download/v2026.12.5.1/gitany-2026.12.5.1-openkal.tar.gz",
+        },
+        sha256 = {
+            ["aarch64"] = "6892525e476a6b061a21f1cb348823d1676e01b5bf5384792d1c5872b06378a7",
+            ["x86_64"] = "6892525e476a6b061a21f1cb348823d1676e01b5bf5384792d1c5872b06378a7",
+        },
+    },
     ["2026.12.4.1"] = {
         url = {
             GLOBAL = "https://github.com/Sunrisepeak/gitany/releases/download/v2026.12.4.1/gitany-2026.12.4.1-openkal.tar.gz",
