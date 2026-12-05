@@ -75,7 +75,7 @@ jobs:
           python-version: '3.12'
       - uses: ./.github/actions/setup-xlings
         with:
-          version: v2026.11.23.1
+          version: v2026.12.5.1
       - uses: ./.github/actions/setup-gitany
       - name: Provision ${{ matrix.package }}
         env:

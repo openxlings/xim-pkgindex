@@ -116,7 +116,7 @@ jobs:
 
       - uses: ./.github/actions/setup-xlings
         with:
-          version: v2026.11.23.1
+          version: v2026.12.5.1
           xlings_sha: ${{ inputs.xlings_sha }}
 
       # Refresh the index. The release tarball bundles a pkgindex snapshot
@@ -186,7 +186,7 @@ jobs:
 
       - uses: ./.github/actions/setup-xlings
         with:
-          version: v2026.11.23.1
+          version: v2026.12.5.1
           xlings_sha: ${{ inputs.xlings_sha }}
 
       # 先 update 再 overlay, 且之后不得再 update —— update 会重拉发布

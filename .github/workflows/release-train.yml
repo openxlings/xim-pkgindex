@@ -55,7 +55,7 @@ jobs:
       - uses: ./.github/actions/setup-xlings
         if: steps.scope.outputs.changed == 'true'
         with:
-          version: v2026.11.23.1
+          version: v2026.12.5.1
 
       - uses: ./.github/actions/setup-gitany
         if: steps.scope.outputs.changed == 'true'
@@ -142,7 +142,7 @@ jobs:
       - uses: ./.github/actions/setup-xlings
         if: steps.scope.outputs.changed == 'true'
         with:
-          version: v2026.11.23.1
+          version: v2026.12.5.1
 
       - uses: ./.github/actions/setup-gitany
         if: steps.scope.outputs.changed == 'true'
