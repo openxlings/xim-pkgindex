@@ -59,7 +59,7 @@ curl -fsSL --retry 3 --retry-all-errors -o mcpp.tar.gz \
 tar -xzf mcpp.tar.gz || fail "could not unpack mcpp $MCPP_VERSION"
 MCPP="$RUNNER_TEMP/$asset/bin/mcpp"
 [ -x "$MCPP" ] || fail "the mcpp tarball lacks bin/mcpp"
-: "${XLINGS_UNDER_TEST:?XLINGS_UNDER_TEST names the xlings binary this index's CI runs}"
+: "${XLINGS_UNDER_TEST:?XLINGS_UNDER_TEST names the xlings binary the CI of this index runs}"
 [ -x "$XLINGS_UNDER_TEST" ] || fail "no xlings binary at $XLINGS_UNDER_TEST"
 export MCPP_VENDORED_XLINGS="$XLINGS_UNDER_TEST"
 reading mcpp "$("$MCPP" --version | head -1)"
