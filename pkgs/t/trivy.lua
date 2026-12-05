@@ -30,7 +30,6 @@ package = {
     repo = "https://github.com/aquasecurity/trivy",
     docs = "https://trivy.dev/docs/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -67,7 +66,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/aquasecurity/trivy/releases/download/v${version}/trivy_${version}_Linux-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/trivy
+                GLOBAL = "https://github.com/aquasecurity/trivy/releases/download/v${version}/trivy_${version}_Linux-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/trivy/releases/download/${version}/trivy_${version}_Linux-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.76.2" },
             ["0.76.2"] = {
                 arch_alias = { x86_64 = "64bit", aarch64 = "ARM64" },
@@ -75,10 +78,15 @@ package = {
                     x86_64 = "bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf",
                     aarch64 = "ab9d51f86e6a5fb936f605faff6b593ac51bc378fff4d3e8b9d58358b9c367c3",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/aquasecurity/trivy/releases/download/v${version}/trivy_${version}_macOS-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/trivy
+                GLOBAL = "https://github.com/aquasecurity/trivy/releases/download/v${version}/trivy_${version}_macOS-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/trivy/releases/download/${version}/trivy_${version}_macOS-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.76.2" },
             ["0.76.2"] = {
                 arch_alias = { x86_64 = "64bit", aarch64 = "ARM64" },
@@ -86,16 +94,22 @@ package = {
                     x86_64 = "e08bb9ea449ecf66c6bfb03cbb8697c503ff33d35fc585c9747e3eaeb7ed4c7b",
                     aarch64 = "ae7ea358326960406b703c77b2ac490190797d80b306b5b50c2a27221da0a5b8",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/aquasecurity/trivy/releases/download/v${version}/trivy_${version}_windows-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/trivy
+                GLOBAL = "https://github.com/aquasecurity/trivy/releases/download/v${version}/trivy_${version}_windows-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/trivy/releases/download/${version}/trivy_${version}_windows-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.76.2" },
             ["0.76.2"] = {
                 arch_alias = { x86_64 = "64bit" },
                 sha256 = {
                     x86_64 = "691f737a7e5566a673c3a74dab9160552ec32101e953b659e5c77443d16dddb6",
                 },
+                revision = 1,
             },
         },
     },

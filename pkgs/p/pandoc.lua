@@ -27,7 +27,6 @@ package = {
     licenses = {"GPL-2.0-or-later"},
     repo = "https://github.com/jgm/pandoc",
     docs = "https://pandoc.org/MANUAL.html",
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -64,7 +63,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/jgm/pandoc/releases/download/${version}/pandoc-${version}-linux-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/pandoc
+                GLOBAL = "https://github.com/jgm/pandoc/releases/download/${version}/pandoc-${version}-linux-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/pandoc/releases/download/${version}/pandoc-${version}-linux-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "3.14" },
             ["3.14"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -72,10 +75,15 @@ package = {
                     x86_64 = "c5f4720cdefb3f7bdc5d07202ef579feef0d1370773c873804dd8fdaa8c4f1b8",
                     aarch64 = "c692f3d78a415741bbbac4cdbbbe26fa7edca1f43d2301b982fbf4009cc8cf7f",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/jgm/pandoc/releases/download/${version}/pandoc-${version}-${arch_alias}-macOS.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/pandoc
+                GLOBAL = "https://github.com/jgm/pandoc/releases/download/${version}/pandoc-${version}-${arch_alias}-macOS.zip",
+                CN = "https://gitcode.com/xlings-res/pandoc/releases/download/${version}/pandoc-${version}-${arch_alias}-macOS.zip",
+            },
             ["latest"] = { ref = "3.14" },
             ["3.14"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -83,15 +91,21 @@ package = {
                     x86_64 = "891708579061e7b1c1a6ce0df30ebb3cb2b6d0ca045ed3c8554ab830c1e0c270",
                     aarch64 = "58d6593884fec9d4424b641b92503c316d9c36decb2891ff8d73ae74dd3b6304",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/jgm/pandoc/releases/download/${version}/pandoc-${version}-windows-${arch}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/pandoc
+                GLOBAL = "https://github.com/jgm/pandoc/releases/download/${version}/pandoc-${version}-windows-${arch}.zip",
+                CN = "https://gitcode.com/xlings-res/pandoc/releases/download/${version}/pandoc-${version}-windows-${arch}.zip",
+            },
             ["latest"] = { ref = "3.14" },
             ["3.14"] = {
                 sha256 = {
                     x86_64 = "0144b96e8c7b023fd382ec5ef5bdc475e873f1019d6fa72502492df2c9a94a3b",
                 },
+                revision = 1,
             },
         },
     },

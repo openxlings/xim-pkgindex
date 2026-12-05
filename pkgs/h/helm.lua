@@ -20,7 +20,6 @@ package = {
     repo = "https://github.com/helm/helm",
     docs = "https://helm.sh/docs/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -58,7 +57,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://get.helm.sh/helm-v${version}-linux-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/helm
+                GLOBAL = "https://get.helm.sh/helm-v${version}-linux-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/helm/releases/download/${version}/helm-v${version}-linux-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "4.3.2" },
             ["4.3.2"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -66,10 +69,15 @@ package = {
                     x86_64 = "d1c0278d46beab79582d7e50f5b3dc206944ba8e577cde618513fd07daa53983",
                     aarch64 = "df31cb61680ef728f82c770e5280dd565617bee6b039d37e85c677288be4bbb0",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://get.helm.sh/helm-v${version}-darwin-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/helm
+                GLOBAL = "https://get.helm.sh/helm-v${version}-darwin-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/helm/releases/download/${version}/helm-v${version}-darwin-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "4.3.2" },
             ["4.3.2"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -77,10 +85,15 @@ package = {
                     x86_64 = "9e0068e9ae18c441d27388190ee7f53ae65eba44bfe910b40bdac44c4b51fa71",
                     aarch64 = "6f3421de3a8cc2ac578c8cfb33b8edde290dde2871bc1bab12e24f2e5caeaa90",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://get.helm.sh/helm-v${version}-windows-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/helm
+                GLOBAL = "https://get.helm.sh/helm-v${version}-windows-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/helm/releases/download/${version}/helm-v${version}-windows-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "4.3.2" },
             ["4.3.2"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -88,6 +101,7 @@ package = {
                     x86_64 = "77c5c782aaef1abbfafe75b88412d2b6df8e4a36d14522273397f0d02c6ecc29",
                     aarch64 = "eedb67c7838fdc266b4f33650ccab88052e9e7ec476ea180d7f0728381a26b09",
                 },
+                revision = 1,
             },
         },
     },

@@ -63,16 +63,16 @@ assert(package.programs and #package.programs == 1 and package.programs[1] == "l
 
 local expected_assets = {
     linux = {
-        x86_64  = "lazygit_0.66.3_linux_x86_64.tar.gz",
-        aarch64 = "lazygit_0.66.3_linux_arm64.tar.gz",
+        x86_64  = "lazygit_0.67.0_linux_x86_64.tar.gz",
+        aarch64 = "lazygit_0.67.0_linux_arm64.tar.gz",
     },
     macosx = {
-        x86_64  = "lazygit_0.66.3_darwin_x86_64.tar.gz",
-        aarch64 = "lazygit_0.66.3_darwin_arm64.tar.gz",
+        x86_64  = "lazygit_0.67.0_darwin_x86_64.tar.gz",
+        aarch64 = "lazygit_0.67.0_darwin_arm64.tar.gz",
     },
     windows = {
-        x86_64  = "lazygit_0.66.3_windows_x86_64.zip",
-        aarch64 = "lazygit_0.66.3_windows_arm64.zip",
+        x86_64  = "lazygit_0.67.0_windows_x86_64.zip",
+        aarch64 = "lazygit_0.67.0_windows_arm64.zip",
     },
 }
 
@@ -83,16 +83,16 @@ local global_au = assert(au.resources and au.resources.GLOBAL and au.resources.G
 for plat, arches in pairs(expected_assets) do
     local p = assert(package.xpm[plat], "missing platform: " .. plat)
     local ref = assert(p.latest and p.latest.ref, "missing latest ref for " .. plat)
-    assert(ref == "0.66.3", plat .. " latest should be 0.66.3")
+    assert(ref == "0.67.0", plat .. " latest should be 0.67.0")
     for arch, asset in pairs(arches) do
         local entry = assert(p[ref] and p[ref][arch], "missing arch " .. arch .. " for " .. plat)
-        local expected_url = "https://github.com/jesseduffield/lazygit/releases/download/v0.66.3/" .. asset
+        local expected_url = "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/" .. asset
         assert(entry.url == expected_url, plat .. "/" .. arch .. " url mismatch: " .. tostring(entry.url))
         assert(type(entry.sha256) == "string" and #entry.sha256 == 64 and entry.sha256:match("^%x+$"),
                plat .. "/" .. arch .. " invalid sha256")
         local tmpl = assert(global_au[plat] and global_au[plat][arch],
                             "missing autoupdate template for " .. plat .. "/" .. arch)
-        assert(tmpl:gsub("${version}", "0.66.3") == expected_url,
+        assert(tmpl:gsub("${version}", "0.67.0") == expected_url,
                "autoupdate template mismatch for " .. plat .. "/" .. arch)
     end
 end
@@ -126,8 +126,8 @@ winpath = { native = function(p) return (tostring(p):gsub("/", "\\\\")) end }
 -- 1. Pre-extracted POSIX binary moved from download_dir to install_dir + chmod +x
 local files, moved, chmods = {}, {}, {}
 pkginfo = {
-    install_file = function() return "/cache/lazygit_0.66.3_linux_x86_64.tar.gz" end,
-    install_dir = function() return "/xpkgs/lazygit/0.66.3" end,
+    install_file = function() return "/cache/lazygit_0.67.0_linux_x86_64.tar.gz" end,
+    install_dir = function() return "/xpkgs/lazygit/0.67.0" end,
 }
 files["/cache/lazygit"] = true
 fs = { mkdir_p = function() end }
@@ -141,22 +141,22 @@ end
 system = { exec = function(cmd) table.insert(chmods, cmd) end }
 
 assert(install())
-assert(#moved == 1 and moved[1][1] == "/cache/lazygit" and moved[1][2] == "/xpkgs/lazygit/0.66.3/lazygit")
+assert(#moved == 1 and moved[1][1] == "/cache/lazygit" and moved[1][2] == "/xpkgs/lazygit/0.67.0/lazygit")
 assert(#chmods == 1 and chmods[1]:find("chmod %+x"))
 
 -- 2. Windows zip fallback via System32\\tar.exe when zip is not pre-extracted
 files, moved = {}, {}
 local execs = {}
 pkginfo = {
-    install_file = function() return "C:\\\\cache\\\\lazygit_0.66.3_windows_x86_64.zip" end,
-    install_dir = function() return "C:\\\\xpkgs\\\\lazygit\\\\0.66.3" end,
+    install_file = function() return "C:\\\\cache\\\\lazygit_0.67.0_windows_x86_64.zip" end,
+    install_dir = function() return "C:\\\\xpkgs\\\\lazygit\\\\0.67.0" end,
 }
-files["C:\\\\cache\\\\lazygit_0.66.3_windows_x86_64.zip"] = true
+files["C:\\\\cache\\\\lazygit_0.67.0_windows_x86_64.zip"] = true
 os.getenv = function(k) return k == "SystemRoot" and "C:\\\\Windows" or nil end
 system = {
     exec = function(cmd)
         table.insert(execs, cmd)
-        files["C:\\\\xpkgs\\\\lazygit\\\\0.66.3/lazygit.exe"] = true
+        files["C:\\\\xpkgs\\\\lazygit\\\\0.67.0/lazygit.exe"] = true
     end,
 }
 assert(install())
@@ -168,7 +168,7 @@ files, moved, execs = {}, {}, {}
 files["C:/cache/lazygit.exe"] = true
 assert(install())
 assert(#execs == 0)
-assert(#moved == 1 and moved[1][1] == "C:/cache/lazygit.exe" and moved[1][2] == "C:\\\\xpkgs\\\\lazygit\\\\0.66.3/lazygit.exe")
+assert(#moved == 1 and moved[1][1] == "C:/cache/lazygit.exe" and moved[1][2] == "C:\\\\xpkgs\\\\lazygit\\\\0.67.0/lazygit.exe")
 
 -- 4. Missing both pre-extracted binary and archive must fail
 files = {}
@@ -241,7 +241,7 @@ class TestVerify:
     @pytest.mark.verify
     @skip_if_not("linux")
     def test_version(self):
-        assert_command_output("lazygit --version", contains="version=0.66.3")
+        assert_command_output("lazygit --version", contains="version=0.67.0")
 
     @pytest.mark.verify
     @skip_if_not("linux")

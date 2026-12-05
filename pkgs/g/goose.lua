@@ -25,7 +25,6 @@ package = {
     repo = "https://github.com/pressly/goose",
     docs = "https://pressly.github.io/goose/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -63,7 +62,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/pressly/goose/releases/download/v${version}/goose_linux_${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/goose
+                GLOBAL = "https://github.com/pressly/goose/releases/download/v${version}/goose_linux_${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/goose/releases/download/${version}/goose_linux_${arch_alias}",
+            },
             ["latest"] = { ref = "3.30.2" },
             ["3.30.2"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -71,10 +74,15 @@ package = {
                     x86_64 = "82d5818c1f33a28396822ce6bbaa18d05ee1c4591ed4b2257a2395743f2d12b5",
                     aarch64 = "405956e6af9cfc4d585423eadccdce74c337b51d632986c83bbeeb763d235730",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/pressly/goose/releases/download/v${version}/goose_darwin_${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/goose
+                GLOBAL = "https://github.com/pressly/goose/releases/download/v${version}/goose_darwin_${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/goose/releases/download/${version}/goose_darwin_${arch_alias}",
+            },
             ["latest"] = { ref = "3.30.2" },
             ["3.30.2"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -82,10 +90,15 @@ package = {
                     x86_64 = "28340a6e48349b6178d23c3f6b7e7a53bb3fa4442741b9c5b0bd73c5e5d22b9e",
                     aarch64 = "3254eac36eb103683f097594974af043033fc2e63553c745678b327fbf26e892",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/pressly/goose/releases/download/v${version}/goose_windows_${arch_alias}.exe",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/goose
+                GLOBAL = "https://github.com/pressly/goose/releases/download/v${version}/goose_windows_${arch_alias}.exe",
+                CN = "https://gitcode.com/xlings-res/goose/releases/download/${version}/goose_windows_${arch_alias}.exe",
+            },
             ["latest"] = { ref = "3.30.2" },
             ["3.30.2"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -93,6 +106,7 @@ package = {
                     x86_64 = "15b48a6018045bc88049c7806230306a1154fa143152cfa2b553ca08798682e7",
                     aarch64 = "e067d7da7c7f76abeb1217c786bafdc80c8348419ae4d74a9d7cc247e3a18c69",
                 },
+                revision = 1,
             },
         },
     },

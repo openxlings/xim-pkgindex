@@ -20,7 +20,6 @@ package = {
     licenses = {"MIT"},
     repo = "https://github.com/duckdb/duckdb",
     docs = "https://duckdb.org/docs/",
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -61,7 +60,11 @@ package = {
             deps = {
                 runtime = { "xim:glibc@>=2.39", "xim:gcc-runtime" },
             },
-            source = "https://github.com/duckdb/duckdb/releases/download/v${version}/duckdb-cli-linux-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/duckdb
+                GLOBAL = "https://github.com/duckdb/duckdb/releases/download/v${version}/duckdb-cli-linux-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/duckdb/releases/download/${version}/duckdb-cli-linux-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "2.0.1" },
             ["2.0.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -69,10 +72,15 @@ package = {
                     x86_64 = "b676268be4d39e4e41a904442c9796c9914e645cc085c7505f048f2c992b5eca",
                     aarch64 = "84e37891fcc45c887e30220f51a4914995cd8174139e87f8efd311ac83c956a7",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/duckdb/duckdb/releases/download/v${version}/duckdb-cli-osx-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/duckdb
+                GLOBAL = "https://github.com/duckdb/duckdb/releases/download/v${version}/duckdb-cli-osx-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/duckdb/releases/download/${version}/duckdb-cli-osx-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "2.0.1" },
             ["2.0.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -80,10 +88,15 @@ package = {
                     x86_64 = "f63131b6e1e69ded1a55e0b96f2f1d77658e4cf5b666346487c927820a4d53c5",
                     aarch64 = "7809dc1ea9215db53f76bdd539e38186c2310b6a3b5800581bf65876048556aa",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/duckdb/duckdb/releases/download/v${version}/duckdb-cli-windows-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/duckdb
+                GLOBAL = "https://github.com/duckdb/duckdb/releases/download/v${version}/duckdb-cli-windows-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/duckdb/releases/download/${version}/duckdb-cli-windows-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "2.0.1" },
             ["2.0.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -91,6 +104,7 @@ package = {
                     x86_64 = "9df372514a06e9edbdca294cc43fdfbfc4e80799c8292d0964239cfcbb8718cf",
                     aarch64 = "484f1c0df9949f33c30dd81288ac28bbf751a01c61045e8ad2c03527d33e3634",
                 },
+                revision = 1,
             },
         },
     },

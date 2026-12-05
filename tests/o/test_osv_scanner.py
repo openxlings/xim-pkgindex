@@ -90,7 +90,10 @@ class TestStatic:
 import = function() end
 assert(loadfile(arg[1]))()
 assert(package.spec == "2", "spec must be 2")
-assert(package.ci and package.ci.mirror == true, "ci.mirror must be true")
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true, "xvm_enable must be true")
 assert(package.programs and #package.programs == 1 and package.programs[1] == "osv-scanner")
 
@@ -116,7 +119,7 @@ for platform, arches in pairs(expected) do
         assert(entry.arch_alias[arch] == alias, platform .. "/" .. arch)
         local sha = assert(entry.sha256[arch], "missing sha256: " .. platform .. "/" .. arch)
         assert(type(sha) == "string" and #sha == 64 and sha:match("^[0-9a-f]+$"), platform .. "/" .. arch)
-        local resolved = p.source:gsub("%${version}", version):gsub("%${arch_alias}", alias)
+        local resolved = p.source.GLOBAL:gsub("%${version}", version):gsub("%${arch_alias}", alias)
         local auto = assert(au.resources.GLOBAL.url[platform][arch], "missing autoupdate url: " .. platform .. "/" .. arch)
         local expanded_auto = auto:gsub("%${tag}", tag):gsub("%${version}", version)
         assert(expanded_auto == resolved, "installer/updater URLs disagree: " .. platform .. "/" .. arch)

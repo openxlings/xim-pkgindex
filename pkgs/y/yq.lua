@@ -27,7 +27,6 @@ package = {
     repo = "https://github.com/mikefarah/yq",
     docs = "https://mikefarah.gitbook.io/yq/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -66,7 +65,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/mikefarah/yq/releases/download/v${version}/yq_linux_${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/yq
+                GLOBAL = "https://github.com/mikefarah/yq/releases/download/v${version}/yq_linux_${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/yq/releases/download/${version}/yq_linux_${arch_alias}",
+            },
             ["latest"] = { ref = "4.54.3" },
             ["4.54.3"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -74,10 +77,15 @@ package = {
                     x86_64 = "129534601871538efe0ba4c5e62a34fb1d5f469bcb975c4fddeb467d82974973",
                     aarch64 = "89f69310b61b68d1245065a1241d1fc843f7a36cd6103ffd77ad987613bd1b67",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/mikefarah/yq/releases/download/v${version}/yq_darwin_${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/yq
+                GLOBAL = "https://github.com/mikefarah/yq/releases/download/v${version}/yq_darwin_${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/yq/releases/download/${version}/yq_darwin_${arch_alias}",
+            },
             ["latest"] = { ref = "4.54.3" },
             ["4.54.3"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -85,10 +93,15 @@ package = {
                     x86_64 = "96d5105ffd693d6845c54fbd825b2d1bbdb8619e0a2ce6af95e5654e841e0984",
                     aarch64 = "a2aebb93b5bdcb61bb76f630e42a0ef6a3ee10842a6516cd7b9e4080786ec593",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/mikefarah/yq/releases/download/v${version}/yq_windows_${arch_alias}.exe",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/yq
+                GLOBAL = "https://github.com/mikefarah/yq/releases/download/v${version}/yq_windows_${arch_alias}.exe",
+                CN = "https://gitcode.com/xlings-res/yq/releases/download/${version}/yq_windows_${arch_alias}.exe",
+            },
             ["latest"] = { ref = "4.54.3" },
             ["4.54.3"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -96,6 +109,7 @@ package = {
                     x86_64 = "066ea0a09a282e47588ec1e1867280ff5ede458f7183617a2d99012e4e34f18a",
                     aarch64 = "a0c37ad85f4dafdabeaaf46127e408356fd480b7096e3a41e5dede2f3e46080d",
                 },
+                revision = 1,
             },
         },
     },

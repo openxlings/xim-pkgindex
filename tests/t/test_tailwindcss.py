@@ -96,7 +96,10 @@ class TestStatic:
 import = function() end
 assert(loadfile(arg[1]))()
 assert(package.name == "tailwindcss")
-assert(package.ci.mirror == true and package.xvm_enable == true)
+assert(package.ci == nil and package.xvm_enable == true, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(#package.programs == 1 and package.programs[1] == "tailwindcss")
 assert(package.licenses[1] == "MIT")
 local auto = assert(package.extensions.autoupdate)
@@ -116,7 +119,7 @@ for platform, arches in pairs(expected) do
     for arch, asset in pairs(arches) do
         local digest = assert(entry.sha256[arch])
         assert(#digest == 64 and digest:match("^[0-9a-f]+$"))
-        local url = resource.source:gsub("%${version}", "4.3.5")
+        local url = resource.source.GLOBAL:gsub("%${version}", "4.3.5")
             :gsub("%${arch_alias}", assert(entry.arch_alias[arch]))
         assert(url == "https://github.com/tailwindlabs/tailwindcss/releases/download/v4.3.5/tailwindcss-" .. asset)
         local template = assert(auto.resources.GLOBAL.url[platform][arch])

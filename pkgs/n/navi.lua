@@ -9,7 +9,6 @@ package = {
     status = "stable",
     programs = { "navi" },
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -29,19 +28,29 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/denisidoro/navi/releases/download/v${version}/navi-v${version}-${arch}-unknown-linux-musl.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/navi
+                GLOBAL = "https://github.com/denisidoro/navi/releases/download/v${version}/navi-v${version}-${arch}-unknown-linux-musl.tar.gz",
+                CN = "https://gitcode.com/xlings-res/navi/releases/download/${version}/navi-v${version}-${arch}-unknown-linux-musl.tar.gz",
+            },
             deps = { runtime = { "xim:fzf", "xim:bash", "xim:coreutils", "xim:git" } },
             ["latest"] = { ref = "2.24.0" },
             ["2.24.0"] = {
                 sha256 = { x86_64 = "f334047479241f7c8b48d091f4e814dcc798a51a74dfd04ee63cbf67e8c921ba" },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/denisidoro/navi/releases/download/v${version}/navi-v${version}-${arch}-pc-windows-gnu.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/navi
+                GLOBAL = "https://github.com/denisidoro/navi/releases/download/v${version}/navi-v${version}-${arch}-pc-windows-gnu.zip",
+                CN = "https://gitcode.com/xlings-res/navi/releases/download/${version}/navi-v${version}-${arch}-pc-windows-gnu.zip",
+            },
             deps = { runtime = { "xim:fzf", "xim:git" } },
             ["latest"] = { ref = "2.24.0" },
             ["2.24.0"] = {
                 sha256 = { x86_64 = "db5b4babe00b93de5636c07df3d8c149972373a69f131e686b0c565051651bb9" },
+                revision = 1,
             },
         },
     },

@@ -44,5 +44,5 @@
 
 ## 资源
 
-GLOBAL 为上游发布；CN 为 `gitcode.com/xlings-res/<package>` 上的相同字节（以 `gtc release upload` 上传并经下载
+GLOBAL 为上游发布；CN 为 `gitcode.com/xlings-res/<package>` 上的相同字节（以 `gitany asset upload` 上传并经下载
 校验），一个 sha256 同时服务两个区域。

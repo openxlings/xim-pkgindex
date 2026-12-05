@@ -30,10 +30,15 @@ packages, where bare words planned 71 (#1094). Dynamically computed platform
 tables fall back to the existing platform readers rather than claiming
 unsupported precision.
 
-Platform lifecycle jobs only exist when there are files to install. Their
-native hosts remain Linux/Windows x86_64 and Apple Silicon macOS; automatic
-upgrade candidates retain their explicit native platform/architecture matrix.
-This change does not claim that an x86_64 install validates an ARM64 payload.
+Platform lifecycle jobs only exist when there are compatible files to install.
+Literal latest resources and `package.archs` select a host through the same
+validated runner policy as automatic candidates (`tools/ci_targets.py`). The
+existing default host is preferred when compatible; Linux ARM64-only packages
+use the validated ARM runner. macOS Intel and Windows ARM64 remain resource-only
+targets, without pretending an incompatible native host can install them.
+Opaque descriptors still fall back conservatively. Resource-validation routes
+are unchanged, and resource-only files remain in the plan and platform overlay.
+An x86_64 installation does not validate an ARM64 payload.
 
 `.github/ci-profiles.json` owns routing. It lists each reusable workflow's own
 file and local executors as well as the xpkgs it consumes. Routing changes

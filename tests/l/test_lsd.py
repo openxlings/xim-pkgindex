@@ -83,7 +83,10 @@ dofile(arg[1])
 assert(package.spec == "2", "spec must be 2")
 assert(package.name == "lsd")
 assert(package.xvm_enable == true, "xvm_enable must be true")
-assert(package.ci and package.ci.mirror == true, "ci.mirror must be true")
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.programs and #package.programs == 1 and package.programs[1] == "lsd")
 
 local expected_assets = {
@@ -115,7 +118,7 @@ for plat, arches in pairs(expected_assets) do
     local p = assert(package.xpm[plat], "missing platform: " .. plat)
     local ref = assert(p.latest and p.latest.ref, "missing latest ref for " .. plat)
     assert(ref == "''' + VERSION + '''", plat .. " latest should be ''' + VERSION + '''")
-    local src = assert(p.source, "missing xpm." .. plat .. ".source")
+    local src = assert(p.source and p.source.GLOBAL, "missing xpm." .. plat .. ".source.GLOBAL")
     local entry = assert(p[ref], "missing version block " .. ref .. " for " .. plat)
     assert(entry.sha256, "missing sha256 table for " .. plat)
     for arch, asset in pairs(arches) do

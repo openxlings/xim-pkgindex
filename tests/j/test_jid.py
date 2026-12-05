@@ -84,14 +84,14 @@ class TestStatic:
 import = function() end
 dofile(arg[1])
 assert(package.spec == "2" and package.licenses[1] == "MIT")
-assert(package.xvm_enable and package.ci.mirror and package.ci.update == nil)
+assert(package.xvm_enable and package.ci == nil, "ci.mirror superseded by explicit CN legs")
 local auto = package.extensions.autoupdate
 assert(auto.source == "https://github.com/simeji/jid/releases" and auto.resources.CN == nil)
 for plat, section in pairs(package.xpm) do
     assert(section.latest.ref == "1.1.3" and section.deps == nil)
     for arch, hash in pairs(section["1.1.3"].sha256) do
         print(table.concat({plat, arch, section["1.1.3"].arch_alias[arch], hash,
-            section.source, auto.resources.GLOBAL.url[plat][arch]}, "|"))
+            section.source.GLOBAL, auto.resources.GLOBAL.url[plat][arch]}, "|"))
     end
 end
 ''').splitlines()

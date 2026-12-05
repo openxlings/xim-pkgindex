@@ -14,7 +14,6 @@ package = {
     licenses = {"MIT"},
     repo = "https://github.com/wader/fq",
     docs = "https://wader.github.io/fq/",
-    ci = { mirror = true },
     type = "package",
     archs = {"x86_64", "aarch64"},
     status = "stable",
@@ -48,7 +47,11 @@ package = {
     },
     xpm = {
         linux = {
-            source = "https://github.com/wader/fq/releases/download/v${version}/fq_${version}_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/fq
+                GLOBAL = "https://github.com/wader/fq/releases/download/v${version}/fq_${version}_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/fq/releases/download/${version}/fq_${version}_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.18.0" },
             ["0.18.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -56,10 +59,15 @@ package = {
                     x86_64 = "07d9407c0cde116f6d9244b5d477a4570c917fef33d6e77c46ed58a38bf5e2b3",
                     aarch64 = "761f857a583c404646701272baa3e7b67ffa961bafd7e325fec184990eeb024f",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/wader/fq/releases/download/v${version}/fq_${version}_macos_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/fq
+                GLOBAL = "https://github.com/wader/fq/releases/download/v${version}/fq_${version}_macos_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/fq/releases/download/${version}/fq_${version}_macos_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.18.0" },
             ["0.18.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -67,10 +75,15 @@ package = {
                     x86_64 = "743cd7527691cd7ab1bdb536b397d226e2775416771f17594075540acd2c017c",
                     aarch64 = "93fc660e455d2f4a64a82555b0b9406fd7bc177a5f9fe3cd638d03e883078cdd",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/wader/fq/releases/download/v${version}/fq_${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/fq
+                GLOBAL = "https://github.com/wader/fq/releases/download/v${version}/fq_${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/fq/releases/download/${version}/fq_${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.18.0" },
             ["0.18.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -78,6 +91,7 @@ package = {
                     x86_64 = "b255a2f2716a25132607f235e6cb564659ad037eb8bf48d60815edd82f21758d",
                     aarch64 = "420ea5bec0d9e6a5edffbc3d87a3763aa3ac71b756aa5e66a39e8d460a028f12",
                 },
+                revision = 1,
             },
         },
     },

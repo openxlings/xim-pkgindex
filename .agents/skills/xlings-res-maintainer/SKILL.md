@@ -11,26 +11,19 @@ what you do when it needs you.
 
 ## How it runs
 
-- `.github/workflows/xpkg-mirror.yml` runs after a successful CI on `main`. It plans the
-  packages changed since the newest successful run plus the packages still failing, publishes
-  them in one job (two at a time), and records the result.
-- A failure does not fail the run. It is written to **one** tracking issue: label `mirror-failed`,
-  title "xlings-res mirror: packages that did not publish". The body holds a state block; the
-  workflow reads it on every run. The issue closes itself when nothing is pending.
-- `.github/workflows/mirror-precheck.yml` materializes and verifies, on a pull request, every
-  changed package that declares `ci = { mirror = true }`. It publishes nothing.
-- Merging a pull request is the approval. The `xlings-res-publish` environment has no reviewer
-  gate.
-
-## Look first
-
-```bash
-gh issue list --label mirror-failed --state all --limit 3 --json number,state,title,updatedAt
-gh run list --workflow xpkg-mirror.yml --limit 5
-```
-
-Read the tracking issue's table: package, step (`materialize`, `verify`, `mirror`, `internal`,
-`unknown`) and the last error line. Read the run's log only for the package you act on.
+- `mirror-publish.yml` is manual (`workflow_dispatch`, `packages` + `execute`).
+  It always checks out `main` and runs under the `xlings-res-publish` environment;
+  it never checks out a pull request.
+- A package whose mirror repo does not exist needs `mirror-provision.yml` first
+  (the only repo-create scope). `mirror-publish` fails closed if a repo or its
+  `main` branch is missing.
+- The publisher is `gitany`: one plan covers GitHub and GitCode, creates the
+  releases, uploads assets and verifies sha256. `xlings-res` is full; new
+  packages go to `xlings-res-1` … `-4` through `tools/mirror_orgs.py`.
+- `ci-xpkg-test.yml`'s `mirror-precheck` job materializes and verifies a changed
+  `ci = { mirror = true }` package on a pull request; it publishes nothing.
+- Publication is immutable. A release that exists with different assets is
+  refused, never overwritten.
 
 ## Triage by step
 
@@ -48,14 +41,14 @@ in a pull request, so it stops costing runner time.
 
 ## Retry one package
 
-Run it on `main` with `package` set (needs a maintainer account with write access):
+Run it on `main` with the package list (needs a maintainer account with write access):
 
 ```bash
-gh workflow run xpkg-mirror.yml --ref main -f package=<name>
+gh workflow run mirror-publish.yml --ref main -f packages=<name> -f execute=true
 ```
 
-The package must still declare `ci = { mirror = true }`. A dispatched run does not move the
-baseline, so it cannot skip another package's change.
+The package must still declare `ci = { mirror = true }`. For a new package, run
+`mirror-provision.yml` first.
 
 ## Check a package before it reaches main
 
@@ -63,7 +56,7 @@ baseline, so it cannot skip another package's change.
 TMP_WORK="$(mktemp -d)"
 python3 tools/xpkg_ci.py --workspace . materialize <name> --output "$TMP_WORK/<name>"
 python3 tools/xpkg_ci.py --workspace . verify "$TMP_WORK/<name>/manifest.json"
-python3 tools/xpkg_ci.py --workspace . mirror "$TMP_WORK/<name>/manifest.json"   # dry run: prints the gh and gtc commands
+python3 tools/xpkg_ci.py --workspace . mirror "$TMP_WORK/<name>/manifest.json"   # dry run: prints the gitany plan
 ```
 
 Without `--execute` nothing is published. Do not add `--execute` locally: publication belongs to the workflow,

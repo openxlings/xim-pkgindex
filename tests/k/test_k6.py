@@ -78,7 +78,10 @@ class TestStatic:
 import = function() end
 dofile(arg[1])
 assert(package.spec == "2")
-assert(package.ci and package.ci.mirror == true)
+assert(package.ci and package.ci.mirror == true, "windows is entry-shaped: mirror stays until its CN leg lands")
+for _, p in ipairs({"linux", "macosx"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true)
 local auto = assert(package.extensions and package.extensions.autoupdate)
 assert(auto.source == "https://github.com/grafana/k6/releases")

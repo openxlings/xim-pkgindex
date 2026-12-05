@@ -23,7 +23,6 @@ package = {
     licenses = {"MIT"},
     repo = "https://github.com/ggml-org/llama.cpp",
     docs = "https://github.com/ggml-org/llama.cpp/blob/master/README.md",
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -64,7 +63,11 @@ package = {
                 runtime = { "xim:glibc@>=2.39", "xim:gcc-runtime", "xim:openssl@3.1.5" },
                 build = { "xim:patchelf@0.18.0" },
             },
-            source = "https://github.com/ggml-org/llama.cpp/releases/download/${version}/llama-${version}-bin-ubuntu-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/llama.cpp
+                GLOBAL = "https://github.com/ggml-org/llama.cpp/releases/download/${version}/llama-${version}-bin-ubuntu-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/llama.cpp/releases/download/${version}/llama-${version}-bin-ubuntu-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "b12720" },
             ["b12720"] = {
                 arch_alias = { x86_64 = "x64", aarch64 = "arm64" },
@@ -72,10 +75,15 @@ package = {
                     x86_64 = "ad1c046176f8ba6f8996b3b679f8ccb64ee0f79ef8eaa096715f9404f141ad02",
                     aarch64 = "1fa4a650044c0b306a8b2b2ae76ba9a75eccab2326628f29019606d85aee5b57",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/ggml-org/llama.cpp/releases/download/${version}/llama-${version}-bin-macos-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/llama.cpp
+                GLOBAL = "https://github.com/ggml-org/llama.cpp/releases/download/${version}/llama-${version}-bin-macos-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/llama.cpp/releases/download/${version}/llama-${version}-bin-macos-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "b12720" },
             ["b12720"] = {
                 arch_alias = { x86_64 = "x64", aarch64 = "arm64" },
@@ -83,19 +91,25 @@ package = {
                     x86_64 = "80048a5f133f80b514098920750d90e66bfd965b529dce197a91fd745557384a",
                     aarch64 = "42d569fea95f7944c1138cb57a9aa76497cb32ae527107069da220f8668ca3a3",
                 },
+                revision = 1,
             },
         },
         windows = {
             deps = {
                 runtime = { "xim:vcruntime" },
             },
-            source = "https://github.com/ggml-org/llama.cpp/releases/download/${version}/llama-${version}-bin-win-cpu-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/llama.cpp
+                GLOBAL = "https://github.com/ggml-org/llama.cpp/releases/download/${version}/llama-${version}-bin-win-cpu-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/llama.cpp/releases/download/${version}/llama-${version}-bin-win-cpu-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "b12720" },
             ["b12720"] = {
                 arch_alias = { x86_64 = "x64" },
                 sha256 = {
                     x86_64 = "27ac9fdbb5602ab671c4ab901f80521a9fabbcd0b0341ad497a3102633b45c46",
                 },
+                revision = 1,
             },
         },
     },

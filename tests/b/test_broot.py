@@ -61,8 +61,9 @@ dofile(arg[1])
 local urls = package.extensions.autoupdate.resources.GLOBAL.url
 local hash = "13630ae5d3b011ddc81fca05cb80dbee6189dad3ba393dd477f5f687c7b5106d"
 local version = "1.62.0"
-local source = package.xpm.source:gsub("%${version}", version)
-assert(package.ci.mirror)
+local source = package.xpm.source.GLOBAL:gsub("%${version}", version)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+assert(package.xpm.source and package.xpm.source.CN, "CN leg on the shared xpm source")
 for _, host in ipairs({"linux", "macosx", "windows"}) do
     local section = package.xpm[host]
     assert(section.deps.build[1] == "xim:7zip" and not section.deps.runtime)

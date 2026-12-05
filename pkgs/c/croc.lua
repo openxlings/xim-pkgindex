@@ -36,7 +36,6 @@ package = {
     repo = "https://github.com/schollz/croc",
     docs = "https://github.com/schollz/croc#readme",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -74,7 +73,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/schollz/croc/releases/download/v${version}/croc_v${version}_Linux-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/croc
+                GLOBAL = "https://github.com/schollz/croc/releases/download/v${version}/croc_v${version}_Linux-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/croc/releases/download/${version}/croc_v${version}_Linux-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "11.6.6" },
             ["11.6.6"] = {
                 arch_alias = { x86_64 = "64bit", aarch64 = "ARM64" },
@@ -82,10 +85,15 @@ package = {
                     x86_64 = "da2299acafe76f6e5aff76965bc5456eeaa77da9e5b8c0bdbb188249ad047d2a",
                     aarch64 = "95bc9aa25c80a2394d5448311fb1af8adb28b86bccb9d9193989ce0af9a6bb4c",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/schollz/croc/releases/download/v${version}/croc_v${version}_macOS-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/croc
+                GLOBAL = "https://github.com/schollz/croc/releases/download/v${version}/croc_v${version}_macOS-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/croc/releases/download/${version}/croc_v${version}_macOS-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "11.6.6" },
             ["11.6.6"] = {
                 arch_alias = { x86_64 = "64bit", aarch64 = "ARM64" },
@@ -93,10 +101,15 @@ package = {
                     x86_64 = "fd9c570d52441abbe49e040d7230f81e4880959364e663ba15937ad20dd82d73",
                     aarch64 = "8740e6f35a2ecf886f8674951505f2d844ed431f70581ed0c1741d1221ac9f34",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/schollz/croc/releases/download/v${version}/croc_v${version}_Windows-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/croc
+                GLOBAL = "https://github.com/schollz/croc/releases/download/v${version}/croc_v${version}_Windows-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/croc/releases/download/${version}/croc_v${version}_Windows-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "11.6.6" },
             ["11.6.6"] = {
                 arch_alias = { x86_64 = "64bit", aarch64 = "ARM64" },
@@ -104,6 +117,7 @@ package = {
                     x86_64 = "e84910ec971b81f34c9722dc20128d23f3b962cbdbe16437b5c289f757f88016",
                     aarch64 = "a88819bfe5fa9ec86a5e25925cc813894d5f6471467b30d2f3fc459d97f5767c",
                 },
+                revision = 1,
             },
         },
     },

@@ -31,7 +31,6 @@ package = {
     licenses = {"MIT"},
     repo = "https://github.com/dprint/dprint",
     docs = "https://dprint.dev/overview/",
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -69,33 +68,48 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/dprint/dprint/releases/download/${version}/dprint-${arch}-unknown-linux-musl.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/dprint
+                GLOBAL = "https://github.com/dprint/dprint/releases/download/${version}/dprint-${arch}-unknown-linux-musl.zip",
+                CN = "https://gitcode.com/xlings-res/dprint/releases/download/${version}/dprint-${arch}-unknown-linux-musl.zip",
+            },
             ["latest"] = { ref = "0.65.0" },
             ["0.65.0"] = {
                 sha256 = {
                     x86_64 = "61707303f4305891fecffec1f92ec8243b07e9d3ba8a7e81f7543fc77fb0002d",
                     aarch64 = "a427ef844b300d896b3f836706bb77d8df6b77f8f2627103c4a34ded94cf6ae1",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/dprint/dprint/releases/download/${version}/dprint-${arch}-apple-darwin.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/dprint
+                GLOBAL = "https://github.com/dprint/dprint/releases/download/${version}/dprint-${arch}-apple-darwin.zip",
+                CN = "https://gitcode.com/xlings-res/dprint/releases/download/${version}/dprint-${arch}-apple-darwin.zip",
+            },
             ["latest"] = { ref = "0.65.0" },
             ["0.65.0"] = {
                 sha256 = {
                     x86_64 = "b94e2ede59904f34f8047ee9f069767acf19df389b3983f4b97a4fd64f5fcf15",
                     aarch64 = "5e57a5e75f5d29d1f9dcc10255fccb9815031f4720fe6759643d0ee12cf201f2",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/dprint/dprint/releases/download/${version}/dprint-${arch}-pc-windows-msvc.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/dprint
+                GLOBAL = "https://github.com/dprint/dprint/releases/download/${version}/dprint-${arch}-pc-windows-msvc.zip",
+                CN = "https://gitcode.com/xlings-res/dprint/releases/download/${version}/dprint-${arch}-pc-windows-msvc.zip",
+            },
             ["latest"] = { ref = "0.65.0" },
             ["0.65.0"] = {
                 sha256 = {
                     x86_64 = "83bc6c5df42d6001062a71ac475ceb5be119472af6afb3fce52ff13ed042db77",
                     aarch64 = "350e2e9c021f5f034796de9330a665346d50b72de892d04bb85db0d073b39112",
                 },
+                revision = 1,
             },
         },
     },

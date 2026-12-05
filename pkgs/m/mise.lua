@@ -34,7 +34,6 @@ package = {
     licenses = {"MIT"},
     repo = "https://github.com/jdx/mise",
     docs = "https://mise.jdx.dev/",
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -72,7 +71,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/jdx/mise/releases/download/v${version}/mise-v${version}-linux-${arch_alias}-musl.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/mise
+                GLOBAL = "https://github.com/jdx/mise/releases/download/v${version}/mise-v${version}-linux-${arch_alias}-musl.tar.gz",
+                CN = "https://gitcode.com/xlings-res/mise/releases/download/${version}/mise-v${version}-linux-${arch_alias}-musl.tar.gz",
+            },
             ["latest"] = { ref = "2026.11.14" },
             ["2026.11.14"] = {
                 arch_alias = { x86_64 = "x64", aarch64 = "arm64" },
@@ -80,10 +83,15 @@ package = {
                     x86_64 = "86a5c3d8cf3d62b45a10ddd6afe8225bada9423e517ec8df7d589aa7d02c171d",
                     aarch64 = "bf73525892d7942b881b885867bb028cab98ed528356c4490364eb1001ef9deb",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/jdx/mise/releases/download/v${version}/mise-v${version}-macos-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/mise
+                GLOBAL = "https://github.com/jdx/mise/releases/download/v${version}/mise-v${version}-macos-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/mise/releases/download/${version}/mise-v${version}-macos-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "2026.11.14" },
             ["2026.11.14"] = {
                 arch_alias = { x86_64 = "x64", aarch64 = "arm64" },
@@ -91,10 +99,15 @@ package = {
                     x86_64 = "4ad598c502813f63cb9a82518f60e66f25d2c715e5bd5b949ca66323e94bd154",
                     aarch64 = "76ff289e5ef2ffdeec54ad75275795d3e05699cb74b9f2f656652d3d1ddd7d11",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/jdx/mise/releases/download/v${version}/mise-v${version}-windows-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/mise
+                GLOBAL = "https://github.com/jdx/mise/releases/download/v${version}/mise-v${version}-windows-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/mise/releases/download/${version}/mise-v${version}-windows-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "2026.11.14" },
             ["2026.11.14"] = {
                 arch_alias = { x86_64 = "x64", aarch64 = "arm64" },
@@ -102,6 +115,7 @@ package = {
                     x86_64 = "f1a197ba2d5e4b0ccac323038efd55b007846c6d38828baf529439387b61eb5a",
                     aarch64 = "84b775314cb92f394c0974f514c591165c250618be86b1f8829c59a5763b4225",
                 },
+                revision = 1,
             },
         },
     },

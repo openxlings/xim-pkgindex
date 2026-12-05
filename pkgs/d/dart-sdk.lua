@@ -40,7 +40,6 @@ package = {
     licenses = {"BSD-3-Clause"},
     repo = "https://github.com/dart-lang/sdk",
     docs = "https://dart.dev/guides",
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -56,7 +55,11 @@ package = {
             deps = {
                 runtime = { "xim:glibc@>=2.39" },
             },
-            source = "https://storage.googleapis.com/dart-archive/channels/stable/release/${version}/sdk/dartsdk-linux-${arch_alias}-release.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/dart-sdk
+                GLOBAL = "https://storage.googleapis.com/dart-archive/channels/stable/release/${version}/sdk/dartsdk-linux-${arch_alias}-release.zip",
+                CN = "https://gitcode.com/xlings-res/dart-sdk/releases/download/${version}/dartsdk-linux-${arch_alias}-release.zip",
+            },
             ["latest"] = { ref = "3.14.1" },
             ["3.14.1"] = {
                 arch_alias = { x86_64 = "x64", aarch64 = "arm64" },
@@ -64,10 +67,15 @@ package = {
                     x86_64 = "759bed01e0aeb50e1a0b0a19474ba5c80c6087ce1d37b3214e475c81a44430e8",
                     aarch64 = "c6e5581d478ac43ecf7d7028798b1bd10aef509f5e351184c755ec7eeeb1bea9",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://storage.googleapis.com/dart-archive/channels/stable/release/${version}/sdk/dartsdk-macos-${arch_alias}-release.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/dart-sdk
+                GLOBAL = "https://storage.googleapis.com/dart-archive/channels/stable/release/${version}/sdk/dartsdk-macos-${arch_alias}-release.zip",
+                CN = "https://gitcode.com/xlings-res/dart-sdk/releases/download/${version}/dartsdk-macos-${arch_alias}-release.zip",
+            },
             ["latest"] = { ref = "3.14.1" },
             ["3.14.1"] = {
                 arch_alias = { x86_64 = "x64", aarch64 = "arm64" },
@@ -75,10 +83,15 @@ package = {
                     x86_64 = "3d440c968d4c1bb21c6d57eb1e3e364cea687899daef46b7cc99f07d328caaae",
                     aarch64 = "b670699f921bf307c3f2754b56349863ee9b2878661bcd446b50b90296e11311",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://storage.googleapis.com/dart-archive/channels/stable/release/${version}/sdk/dartsdk-windows-${arch_alias}-release.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/dart-sdk
+                GLOBAL = "https://storage.googleapis.com/dart-archive/channels/stable/release/${version}/sdk/dartsdk-windows-${arch_alias}-release.zip",
+                CN = "https://gitcode.com/xlings-res/dart-sdk/releases/download/${version}/dartsdk-windows-${arch_alias}-release.zip",
+            },
             ["latest"] = { ref = "3.14.1" },
             ["3.14.1"] = {
                 arch_alias = { x86_64 = "x64", aarch64 = "arm64" },
@@ -86,6 +99,7 @@ package = {
                     x86_64 = "fb2550f71e3408f2a69ff6ee29573f341991a927f8bc9ad0601dd3c9b19945c8",
                     aarch64 = "aca7650ed190f87446930893fa84442d90b5039d0b7e06e21318ed0cf7ddaddb",
                 },
+                revision = 1,
             },
         },
     },

@@ -29,7 +29,6 @@ package = {
     repo = "https://github.com/biomejs/biome",
     docs = "https://biomejs.dev/guides/getting-started/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -69,7 +68,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/biomejs/biome/releases/download/@biomejs/biome@${version}/biome-linux-${arch_alias}-musl",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/biome
+                GLOBAL = "https://github.com/biomejs/biome/releases/download/@biomejs/biome@${version}/biome-linux-${arch_alias}-musl",
+                CN = "https://gitcode.com/xlings-res/biome/releases/download/${version}/biome-linux-${arch_alias}-musl",
+            },
             ["latest"] = { ref = "2.6.9" },
             ["2.6.9"] = {
                 arch_alias = { x86_64 = "x64", aarch64 = "arm64" },
@@ -77,10 +80,15 @@ package = {
                     x86_64 = "b39d1fcf5972f7975edec75ca378be0c8241200292ae05c8b6aeec638354f4fb",
                     aarch64 = "50dad6aea034a9551e5fba75137911c143a78e6beae108e48a6b2dc5a282db97",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/biomejs/biome/releases/download/@biomejs/biome@${version}/biome-darwin-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/biome
+                GLOBAL = "https://github.com/biomejs/biome/releases/download/@biomejs/biome@${version}/biome-darwin-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/biome/releases/download/${version}/biome-darwin-${arch_alias}",
+            },
             ["latest"] = { ref = "2.6.9" },
             ["2.6.9"] = {
                 arch_alias = { x86_64 = "x64", aarch64 = "arm64" },
@@ -88,13 +96,18 @@ package = {
                     x86_64 = "3613b6c703fdbbdb6353a350f245de8910dd81cf5af292b7df39054ea003a739",
                     aarch64 = "7c046458c6505ebb043f2e3402f17fbe185bf311e288ed51ed80cc38b102c6f5",
                 },
+                revision = 1,
             },
         },
         windows = {
             deps = {
                 runtime = { "xim:vcruntime" },
             },
-            source = "https://github.com/biomejs/biome/releases/download/@biomejs/biome@${version}/biome-win32-${arch_alias}.exe",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/biome
+                GLOBAL = "https://github.com/biomejs/biome/releases/download/@biomejs/biome@${version}/biome-win32-${arch_alias}.exe",
+                CN = "https://gitcode.com/xlings-res/biome/releases/download/${version}/biome-win32-${arch_alias}.exe",
+            },
             ["latest"] = { ref = "2.6.9" },
             ["2.6.9"] = {
                 arch_alias = { x86_64 = "x64", aarch64 = "arm64" },
@@ -102,6 +115,7 @@ package = {
                     x86_64 = "12ecf4622bd324046a4e2f0f469fb7c79254d77280277082a187183fa591b48a",
                     aarch64 = "eb4dd23f78c449218ba0d014ec0220c2abb7992b40ef112306785c806a1c537e",
                 },
+                revision = 1,
             },
         },
     },

@@ -25,7 +25,6 @@ package = {
     repo = "https://github.com/sqlc-dev/sqlc",
     docs = "https://docs.sqlc.dev",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -63,7 +62,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/sqlc-dev/sqlc/releases/download/v${version}/sqlc_${version}_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/sqlc
+                GLOBAL = "https://github.com/sqlc-dev/sqlc/releases/download/v${version}/sqlc_${version}_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/sqlc/releases/download/${version}/sqlc_${version}_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.31.1" },
             ["1.31.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -71,10 +74,15 @@ package = {
                     x86_64 = "497ae4fcdfa64c5b0c311ffe4c2bd991e43991e82e5367792ed78bc2dca27354",
                     aarch64 = "b7cae247740d0c51a1e657479e5b2d21e6fef428f596682a01bc55bf4ab8a23d",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/sqlc-dev/sqlc/releases/download/v${version}/sqlc_${version}_darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/sqlc
+                GLOBAL = "https://github.com/sqlc-dev/sqlc/releases/download/v${version}/sqlc_${version}_darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/sqlc/releases/download/${version}/sqlc_${version}_darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.31.1" },
             ["1.31.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -82,10 +90,15 @@ package = {
                     x86_64 = "c5af76772e3785d21663a62697056b383f07629979b1bd25b93872e73dbd519b",
                     aarch64 = "21602158c99eb1f2bae197a66abfb1941d1e9e50b23125bb193349c6b1acc71e",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/sqlc-dev/sqlc/releases/download/v${version}/sqlc_${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/sqlc
+                GLOBAL = "https://github.com/sqlc-dev/sqlc/releases/download/v${version}/sqlc_${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/sqlc/releases/download/${version}/sqlc_${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "1.31.1" },
             ["1.31.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -93,6 +106,7 @@ package = {
                     x86_64 = "352711fa7dcb05dcdfefca0ad71b2c9a74fd090f8d7fc609419de4cbc725429f",
                     aarch64 = "b3d7a016c177923cb426f0d544d3ffbe2ff97306137bb77f668af709b5613692",
                 },
+                revision = 1,
             },
         },
     },

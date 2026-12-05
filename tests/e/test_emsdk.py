@@ -84,7 +84,7 @@ class TestStatic:
         that one would be 'a gitcode.com/xlings-res URL that does not exist'.
         The objects now exist: both archives were uploaded and then downloaded
         back and hashed (2026-09-11), which is the only check that separates a
-        real mirror from a URL -- gtc reports `obs_callback 400` on a
+        real mirror from a URL -- gitany reports `obs_callback 400` on a
         successful upload, so its exit status says nothing.
 
         Emscripten is MIT / NCSA, so re-hosting is legitimate; the four

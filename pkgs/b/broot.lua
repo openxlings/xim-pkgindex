@@ -11,7 +11,6 @@ package = {
     status = "stable",
     programs = {"broot"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -34,7 +33,11 @@ package = {
     },
 
     xpm = {
-        source = "https://github.com/Canop/broot/releases/download/v${version}/broot_${version}.zip",
+        source = {
+            -- CN = the same bytes at gitcode.com/xlings-res/broot
+            GLOBAL = "https://github.com/Canop/broot/releases/download/v${version}/broot_${version}.zip",
+            CN = "https://gitcode.com/xlings-res/broot/releases/download/${version}/broot_${version}.zip",
+        },
         linux = {
             deps = { build = { "xim:7zip" } },
             ["latest"] = { ref = "1.62.0" },
@@ -43,6 +46,7 @@ package = {
                     x86_64 = "13630ae5d3b011ddc81fca05cb80dbee6189dad3ba393dd477f5f687c7b5106d",
                     aarch64 = "13630ae5d3b011ddc81fca05cb80dbee6189dad3ba393dd477f5f687c7b5106d",
                 },
+                revision = 1,
             },
         },
         macosx = {
@@ -50,6 +54,7 @@ package = {
             ["latest"] = { ref = "1.62.0" },
             ["1.62.0"] = {
                 sha256 = { aarch64 = "13630ae5d3b011ddc81fca05cb80dbee6189dad3ba393dd477f5f687c7b5106d" },
+                revision = 1,
             },
         },
         windows = {
@@ -57,6 +62,7 @@ package = {
             ["latest"] = { ref = "1.62.0" },
             ["1.62.0"] = {
                 sha256 = { x86_64 = "13630ae5d3b011ddc81fca05cb80dbee6189dad3ba393dd477f5f687c7b5106d" },
+                revision = 1,
             },
         },
     },

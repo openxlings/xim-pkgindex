@@ -99,5 +99,5 @@ platform's toolchain, and do not fall back silently to the host's.
 - A package that many users would want, but whose asset you had to build: open an issue asking
   maintainers to host it on `xlings-res`. If accepted, a maintainer republishes it and the
   xpkg moves to `xim:` without a prefix.
-- Precedent: `pkgs/t/tinynext.lua`, `pkgs/c/clash-flux.lua`, `pkgs/l/llm-switch.lua`
+- Precedent: `pkgs/t/tinynext.lua`, `pkgs/l/llm-switch.lua`
   (`namespace = "farnaherry"`).

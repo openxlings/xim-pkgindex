@@ -90,7 +90,10 @@ import = function() end
 assert(loadfile(arg[1]))()
 local ver = arg[2]
 assert(package.spec == "2", "spec must be 2")
-assert(package.ci and package.ci.mirror == true, "ci.mirror must be true")
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true, "xvm_enable must be true")
 assert(package.programs and #package.programs == 1 and package.programs[1] == "oxlint")
 
@@ -114,7 +117,7 @@ for _, plat in ipairs({"linux", "macosx", "windows"}) do
         assert(auto_tmpl:find("${tag}", 1, true), "autoupdate URL must contain ${tag}")
         local tag = auto.tag:gsub("%${version}", ver)
         local auto_resolved = auto_tmpl:gsub("%${tag}", tag):gsub("%${version}", ver)
-        local xpm_resolved = p.source:gsub("%${version}", ver):gsub("%${arch}", arch)
+        local xpm_resolved = p.source.GLOBAL:gsub("%${version}", ver):gsub("%${arch}", arch)
         assert(auto_resolved == xpm_resolved, "installer/updater URLs disagree for " .. plat .. "/" .. arch)
         local base = xpm_resolved:match("([^/]+)$")
         assert(not basenames[base], "duplicate asset basename: " .. tostring(base))

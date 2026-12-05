@@ -34,7 +34,6 @@ package = {
 
     programs = {"gitui"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -65,17 +64,26 @@ package = {
             deps = {
                 runtime = { "xim:glibc@>=2.39", "xim:gcc-runtime" },
             },
-            source = "https://github.com/gitui-org/gitui/releases/download/v${version}/gitui-linux-${arch}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/gitui
+                GLOBAL = "https://github.com/gitui-org/gitui/releases/download/v${version}/gitui-linux-${arch}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/gitui/releases/download/${version}/gitui-linux-${arch}.tar.gz",
+            },
             ["latest"] = { ref = "0.28.1" },
             ["0.28.1"] = {
                 sha256 = {
                     x86_64 = "f6149b9ae203397158b0c89c13cfde718e7121d3d3cd2ebc597f93d6628d9b5b",
                     aarch64 = "2a640da05b73e9152a7bf92bfd7c23acd9d60438f4f2cabb62357014a5fd7c28",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/gitui-org/gitui/releases/download/v${version}/gitui-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/gitui
+                GLOBAL = "https://github.com/gitui-org/gitui/releases/download/v${version}/gitui-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/gitui/releases/download/${version}/gitui-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.28.1" },
             ["0.28.1"] = {
                 arch_alias = { x86_64 = "mac-x86", aarch64 = "mac" },
@@ -83,19 +91,25 @@ package = {
                     x86_64 = "27e2f558ca7ebbc7b5fc4c1f61285355d2ea4735610e906579e5b3c8736e7685",
                     aarch64 = "3b519a593383841289361bacf579d4a222169aa7ebbdeae6cc449d488d8bb967",
                 },
+                revision = 1,
             },
         },
         windows = {
             deps = {
                 runtime = { "xim:vcruntime" },
             },
-            source = "https://github.com/gitui-org/gitui/releases/download/v${version}/gitui-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/gitui
+                GLOBAL = "https://github.com/gitui-org/gitui/releases/download/v${version}/gitui-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/gitui/releases/download/${version}/gitui-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.28.1" },
             ["0.28.1"] = {
                 arch_alias = { x86_64 = "win" },
                 sha256 = {
                     x86_64 = "fab116ccdf9ae4e17378db912d76cc26e60aefd2226f44e665120dea166867e4",
                 },
+                revision = 1,
             },
         },
     },

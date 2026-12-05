@@ -23,7 +23,6 @@ package = {
     repo = "https://github.com/direnv/direnv",
     docs = "https://direnv.net/docs/installation.html",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -57,7 +56,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/direnv/direnv/releases/download/v${version}/direnv.linux-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/direnv
+                GLOBAL = "https://github.com/direnv/direnv/releases/download/v${version}/direnv.linux-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/direnv/releases/download/${version}/direnv.linux-${arch_alias}",
+            },
             ["latest"] = { ref = "2.38.2" },
             ["2.38.2"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -65,10 +68,15 @@ package = {
                     x86_64 = "148820a187930d36ca6a204504e5cdb30d8396cd1a97e64c3b3f10d793c11247",
                     aarch64 = "ec2a32dbe2f19dd085bd9315a1b4ea88b55ec288aa7eabe8723490baf466cb23",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/direnv/direnv/releases/download/v${version}/direnv.darwin-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/direnv
+                GLOBAL = "https://github.com/direnv/direnv/releases/download/v${version}/direnv.darwin-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/direnv/releases/download/${version}/direnv.darwin-${arch_alias}",
+            },
             ["latest"] = { ref = "2.38.2" },
             ["2.38.2"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -76,6 +84,7 @@ package = {
                     x86_64 = "91ad9ce96e156065ba2c751a7392ee748fa8e49b063e14d7203df6e957c212f9",
                     aarch64 = "30443c413e74614a53deb90234e9c97661b1041a0f4aca601ceb482a578ae8b6",
                 },
+                revision = 1,
             },
         },
     },

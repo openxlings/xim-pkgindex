@@ -27,7 +27,6 @@ package = {
     repo = "https://github.com/etcd-io/etcd",
     docs = "https://etcd.io/docs/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -64,7 +63,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/etcd-io/etcd/releases/download/v${version}/etcd-v${version}-linux-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/etcd
+                GLOBAL = "https://github.com/etcd-io/etcd/releases/download/v${version}/etcd-v${version}-linux-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/etcd/releases/download/${version}/etcd-v${version}-linux-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "3.7.4" },
             ["3.7.4"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -72,10 +75,15 @@ package = {
                     x86_64 = "a0d47d07d081c12611fe69dc81a16ae8dd758401c0fe3a83d508823a1dac558e",
                     aarch64 = "3f5d12a3b4119141bd5bc80a0a895100d049d6c85a2c76b1bb767204a899024a",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/etcd-io/etcd/releases/download/v${version}/etcd-v${version}-darwin-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/etcd
+                GLOBAL = "https://github.com/etcd-io/etcd/releases/download/v${version}/etcd-v${version}-darwin-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/etcd/releases/download/${version}/etcd-v${version}-darwin-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "3.7.4" },
             ["3.7.4"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -83,16 +91,22 @@ package = {
                     x86_64 = "2477b78926372784f32d6c6174aca98525fd1339dec3de0e667c9ae38f8ee431",
                     aarch64 = "8288e23b0c531af38b4daa72d4c3a83886ff773b0950d9b38e1174b0370cb36a",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/etcd-io/etcd/releases/download/v${version}/etcd-v${version}-windows-${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/etcd
+                GLOBAL = "https://github.com/etcd-io/etcd/releases/download/v${version}/etcd-v${version}-windows-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/etcd/releases/download/${version}/etcd-v${version}-windows-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "3.7.4" },
             ["3.7.4"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "25cc2d77af4fbb49a9cf0960e8c182783595172cc2da815b1aca19df127e969d",
                 },
+                revision = 1,
             },
         },
     },

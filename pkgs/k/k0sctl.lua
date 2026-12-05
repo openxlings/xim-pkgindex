@@ -26,7 +26,6 @@ package = {
     repo = "https://github.com/k0sproject/k0sctl",
     docs = "https://github.com/k0sproject/k0sctl#readme",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -64,7 +63,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/k0sproject/k0sctl/releases/download/v${version}/k0sctl-linux-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/k0sctl
+                GLOBAL = "https://github.com/k0sproject/k0sctl/releases/download/v${version}/k0sctl-linux-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/k0sctl/releases/download/${version}/k0sctl-linux-${arch_alias}",
+            },
             ["latest"] = { ref = "0.33.1" },
             ["0.33.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -72,10 +75,15 @@ package = {
                     x86_64 = "bd5cd9125c93d8d30c33f7b2f3693fed0d74140a248d433dad74f2b7015295b5",
                     aarch64 = "3632072361f3e83dde9b34f83eea49673d3bfe84763cf361edc3aec7209231a6",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/k0sproject/k0sctl/releases/download/v${version}/k0sctl-darwin-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/k0sctl
+                GLOBAL = "https://github.com/k0sproject/k0sctl/releases/download/v${version}/k0sctl-darwin-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/k0sctl/releases/download/${version}/k0sctl-darwin-${arch_alias}",
+            },
             ["latest"] = { ref = "0.33.1" },
             ["0.33.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -83,17 +91,23 @@ package = {
                     x86_64 = "fa696fa9102f872fc0f8bdca092b753d7cdd5fe64c5fec8f8033ec6e67a9c364",
                     aarch64 = "d5e9d8663c84e3e34fc3f3b032d7f97e372cda0ecd31b363f937b0bbed18f473",
                 },
+                revision = 1,
             },
         },
         windows = {
             -- Upstream publishes only k0sctl-win-amd64.exe (no windows-arm64 asset).
-            source = "https://github.com/k0sproject/k0sctl/releases/download/v${version}/k0sctl-win-${arch_alias}.exe",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/k0sctl
+                GLOBAL = "https://github.com/k0sproject/k0sctl/releases/download/v${version}/k0sctl-win-${arch_alias}.exe",
+                CN = "https://gitcode.com/xlings-res/k0sctl/releases/download/${version}/k0sctl-win-${arch_alias}.exe",
+            },
             ["latest"] = { ref = "0.33.1" },
             ["0.33.1"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "3c9dc070a8ab4080f497785826c4f7459fd5430fa9f57f6ec2c4e19d3e536b2e",
                 },
+                revision = 1,
             },
         },
     },

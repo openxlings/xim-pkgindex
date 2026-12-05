@@ -35,7 +35,6 @@ package = {
 
     programs = {"cosign"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -63,7 +62,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/sigstore/cosign/releases/download/v${version}/cosign-linux-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/cosign
+                GLOBAL = "https://github.com/sigstore/cosign/releases/download/v${version}/cosign-linux-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/cosign/releases/download/${version}/cosign-linux-${arch_alias}",
+            },
             ["latest"] = { ref = "3.1.6" },
             ["3.1.6"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -71,10 +74,15 @@ package = {
                     x86_64 = "318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6",
                     aarch64 = "bbb2ebc765f483cf9fac42da8763dddc2b55b350ee12ea0c44a520a6d6d52334",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/sigstore/cosign/releases/download/v${version}/cosign-darwin-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/cosign
+                GLOBAL = "https://github.com/sigstore/cosign/releases/download/v${version}/cosign-darwin-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/cosign/releases/download/${version}/cosign-darwin-${arch_alias}",
+            },
             ["latest"] = { ref = "3.1.6" },
             ["3.1.6"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -82,17 +90,23 @@ package = {
                     x86_64 = "a91eebd5824c1d40a2f3fb730a65f470ec0acf99e5c63dc7b79c322eeb9b5549",
                     aarch64 = "0ce6045c42e9f21427b3a8b70d54b130ca35cdd88a38358cc303fc6fec7366ba",
                 },
+                revision = 1,
             },
         },
         windows = {
             -- Upstream publishes only windows-amd64.exe (no windows-arm64 asset).
-            source = "https://github.com/sigstore/cosign/releases/download/v${version}/cosign-windows-${arch_alias}.exe",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/cosign
+                GLOBAL = "https://github.com/sigstore/cosign/releases/download/v${version}/cosign-windows-${arch_alias}.exe",
+                CN = "https://gitcode.com/xlings-res/cosign/releases/download/${version}/cosign-windows-${arch_alias}.exe",
+            },
             ["latest"] = { ref = "3.1.6" },
             ["3.1.6"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "0a5abb35f16b18266d6f3991cb69f8933c4449c1eafb475ae57bde554b273ddf",
                 },
+                revision = 1,
             },
         },
     },

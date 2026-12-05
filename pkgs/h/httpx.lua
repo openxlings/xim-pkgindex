@@ -29,7 +29,6 @@ package = {
     repo = "https://github.com/projectdiscovery/httpx",
     docs = "https://docs.projectdiscovery.io/tools/httpx/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -69,7 +68,11 @@ package = {
     -- Windows PE executable imports only kernel32.dll, so no runtime deps are needed.
     xpm = {
         linux = {
-            source = "https://github.com/projectdiscovery/httpx/releases/download/v${version}/httpx_${version}_linux_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/httpx
+                GLOBAL = "https://github.com/projectdiscovery/httpx/releases/download/v${version}/httpx_${version}_linux_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/httpx/releases/download/${version}/httpx_${version}_linux_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "1.12.0" },
             ["1.12.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -77,10 +80,15 @@ package = {
                     x86_64 = "9d8439e8b6c9aa7d1e2314817a392e00d5178da3af5652f7475f88868f418f76",
                     aarch64 = "fd7b123c1dfbc3d69f19f524e4eebcd6ec06b9a6cbd56813c76f11645197331e",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/projectdiscovery/httpx/releases/download/v${version}/httpx_${version}_macOS_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/httpx
+                GLOBAL = "https://github.com/projectdiscovery/httpx/releases/download/v${version}/httpx_${version}_macOS_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/httpx/releases/download/${version}/httpx_${version}_macOS_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "1.12.0" },
             ["1.12.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -88,16 +96,22 @@ package = {
                     x86_64 = "16760b5e2122b66f57b9fbdb59f564b1181507c093d6a36066f40e5de38e8fa9",
                     aarch64 = "21d60328b383dba8a9fe249ac76b12edda4ec2e52a9cb21876c0a79123675569",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/projectdiscovery/httpx/releases/download/v${version}/httpx_${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/httpx
+                GLOBAL = "https://github.com/projectdiscovery/httpx/releases/download/v${version}/httpx_${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/httpx/releases/download/${version}/httpx_${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "1.12.0" },
             ["1.12.0"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "14d8ccaa2d95ce9365162682f1a2ba3f14d2000bb4bfb0924af65ec5163ae021",
                 },
+                revision = 1,
             },
         },
     },

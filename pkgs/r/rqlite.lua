@@ -26,7 +26,6 @@ package = {
     keywords = {"rqlite", "sqlite", "sql", "database", "raft"},
     programs = {"rqlite", "rqlited"},
     xvm_enable = true,
-    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/rqlite/rqlite/releases",
@@ -48,7 +47,8 @@ package = {
     },
     xpm = {
         linux = {
-            source = { GLOBAL = "https://github.com/rqlite/rqlite/releases/download/v${version}/rqlite-v${version}-linux-${arch_alias}.tar.gz" },
+            source = { GLOBAL = "https://github.com/rqlite/rqlite/releases/download/v${version}/rqlite-v${version}-linux-${arch_alias}.tar.gz",
+ CN = "https://gitcode.com/xlings-res/rqlite/releases/download/${version}/rqlite-v${version}-linux-${arch_alias}.tar.gz", },
             deps = {
                 runtime = { "xim:glibc@2.44.3" },
                 -- 0.18.0 corrupts these Go ELFs when adding RPATH.
@@ -61,15 +61,18 @@ package = {
                     x86_64 = "3bf0f1dba46b4d069ef3c49dc1fe1d1a05d5ad9d16d1de9daa4afea1f0203038",
                     aarch64 = "a26bb98755bb608cff457e3d0a2161bca42dbe8bc507a6373595c04d44d576f9",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = { GLOBAL = "https://github.com/rqlite/rqlite/releases/download/v${version}/rqlite-v${version}-win64.zip" },
+            source = { GLOBAL = "https://github.com/rqlite/rqlite/releases/download/v${version}/rqlite-v${version}-win64.zip",
+ CN = "https://gitcode.com/xlings-res/rqlite/releases/download/${version}/rqlite-v${version}-win64.zip", },
             ["latest"] = { ref = "10.8.0" },
             ["10.8.0"] = {
                 sha256 = {
                     x86_64 = "a5da71daafe91b5dee72b03753f26b2871725dcc01a508a1fc5b3691e1f5ef07",
                 },
+                revision = 1,
             },
         },
     },

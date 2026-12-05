@@ -274,6 +274,56 @@ def test_a_recipe_no_bot_writes_moves_its_latest_by_review(index):
     assert module.guard(base)['changed'] == [{'path': 'pkgs/f/foo.lua', 'rules': 'preserved'}]
 
 
+PUBLISHED = '''package = {
+    name = "foo",
+    xpm = { linux = {
+        ["latest"] = { ref = "1.0.0" },
+        ["1.0.0"] = {
+            url = "https://example.org/foo-1.0.0.tar.gz",
+            sha256 = { x86_64 = "''' + 'a' * 64 + '''", },
+        },
+    } },
+}'''
+
+
+def mirrored(sha="a" * 64, revision=1):
+    rev = f"\n            revision = {revision}," if revision is not None else ""
+    return (PUBLISHED
+            .replace('url = "https://example.org/foo-1.0.0.tar.gz"',
+                     'url = {\n                GLOBAL = "https://example.org/foo-1.0.0.tar.gz",\n'
+                     '                CN = "https://gitcode.com/xlings-res-1/foo/releases/download/v1.0.0/foo-1.0.0.tar.gz",\n'
+                     '            }')
+            .replace('sha256 = { x86_64 = "' + 'a' * 64 + '", },',
+                     'sha256 = { x86_64 = "' + sha + '", },' + rev))
+
+
+def test_a_reviewed_mirror_addition_keeps_the_published_bytes(index):
+    module, base = _guarded(index, PUBLISHED, mirrored())
+    assert module.guard(base, reviewed=True)['status'] == 'preserved'
+    with pytest.raises(module.Invalid, match='existing version changed'):
+        module.guard(base)
+
+
+def test_a_mirror_addition_cannot_change_the_digest(index):
+    module, base = _guarded(index, PUBLISHED, mirrored(sha="b" * 64))
+    with pytest.raises(module.Invalid, match='existing version changed'):
+        module.guard(base, reviewed=True)
+
+
+def test_a_mirror_addition_requires_a_revision(index):
+    module, base = _guarded(index, PUBLISHED, mirrored(revision=None))
+    with pytest.raises(module.Invalid, match='existing version changed'):
+        module.guard(base, reviewed=True)
+
+
+def test_a_reviewed_change_cannot_replace_the_published_url(index):
+    replaced = PUBLISHED.replace('https://example.org/foo-1.0.0.tar.gz',
+                                 'https://gitcode.com/xlings-res-1/foo/releases/download/v1.0.0/foo-1.0.0.tar.gz')
+    module, base = _guarded(index, PUBLISHED, replaced)
+    with pytest.raises(module.Invalid, match='existing version changed'):
+        module.guard(base, reviewed=True)
+
+
 def test_a_published_version_is_kept_in_every_recipe(index):
     module, base = _guarded(index, MANUAL, MANUAL.replace('a' * 64, 'c' * 64))
     with pytest.raises(module.Invalid, match='existing version changed'):
@@ -304,13 +354,18 @@ def test_a_reviewed_change_still_keeps_the_latest_policy(index):
         module.guard(base, reviewed=True)
 
 
-def test_candidate_verification_receives_the_installed_version(index, monkeypatch):
+@pytest.mark.parametrize('namespace', [None, 'acme'])
+def test_candidate_verification_receives_the_installed_version(index, monkeypatch, namespace):
     """A clean candidate home contains only the new version, never the old pin."""
     import json
     import shutil
     module, recipe = index
+    if namespace:
+        recipe.write_text(RECIPE.replace('name = "foo",', f'name = "foo", namespace = "{namespace}",'))
+    registered_namespace = namespace or 'local'
+    target = f'{registered_namespace}:foo@1.1.0'
     home = recipe.parents[2] / 'home'
-    install = home / 'data/xpkgs/local-x-foo/1.1.0'
+    install = home / f'data/xpkgs/{registered_namespace}-x-foo/1.1.0'
     test = recipe.parents[2] / 'tests/f/test_foo.py'
     test.parent.mkdir(parents=True)
     test.write_text('# package verification entry point\n')
@@ -322,6 +377,7 @@ def test_candidate_verification_receives_the_installed_version(index, monkeypatc
     runner_python = module.sys.executable
     def run(command, **kwargs):
         if command[:2] == ['xlings', 'install']:
+            assert command[2] == target
             install.mkdir(parents=True)
             (install / '.xpkg.lua').write_text('metadata')
             (install / 'payload').write_text('candidate')
@@ -339,9 +395,10 @@ def test_candidate_verification_receives_the_installed_version(index, monkeypatc
             assert kwargs['env']['XLINGS_TEST_VERSION'] == '1.1.0'
             assert kwargs['env']['XLINGS_TEST_SUBOS'] == 'default'
         elif command[:2] == ['xlings', 'remove']:
+            assert command[2] == target
             shutil.rmtree(install)
     monkeypatch.setattr(module.subprocess, 'run', run)
-    module.run_candidate('xim:foo', 'pkgs/f/foo.lua', '1.1.0')
+    module.run_candidate(f'{namespace or "xim"}:foo', 'pkgs/f/foo.lua', '1.1.0')
     assert len(verified) == 1
     evidence = json.loads((recipe.parents[2] / 'candidate-evidence.json').read_text())
     assert evidence['version'] == '1.1.0' and evidence['status'] == 'verified-and-removed'
@@ -379,3 +436,42 @@ def test_candidate_helpers_refuse_an_escaping_local_index(index, tmp_path):
     with pytest.raises(module.Invalid, match='escape'):
         module._stage_local_libraries(home)
     assert not list(outside.iterdir())
+
+
+def _removed(index, listing=None):
+    """foo.lua published at the base, deleted in the change; `listing` is the removal list."""
+    import subprocess
+    module, recipe = index
+    subprocess.run(['git', 'init', '-q'], cwd=module.ROOT, check=True)
+    recipe.write_text(PUBLISHED)
+    base = commit_fixture(module.ROOT, 'baseline')
+    recipe.unlink()
+    if listing is not None:
+        (module.ROOT / '.github').mkdir(exist_ok=True)
+        (module.ROOT / module.REMOVALS).write_text(listing)
+    return module, base
+
+
+def test_a_package_leaves_only_by_a_reviewed_change_that_names_it(index):
+    module, base = _removed(index, '# removed\npkgs/f/foo.lua 2026-12-05, at the maintainers\' request\n')
+    assert module.guard(base, reviewed=True)['changed'] == [{'path': 'pkgs/f/foo.lua', 'rules': 'removed'}]
+    # an updater branch never removes a package, listed or not
+    with pytest.raises(module.Invalid, match='existing descriptor was removed'):
+        module.guard(base)
+
+
+def test_an_unlisted_deletion_is_refused_even_when_reviewed(index):
+    module, base = _removed(index)
+    with pytest.raises(module.Invalid, match='existing descriptor was removed: pkgs/f/foo.lua'):
+        module.guard(base, reviewed=True)
+
+
+@pytest.mark.parametrize('listing,message', [
+    ('pkgs/f/foo.lua\n', 'names no reason'),
+    ('pkgs/f/bar.lua kept by mistake\n', 'listed as removed but is present'),
+])
+def test_the_removal_list_names_a_reason_and_only_absent_recipes(index, listing, message):
+    module, base = _removed(index, listing)
+    (module.ROOT / 'pkgs/f/bar.lua').write_text(PUBLISHED)
+    with pytest.raises(module.Invalid, match=message):
+        module.guard(base, reviewed=True)

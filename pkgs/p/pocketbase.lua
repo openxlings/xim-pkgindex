@@ -32,7 +32,6 @@ package = {
 
     programs = {"pocketbase"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -61,7 +60,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/pocketbase/pocketbase/releases/download/v${version}/pocketbase_${version}_linux_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/pocketbase
+                GLOBAL = "https://github.com/pocketbase/pocketbase/releases/download/v${version}/pocketbase_${version}_linux_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/pocketbase/releases/download/${version}/pocketbase_${version}_linux_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.40.6" },
             ["0.40.6"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -69,10 +72,15 @@ package = {
                     x86_64 = "0e1f609158ed945f809f8a02ae012aa0427129c66ebb63c1aee76f2c0309373f",
                     aarch64 = "d22c66ceb67ca92b7d767f36d826e848a276bcfa3c197ead20bf87c42208984f",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/pocketbase/pocketbase/releases/download/v${version}/pocketbase_${version}_darwin_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/pocketbase
+                GLOBAL = "https://github.com/pocketbase/pocketbase/releases/download/v${version}/pocketbase_${version}_darwin_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/pocketbase/releases/download/${version}/pocketbase_${version}_darwin_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.40.6" },
             ["0.40.6"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -80,10 +88,15 @@ package = {
                     x86_64 = "970464cfdb8faf0ad57e0b6b806fd85e81f99cb78000a1c9f78cdcb1b36d4b7a",
                     aarch64 = "7f2f7544e9ee5994ab69f84b22a4ab9a3bcfed58c1dad7206d05ebeb753f968b",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/pocketbase/pocketbase/releases/download/v${version}/pocketbase_${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/pocketbase
+                GLOBAL = "https://github.com/pocketbase/pocketbase/releases/download/v${version}/pocketbase_${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/pocketbase/releases/download/${version}/pocketbase_${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.40.6" },
             ["0.40.6"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -91,6 +104,7 @@ package = {
                     x86_64 = "33a2a1d255cadded77346fc7f5de37dca21ba4bad0d9cae0235a50b3b703d6d9",
                     aarch64 = "7ca50a72b768965f0da194b907d2a1e8865e614cdbebb27fa64ca7ff1d7f5182",
                 },
+                revision = 1,
             },
         },
     },

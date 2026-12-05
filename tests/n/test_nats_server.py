@@ -74,7 +74,10 @@ class TestStatic:
 import = function() end
 dofile(arg[1])
 assert(package.spec == "2")
-assert(package.ci and package.ci.mirror == true)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true)
 assert(package.programs and #package.programs == 1 and package.programs[1] == "nats-server")
 local auto = assert(package.extensions and package.extensions.autoupdate)
@@ -93,7 +96,7 @@ for _, plat in ipairs({"linux", "macosx", "windows"}) do
         assert(#h == 64 and h:match("^%x+$"), "invalid sha256 for " .. plat .. "/" .. arch)
         local au = assert(global_url[plat] and global_url[plat][arch])
         local resolved_au = au:gsub("%${tag}", "v2.15.3"):gsub("%${version}", "2.15.3")
-        local resolved_xpm = section.source:gsub("%${version}", "2.15.3"):gsub("%${arch_alias}", ver.arch_alias[arch])
+        local resolved_xpm = section.source.GLOBAL:gsub("%${version}", "2.15.3"):gsub("%${arch_alias}", ver.arch_alias[arch])
         assert(resolved_au == resolved_xpm, "autoupdate/xpm URL mismatch for " .. plat .. "/" .. arch)
     end
 end
