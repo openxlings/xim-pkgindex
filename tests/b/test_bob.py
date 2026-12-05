@@ -46,8 +46,40 @@ def bob_environment(home):
         directory = home / key.lower()
         directory.mkdir()
         env[key] = str(directory)
-    env.pop("BOB_CONFIG", None)
+    # Bob finds its config through the RoamingAppData known folder on Windows,
+    # which none of the redirected directories reaches; name it here instead.
+    env["BOB_CONFIG"] = str(home / "xdg_config_home" / "bob" / "config.toml")
     return env
+
+
+def shim():
+    subos = Path(xlings_home()) / "subos"
+    active = subos / "current" if (subos / "current").is_dir() else subos / "default"
+    executable = active / "bin" / ("bob" + SUFFIX)
+    assert executable.is_file(), f"missing Bob shim: {executable}"
+    return str(executable)
+
+
+def run_bob(args, env, timeout=20):
+    """Run Bob's routed shim; return its exit code, stdout and stderr."""
+    process = subprocess.Popen([shim(), *args], env=env, stdin=subprocess.DEVNULL,
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    try:
+        stdout, stderr = process.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        # The shim hosts Bob in a child: a killed shim leaves it holding the
+        # pipes, and the wait never ends. Stop the whole tree instead.
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"],
+                           capture_output=True, timeout=10, check=False)
+        else:
+            process.kill()
+        try:
+            process.communicate(timeout=10)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+        pytest.fail(f"bob {' '.join(args)} did not exit within {timeout}s")
+    return process.returncode, stdout, stderr
 
 
 @pytest.mark.static
@@ -91,20 +123,12 @@ def test_install_does_not_initialize_bob_or_neovim(tmp_path):
 
 @pytest.mark.verify
 def test_cli_generates_completions_without_neovim(tmp_path):
-    subos = Path(xlings_home()) / "subos"
-    active = subos / "current" if (subos / "current").is_dir() else subos / "default"
-    executable = active / "bin" / ("bob" + SUFFIX)
-    assert executable.is_file(), f"missing Bob shim: {executable}"
     env = bob_environment(tmp_path)
-    version = subprocess.run(
-        [str(executable), "--version"], env=env,
-        check=True, capture_output=True, text=True, timeout=15,
-    )
-    assert version.stdout.strip() == f"bob-nvim {VERSION}"
-    result = subprocess.run(
-        [str(executable), "complete", "bash"], env=env,
-        check=True, capture_output=True, text=True, timeout=15,
-    )
-    assert "complete " in result.stdout and "bob" in result.stdout
-    assert "list-remote" in result.stdout and "rollback" in result.stdout
+    code, stdout, stderr = run_bob(["--version"], env)
+    assert code == 0, f"bob --version exited {code}\nstdout: {stdout}\nstderr: {stderr}"
+    assert stdout.strip() == f"bob-nvim {VERSION}"
+    code, stdout, stderr = run_bob(["complete", "bash"], env)
+    assert code == 0, f"bob complete exited {code}\nstdout: {stdout}\nstderr: {stderr}"
+    assert "complete " in stdout and "bob" in stdout
+    assert "list-remote" in stdout and "rollback" in stdout
     assert not (Path(env["XDG_DATA_HOME"]) / "bob").exists()
