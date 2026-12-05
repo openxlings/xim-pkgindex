@@ -125,7 +125,8 @@ class TestLifecycle:
 class TestVerify:
     @pytest.mark.verify
     def test_version(self):
-        result = subprocess.run([shim(), "--version"], capture_output=True, text=True, timeout=15)
+        result = subprocess.run([shim(), "--version"], capture_output=True, text=True,
+                                stdin=subprocess.DEVNULL, timeout=15)
         assert result.returncode == 0, result.stderr
         assert VERSION in result.stdout
 
@@ -138,14 +139,17 @@ class TestVerify:
     @pytest.mark.verify
     def test_invalid_chart_type(self, tmp_path):
         result = subprocess.run([shim(), "--chart-type", "invalid"], capture_output=True,
-                                text=True, timeout=15,
+                                text=True, stdin=subprocess.DEVNULL, timeout=15,
                                 env=isolated_config(tmp_path, "symbols: []\n"))
         assert result.returncode != 0
         assert "invalid" in result.stderr and "kagi" in result.stderr
 
     @pytest.mark.verify
+    @pytest.mark.skipif(os.name == "nt", reason="dirs-next reads the Windows known folder, not APPDATA: "
+                        "the invalid file is never found and the TUI would start and wait")
     def test_invalid_config(self, tmp_path):
-        result = subprocess.run([shim()], capture_output=True, text=True, timeout=15,
+        result = subprocess.run([shim()], capture_output=True, text=True,
+                                stdin=subprocess.DEVNULL, timeout=15,
                                 env=isolated_config(tmp_path, "symbols: [\n"))
         assert result.returncode == 1
         assert "Error parsing config file" in result.stdout
