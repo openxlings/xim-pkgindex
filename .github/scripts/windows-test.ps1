@@ -444,6 +444,14 @@ foreach ($relFile in $files) {
         Log-Info "skip (install/uninstall not asserted for namespace='config')"
         continue
     }
+    # `ci = { install = false, why = ... }`: what its install does a hosted
+    # runner cannot take (an administrator's step and a reboot). Registered
+    # above; the static suite requires the reason.
+    if ($meta.ci_install -eq $false) {
+        $why = if ($meta.ci_why) { $meta.ci_why } else { "no reason given" }
+        Log-Info "skip (ci.install = false: $why)"
+        continue
+    }
 
     # --- snapshot pre-install state ---
     $shimsBefore = Get-ShimSet

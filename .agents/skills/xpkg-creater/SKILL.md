@@ -75,6 +75,9 @@ xpkgs exist and are not to be imitated.
   (`references/source-selection.md`); if you do, leave `ci.mirror` out, since the lint rejects both.
   Never set `xpm.source = "xlings-res"`: a maintainer writes that resource
   (`references/maintainer-publishing.md`).
+- **Not installable on a hosted runner** (an administrator's step and a reboot, a machine feature):
+  `ci = { install = false, why = "..." }`. CI registers it and does not install it; the reason is
+  required (`docs/20-testing.md`). Not a way around a failing install.
 
 Minimal skeleton:
 
