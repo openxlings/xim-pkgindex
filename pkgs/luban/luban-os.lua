@@ -76,7 +76,13 @@ package = {
                 -- 2026.10.19.2, before which nothing uses it).
                 "luban:cursors",
             },
-            ["latest"] = { ref = "2026.11.23.1" },
+            ["latest"] = { ref = "2026.12.5.1" },
+            ["2026.12.5.1"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    x86_64 = "0f5cff9e0e999db17559bcdd56ea725032996432289ff97147469b720700bf45",
+                },
+            },
             ["2026.11.23.1"] = {
                 url = "XLINGS_RES",
                 sha256 = {
@@ -293,7 +299,13 @@ package = {
         },
         macosx = {
             deps = { "xim:luban-fonts", "luban:cursors" },
-            ["latest"] = { ref = "2026.11.23.1" },
+            ["latest"] = { ref = "2026.12.5.1" },
+            ["2026.12.5.1"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    aarch64 = "d4351ddf768175f9bf8e29980880c6b0399a1ff699f4e3397c8abf5cb61edc59",
+                },
+            },
             ["2026.11.23.1"] = {
                 url = "XLINGS_RES",
                 sha256 = {
@@ -483,7 +495,13 @@ package = {
         },
         windows = {
             deps = { "xim:luban-fonts", "luban:cursors" },
-            ["latest"] = { ref = "2026.11.23.1" },
+            ["latest"] = { ref = "2026.12.5.1" },
+            ["2026.12.5.1"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    x86_64 = "8c61b057f5cdc48f695072ae454de47d87eec70b2f00e4c39983abcebb00ed0a",
+                },
+            },
             ["2026.11.23.1"] = {
                 url = "XLINGS_RES",
                 sha256 = {

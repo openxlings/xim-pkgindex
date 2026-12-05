@@ -51,7 +51,13 @@ package = {
                 "xim:mesa@>=25",
                 "xim:libglvnd@>=1.7.0.1",
             },
-            ["latest"] = { ref = "2026.11.23.1" },
+            ["latest"] = { ref = "2026.12.5.1" },
+            ["2026.12.5.1"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    x86_64 = "fb47315465a69d92fbacb025366a1fdafe3f2314c536978e94f81525e19c21b9",
+                },
+            },
             ["2026.11.23.1"] = {
                 url = "XLINGS_RES",
                 sha256 = {

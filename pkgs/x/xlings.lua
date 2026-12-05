@@ -37,7 +37,14 @@ package = {
         linux = {
             -- Written by xlings' release (openxlings/xlings tools/bump_index.py):
             -- each version an XLINGS_RES entry with its sha256, and latest.
-            ["latest"] = { ref = "2026.11.23.1" },
+            ["latest"] = { ref = "2026.12.5.1" },
+            ["2026.12.5.1"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    aarch64 = "1a68d6e0e75800833b1ad67c1dce877064dd8521be5fdbaa1455b03f53d11b71",
+                    x86_64 = "4963677a9059b22383fad489416f578412e0b47286bdcf1110dc64c698d784c9",
+                },
+            },
             ["2026.11.23.1"] = {
                 url = "XLINGS_RES",
                 sha256 = {
@@ -1137,7 +1144,13 @@ package = {
         macosx = {
             -- Written by xlings' release (openxlings/xlings tools/bump_index.py):
             -- each version an XLINGS_RES entry with its sha256, and latest.
-            ["latest"] = { ref = "2026.11.23.1" },
+            ["latest"] = { ref = "2026.12.5.1" },
+            ["2026.12.5.1"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    aarch64 = "1f2a88470dc9e7153ecc4e47a9095a3cbb8f90f00b73f3ad4c5b91d4bbb557a7",
+                },
+            },
             ["2026.11.23.1"] = {
                 url = "XLINGS_RES",
                 sha256 = {
@@ -2045,7 +2058,13 @@ package = {
         windows = {
             -- Written by xlings' release (openxlings/xlings tools/bump_index.py):
             -- each version an XLINGS_RES entry with its sha256, and latest.
-            ["latest"] = { ref = "2026.11.23.1" },
+            ["latest"] = { ref = "2026.12.5.1" },
+            ["2026.12.5.1"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    x86_64 = "3d0f3f842331314ef25a73f0d109d607366cbf983ddbd671584b5c8568b4532d",
+                },
+            },
             ["2026.11.23.1"] = {
                 url = "XLINGS_RES",
                 sha256 = {
