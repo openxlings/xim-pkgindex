@@ -465,3 +465,41 @@ class TestArchitecturesAsTheClientReadsThem:
                     '', base)
         code, out = check(head, base)
         assert code == 1 and 'xpm.linux["2.0.0"]' in out, out
+
+
+@needs_lua
+@pytest.mark.static
+class TestCnResources:
+    """`--cn-resources`: the xlings-res CN addresses a change adds or moves."""
+
+    def run(self, head_text, base_text=BASE):
+        with tempfile.TemporaryDirectory() as temp:
+            out_file = Path(temp) / "cn.tsv"
+            code, out = check(head_text, base_text, extra=("--cn-resources", str(out_file)))
+            assert code == 0, out
+            return [line.split("\t") for line in out_file.read_text().splitlines()]
+
+    def test_a_new_version_on_the_mirror_is_listed_per_architecture(self):
+        head = edit('            ["3.0.0"] = "XLINGS_RES",',
+                    '            ["3.0.0"] = "XLINGS_RES",\n            ["5.0.0"] = "XLINGS_RES",')
+        rows = self.run(head)
+        assert [r[:4] for r in rows] == [["pkgs/f/foo.lua", "linux", "5.0.0", "x86_64"]], rows
+        assert rows[0][4] == ("https://gitcode.com/xlings-res/foo/releases/download/5.0.0/"
+                              "foo-5.0.0-linux-x86_64.tar.gz")
+
+    def test_an_architecture_added_to_an_entry_is_listed_and_the_one_it_had_is_not(self):
+        base = edit('            ["3.0.0"] = "XLINGS_RES",',
+                    '            ["3.0.0"] = { url = "XLINGS_RES", sha256 = { x86_64 = "' + "a" * 64 + '" } },')
+        head = edit('            ["3.0.0"] = "XLINGS_RES",',
+                    '            ["3.0.0"] = { url = "XLINGS_RES", sha256 = { x86_64 = "' + "a" * 64
+                    + '", aarch64 = "' + "b" * 64 + '" } },')
+        rows = self.run(head, base)
+        assert [r[:4] for r in rows] == [["pkgs/f/foo.lua", "linux", "3.0.0", "aarch64"]], rows
+        assert rows[0][4].endswith("/foo-3.0.0-linux-aarch64.tar.gz")
+
+    def test_another_hosts_cn_address_and_an_unchanged_entry_are_not_listed(self):
+        head = edit('            ["4.0.0"] = {',
+                    '            ["4.5.0"] = { url = { GLOBAL = "https://example.org/foo-4.5.tar.gz", '
+                    'CN = "https://mirror.example.cn/foo-4.5.tar.gz" }, sha256 = "' + "c" * 64 + '" },\n'
+                    '            ["4.0.0"] = {')
+        assert self.run(head) == []

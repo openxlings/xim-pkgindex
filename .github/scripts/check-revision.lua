@@ -52,7 +52,8 @@
 -- CI runs it through check-revision.sh, which finds the interpreter and the
 -- base ref. Directly:
 --
---     lua check-revision.lua --base <ref> [--head <ref>] [--equivalent] [<repo-root>]
+--     lua check-revision.lua --base <ref> [--head <ref>] [--equivalent]
+--                            [--cn-resources <file>] [<repo-root>]
 --
 -- Exit 0 = every compared entry is consistent; 1 = a violation or a recipe
 -- that cannot be loaded; 2 = usage error or an unusable base ref.
@@ -66,6 +67,13 @@
 -- `revised<TAB>...` for an entry whose every architecture still gets the same
 -- resource and floor under a raised revision: a configuration-only repack,
 -- which the guard reads as unchanged in a reviewed change only.
+--
+-- `--cn-resources <file>` writes `<file>\t<platform>\t<version>\t<arch>\t<url>`
+-- for every architecture whose CN address on the xlings-res mirror
+-- (https://gitcode.com/xlings-res/) the change adds or moves -- a new
+-- version, a new architecture, a new asset. cn-mirror-check.py reads each one
+-- back: the CN half of a publish failed silently once, and the entries named
+-- a mirror that answered 404 (xim-pkgindex #1477, the aarch64 graphics closure).
 --
 
 local SCRIPT_DIR = (arg and arg[0] or ""):match("^(.*)/[^/]*$") or "."
@@ -223,7 +231,10 @@ local function resource_archs(entry, pkg, platform)
     return out
 end
 
-local function effective_resource(entry, pkg, platform, version, arch)
+-- The URL an architecture's client downloads: a string, a table of regions
+-- (GLOBAL, CN), or the official-source token of a platform whose format the
+-- client chooses at download time.
+local function effective_url(entry, pkg, platform, version, arch)
     local pdata = pkg.xpm[platform]
     local value = type(entry) == "table" and entry or { url = entry }
     local aliases = value.arch_alias or pdata.arch_alias or {}
@@ -260,6 +271,11 @@ local function effective_resource(entry, pkg, platform, version, arch)
         end
         url = urls
     end
+    return url, value
+end
+
+local function effective_resource(entry, pkg, platform, version, arch)
+    local url, value = effective_url(entry, pkg, platform, version, arch)
     local hash = value.sha256 or value.sha256_by_arch
     if type(hash) == "table" then hash = hash[arch] or hash[alias] end
     local extra = {}
@@ -417,18 +433,21 @@ end
 
 -- ── the check ──────────────────────────────────────────────────────────
 local function usage()
-    io.stderr:write("usage: check-revision.lua --base <ref> [--head <ref>] [<repo-root>]\n")
+    io.stderr:write("usage: check-revision.lua --base <ref> [--head <ref>] [--equivalent] "
+                    .. "[--cn-resources <file>] [<repo-root>]\n")
     os.exit(2)
 end
 
 local base_ref, head_ref, root = nil, nil, "."
 local list_equivalent = false
+local cn_out = nil
 local i = 1
 while arg[i] do
     local a = arg[i]
     if a == "--base" then base_ref = arg[i + 1]; i = i + 2
     elseif a == "--head" then head_ref = arg[i + 1]; i = i + 2
     elseif a == "--equivalent" then list_equivalent = true; i = i + 1
+    elseif a == "--cn-resources" then cn_out = arg[i + 1]; i = i + 2
     elseif a:sub(1, 2) == "--" then usage()
     else root = a; i = i + 1 end
 end
@@ -457,6 +476,21 @@ end
 table.sort(changed)
 
 local errors, notes, equivalent = {}, {}, {}
+local cn_lines, cn_seen = {}, {}
+local CN_MIRROR = "https://gitcode.com/xlings-res/"
+
+-- The CN address of the xlings-res mirror an architecture's client downloads,
+-- or nil (another host, no CN region, an official-source token).
+local function cn_url_of(pkg, platform, version, arch)
+    local entry = entry_in(pkg, platform, version)
+    if entry == nil or is_alias(entry) then return nil end
+    local served = resource_archs(entry, pkg, platform)[arch]
+    if served == nil then return nil end
+    local url = effective_url(served, pkg, platform, version, arch)
+    local cn = type(url) == "table" and rawget(url, "CN") or nil
+    if type(cn) == "string" and cn:sub(1, #CN_MIRROR) == CN_MIRROR then return cn end
+    return nil
+end
 local compared, validated = 0, 0
 
 local function err(file, msg)
@@ -521,6 +555,21 @@ for _, file in ipairs(changed) do
                     err(file, where .. ": " .. p)
                 end
 
+                -- `--cn-resources`: the CN address of every architecture whose
+                -- download this change adds or moves, for the mirror check
+                -- (cn-mirror-check.py) to read back.
+                if cn_out and not is_alias(entry) then
+                    for _, arch in ipairs({ "x86_64", "aarch64" }) do
+                        local base_a, head_a = loaded(arch)
+                        local new_cn = head_a and cn_url_of(head_a, plat, ver, arch)
+                        local old_cn = base_a and cn_url_of(base_a, plat, ver, arch)
+                        if new_cn and new_cn ~= old_cn and not cn_seen[new_cn] then
+                            cn_seen[new_cn] = true
+                            cn_lines[#cn_lines + 1] = table.concat({ file, plat, ver, arch, new_cn }, "\t")
+                        end
+                    end
+                end
+
                 local old = base_entries[plat] and base_entries[plat][ver]
                 if old ~= nil and not is_alias(old) and not is_alias(entry) then
                     compared = compared + 1
@@ -563,6 +612,15 @@ for _, file in ipairs(changed) do
 end
 
 for _, n in ipairs(notes) do io.write("note: " .. n .. "\n") end
+if cn_out then
+    local f = io.open(cn_out, "w")
+    if not f then
+        io.stderr:write("check-revision: cannot write " .. cn_out .. "\n")
+        os.exit(2)
+    end
+    for _, line in ipairs(cn_lines) do f:write(line, "\n") end
+    f:close()
+end
 if list_equivalent then
     for _, e in ipairs(equivalent) do io.write(e .. "\n") end
 end
