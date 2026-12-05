@@ -28,7 +28,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup-xlings
         with:
-          version: v2026.12.5.1
+          version: v2026.12.5.2
       - uses: ./.github/actions/setup-gitany
       - name: Verify both tokens are accepted
         env:
