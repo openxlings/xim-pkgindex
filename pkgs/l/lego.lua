@@ -50,7 +50,7 @@ package = {
                 GLOBAL = "https://github.com/go-acme/lego/releases/download/v${version}/lego_v${version}_linux_${arch_alias}.tar.gz",
                 CN = "https://gitcode.com/xlings-res/lego/releases/download/${version}/lego_v${version}_linux_${arch_alias}.tar.gz",
             },
-            ["latest"] = { ref = "5.8.1" },
+            ["latest"] = { ref = "5.9.0" },
             ["5.8.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
@@ -59,6 +59,16 @@ package = {
                 },
                 revision = 1,
             },
+            ["5.9.0"] = {
+                x86_64 = {
+                    url = "https://github.com/go-acme/lego/releases/download/v5.9.0/lego_v5.9.0_linux_amd64.tar.gz",
+                    sha256 = "996d191bd3684e812df703d8dd72cf4f8afe8965f41c5bf49da1f2df9904a793",
+                },
+                aarch64 = {
+                    url = "https://github.com/go-acme/lego/releases/download/v5.9.0/lego_v5.9.0_linux_arm64.tar.gz",
+                    sha256 = "3bce4a80ae89416ce3f31dc661e2a6e3c1e98e2c96217091f20bee46a9647dcc",
+                },
+            },
         },
         macosx = {
             source = {
@@ -66,7 +76,7 @@ package = {
                 GLOBAL = "https://github.com/go-acme/lego/releases/download/v${version}/lego_v${version}_darwin_${arch_alias}.tar.gz",
                 CN = "https://gitcode.com/xlings-res/lego/releases/download/${version}/lego_v${version}_darwin_${arch_alias}.tar.gz",
             },
-            ["latest"] = { ref = "5.8.1" },
+            ["latest"] = { ref = "5.9.0" },
             ["5.8.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
@@ -75,6 +85,16 @@ package = {
                 },
                 revision = 1,
             },
+            ["5.9.0"] = {
+                x86_64 = {
+                    url = "https://github.com/go-acme/lego/releases/download/v5.9.0/lego_v5.9.0_darwin_amd64.tar.gz",
+                    sha256 = "3987313bd2e142495a0e0731a2cb49f4ff40f20bce7bfb4d92d7d18b8afe818f",
+                },
+                aarch64 = {
+                    url = "https://github.com/go-acme/lego/releases/download/v5.9.0/lego_v5.9.0_darwin_arm64.tar.gz",
+                    sha256 = "d95c12b44704651b636887190df149616081b5d2060b88e7d84406f1da3b5d8d",
+                },
+            },
         },
         windows = {
             source = {
@@ -82,7 +102,7 @@ package = {
                 GLOBAL = "https://github.com/go-acme/lego/releases/download/v${version}/lego_v${version}_windows_${arch_alias}.zip",
                 CN = "https://gitcode.com/xlings-res/lego/releases/download/${version}/lego_v${version}_windows_${arch_alias}.zip",
             },
-            ["latest"] = { ref = "5.8.1" },
+            ["latest"] = { ref = "5.9.0" },
             ["5.8.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
@@ -90,6 +110,16 @@ package = {
                     aarch64 = "f2402ba58d6ee995bb02932002006aa3cd52f95002fa2ec8f0767959129de672",
                 },
                 revision = 1,
+            },
+            ["5.9.0"] = {
+                x86_64 = {
+                    url = "https://github.com/go-acme/lego/releases/download/v5.9.0/lego_v5.9.0_windows_amd64.zip",
+                    sha256 = "26c4856233de4a4a56bda21dd77c2fd8a5580f7f595f8e897d7d587ff5ce58eb",
+                },
+                aarch64 = {
+                    url = "https://github.com/go-acme/lego/releases/download/v5.9.0/lego_v5.9.0_windows_arm64.zip",
+                    sha256 = "f534ec3aa210eb63460f55093ea0ef956353dedeeb8b1102549a4470905cb0f6",
+                },
             },
         },
     },
