@@ -1,5 +1,5 @@
--- TODO: Linux 运行时缺 libwebkit2gtk-4.1.so.0，pmwrapper 中 webkit2gtk 映射的是 4.0 版本(libwebkit2gtk-4.0-37)
---       需要更新 pmwrapper.lua 或 deps 中的系统依赖为 libwebkit2gtk-4.1-dev
+-- Linux: the program loads libwebkit2gtk-4.1.so.0, which is the host's (no
+-- package of this index provides it); a host without WebKitGTK 4.1 cannot run it.
 
 -- graphics-ok: a .deb on the host's loader, drawing with the host's webkit2gtk and GL.
 
@@ -54,7 +54,6 @@ package = {
             }
         },
         linux = {
-            deps = { "webkit2gtk" },
             ["latest"] = { ref = "1.7.10" },
             -- The nightly release ships an amd64 .deb only.
             ["nightly"] = {
