@@ -101,7 +101,8 @@ _SOURCES = {
 
 
 def _sh(cmd, timeout=900):
-    return _run_xlings(cmd, timeout=timeout)
+    """A shell line (pipes, $VAR, cd &&), run with the job's environment."""
+    return _run_xlings(["bash", "-c", cmd], timeout=timeout)
 
 
 def _dynamic(binary):
