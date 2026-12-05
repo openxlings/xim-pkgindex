@@ -17,6 +17,7 @@ package = {
     keywords = {"quarto", "publishing", "markdown", "pandoc"},
     programs = {"quarto"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     xpm = {
         source = "https://github.com/quarto-dev/quarto-cli/releases/download/v${version}/quarto-${version}-linux-amd64.tar.gz",

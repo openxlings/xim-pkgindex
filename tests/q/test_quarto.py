@@ -1,5 +1,8 @@
 """Quarto's official Linux release is self-contained and routes through xvm."""
+import os
 from pathlib import Path
+import shutil
+import subprocess
 
 import pytest
 
@@ -14,12 +17,37 @@ from tests.lib.assertions import (
     assert_uses_new_api,
     assert_valid_spec,
     assert_valid_type,
+    assert_xvm_registered,
 )
+from tests.lib.platform_utils import under_test, xlings_home
 from tests.lib.xpkg_parser import parse_xpkg
 
 PKG_FILE = "pkgs/q/quarto.lua"
+PKG = "quarto"
 VERSION = "1.11.9"
 SHA256 = "9d037baa3b38ffac7217edca1d2e53760b0fab4d5749220740a32056e03a1530"
+
+
+def xlings(*args):
+    executable = Path(xlings_home()) / "bin" / "xlings"
+    command = str(executable) if executable.is_file() else shutil.which("xlings")
+    assert command, "xlings is required"
+    result = subprocess.run([command, *args], capture_output=True, text=True,
+                            encoding="utf-8", errors="replace", timeout=240)
+    output = result.stdout + result.stderr
+    assert result.returncode == 0 and "[error]" not in output.lower(), output
+    return output
+
+
+def shim():
+    base = Path(xlings_home()) / "subos"
+    subos = os.environ.get("XLINGS_TEST_SUBOS", "current")
+    bindir = base / subos / "bin"
+    if subos == "current" and not bindir.is_dir():
+        bindir = base / "default" / "bin"
+    executable = bindir / PKG
+    assert executable.is_file(), f"missing shim: {executable}"
+    return str(executable)
 
 
 class TestStatic:
@@ -62,3 +90,31 @@ class TestIsolation:
         assert_no_direct_path_modification(PKG_FILE)
         assert_no_direct_pkg_manager(PKG_FILE)
         assert_uses_new_api(PKG_FILE)
+
+
+class TestIndex:
+    @pytest.mark.index
+    def test_registration(self):
+        xlings("config", "--add-xpkg", str(Path(PKG_FILE).resolve()), "--agent")
+
+
+class TestLifecycle:
+    @pytest.mark.lifecycle
+    def test_install(self):
+        xlings("install", under_test(PKG, VERSION), "--yes", "--agent")
+        assert Path(shim()).is_file()
+
+
+class TestVerify:
+    @pytest.mark.verify
+    def test_version(self):
+        result = subprocess.run([shim(), "--version"], stdin=subprocess.DEVNULL,
+                                capture_output=True, text=True, timeout=60)
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert VERSION in result.stdout
+
+    @pytest.mark.verify
+    def test_xvm(self, monkeypatch):
+        if not os.environ.get("XLINGS_TEST_SUBOS"):
+            monkeypatch.setenv("XLINGS_TEST_SUBOS", "default")
+        assert_xvm_registered(PKG)
