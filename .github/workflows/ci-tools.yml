@@ -37,7 +37,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
         with:
           repository: openxlings/xpkgindex-update
-          ref: c60835a1f00f902dd02f85739d5be9680cd52754
+          ref: 96f7bd336122f61c153fe44db87fc3fe9b97c19c
           path: .updater
           persist-credentials: false
 
