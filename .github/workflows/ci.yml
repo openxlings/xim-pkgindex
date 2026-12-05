@@ -36,6 +36,7 @@ jobs:
       base_sha: ${{ steps.plan.outputs.base_sha }}
       head_sha: ${{ steps.plan.outputs.head_sha }}
       matrix: ${{ steps.plan.outputs.matrix }}
+      overlays: ${{ steps.plan.outputs.overlays }}
       files: ${{ steps.plan.outputs.files }}
       index_packages: ${{ steps.plan.outputs.index_packages }}
       index_full: ${{ steps.plan.outputs.index_full }}
@@ -100,6 +101,7 @@ jobs:
     uses: ./.github/workflows/ci-test.yml
     with:
       matrix: ${{ needs.plan.outputs.matrix }}
+      overlays: ${{ needs.plan.outputs.overlays }}
   ci_xpkg_test:
     needs: plan
     if: needs.plan.outputs.ci_xpkg_test == 'true'

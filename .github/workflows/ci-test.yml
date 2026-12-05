@@ -5,6 +5,11 @@ on:
       matrix:
         type: string
         required: true
+      # Each platform's overlay, once (ci-plan.py job_matrix); an entry's own
+      # files when absent.
+      overlays:
+        type: string
+        default: '{}'
       xlings_sha:
         type: string
         default: ''
@@ -38,7 +43,7 @@ jobs:
         shell: bash
         env:
           FILES: ${{ matrix.files }}
-          OVERLAY: ${{ matrix.overlay || matrix.files }}
+          OVERLAY: ${{ fromJSON(inputs.overlays)[matrix.platform] || matrix.files }}
           PLATFORM: ${{ matrix.platform }}
         run: |
           chmod +x .github/scripts/posix-test.sh .github/scripts/dep-closure-check.sh
@@ -56,7 +61,7 @@ jobs:
         shell: pwsh
         env:
           FILES: ${{ matrix.files }}
-          OVERLAY: ${{ matrix.overlay || matrix.files }}
+          OVERLAY: ${{ fromJSON(inputs.overlays)[matrix.platform] || matrix.files }}
         run: |
           & .github/scripts/windows-test.ps1 -ChangedFiles $env:FILES -WorkspaceRoot $env:GITHUB_WORKSPACE -OverlayFiles $env:OVERLAY
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

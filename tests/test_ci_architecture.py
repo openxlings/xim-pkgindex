@@ -400,6 +400,27 @@ def test_a_large_install_plan_is_sharded(monkeypatch):
     assert all(sorted(s['overlay'].split()) == sorted(files) for s in shards)
 
 
+def test_the_jobs_receive_each_platforms_overlay_once(monkeypatch):
+    """The plan's job outputs are capped at 1 MiB; the overlay is not repeated per shard."""
+    monkeypatch.setattr(planner, 'supported_platforms', lambda src: {'linux'})
+    files = {f'pkgs/p/p{i:03}.lua': pkg() for i in range(planner.INSTALL_SHARD_SIZE * 2 + 1)}
+    p = planner.plan(sorted(files), {}, files, PROFILES)
+    matrix, overlays = planner.job_matrix(p['install_matrix'])
+    assert len(matrix['include']) == 3
+    assert all('overlay' not in e for e in matrix['include'])
+    assert sorted(overlays['linux'].split()) == sorted(files)
+    # what the jobs read is what the plan says, entry for entry
+    for job, planned in zip(matrix['include'], p['install_matrix']['include']):
+        assert overlays[job['platform']] == planned['overlay']
+        assert job == {k: v for k, v in planned.items() if k != 'overlay'}
+    test = yaml.safe_load((ROOT / '.github/workflows/ci-test.yml').read_text())
+    steps = test['jobs']['install']['steps']
+    overlay_env = [s['env']['OVERLAY'] for s in steps if 'OVERLAY' in s.get('env', {})]
+    assert overlay_env and all('inputs.overlays' in v for v in overlay_env)
+    ci = yaml.safe_load((ROOT / '.github/workflows/ci.yml').read_text())
+    assert ci['jobs']['install']['with']['overlays'] == '${{ needs.plan.outputs.overlays }}'
+
+
 def test_the_edited_recipes_are_named_once_for_their_own_tests(monkeypatch):
     """A recipe the change edits runs its lifecycle and verify tests; one it only reaches does not."""
     monkeypatch.setattr(planner, 'supported_platforms', lambda src: {'linux'})
