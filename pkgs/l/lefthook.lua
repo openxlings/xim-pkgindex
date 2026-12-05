@@ -68,7 +68,7 @@ package = {
                 GLOBAL = "https://github.com/evilmartians/lefthook/releases/download/v${version}/lefthook_${version}_Linux_${arch_alias}.gz",
                 CN = "https://gitcode.com/xlings-res/lefthook/releases/download/${version}/lefthook_${version}_Linux_${arch_alias}.gz",
             },
-            ["latest"] = { ref = "2.2.3" },
+            ["latest"] = { ref = "2.3.1" },
             ["2.2.3"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
                 sha256 = {
@@ -77,6 +77,16 @@ package = {
                 },
                 revision = 1,
             },
+            ["2.3.1"] = {
+                arch_alias = {
+                    x86_64 = "x86_64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "985c0bfedb3f9b255dae7fa89fdccadd1983c7bf90a9f0f878bf43e235e3ea31",
+                    aarch64 = "7a2d75e0f4a610f4ded7059cd7cfbd1009844906477798eee935f98ee6bc7bdb",
+                },
+            },
         },
         macosx = {
             source = {
@@ -84,7 +94,7 @@ package = {
                 GLOBAL = "https://github.com/evilmartians/lefthook/releases/download/v${version}/lefthook_${version}_MacOS_${arch_alias}.gz",
                 CN = "https://gitcode.com/xlings-res/lefthook/releases/download/${version}/lefthook_${version}_MacOS_${arch_alias}.gz",
             },
-            ["latest"] = { ref = "2.2.3" },
+            ["latest"] = { ref = "2.3.1" },
             ["2.2.3"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
                 sha256 = {
@@ -93,6 +103,16 @@ package = {
                 },
                 revision = 1,
             },
+            ["2.3.1"] = {
+                arch_alias = {
+                    x86_64 = "x86_64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "819b7a533fa9881e9db71792314413cbd87ebe2abd107e2d48cc8b14e0e28714",
+                    aarch64 = "d90048211aa0ae4a4ecd54bf29fe9fb62c6ee2998c6de3e7f933e4e65246b7f0",
+                },
+            },
         },
         windows = {
             source = {
@@ -100,7 +120,7 @@ package = {
                 GLOBAL = "https://github.com/evilmartians/lefthook/releases/download/v${version}/lefthook_${version}_Windows_${arch_alias}.exe",
                 CN = "https://gitcode.com/xlings-res/lefthook/releases/download/${version}/lefthook_${version}_Windows_${arch_alias}.exe",
             },
-            ["latest"] = { ref = "2.2.3" },
+            ["latest"] = { ref = "2.3.1" },
             ["2.2.3"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
                 sha256 = {
@@ -108,6 +128,16 @@ package = {
                     aarch64 = "f1d8d741abbe67e20da5d3afa316016e7f2fbc74cc5c383de0cf6838b86a42ec",
                 },
                 revision = 1,
+            },
+            ["2.3.1"] = {
+                arch_alias = {
+                    x86_64 = "x86_64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "0b96153d9b9ef65168d734e61996064c7a859c8f624921cdd87b72a5193e074c",
+                    aarch64 = "c8c07aa526e60c4911cace2392c5bd4501dc1e2ffbbb9abb4037e88b85fe4fba",
+                },
             },
         },
     },

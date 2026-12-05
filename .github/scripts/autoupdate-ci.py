@@ -11,7 +11,8 @@ from pathlib import Path
 
 from xpkgindex_update.adapters import xim_pkgindex as xim
 from xpkgindex_update.lua_edit import Invalid, parse, tokens
-from xpkgindex_update.manifest import assert_preserved, descriptor_digest, ordered
+from xpkgindex_update.manifest import (
+    _entry_plain, _urls_of, assert_preserved, descriptor_digest, ordered)
 
 ROOT = Path(__file__).resolve().parents[2]
 import sys
@@ -211,6 +212,79 @@ def declares_autoupdate(text):
     return bool(ext and ext.fields.get('autoupdate'))
 
 
+def _published_revision(plain):
+    value = plain.get("revision", 0) if isinstance(plain, dict) else 0
+    return value if type(value) is int else 0
+
+
+def _reviewed_mirror_addition(before, after):
+    """Whether a reviewed PR only added a mirror URL to a published entry.
+
+    The updater's assert_preserved treats every URL change as a repack: new
+    bytes must live under a `<version>-r<revision>` name. A verified CN mirror
+    is the documented exception -- it serves the same sha256 from another
+    host -- and is exactly what "add the CN leg after publication" asks for.
+    Keep the exemption narrow: same platforms and entries, a raised revision,
+    an added URL (never a replacement), unchanged digests, and no other field
+    change.
+    """
+    old_xpm = parse(before).table().get("xpm")
+    new_xpm = parse(after).table().get("xpm")
+    if old_xpm is None or new_xpm is None:
+        return False
+    if set(old_xpm.fields) != set(new_xpm.fields):
+        return False
+    changed = False
+    for platform, old_platform in old_xpm.fields.items():
+        new_platform = new_xpm.fields[platform]
+        old_entries, new_entries = old_platform.fields, new_platform.fields
+        if set(old_entries) != set(new_entries):
+            return False
+        if list(old_entries) != [key for key in new_entries if key in old_entries]:
+            return False
+        for version, old_node in old_entries.items():
+            old_plain = _entry_plain(old_node)
+            new_plain = _entry_plain(new_entries[version])
+            if old_plain == new_plain:
+                continue
+            changed = True
+            if not isinstance(old_plain, dict) or not isinstance(new_plain, dict):
+                return False
+            if _published_revision(new_plain) <= _published_revision(old_plain):
+                return False
+            old_urls, new_urls = _urls_of(old_plain), _urls_of(new_plain)
+            if not old_urls < new_urls:
+                return False
+            if not all(url.startswith("https://") for url in new_urls - old_urls):
+                return False
+            old_rest, new_rest = dict(old_plain), dict(new_plain)
+            old_rest.pop("url", None); old_rest.pop("revision", None)
+            new_rest.pop("url", None); new_rest.pop("revision", None)
+            if old_rest != new_rest:
+                return False
+    return changed
+
+
+REMOVALS = '.github/removed-packages.txt'
+
+
+def removals():
+    """The recipes the maintainers removed from the index: `<path> <reason>` per line
+    (`#` starts a comment line). The file is maintainer-owned (.github/CODEOWNERS)."""
+    path = ROOT / REMOVALS
+    out = {}
+    for line in (path.read_text(encoding='utf-8').splitlines() if path.exists() else []):
+        if not line.strip() or line.lstrip().startswith('#'):
+            continue
+        name, _, reason = line.strip().partition(' ')
+        if not reason.strip():
+            raise Invalid(f'{REMOVALS}: {name} names no reason')
+        if (ROOT / name).exists():
+            raise Invalid(f'{REMOVALS}: {name} is listed as removed but is present')
+        out[name] = reason.strip()
+    return out
+
+
 def guard(base, reviewed=False):
     """A pull request's recipes against its base. Published versions are kept in
     every recipe. A recipe declaring extensions.autoupdate also keeps its latest
@@ -219,15 +293,24 @@ def guard(base, reviewed=False):
     is frozen unless the change is reviewed (anything but an updater branch,
     ci-candidates.yml): a reviewed change may correct a hook, and package CI
     installs it. One nobody's bot writes (a hand-kept edition, a package xlings'
-    release writes: tests/test_release_owned.py) moves its latest by review."""
+    release writes: tests/test_release_owned.py) moves its latest by review.
+    A recipe leaves the index only by a reviewed change that names it in
+    .github/removed-packages.txt with the reason."""
     files = git('ls-tree', '-r', '--name-only', base, '--', 'pkgs').splitlines()
+    removed = removals()
     changed = []
     for filename in files:
         if not filename.endswith('.lua'):
             continue
         path = ROOT / filename
         if not path.exists():
-            raise Invalid(f'existing descriptor was removed: {filename}')
+            # A package leaves the index only by a reviewed change that names it in
+            # the removal list; an updater branch never removes one.
+            if reviewed and filename in removed:
+                changed.append({'path': filename, 'rules': 'removed'})
+                continue
+            raise Invalid(f'existing descriptor was removed: {filename} '
+                          f'(a removal by the maintainers names it in {REMOVALS})')
         before = subprocess.check_output(['git', 'show', f'{base}:{filename}'], cwd=ROOT, text=True, encoding='utf-8')
         after = path.read_text(encoding='utf-8')
         if before == after:
@@ -238,7 +321,10 @@ def guard(base, reviewed=False):
             else:
                 assert_preserved(before, after)
         except Invalid as e:
-            raise Invalid(f'{filename}: {e}') from e
+            if reviewed and not declares_autoupdate(after) and _reviewed_mirror_addition(before, after):
+                pass  # the documented add-the-CN-leg-after-publication path
+            else:
+                raise Invalid(f'{filename}: {e}') from e
         changed.append({'path': filename, 'rules': 'automatic' if declares_autoupdate(after) else 'preserved'})
     return {'checked_descriptors': len(files), 'status': 'preserved', 'changed': changed}
 
