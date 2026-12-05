@@ -118,20 +118,16 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 
-function installed()
-    return os.iorun("gh --version")
-end
+-- No installed() hook: whether this package is installed is its payload's
+-- answer. Asking `gh --version` answered with whatever gh is on PATH (a CI
+-- runner has its own), and the client then skipped the install.
 
 function install()
     os.tryrm(pkginfo.install_dir())
 
-    local gh_dir = string.format("gh_%s_linux_amd64", pkginfo.version())
-
-    if os.host() == "macosx" then
-        gh_dir = string.format("gh_%s_macOS_amd64", pkginfo.version())
-    elseif os.host() == "windows" then
-        gh_dir = string.format("gh_%s_windows_amd64", pkginfo.version())
-    end
+    -- The archive's top directory is its name: gh_<version>_<os>_<arch>,
+    -- for every platform and architecture the entries list.
+    local gh_dir = path.filename(pkginfo.install_file()):replace(".tar.gz", ""):replace(".zip", "")
 
     os.mv(gh_dir, pkginfo.install_dir())
     return true
