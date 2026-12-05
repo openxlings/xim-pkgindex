@@ -5,8 +5,9 @@ A recipe's test module states what its installed payload must be: the files a
 consumer reads, the manifest of a base package, the output of its programs
 (docs/20-testing.md, levels L3 and L4). The install job installs and removes
 the planned recipes; this step installs each recipe the change edits again,
-on the host of the job, and runs its module, so the statement is checked of a
-payload that is there. (A removal takes the payload and its registration with
+on the host of the job, runs the module's lifecycle tests, installs it again
+and runs its verify tests, so the statement is checked of a payload that is
+there. (A removal takes the payload and its registration with
 it: xlings 2026.12.5.1 found a verify test reading what an older client's
 removal had left behind.)
 
@@ -54,16 +55,21 @@ def main(recipes):
             continue
         print(f"::group::{recipe}", flush=True)
         name = name_of(recipe)
-        print(f"$ xlings install {name} -y", flush=True)
-        installed = subprocess.call(["xlings", "install", name, "-y"], cwd=ROOT)
-        if installed != 0:
-            print(f"::warning::{recipe}: `xlings install {name}` exited {installed}; its tests say what is missing")
-        code = subprocess.call([sys.executable, "-m", "pytest", str(module), *LEVELS,
-                                "--tb=short", "-q", "-x", "-rs"], cwd=ROOT)
+        codes = []
+        # Lifecycle first (a module's own install and uninstall), then verify,
+        # each after an install: a lifecycle test that ends with the removal
+        # (sixteen modules do) leaves verify nothing to read otherwise.
+        for level in ("lifecycle", "verify"):
+            print(f"$ xlings install {name} -y", flush=True)
+            installed = subprocess.call(["xlings", "install", name, "-y"], cwd=ROOT)
+            if installed != 0:
+                print(f"::warning::{recipe}: `xlings install {name}` exited {installed}; its tests say what is missing")
+            codes.append(subprocess.call([sys.executable, "-m", "pytest", str(module), "-m", level,
+                                          "--tb=short", "-q", "-x", "-rs"], cwd=ROOT))
         print("::endgroup::", flush=True)
-        if code == NO_TESTS:
+        if all(code == NO_TESTS for code in codes):
             without.append(f"{recipe}: no lifecycle or verify test")
-        elif code != 0:
+        elif any(code not in (0, NO_TESTS) for code in codes):
             failed.append(recipe)
     for line in without:
         print(line)

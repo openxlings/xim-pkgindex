@@ -23,7 +23,6 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.log")
 import("xim.libxpkg.xvm")
-import("xim.libxpkg.system")
 
 function install()
     return true
@@ -37,8 +36,9 @@ function config()
         alias = cmd_alias,
     })
 
-    log.info([[run 'windows-acp' to show current status ...]])
-    system.exec("windows-acp")
+    -- xvm.add is a declaration the host carries out after this hook: the
+    -- program does not exist yet, so it is not run here.
+    log.info([[run 'windows-acp' to show the current code page]])
 
     return true
 end
