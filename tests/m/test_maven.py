@@ -34,9 +34,11 @@ def _one_digest(text):
 PKG = "maven"
 PKG_FILE = "pkgs/m/maven.lua"
 
-VERSION = "3.9.16"
+PREVIOUS = "3.9.16"
+PREVIOUS_SHA256 = "5af3b743dd8b876b5c45da33b676251e5f1687712644abb4ee519ca56e1d89ce"
+VERSION = "3.10.2"
 ARCHIVE = f"apache-maven-{VERSION}-bin.zip"
-SHA256 = "5af3b743dd8b876b5c45da33b676251e5f1687712644abb4ee519ca56e1d89ce"
+SHA256 = "7d69999d218e025cf1c14691ba748a09706e47999bd505009403cef9d757c2df"
 
 
 @pytest.fixture(scope='module')
@@ -104,6 +106,7 @@ class TestStatic:
         mirrors = re.findall(r'CN = "([^"]+)"', code)
         digests = re.findall(r'sha256 = "([0-9a-f]{64})"', _one_digest(code))
         expected = {
+            PREVIOUS: PREVIOUS_SHA256,
             VERSION: SHA256,
         }
         assert len(urls) == len(mirrors) == len(digests) == 3 * len(expected)
@@ -122,7 +125,7 @@ class TestStatic:
 
     @pytest.mark.static
     def test_the_versioned_tree_is_named_from_the_version(self, code):
-        """The archive's top directory carries the version (`apache-maven-3.9.16/`),
+        """The archive's top directory carries the version (`apache-maven-3.10.2/`),
         and it is named from pkginfo.version() rather than reached by a glob."""
         assert 'local root = "apache-maven-" .. pkginfo.version()' in code
         assert "if complete(named) then return named end" in code

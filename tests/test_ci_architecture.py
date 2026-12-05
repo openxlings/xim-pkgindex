@@ -136,7 +136,7 @@ def test_planner_regressions_use_the_same_pinned_parser_as_planning():
     jobs = yaml.safe_load((ROOT / '.github/workflows/ci-tools.yml').read_text())['jobs']
     steps = jobs['tools']['steps']
     parser = next(step for step in steps if step.get('with', {}).get('repository') == 'openxlings/xpkgindex-update')
-    assert parser['with']['ref'] == 'c60835a1f00f902dd02f85739d5be9680cd52754'
+    assert parser['with']['ref'] == '44475867afdaacfc4ee0cc901f7a2b694c4b2ebb'
     tests = next(step for step in steps if step.get('name') == 'CI architecture regression tests')
     assert tests['env']['PYTHONPATH'] == '.updater/src'
 
@@ -269,6 +269,37 @@ def test_linux_toolchain_change_does_not_start_macos_baseline():
     assert {r['tool'] for r in rows} == {'gcc', 'musl-gcc'}
     assert {r['platform'] for r in rows} == {'linux'}
     assert len(mod.select([])['include']) == 2
+
+
+def test_the_index_scope_reaches_back_to_the_published_commit(tmp_path, monkeypatch):
+    """A red main CI publishes nothing; the next green commit may touch no index path."""
+    mod = module('ci-publication-scope')
+    repo = tmp_path / 'repo'
+    repo.mkdir()
+
+    def git(*args):
+        return subprocess.run(['git', '-C', str(repo), '-c', 'user.name=t', '-c', 'user.email=t@example.invalid',
+                               '-c', 'commit.gpgsign=false', *args], check=True, capture_output=True, text=True).stdout.strip()
+
+    git('init', '-q')
+    steps = [('docs.md', 'published'), ('pkgs/a/a.lua', 'a package, CI red'), ('tests/t.py', 'a test, CI green')]
+    shas = []
+    for name, message in steps:
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).write_text(message)
+        git('add', '-A')
+        git('commit', '-q', '-m', message)
+        shas.append(git('rev-parse', 'HEAD'))
+    monkeypatch.chdir(repo)
+    # the commit's own diff names only the test: nothing would publish
+    assert not mod.selected(mod.changed_paths('workflow_run', 'index', lambda: None), 'index')
+    # since the published commit the package is in the diff
+    assert 'pkgs/a/a.lua' in mod.changed_paths('workflow_run', 'index', lambda: shas[0])
+    assert mod.selected(mod.changed_paths('workflow_run', 'index', lambda: shas[0]), 'index')
+    # a published commit that is not an ancestor falls back to the commit's own diff
+    assert mod.changed_paths('workflow_run', 'index', lambda: '0' * 40) == ['tests/t.py']
+    # the site keeps the commit's own diff
+    assert mod.changed_paths('workflow_run', 'site', lambda: shas[0]) == ['tests/t.py']
 
 
 def test_publication_follows_build_inputs_too():

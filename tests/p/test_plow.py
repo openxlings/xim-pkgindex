@@ -102,12 +102,16 @@ def isolated_home(tmp_path_factory):
             shutil.copytree(ROOT / "libs", home / "data" / index / "libs", dirs_exist_ok=True)
         result = run([client, "config", "--add-xpkg", ROOT / PKG_FILE])
         assert result.returncode == 0, result.stdout + result.stderr
+        # A recipe identical to the published copy registers no local overlay
+        # ("nothing to add"), and `--remove-xpkg` then finds nothing to remove.
+        overlay = home / "data" / "xim-pkgindex-local" / PKG_FILE
         try:
             yield home, client
         finally:
-            result = run([client, "config", "--remove-xpkg", PKG])
-            assert result.returncode == 0, result.stdout + result.stderr
-            assert not (home / "data" / "xim-pkgindex-local" / PKG_FILE).exists()
+            if overlay.is_file():
+                result = run([client, "config", "--remove-xpkg", PKG])
+                assert result.returncode == 0, result.stdout + result.stderr
+                assert not overlay.exists()
 
 
 @SUPPORTED

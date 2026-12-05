@@ -17,10 +17,6 @@ on:
         description: 'Explicit full package sweep'
         type: boolean
         default: false
-      xlings_sha:
-        description: 'An openxlings/xlings commit whose CI build installs the packages (the client under test); default: the pinned release'
-        type: string
-        default: ''
 permissions:
   contents: read
   actions: read
@@ -74,7 +70,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
         with:
           repository: openxlings/xpkgindex-update
-          ref: 3b2e8f30446b3b6a4d6e5ea21781d6228f4c2e44
+          ref: 44475867afdaacfc4ee0cc901f7a2b694c4b2ebb
           path: .updater
           persist-credentials: false
       - name: Plan validations from the complete comparison
@@ -104,7 +100,6 @@ jobs:
     uses: ./.github/workflows/ci-test.yml
     with:
       matrix: ${{ needs.plan.outputs.matrix }}
-      xlings_sha: ${{ inputs.xlings_sha }}
   ci_xpkg_test:
     needs: plan
     if: needs.plan.outputs.ci_xpkg_test == 'true'
@@ -113,7 +108,6 @@ jobs:
       base_sha: ${{ needs.plan.outputs.base_sha }}
       head_sha: ${{ needs.plan.outputs.head_sha }}
       closure: ${{ needs.plan.outputs.closure == 'true' }}
-      xlings_sha: ${{ inputs.xlings_sha }}
       mirror_precheck: ${{ needs.plan.outputs.mirror_precheck == 'true' }}
       index_packages: ${{ needs.plan.outputs.index_packages }}
       index_full: ${{ needs.plan.outputs.index_full == 'true' }}
@@ -136,7 +130,6 @@ jobs:
     if: needs.plan.outputs.consumer_through_index_override == 'true'
     uses: ./.github/workflows/consumer-through-index-override.yml
     with:
-      xlings_sha: ${{ inputs.xlings_sha }}
       base_sha: ${{ needs.plan.outputs.base_sha }}
       head_sha: ${{ needs.plan.outputs.head_sha }}
       files: ${{ needs.plan.outputs.files }}
@@ -154,7 +147,6 @@ jobs:
     uses: ./.github/workflows/eden-smoke.yml
     with:
       base_sha: ${{ needs.plan.outputs.base_sha }}
-      xlings_sha: ${{ inputs.xlings_sha }}
       head_sha: ${{ needs.plan.outputs.head_sha }}
   android_runner:
     needs: plan
@@ -162,7 +154,6 @@ jobs:
     uses: ./.github/workflows/android-runner.yml
     with:
       base_sha: ${{ needs.plan.outputs.base_sha }}
-      xlings_sha: ${{ inputs.xlings_sha }}
       head_sha: ${{ needs.plan.outputs.head_sha }}
   apple_runners:
     needs: plan
@@ -170,7 +161,6 @@ jobs:
     uses: ./.github/workflows/apple-runners.yml
     with:
       base_sha: ${{ needs.plan.outputs.base_sha }}
-      xlings_sha: ${{ inputs.xlings_sha }}
       head_sha: ${{ needs.plan.outputs.head_sha }}
   baremetal_riscv_smoke:
     needs: plan
@@ -178,7 +168,6 @@ jobs:
     uses: ./.github/workflows/baremetal-riscv-smoke.yml
     with:
       base_sha: ${{ needs.plan.outputs.base_sha }}
-      xlings_sha: ${{ inputs.xlings_sha }}
       head_sha: ${{ needs.plan.outputs.head_sha }}
   bundletool:
     needs: plan
@@ -186,7 +175,6 @@ jobs:
     uses: ./.github/workflows/bundletool.yml
     with:
       base_sha: ${{ needs.plan.outputs.base_sha }}
-      xlings_sha: ${{ inputs.xlings_sha }}
       head_sha: ${{ needs.plan.outputs.head_sha }}
   chatgpt_runtime:
     needs: plan
@@ -194,7 +182,6 @@ jobs:
     uses: ./.github/workflows/chatgpt-runtime.yml
     with:
       base_sha: ${{ needs.plan.outputs.base_sha }}
-      xlings_sha: ${{ inputs.xlings_sha }}
       head_sha: ${{ needs.plan.outputs.head_sha }}
   jvm_build_tools:
     needs: plan
@@ -202,7 +189,6 @@ jobs:
     uses: ./.github/workflows/jvm-build-tools.yml
     with:
       base_sha: ${{ needs.plan.outputs.base_sha }}
-      xlings_sha: ${{ inputs.xlings_sha }}
       head_sha: ${{ needs.plan.outputs.head_sha }}
   node_native_modules:
     needs: plan
@@ -210,7 +196,6 @@ jobs:
     uses: ./.github/workflows/node-native-modules.yml
     with:
       base_sha: ${{ needs.plan.outputs.base_sha }}
-      xlings_sha: ${{ inputs.xlings_sha }}
       head_sha: ${{ needs.plan.outputs.head_sha }}
   wix_bundle:
     needs: plan
@@ -218,7 +203,6 @@ jobs:
     uses: ./.github/workflows/wix-bundle.yml
     with:
       base_sha: ${{ needs.plan.outputs.base_sha }}
-      xlings_sha: ${{ inputs.xlings_sha }}
       head_sha: ${{ needs.plan.outputs.head_sha }}
   toolchain_consumer_smoke:
     needs: plan
@@ -226,7 +210,6 @@ jobs:
     uses: ./.github/workflows/toolchain-consumer-smoke.yml
     with:
       base_sha: ${{ needs.plan.outputs.base_sha }}
-      xlings_sha: ${{ inputs.xlings_sha }}
       head_sha: ${{ needs.plan.outputs.head_sha }}
       files: ${{ needs.plan.outputs.files }}
 
@@ -236,7 +219,6 @@ jobs:
     uses: ./.github/workflows/luban-agent-workspace.yml
     with:
       base_sha: ${{ needs.plan.outputs.base_sha }}
-      xlings_sha: ${{ inputs.xlings_sha }}
       head_sha: ${{ needs.plan.outputs.head_sha }}
   release_owned:
     needs: plan
@@ -272,7 +254,6 @@ jobs:
     uses: ./.github/workflows/ci-sweep.yml
     with:
       base_sha: ${{ needs.plan.outputs.base_sha }}
-      xlings_sha: ${{ inputs.xlings_sha }}
       head_sha: ${{ needs.plan.outputs.head_sha }}
   ci_candidates:
     needs: plan
@@ -280,7 +261,6 @@ jobs:
     uses: ./.github/workflows/ci-candidates.yml
     with:
       base_sha: ${{ needs.plan.outputs.base_sha }}
-      xlings_sha: ${{ inputs.xlings_sha }}
       head_sha: ${{ needs.plan.outputs.head_sha }}
   required:
     if: always()

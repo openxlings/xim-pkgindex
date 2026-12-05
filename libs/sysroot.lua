@@ -650,6 +650,57 @@ function sysroot.declare_pkgconfig(install_dir, src_rel, binding)
     return true
 end
 
+-- Give each CPS description under SRC_REL its payload's absolute `prefix`.
+--
+-- SRC_REL holds one directory per package, `<name>/<name>.cps`, as `mcpp pack`
+-- writes a leg (`lib/<triple>/cps`). Such a file locates its libraries by
+-- `cps_path` ("@prefix@/lib/<triple>/cps/<name>"): a reader takes the prefix to
+-- be the file's directory less that tail. Declared into a subos view, the file
+-- is reached through `usr/lib/cps/<name>/`, and that directory less the tail is
+-- not the payload -- measured with CMake 4.5, whose imported library paths then
+-- named the view. A reader takes an existing absolute `prefix` first, so the
+-- payload's own file carrying it answers alike through the view and in place:
+-- the reason relocate_pkgconfig rewrites the payload's own .pc, and the prefix
+-- is the payload's for every subos that mounts it.
+--
+-- Idempotent: a `"prefix"` member is replaced, otherwise one is added first.
+function sysroot.relocate_cps(install_dir, src_rel)
+    local root = path.join(install_dir, src_rel or "lib/cps")
+    if not fs.is_dir(root) then return true end
+    local quoted = '"prefix": "' .. install_dir:gsub("\\", "/"):gsub('"', '\\"') .. '"'
+    for _, name in ipairs(sysroot.entries(root)) do
+        local file = path.join(root, name, name .. ".cps")
+        local text = fs.is_file(file) and fs.read(file) or nil
+        if text then
+            local out, n = text:gsub('"prefix"%s*:%s*"[^"]*"', function() return quoted end, 1)
+            if n == 0 then
+                out = text:gsub("^(%s*{)", function(open) return open .. "\n  " .. quoted .. "," end, 1)
+            end
+            fs.write(file, out)
+        end
+    end
+    return true
+end
+
+-- Declare each package directory of SRC_REL into the subos's `usr/lib/cps/`,
+-- which makes the subos's `usr/` a CPS prefix: CMake 4.3 and later finds
+-- `<prefix>/lib/cps/<name>/<name>.cps` with that prefix on CMAKE_PREFIX_PATH.
+-- Call it AFTER relocate_cps, for the reason relocate_cps states.
+function sysroot.declare_cps(install_dir, src_rel, binding)
+    src_rel = src_rel or "lib/cps"
+    if not fs.is_dir(path.join(install_dir, src_rel)) then return true end
+
+    if sysroot.declare_headers(install_dir, src_rel, "usr/lib/cps", binding) then
+        return true
+    end
+
+    -- Legacy client: place a copy of each package's directory instead.
+    local dst = path.join(system.subos_sysrootdir(), "usr/lib/cps")
+    fs.mkdir(dst)
+    system.exec(string.format("sh -c 'cp -Rf \"%s\"/\"%s\"/* \"%s\"/'", install_dir, src_rel, dst))
+    return true
+end
+
 -- Move the extracted archive into the install dir, and FAIL if there was
 -- nothing to move.
 --

@@ -44,6 +44,8 @@ package = {
 
     xpm = {
         linux = {
+            -- libxshmfence.so.1 names libc.so.6 itself (DT_NEEDED); a consumer
+            -- declaring glibc does not put it in this payload's RPATH.
             deps = { "xim:glibc" },
             -- elfpatch reads this from each dependency and writes the consumer's
             -- RPATH, which is what makes the stack resolve without anyone

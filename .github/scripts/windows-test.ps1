@@ -217,14 +217,18 @@ function Invoke-ProgramProbe {
     param(
         [string]$FilePath,
         [string[]]$ProbeArgs,
-        [int]$TimeoutMs = 30000
+        [int]$TimeoutMs = 30000,
+        # Standard input at its end instead of the console: a server that reads
+        # its protocol there (a language server) exits when the input ends,
+        # and waits forever on a console nobody types into.
+        [switch]$StdinAtEnd
     )
 
     $proc = [System.Diagnostics.Process]::new()
     $proc.StartInfo.FileName = $FilePath
     $proc.StartInfo.UseShellExecute = $false
     $proc.StartInfo.CreateNoWindow = -not $IsWindows
-    $proc.StartInfo.RedirectStandardInput = -not $IsWindows
+    $proc.StartInfo.RedirectStandardInput = $StdinAtEnd -or -not $IsWindows
     $proc.StartInfo.RedirectStandardOutput = $true
     $proc.StartInfo.RedirectStandardError = $true
     foreach ($arg in $ProbeArgs) { $proc.StartInfo.ArgumentList.Add($arg) }
@@ -232,7 +236,7 @@ function Invoke-ProgramProbe {
         $consoleInput = $null
         $restoreInput = $false
         try {
-            if ($IsWindows) {
+            if ($IsWindows -and -not $StdinAtEnd) {
                 if (-not ("ProgramProbeConsole" -as [type])) {
                     Add-Type @'
 using System;
@@ -514,6 +518,11 @@ foreach ($relFile in $files) {
                 Log-Info "$prog --version timed out; stopped its process tree, trying /?"
                 $result = Invoke-ProgramProbe -FilePath $full -ProbeArgs @("/?")
             }
+            if ($result.Status -eq "timeout") {
+                if ($result.Output) { Log-Info $result.Output }
+                Log-Info "$prog /? timed out; trying --version with standard input at its end"
+                $result = Invoke-ProgramProbe -FilePath $full -ProbeArgs @("--version") -StdinAtEnd
+            }
             if ($result.Output) { Log-Info $result.Output }
             if ($result.Status -eq "exited") {
                 Log-Pass "ran $prog (exit $($result.ExitCode))"
@@ -521,7 +530,7 @@ foreach ($relFile in $files) {
                 Log-Fail "declared program '$prog' could not be executed (exit $($result.ExitCode))"
                 $failures += "$relFile (program-not-executable:$prog)"
             } else {
-                Log-Fail "declared program '$prog' did not exit within 30s on either probe"
+                Log-Fail "declared program '$prog' did not exit within 30s on any probe"
                 $failures += "$relFile (program-hangs:$prog)"
             }
         }

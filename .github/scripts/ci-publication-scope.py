@@ -2,7 +2,9 @@
 """Publish only content relevant to this destination, from the verified SHA."""
 import argparse
 import fnmatch
+import json
 import subprocess
+import urllib.request
 from pathlib import Path
 
 INDEX = ['pkgs/**', 'libs/**', 'xim-indexrepos.lua', 'index-compat.json', '.xpkgindex.json',
@@ -12,6 +14,39 @@ INDEX = ['pkgs/**', 'libs/**', 'xim-indexrepos.lua', 'index-compat.json', '.xpkg
          '.github/scripts/ci-publication-scope.py', '.github/scripts/ci-verified-source.py']
 SITE = ['pkgs/**', 'docs/**', 'README.md', 'README.zh.md', '.xpkgindex/**', '.xpkgindex.json', '.github/workflows/release-train.yml',
         '.github/scripts/ci-publication-scope.py', '.github/scripts/ci-verified-source.py']
+
+
+POINTER = 'https://raw.githubusercontent.com/xlings-res/xim-index/main/xim-index-pointers.json'
+
+
+def published_commit():
+    """The commit the published index was built from, or None when it cannot be read."""
+    try:
+        request = urllib.request.Request(POINTER, headers={'User-Agent': 'xim-pkgindex-release-train'})
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return json.loads(response.read())['indexes']['xim'].get('source_commit') or None
+    except Exception as exc:  # the scope then falls back to the commit's own diff
+        print(f'index: published commit unreadable ({exc.__class__.__name__}); diffing HEAD^')
+        return None
+
+
+def git(*args):
+    return subprocess.run(['git', *args], text=True, capture_output=True)
+
+
+def changed_paths(event, target, published=published_commit):
+    """The paths a publication covers.
+
+    A scheduled or manual run keeps its explicit catch-up meaning. A main-CI run covers its own
+    commit; for the index it covers everything since the commit the published index was built
+    from, because a commit whose main CI failed publishes nothing and the next green commit may
+    touch no index path (a test file) and would otherwise leave the earlier ones unpublished.
+    """
+    if event == 'workflow_run' and target == 'index':
+        base = published()
+        if base and git('merge-base', '--is-ancestor', base, 'HEAD').returncode == 0:
+            return git('diff', '--name-only', base, 'HEAD').stdout.splitlines()
+    return git('diff', '--name-only', 'HEAD^', 'HEAD').stdout.splitlines()
 
 
 def selected(paths, target):
@@ -25,7 +60,7 @@ if __name__ == '__main__':
     ap.add_argument('--github-output', type=Path, required=True)
     args = ap.parse_args()
     # Scheduled/manual runs retain their explicit catch-up / repair semantics.
-    paths = subprocess.check_output(['git', 'diff', '--name-only', 'HEAD^', 'HEAD'], text=True).splitlines()
+    paths = changed_paths(args.event, args.target)
     changed = args.event != 'workflow_run' or selected(paths, args.target)
     print(f'{args.target}: changed={changed}; {paths}')
     with args.github_output.open('a') as f:
