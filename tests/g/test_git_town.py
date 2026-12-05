@@ -89,7 +89,7 @@ local expected = {
         x86_64 = {"intel", "583ea41342fb109a9d4a860b74f0a48e40e1dff5feb1ada722b6453a48338bd9"},
     },
 }
-assert(package.ci.mirror and package.xvm_enable)
+assert(package.xvm_enable)
 local auto = package.extensions.autoupdate
 assert(auto.source == "https://github.com/git-town/git-town/releases")
 assert(auto.resources.CN == nil)
@@ -101,7 +101,10 @@ for platform, arches in pairs(expected) do
     for arch, data in pairs(arches) do
         assert(version.sha256[arch] == data[2])
         assert(version.arch_alias[arch] == data[1])
-        local url = section.source:gsub("${version}", "24.2.0"):gsub("${arch_alias}", data[1])
+        local url = section.source.GLOBAL:gsub("${version}", "24.2.0"):gsub("${arch_alias}", data[1])
+        local cn = section.source.CN:gsub("${version}", "24.2.0"):gsub("${arch_alias}", data[1])
+        assert(cn == "https://gitcode.com/xlings-res/git-town/releases/download/24.2.0/"
+            .. url:match("([^/]+)$"))
         assert(auto.resources.GLOBAL.url[platform][arch]:gsub("${tag}", "v24.2.0") == url)
     end
     for arch in pairs(version.sha256) do assert(arches[arch]) end

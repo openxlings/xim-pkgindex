@@ -90,7 +90,11 @@ function import() end
 assert(loadfile(arg[1]))()
 assert(package.spec == "2" and package.name == "scc")
 assert(package.licenses[1] == "MIT" and package.programs[1] == "scc")
-assert(package.xvm_enable and package.ci.mirror)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+assert(package.xvm_enable == true)
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 local expected = {
     linux = { os = "Linux", ext = ".tar.gz", hashes = {
         x86_64 = "c7328436d3027f4357d3d7853f7dc3ac2bbcb4ca08f1adad91a27c593884079b",
@@ -117,7 +121,7 @@ for platform, wanted in pairs(expected) do
         assert(entry.sha256[arch] == hash)
         local alias = arch == "aarch64" and "arm64" or "x86_64"
         assert(entry.arch_alias[arch] == alias)
-        local url = p.source:gsub("%${version}", "4.1.0"):gsub("%${arch_alias}", alias)
+        local url = p.source.GLOBAL:gsub("%${version}", "4.1.0"):gsub("%${arch_alias}", alias)
         assert(url == "https://github.com/boyter/scc/releases/download/v4.1.0/scc_"
             .. wanted.os .. "_" .. alias .. wanted.ext)
         assert(auto.resources.GLOBAL.url[platform][arch]:gsub("%${tag}", "v4.1.0") == url)

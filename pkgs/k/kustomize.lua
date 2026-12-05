@@ -31,7 +31,6 @@ package = {
 
     programs = {"kustomize"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -61,7 +60,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize/v${version}/kustomize_v${version}_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/kustomize
+                GLOBAL = "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize/v${version}/kustomize_v${version}_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/kustomize/releases/download/${version}/kustomize_v${version}_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "5.8.3" },
             ["5.8.3"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -69,10 +72,15 @@ package = {
                     x86_64 = "cb9e31198d3f63b44848bd0afc4c8efc56e6cfef9c93a4a39a211940e6decd61",
                     aarch64 = "9867b76482cfc6d25b546abc1d2b5a32bd137505aba640649b4b378f64f6d68f",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize/v${version}/kustomize_v${version}_darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/kustomize
+                GLOBAL = "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize/v${version}/kustomize_v${version}_darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/kustomize/releases/download/${version}/kustomize_v${version}_darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "5.8.3" },
             ["5.8.3"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -80,10 +88,15 @@ package = {
                     x86_64 = "d08fb85846c3d977f0e2a66e7ff45f1b5264c294685e5e726e1a8bdfe0da8dee",
                     aarch64 = "4cbb08e209d8fff47cd60bfb6407daaf5ee699f9b9295849a1065024fac2d1ef",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize/v${version}/kustomize_v${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/kustomize
+                GLOBAL = "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize/v${version}/kustomize_v${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/kustomize/releases/download/${version}/kustomize_v${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "5.8.3" },
             ["5.8.3"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -91,6 +104,7 @@ package = {
                     x86_64 = "763c4040ff01435bfce39661072452ebdf1cf2808bb91f5708ab4420834fbd42",
                     aarch64 = "b86236917e649e2f9531899c519f333e554cd1fc0c87132b86b885bf315735dc",
                 },
+                revision = 1,
             },
         },
     },

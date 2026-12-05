@@ -104,12 +104,17 @@ The initial rollout can migrate the old Actions cache, but durable state takes
 precedence thereafter. The final persistence job saves post-proposal state with
 compare-and-swap; on proposal failure it preserves the latest available checkpoint.
 A concurrent writer is rejected instead of overwriting newer progress. This state
-branch publishes no package changes and is not automatically merged.
+branch publishes no package changes and is not automatically merged. The state
+store and the CI dispatch reach GitHub through gitany (`tools/gitany_client.py`):
+`file get` and `file put --expect-sha` on the state branch; `run list`,
+`run cancel` and `workflow start` for candidate CI.
 
 Candidate platform concurrency is four per workflow, and dispatch is capped at
 20 new workflows per invocation. Successful or active CI for the same head,
-including ordinary PR-triggered CI, is not duplicated. A refreshed head gets new
-validation; obsolete runs are cancelled only after rechecking the PR head.
+including ordinary PR-triggered CI, is not duplicated; a PR-triggered run that
+GitHub holds for approval (`action_required`) never ran and does not count. A
+refreshed head gets new validation; obsolete runs are cancelled only after
+rechecking the PR head.
 `autoupdate-dispatch.py --retry-failed` explicitly retries unchanged failed heads,
 retaining bot/repository/base checks. Partial proposal failure still dispatches
 successful proposals and remains a failure in the final gate.
@@ -122,7 +127,8 @@ production cursor. Proposal creation remains restricted to the default branch.
 For example, validate an integration branch before rollout:
 
 ```sh
-gh workflow run xpkgindex-update.yml --ref fix/autoupdate-batching-ci -f dry_run=true -f max_batches=20
+gitany -R github.com/openxlings/xim-pkgindex workflow start xpkgindex-update.yml \
+  --ref fix/autoupdate-batching-ci --yes dry_run=true max_batches=20
 ```
 
 A project's release requests the proposal of its new version with a
@@ -133,8 +139,8 @@ single-package `workflow_dispatch` above, on the default branch, with this
 repository's token; a project's token needs no Actions permission here.
 
 ```sh
-gh api -X POST repos/openxlings/xim-pkgindex/dispatches \
-  -f event_type=xpkgindex-update -f 'client_payload[package]=xim:mcpp'
+gitany -R github.com/openxlings/xim-pkgindex api -X POST 'repos/{owner}/{repo}/dispatches' \
+  -f event_type=xpkgindex-update -F 'client_payload={"package":"xim:mcpp"}'
 ```
 
 Candidate installers are fetched from the pinned xlings release tag. Native
@@ -168,37 +174,40 @@ commit, descriptor, tag commit or resource bytes change.
 
 ## Mirror publication
 
-`ci = { mirror = true }` asks CI to copy a package's declared GLOBAL resources to the `xlings-res`
-organisation (GitHub and GitCode). `tools/xpkg_ci.py` provides `inspect`, `materialize`, `verify`,
-`ensure-repo` and `mirror`; `tools/xpkg_mirror_queue.py` batches them.
+`ci = { mirror = true }` marks a package as **eligible** for the `xlings-res`
+mirror; it does not publish anything by itself. Publication is a manual,
+reviewed batch:
 
-How the batch behaves (`.github/workflows/xpkg-mirror.yml`):
+- `mirror-publish.yml` (`workflow_dispatch`) takes a package list and an
+  `execute` flag (default false). It always checks out `main`; it never checks
+  out a pull request, because the job holds release tokens. The
+  `xlings-res-publish` environment is the approval gate.
+- `mirror-provision.yml` is the only workflow with repository-create scope. Run
+  it first for a package whose GitHub or GitCode mirror repo does not exist.
+  `mirror-publish` fails closed when a repo or its `main` branch is missing.
+- The publisher is `gitany`: it creates the releases, uploads the assets and
+  verifies their sha256 from one plan that names both GitHub and GitCode.
+- GitCode project placement: `xlings-res` is at its 500-project cap. Existing
+  packages keep their URL; a new package goes to `xlings-res-1` ... `-4` by a
+  deterministic allocator (`tools/mirror_orgs.py`), with a 480-project guard.
+  `gitany` is pinned in `xlings-res-1` and is the only pinned exception.
+- A pull request that changes a package declaring `ci = { mirror = true }` is
+  materialized and verified by the `mirror-precheck` job inside
+  `ci-xpkg-test.yml`; nothing is published from a pull request.
+- Publication is immutable: a release that exists with different assets is
+  refused, never overwritten. The version tag is the package version.
 
-- It runs after a successful CI on `main` and handles the packages changed since the newest successful
-  run of this workflow, plus the packages still failing. A run replaced by a newer one loses nothing:
-  the newest run covers every change since the last success.
-- One job publishes the batch, two packages at a time. Each GitCode upload has a 600-second timeout and
-  one retry; there is no timeout per package size.
-- A failed package does not fail the run. It is listed in one tracking issue (label `mirror-failed`, title
-  "xlings-res mirror: packages that did not publish"), which is found and updated, never duplicated. The
-  package is attempted again on the next run until it publishes; a package that keeps failing is attempted
-  on every run, so fix it or remove `ci = { mirror = true }`.
-- A pull request that changes a package declaring `ci = { mirror = true }` is materialized and verified
-  before merge (`.github/workflows/mirror-precheck.yml`). Nothing is published from a pull request.
-- By default a package declares `ci = { mirror = true }`. A well-known CN mirror declared in `url` replaces
-  it: the lint fails a pull request that declares both. Known CN hosts are listed in `KNOWN_CN_MIRRORS` in
-  `tools/xpkg_mirror_queue.py`. An explicit `url`, `ci` or `CN` you write is never overwritten.
-- To retry one package by hand, run `xpkg-mirror.yml` on `main` with `package` set. It must still declare
-  `ci = { mirror = true }`.
-- Publication is immutable: a release that exists with different assets is refused, never overwritten.
+The mirror does not rewrite the package's `url`: a `CN` leg that points at the
+mirror is a separate reviewed change. Clients fall back between `GLOBAL` and
+`CN`, so a mirror published after the index is a slower path, not a broken
+install. A package with a well-known CN mirror in `url` must not also declare
+`ci = { mirror = true }`; the lint rejects both.
 
-Merging the pull request is the approval. The mirror does not rewrite the package's `url`: a `CN` leg that
-points at the mirror is added by a later reviewed change. The maintainer procedure is
-`.agents/skills/xlings-res-maintainer/SKILL.md`.
+Self-built/repacked payloads need their own resource production workflow. The
+updater can consume those assets once available; it does not create them.
+Published resource changes require the existing reviewed revision procedure,
+not an updater refresh.
 
-Self-built/repacked payloads need their own resource production workflow. The updater can consume
-those assets once available; it does not create them. Published resource changes require the existing
-reviewed revision procedure, not an updater refresh.
-
-The old update fields and workflows have been removed. There is no legacy update fallback.
-CI derives the complete package inventory from xpkgs on each run; it does not read a committed audit snapshot.
+The old update fields and workflows have been removed. There is no legacy update
+fallback. CI derives the complete package inventory from xpkgs on each run; it
+does not read a committed audit snapshot.

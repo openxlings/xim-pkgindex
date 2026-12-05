@@ -27,7 +27,6 @@ package = {
     repo = "https://github.com/fluxcd/flux2",
     docs = "https://fluxcd.io/flux/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -65,7 +64,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/fluxcd/flux2/releases/download/v${version}/flux_${version}_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/flux
+                GLOBAL = "https://github.com/fluxcd/flux2/releases/download/v${version}/flux_${version}_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/flux/releases/download/${version}/flux_${version}_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "2.10.1" },
             ["2.10.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -73,10 +76,15 @@ package = {
                     x86_64 = "967365ff84aabc97871827ff33713ef0c09f62dd83c18759e3a5e39adcea9285",
                     aarch64 = "da18ddb25c9614405d9e2f13ad014fd660bfcbe7218674cabf9325db73f811e2",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/fluxcd/flux2/releases/download/v${version}/flux_${version}_darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/flux
+                GLOBAL = "https://github.com/fluxcd/flux2/releases/download/v${version}/flux_${version}_darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/flux/releases/download/${version}/flux_${version}_darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "2.10.1" },
             ["2.10.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -84,10 +92,15 @@ package = {
                     x86_64 = "0e083b1a53887ffee1624c67de74eea3ed9d7fd0215efb4b4090c8cc97abb824",
                     aarch64 = "c0a8dc285c568905ae38e25074985f3181c82a3c8d66316959561f27a626909d",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/fluxcd/flux2/releases/download/v${version}/flux_${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/flux
+                GLOBAL = "https://github.com/fluxcd/flux2/releases/download/v${version}/flux_${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/flux/releases/download/${version}/flux_${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "2.10.1" },
             ["2.10.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -95,6 +108,7 @@ package = {
                     x86_64 = "acb91b95222166bf0f2f62f81ea0bbbe7f271732700f5db164de306dd4efbdf3",
                     aarch64 = "95bfc91322caa740cac418880252d2d889e527cd6a506d3de7d065f3be73ba4f",
                 },
+                revision = 1,
             },
         },
     },

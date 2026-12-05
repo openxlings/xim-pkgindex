@@ -78,7 +78,10 @@ class TestStatic:
 import = function() end
 dofile(arg[1])
 assert(package.spec == "2")
-assert(package.ci and package.ci.mirror == true)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true)
 local auto = assert(package.extensions and package.extensions.autoupdate)
 assert(auto.source == "https://github.com/bufbuild/buf/releases")

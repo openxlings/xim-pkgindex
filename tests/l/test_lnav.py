@@ -84,7 +84,7 @@ for platform, arches in pairs(expected) do
     for arch, e in pairs(arches) do
         assert(v.arch_alias[arch] == e[1])
         assert(v.sha256[arch] == e[2] and #e[2] == 64)
-        local url = package.xpm.source:gsub("%${version}", "0.14.1"):gsub("%${arch_alias}", e[1])
+        local url = package.xpm.source.GLOBAL:gsub("%${version}", "0.14.1"):gsub("%${arch_alias}", e[1])
         assert(auto.resources.GLOBAL.url[platform][arch]:gsub("%${version}", "0.14.1") == url)
         count = count + 1
     end
@@ -195,7 +195,7 @@ class TestIndex:
         )
         assert result.returncode == 0, result.stdout + result.stderr
         result = subprocess.run(
-            [xlings, "search", "local:lnav"], env=env,
+            [xlings, "search", under_test("lnav", home=str(home))], env=env,
             capture_output=True, text=True, timeout=45,
         )
         assert result.returncode == 0, result.stdout + result.stderr

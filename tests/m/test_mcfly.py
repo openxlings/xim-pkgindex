@@ -75,7 +75,7 @@ for platform, arches in pairs(expected) do
         archset[arch] = true
         local hash = assert(hashes[arch])
         assert(#hash == 64 and hash:match("^%x+$"))
-        local runtime = section.source:gsub("%${version}", version):gsub("%${arch}", arch)
+        local runtime = section.source.GLOBAL:gsub("%${version}", version):gsub("%${arch}", arch)
         local update = assert(urls[arch]):gsub("%${tag}", "v" .. version)
         assert(runtime == update, platform .. "/" .. arch)
         count = count + 1

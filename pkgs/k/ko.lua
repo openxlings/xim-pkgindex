@@ -28,7 +28,6 @@ package = {
     repo = "https://github.com/ko-build/ko",
     docs = "https://ko.build",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -69,7 +68,11 @@ package = {
     -- Windows PE executables import only kernel32.dll, so no runtime deps are needed.
     xpm = {
         linux = {
-            source = "https://github.com/ko-build/ko/releases/download/v${version}/ko_${version}_Linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/ko
+                GLOBAL = "https://github.com/ko-build/ko/releases/download/v${version}/ko_${version}_Linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/ko/releases/download/${version}/ko_${version}_Linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.19.1" },
             ["0.19.1"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -77,10 +80,15 @@ package = {
                     x86_64 = "635ac6ea3fd376c935fee597fbb29ab2c2449f49ef1655085fe3aa9c25fed7a5",
                     aarch64 = "4099b2d1170d3b8a70e049237462efc2dd14d5fa30e9d2e5e108fb4f778cdd3f",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/ko-build/ko/releases/download/v${version}/ko_${version}_Darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/ko
+                GLOBAL = "https://github.com/ko-build/ko/releases/download/v${version}/ko_${version}_Darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/ko/releases/download/${version}/ko_${version}_Darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.19.1" },
             ["0.19.1"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -88,10 +96,15 @@ package = {
                     x86_64 = "1b4ed52a5e506a55b085c7f106eb743ee756c776cc90fa232a539a47ad665310",
                     aarch64 = "a1338c4140c8c94e789733e21b161a3de177b467cd3c388b634fe1a869574509",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/ko-build/ko/releases/download/v${version}/ko_${version}_Windows_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/ko
+                GLOBAL = "https://github.com/ko-build/ko/releases/download/v${version}/ko_${version}_Windows_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/ko/releases/download/${version}/ko_${version}_Windows_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.19.1" },
             ["0.19.1"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -99,6 +112,7 @@ package = {
                     x86_64 = "f70b0c9ea1874e81358a1886d478ebee9eb17d4f07e8dcaa779c4250a2aaea70",
                     aarch64 = "7fd21854bc3bdab2f71e4927cc8e39c60bdaf99992fd4442bfee0fe84025feed",
                 },
+                revision = 1,
             },
         },
     },

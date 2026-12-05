@@ -79,7 +79,10 @@ assert(loadfile(arg[1]))()
 assert(package.name == "grex" and package.xvm_enable)
 assert(package.licenses[1] == "Apache-2.0" and #package.licenses == 1)
 assert(package.programs[1] == "grex" and #package.programs == 1)
-assert(package.ci.mirror and package.ci.update == nil)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 local auto = package.extensions.autoupdate
 assert(auto.source == "https://github.com/pemistahl/grex/releases")
 assert(auto.resources.CN == nil and auto.resources.GLOBAL.required)
@@ -97,7 +100,7 @@ for platform, entry in pairs(package.xpm) do
     for arch, digest in pairs(entry["1.4.6"].sha256) do
         assert(arch == "x86_64" or arch == "aarch64")
         assert(#digest == 64 and digest:match("^[0-9a-f]+$"))
-        local actual = entry.source:gsub("%${version}", "1.4.6"):gsub("%${arch}", arch)
+        local actual = entry.source.GLOBAL:gsub("%${version}", "1.4.6"):gsub("%${arch}", arch)
         local future = assert(auto.resources.GLOBAL.url[platform][arch])
         future = future:gsub("%${tag}", "v1.4.6"):gsub("%${version}", "1.4.6")
         assert(actual == future, platform .. "/" .. arch)

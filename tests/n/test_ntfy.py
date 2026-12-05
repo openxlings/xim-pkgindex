@@ -94,11 +94,17 @@ for platform, arches in pairs(expected) do
     local version = assert(p.latest.ref)
     local entry = assert(p[version])
     for arch, suffix in pairs(arches) do
-        local hash = assert(entry.sha256[arch])
+        -- the template form keeps a digest table; the updater's explicit form a url and a digest per architecture
+        local hash = entry.sha256 and entry.sha256[arch] or assert(entry[arch].sha256)
         assert(#hash == 64 and hash:match("^[a-f0-9]+$"))
-        local url = p.source:gsub("%${version}", version)
-        if entry.arch_alias then
-            url = url:gsub("%${arch_alias}", entry.arch_alias[arch])
+        local url
+        if entry.sha256 then
+            url = p.source:gsub("%${version}", version)
+            if entry.arch_alias then
+                url = url:gsub("%${arch_alias}", entry.arch_alias[arch])
+            end
+        else
+            url = assert(entry[arch].url)
         end
         local wanted = "https://github.com/binwiederhier/ntfy/releases/download/v"
             .. version .. "/ntfy_" .. version .. "_" .. suffix
@@ -107,7 +113,9 @@ for platform, arches in pairs(expected) do
         assert(update:gsub("%${version}", version) == url)
         count = count + 1
     end
-    for arch in pairs(entry.sha256) do assert(arches[arch], "unexpected architecture") end
+    for arch in pairs(entry.sha256 or entry) do
+        if arch == "x86_64" or arch == "aarch64" then assert(arches[arch], "unexpected architecture") end
+    end
     for arch in pairs(auto.resources.GLOBAL.url[platform]) do assert(arches[arch]) end
 end
 assert(count == 5)

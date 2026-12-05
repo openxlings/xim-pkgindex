@@ -27,11 +27,12 @@ from tests.lib.assertions import (
     assert_valid_spec,
     assert_valid_type,
 )
+from tests.lib.platform_utils import under_test
 from tests.lib.xpkg_parser import parse_xpkg
 
 ROOT = Path(__file__).resolve().parents[2]
 RECIPE = ROOT / "pkgs/m/mailpit.lua"
-VERSION = "1.34.0"
+VERSION = "1.34.1"
 
 
 def run_lua(script):
@@ -67,21 +68,26 @@ local count = 0
 for platform, upstream in pairs({linux = "linux", macosx = "darwin", windows = "windows"}) do
     local p = assert(package.xpm[platform])
     local version = p.latest.ref
-    assert(version == "1.34.0")
+    assert(version == "1.34.1")
     local entry = assert(p[version])
     for arch, alias in pairs({x86_64 = "amd64", aarch64 = "arm64"}) do
-        assert(entry.arch_alias[arch] == alias)
-        local digest = assert(entry.sha256[arch])
-        assert(#digest == 64 and digest:match("^%x+$"))
-        local url = p.source:gsub("%${version}", version):gsub("%${arch_alias}", alias)
         local ext = platform == "windows" and ".zip" or ".tar.gz"
-        assert(url == "https://github.com/axllent/mailpit/releases/download/v" .. version .. "/mailpit-" .. upstream .. "-" .. alias .. ext)
+        local expected = "https://github.com/axllent/mailpit/releases/download/v" .. version .. "/mailpit-" .. upstream .. "-" .. alias .. ext
+        local url, digest
+        if entry.arch_alias then
+            -- the template form: one source, an alias and a digest per architecture
+            assert(entry.arch_alias[arch] == alias)
+            digest = assert(entry.sha256[arch])
+            url = p.source:gsub("%${version}", version):gsub("%${arch_alias}", alias)
+        else
+            -- the explicit form the updater writes: a url and a digest per architecture
+            url, digest = assert(entry[arch].url), assert(entry[arch].sha256)
+        end
+        assert(#digest == 64 and digest:match("^%x+$"))
+        assert(url == expected)
         assert(auto.resources.GLOBAL.url[platform][arch]:gsub("%${tag}", "v" .. version) == url)
         count = count + 1
     end
-    local hashes = 0
-    for _ in pairs(entry.sha256) do hashes = hashes + 1 end
-    assert(hashes == 2)
 end
 assert(count == 6)
 ''')
@@ -97,7 +103,7 @@ payload = dofile("libs/payload.lua")
 dofile(arg[1])
 local win = WINDOWS
 local archive = win and "C:/cache/mailpit-windows-arm64.zip" or "/cache/mailpit-linux-arm64.tar.gz"
-local dir = win and "C:/packages/mailpit/1.34.0" or "/packages/mailpit/1.34.0"
+local dir = win and "C:/packages/mailpit/1.34.1" or "/packages/mailpit/1.34.1"
 local exe = win and "mailpit.exe" or "mailpit"
 local files, commands, adds, removes = {}, {}, {}, {}
 pkginfo = {
@@ -133,9 +139,9 @@ end
 assert(install() and installed())
 assert(#commands == 1)
 if win then
-    assert(commands[1] == 'C:\\\\Windows\\\\System32\\\\tar.exe -xf "C:\\\\cache\\\\mailpit-windows-arm64.zip" -C "C:\\\\packages\\\\mailpit\\\\1.34.0"')
+    assert(commands[1] == 'C:\\\\Windows\\\\System32\\\\tar.exe -xf "C:\\\\cache\\\\mailpit-windows-arm64.zip" -C "C:\\\\packages\\\\mailpit\\\\1.34.1"')
 else
-    assert(commands[1] == 'chmod +x "/packages/mailpit/1.34.0/mailpit"')
+    assert(commands[1] == 'chmod +x "/packages/mailpit/1.34.1/mailpit"')
 end
 assert(config() and #adds == 1 and adds[1][1] == "mailpit" and adds[1][2].bindir == dir)
 assert(uninstall() and #removes == 1 and removes[1] == "mailpit")
@@ -198,6 +204,8 @@ def isolated_client(tmp_path_factory):
     # A recipe identical to the published copy registers nothing ("identical
     # to xim:mailpit; nothing to add"); it answers as xim:mailpit instead of
     # local:mailpit (see tests/lib/platform_utils.under_test).
+    target = under_test("mailpit", VERSION, home=str(home))
+    namespace = target.split(":", 1)[0]
     local_recipe = "nothing to add" not in added
     shutil.copytree(ROOT / "libs", home / "data/xim-pkgindex-local/libs", dirs_exist_ok=True)
     archives = os.environ.get("MAILPIT_TEST_ARCHIVES")
@@ -225,17 +233,19 @@ def test_index_registration_and_search(isolated_client):
 def installed_mailpit(isolated_client):
     work, home, env, run = isolated_client
     exe = "mailpit.exe" if os.name == "nt" else "mailpit"
+    target = under_test("mailpit", VERSION, home=str(home))
+    namespace = target.split(":", 1)[0]
     try:
-        run("install", "local:mailpit@" + VERSION, "-y")
-        payload_dir = home / "data/xpkgs/local-x-mailpit" / VERSION
+        run("install", target, "-y")
+        payload_dir = home / "data/xpkgs" / f"{namespace}-x-mailpit" / VERSION
         assert all((payload_dir / f).is_file() for f in (exe, "LICENSE", "README.md"))
         shims = list((home / "subos").glob("*/bin/" + exe))
         assert shims, "installation did not create an xvm command shim"
         assert "mailpit" in run("list", "mailpit")
         yield work, env, shims[0]
     finally:
-        run("remove", "local:mailpit@" + VERSION, "-y")
-        assert not (home / "data/xpkgs/local-x-mailpit" / VERSION).exists()
+        run("remove", target, "-y")
+        assert not (home / "data/xpkgs" / f"{namespace}-x-mailpit" / VERSION).exists()
         assert not list((home / "subos").glob("*/bin/" + exe)), "orphaned mailpit shim"
         for workspace in (home / "subos").glob("*/.xlings.json"):
             assert "mailpit" not in json.dumps(json.loads(workspace.read_text()).get("workspace"))

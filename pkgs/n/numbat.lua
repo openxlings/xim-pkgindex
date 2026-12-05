@@ -29,7 +29,6 @@ package = {
     licenses = {"MIT", "Apache-2.0"},
     repo = "https://github.com/sharkdp/numbat",
     docs = "https://numbat.dev/docs/",
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -66,7 +65,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/sharkdp/numbat/releases/download/v${version}/numbat-v${version}-${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/numbat
+                GLOBAL = "https://github.com/sharkdp/numbat/releases/download/v${version}/numbat-v${version}-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/numbat/releases/download/${version}/numbat-v${version}-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "1.24.0" },
             ["1.24.0"] = {
                 arch_alias = {
@@ -77,28 +80,39 @@ package = {
                     x86_64 = "2025bc4196774336b774c1f7a9c6f45a003b9b2cbac62e577809ddd3a431c9ca",
                     aarch64 = "c6ceb781a860ea0aa3369b37c9503b20068034e2eaf70388d898a2e679410148",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/sharkdp/numbat/releases/download/v${version}/numbat-v${version}-${arch}-apple-darwin.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/numbat
+                GLOBAL = "https://github.com/sharkdp/numbat/releases/download/v${version}/numbat-v${version}-${arch}-apple-darwin.tar.gz",
+                CN = "https://gitcode.com/xlings-res/numbat/releases/download/${version}/numbat-v${version}-${arch}-apple-darwin.tar.gz",
+            },
             ["latest"] = { ref = "1.24.0" },
             ["1.24.0"] = {
                 sha256 = {
                     x86_64 = "5894c60d674732a4fccfdc248539f101c8e2944805505f3f7591ed588cd84ef1",
                     aarch64 = "947e0d6e2dbff56a3d6c85282787b62013502a6d35d317d919e09f620433d177",
                 },
+                revision = 1,
             },
         },
         windows = {
             deps = {
                 runtime = { "xim:vcruntime" },
             },
-            source = "https://github.com/sharkdp/numbat/releases/download/v${version}/numbat-v${version}-${arch}-pc-windows-msvc.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/numbat
+                GLOBAL = "https://github.com/sharkdp/numbat/releases/download/v${version}/numbat-v${version}-${arch}-pc-windows-msvc.zip",
+                CN = "https://gitcode.com/xlings-res/numbat/releases/download/${version}/numbat-v${version}-${arch}-pc-windows-msvc.zip",
+            },
             ["latest"] = { ref = "1.24.0" },
             ["1.24.0"] = {
                 sha256 = {
                     x86_64 = "450027111a5df0dd3ee4ce97a557c4847fc76b05851fccb9e26e875433084049",
                 },
+                revision = 1,
             },
         },
     },

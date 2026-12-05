@@ -18,7 +18,6 @@ package = {
     keywords = {"reviewdog", "lint", "review", "diagnostics"},
     programs = {"reviewdog"},
     xvm_enable = true,
-    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/reviewdog/reviewdog/releases",
@@ -45,7 +44,11 @@ package = {
     },
     xpm = {
         linux = {
-            source = "https://github.com/reviewdog/reviewdog/releases/download/v${version}/reviewdog_${version}_Linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/reviewdog
+                GLOBAL = "https://github.com/reviewdog/reviewdog/releases/download/v${version}/reviewdog_${version}_Linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/reviewdog/releases/download/${version}/reviewdog_${version}_Linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.21.3" },
             ["0.21.3"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -53,10 +56,15 @@ package = {
                     x86_64 = "7029c2faf54e1237454cae8f1adf876c965b3d13d054f1a392206459091af4a1",
                     aarch64 = "bf84e546444cbb0325f1f2c6151549c79673117573b737884ba8ecbe9d04dc85",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/reviewdog/reviewdog/releases/download/v${version}/reviewdog_${version}_Darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/reviewdog
+                GLOBAL = "https://github.com/reviewdog/reviewdog/releases/download/v${version}/reviewdog_${version}_Darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/reviewdog/releases/download/${version}/reviewdog_${version}_Darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.21.3" },
             ["0.21.3"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -64,10 +72,15 @@ package = {
                     x86_64 = "ca114007f4562062b4b54b422d8d2d21317b548ec64b7848e7e2aea52e490abd",
                     aarch64 = "c2a393e438e1d6dfe64e4a5ee103f1f1e839fff605f26686d6a7083770cd0afd",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/reviewdog/reviewdog/releases/download/v${version}/reviewdog_${version}_Windows_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/reviewdog
+                GLOBAL = "https://github.com/reviewdog/reviewdog/releases/download/v${version}/reviewdog_${version}_Windows_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/reviewdog/releases/download/${version}/reviewdog_${version}_Windows_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.21.3" },
             ["0.21.3"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -75,6 +88,7 @@ package = {
                     x86_64 = "055ef6db0cbe744a118fc67e6f5927cbe1f2e7b4d60ab2a68934d8492ff1569a",
                     aarch64 = "837f7fd4401283901d660c127c4bf802e16d7f68304c88490828defaf9bb2390",
                 },
+                revision = 1,
             },
         },
     },

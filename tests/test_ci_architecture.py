@@ -129,7 +129,7 @@ def test_planner_regressions_use_the_same_pinned_parser_as_planning():
     jobs = yaml.safe_load((ROOT / '.github/workflows/ci-tools.yml').read_text())['jobs']
     steps = jobs['tools']['steps']
     parser = next(step for step in steps if step.get('with', {}).get('repository') == 'openxlings/xpkgindex-update')
-    assert parser['with']['ref'] == 'c60835a1f00f902dd02f85739d5be9680cd52754'
+    assert parser['with']['ref'] == '44475867afdaacfc4ee0cc901f7a2b694c4b2ebb'
     tests = next(step for step in steps if step.get('name') == 'CI architecture regression tests')
     assert tests['env']['PYTHONPATH'] == '.updater/src'
 
@@ -150,6 +150,34 @@ def test_dependency_cycles_terminate():
 def test_planned_job_must_succeed(state):
     assert gate.failures({'plan': {'result': 'success', 'outputs': {'install': 'true'}},
                           'install': {'result': state}})
+
+
+@pytest.mark.parametrize('result', ['cancelled', 'abandoned'])
+def test_cancelled_with_zero_steps_is_infra_not_code(result):
+    jobs = [{'name': 'install / install (macosx)', 'conclusion': 'cancelled', 'steps': []}]
+    assert gate.failures({'plan': {'result': 'success', 'outputs': {'install': 'true'}},
+                          'install': {'result': result}}, jobs) == []
+
+
+def test_missing_job_data_falls_back_to_needs_only(tmp_path, capsys):
+    assert gate.load_jobs(str(tmp_path / 'missing.json')) is None
+    assert 'classifying from needs only' in capsys.readouterr().err
+
+
+def test_truncated_job_data_falls_back_to_needs_only(tmp_path, capsys):
+    path = tmp_path / 'truncated.json'
+    path.write_text('{"jobs": [', encoding='utf-8')
+    assert gate.load_jobs(str(path)) is None
+    assert 'classifying from needs only' in capsys.readouterr().err
+
+
+def test_needs_only_fallback_keeps_a_cancelled_job_red():
+    assert gate.failures({'plan': {'result': 'success', 'outputs': {'install': 'true'}},
+                          'install': {'result': 'cancelled'}}, None) == ['install: cancelled']
+
+
+def test_index_full_is_a_plan_hint_not_a_job():
+    assert gate.failures({'plan': {'result': 'success', 'outputs': {'index_full': 'true'}}}) == []
 
 
 def test_missing_planned_job_is_not_green():
@@ -182,6 +210,12 @@ def test_one_pr_entry_and_no_feature_push_duplication():
     expected = set(PROFILES) | {'ci_candidates', 'install', 'plan'}
     assert set(d['jobs']['required']['needs']) == expected
     assert expected <= set(d['jobs'])
+
+
+def test_workflow_only_change_does_not_schedule_package_acceptance():
+    p = planner.plan(['.github/workflows/luban-agent-workspace.yml'], {}, {}, PROFILES)
+    assert not p['flags']['luban_agent_workspace']
+    assert p['flags']['ci_tools']
 
 
 def test_profile_routes_watch_their_own_executors():
@@ -230,41 +264,61 @@ def test_linux_toolchain_change_does_not_start_macos_baseline():
     assert len(mod.select([])['include']) == 2
 
 
+def test_the_index_scope_reaches_back_to_the_published_commit(tmp_path, monkeypatch):
+    """A red main CI publishes nothing; the next green commit may touch no index path."""
+    mod = module('ci-publication-scope')
+    repo = tmp_path / 'repo'
+    repo.mkdir()
+
+    def git(*args):
+        return subprocess.run(['git', '-C', str(repo), '-c', 'user.name=t', '-c', 'user.email=t@example.invalid',
+                               '-c', 'commit.gpgsign=false', *args], check=True, capture_output=True, text=True).stdout.strip()
+
+    git('init', '-q')
+    steps = [('docs.md', 'published'), ('pkgs/a/a.lua', 'a package, CI red'), ('tests/t.py', 'a test, CI green')]
+    shas = []
+    for name, message in steps:
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).write_text(message)
+        git('add', '-A')
+        git('commit', '-q', '-m', message)
+        shas.append(git('rev-parse', 'HEAD'))
+    monkeypatch.chdir(repo)
+    # the commit's own diff names only the test: nothing would publish
+    assert not mod.selected(mod.changed_paths('workflow_run', 'index', lambda: None), 'index')
+    # since the published commit the package is in the diff
+    assert 'pkgs/a/a.lua' in mod.changed_paths('workflow_run', 'index', lambda: shas[0])
+    assert mod.selected(mod.changed_paths('workflow_run', 'index', lambda: shas[0]), 'index')
+    # a published commit that is not an ancestor falls back to the commit's own diff
+    assert mod.changed_paths('workflow_run', 'index', lambda: '0' * 40) == ['tests/t.py']
+    # the site keeps the commit's own diff
+    assert mod.changed_paths('workflow_run', 'site', lambda: shas[0]) == ['tests/t.py']
+
+
 def test_publication_follows_build_inputs_too():
     mod = module('ci-publication-scope')
     assert mod.selected(['tools/build_xim_index_artifact.sh'], 'index')
     assert mod.selected(['libs/sysroot.lua'], 'index')
     assert not mod.selected(['docs/guide.md'], 'index')
     assert mod.selected(['docs/guide.md'], 'site')
-    for filename in ['publish-artifact.yml', 'pkgindex-deloy.yml', 'xpkg-mirror.yml']:
+    for filename in ['release-train.yml']:
         d, on = workflow(filename)
         assert on['workflow_run']['workflows'] == ['CI']
         assert on['workflow_run']['branches'] == ['main']
         assert 'pull_request' not in on
         # The workflow_run head_sha must stay in the checkout chain: a manual
-        # dispatch may prepend its own ref (publish-artifact.yml's `ref`
-        # input), but the CI-verified fallback can never be dropped.
+        # dispatch may prepend its own ref, but the CI-verified fallback can
+        # never be dropped.
         assert any('github.event.workflow_run.head_sha || github.sha' in (step.get('with', {}).get('ref') or '')
                    for job in d['jobs'].values() for step in job.get('steps', []))
 
 
-def test_a_failed_mirror_can_be_retried_for_one_package_on_main():
-    """A retry names one package; the planner still requires ci.mirror; the retry runs only from main."""
+def test_automatic_mirror_is_frozen_and_retry_requires_ci_mirror():
+    """The auto mirror is gone during token rotation; the queue still refuses a non-mirror package."""
     import subprocess
-    d, on = workflow('xpkg-mirror.yml')
-    inputs = on['workflow_dispatch']['inputs']
-    assert inputs['package']['default'] == '' and inputs['manifest']['required'] is False
-    assert "inputs.package != ''" in d['jobs']['plan']['if']
-    assert "github.ref == 'refs/heads/main'" in d['jobs']['plan']['if']
-    assert "inputs.manifest != ''" in d['jobs']['publish-manual']['if']
-    step = next(s for s in d['jobs']['plan']['steps'] if s.get('id') == 'plan')
-    assert '--only "$PACKAGE"' in step['run']
+    assert not (ROOT / '.github/workflows/xpkg-mirror.yml').exists()
     out = ROOT / '.pytest-mirror-plan.json'
     try:
-        ok = subprocess.run(['python3', 'tools/xpkg_mirror_queue.py', '--workspace', '.', 'plan', '--head', 'HEAD',
-                             '--only', 'pnpm', '--out', str(out)], cwd=ROOT, capture_output=True, text=True)
-        assert ok.returncode == 0, ok.stderr
-        assert json.loads(out.read_text())['packages'] == ['pnpm']
         refused = subprocess.run(['python3', 'tools/xpkg_mirror_queue.py', '--workspace', '.', 'plan', '--head', 'HEAD',
                                   '--only', 'cmake', '--out', str(out)], cwd=ROOT, capture_output=True, text=True)
         assert refused.returncode != 0 and 'ci = { mirror = true }' in refused.stderr
@@ -306,13 +360,14 @@ def test_display_metadata_is_excluded_but_hooks_and_coordinates_stay():
     assert planner.runtime_inputs(a) != planner.runtime_inputs((a[0], a[1], 'changed hook'))
 
 
-@pytest.mark.parametrize('field,value', [('head_sha', 'other'), ('head_branch', 'feature'),
-    ('event', 'pull_request'), ('status', 'in_progress'), ('conclusion', 'failure'),
-    ('head_repository', {'full_name': 'foreign/repo'})])
+@pytest.mark.parametrize('field,value', [('sha', 'other'), ('branch', 'feature'),
+    ('event', 'pull_request'), ('status', 'running'), ('conclusion', 'failure'),
+    ('head_repo', 'foreign/repo')])
 def test_publication_cannot_bypass_source_gate(field, value):
     mod = module('ci-verified-source')
-    run = dict(head_sha='a' * 40, head_branch='main', event='push', status='completed',
-               conclusion='success', head_repository={'full_name': 'acme/index'})
+    # gitany's run shape (gitany.v1)
+    run = dict(sha='a' * 40, branch='main', event='push', status='done',
+               conclusion='success', head_repo='acme/index')
     assert mod.verified(run, 'acme/index', 'a' * 40)
     run[field] = value
     assert not mod.verified(run, 'acme/index', 'a' * 40)

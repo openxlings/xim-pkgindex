@@ -32,7 +32,6 @@ package = {
 
     programs = {"dufs"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -60,36 +59,51 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/sigoden/dufs/releases/download/v${version}/dufs-v${version}-${arch}-unknown-linux-musl.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/dufs
+                GLOBAL = "https://github.com/sigoden/dufs/releases/download/v${version}/dufs-v${version}-${arch}-unknown-linux-musl.tar.gz",
+                CN = "https://gitcode.com/xlings-res/dufs/releases/download/${version}/dufs-v${version}-${arch}-unknown-linux-musl.tar.gz",
+            },
             ["latest"] = { ref = "0.47.0" },
             ["0.47.0"] = {
                 sha256 = {
                     x86_64 = "c715c44b195f6133ca0f47e6fdc8d6015ec64b7fd9ac8e1c578ca23a92206aa4",
                     aarch64 = "faf1c961ad47c5d636b14956b6279e1278453517cd5d3c274d21d522b495800a",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/sigoden/dufs/releases/download/v${version}/dufs-v${version}-${arch}-apple-darwin.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/dufs
+                GLOBAL = "https://github.com/sigoden/dufs/releases/download/v${version}/dufs-v${version}-${arch}-apple-darwin.tar.gz",
+                CN = "https://gitcode.com/xlings-res/dufs/releases/download/${version}/dufs-v${version}-${arch}-apple-darwin.tar.gz",
+            },
             ["latest"] = { ref = "0.47.0" },
             ["0.47.0"] = {
                 sha256 = {
                     x86_64 = "f7df8da364ea46aefbc456855ac44bbfbbd05972ab99f966d09e2b4541d55039",
                     aarch64 = "8a9dd5f67f1d32e5808ca3cf1b5499322cd48d2cc82562b1984b49ebaef331ee",
                 },
+                revision = 1,
             },
         },
         windows = {
             deps = {
                 runtime = { "xim:vcruntime" },
             },
-            source = "https://github.com/sigoden/dufs/releases/download/v${version}/dufs-v${version}-${arch}-pc-windows-msvc.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/dufs
+                GLOBAL = "https://github.com/sigoden/dufs/releases/download/v${version}/dufs-v${version}-${arch}-pc-windows-msvc.zip",
+                CN = "https://gitcode.com/xlings-res/dufs/releases/download/${version}/dufs-v${version}-${arch}-pc-windows-msvc.zip",
+            },
             -- Windows ARM64 imports VCRUNTIME140.dll and awaits `xim:vcruntime` ARM64 support.
             ["latest"] = { ref = "0.47.0" },
             ["0.47.0"] = {
                 sha256 = {
                     x86_64 = "39a000b70de423b7200f17099fa734cb6e154d8c6ef6a7d4ec9b2961cb66d0f1",
                 },
+                revision = 1,
             },
         },
     },

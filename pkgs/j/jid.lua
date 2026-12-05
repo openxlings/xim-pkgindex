@@ -17,7 +17,6 @@ package = {
     keywords = { "json", "interactive", "filter", "jmespath" },
     programs = { "jid" },
     xvm_enable = true,
-    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/simeji/jid/releases",
@@ -41,7 +40,11 @@ package = {
     },
     xpm = {
         linux = {
-            source = "https://github.com/simeji/jid/releases/download/v${version}/jid_linux_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/jid
+                GLOBAL = "https://github.com/simeji/jid/releases/download/v${version}/jid_linux_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/jid/releases/download/${version}/jid_linux_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "1.1.3" },
             ["1.1.3"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -49,10 +52,15 @@ package = {
                     x86_64 = "e3731dfbf3948113df78b4ef642c4f85b7bd6732c11f66f71489cf9152a42701",
                     aarch64 = "ee4eb30853597c48d304b63fc6fb9e058ff2c039b296ce3506fc7b1a77a9b58b",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/simeji/jid/releases/download/v${version}/jid_darwin_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/jid
+                GLOBAL = "https://github.com/simeji/jid/releases/download/v${version}/jid_darwin_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/jid/releases/download/${version}/jid_darwin_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "1.1.3" },
             ["1.1.3"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -60,10 +68,15 @@ package = {
                     x86_64 = "bc04fa1d0faeae545eff9cec176ebae437451546c149090e2877babf61ef4755",
                     aarch64 = "2f63039c83581be6ac26da38fdcf1b575f15f38a128089c9642647b5fcb8b2e1",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/simeji/jid/releases/download/v${version}/jid_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/jid
+                GLOBAL = "https://github.com/simeji/jid/releases/download/v${version}/jid_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/jid/releases/download/${version}/jid_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "1.1.3" },
             ["1.1.3"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -71,6 +84,7 @@ package = {
                     x86_64 = "02153d3edae1ec7bfdcfb21de5904469fac75cbbac8f6199639d31b69c8aef3b",
                     aarch64 = "a19dba7ad4ca0939f1722fc29aa5b89a179fd60bfc7f8f697d619fee9c8bd07f",
                 },
+                revision = 1,
             },
         },
     },

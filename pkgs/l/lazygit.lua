@@ -58,7 +58,7 @@ package = {
 
     xpm = {
         linux = {
-            ["latest"] = { ref = "0.66.3" },
+            ["latest"] = { ref = "0.67.0" },
             ["0.66.3"] = {
                 x86_64 = {
                     url = "https://github.com/jesseduffield/lazygit/releases/download/v0.66.3/lazygit_0.66.3_linux_x86_64.tar.gz",
@@ -69,9 +69,19 @@ package = {
                     sha256 = "ac0b48237f3d0283813e7154ec063237e519532feb0470c0881a1793ee78fd42",
                 },
             },
+            ["0.67.0"] = {
+                x86_64 = {
+                    url = "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_linux_x86_64.tar.gz",
+                    sha256 = "0347b058ceccd067f412e6db1a40217a4161fca53663183ffe34d0ac429a3f87",
+                },
+                aarch64 = {
+                    url = "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_linux_arm64.tar.gz",
+                    sha256 = "9d526b51c288110f5bf5d799075ba877705d350ca19537d2b8d8a7c8e5c2b1db",
+                },
+            },
         },
         macosx = {
-            ["latest"] = { ref = "0.66.3" },
+            ["latest"] = { ref = "0.67.0" },
             ["0.66.3"] = {
                 x86_64 = {
                     url = "https://github.com/jesseduffield/lazygit/releases/download/v0.66.3/lazygit_0.66.3_darwin_x86_64.tar.gz",
@@ -82,9 +92,19 @@ package = {
                     sha256 = "6873e6b7a538b521c4d7ff3f76ec49e6dcafa41e6053a6aae33c12f62663e163",
                 },
             },
+            ["0.67.0"] = {
+                x86_64 = {
+                    url = "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_darwin_x86_64.tar.gz",
+                    sha256 = "3038d8745ae35bba758351995967db76e7c5e8b88da80d0f86fb4f55211754eb",
+                },
+                aarch64 = {
+                    url = "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_darwin_arm64.tar.gz",
+                    sha256 = "aa022063125f758ba32acde9f983d86cf61ed29251bc591e15c663ff9db97f08",
+                },
+            },
         },
         windows = {
-            ["latest"] = { ref = "0.66.3" },
+            ["latest"] = { ref = "0.67.0" },
             ["0.66.3"] = {
                 x86_64 = {
                     url = "https://github.com/jesseduffield/lazygit/releases/download/v0.66.3/lazygit_0.66.3_windows_x86_64.zip",
@@ -93,6 +113,16 @@ package = {
                 aarch64 = {
                     url = "https://github.com/jesseduffield/lazygit/releases/download/v0.66.3/lazygit_0.66.3_windows_arm64.zip",
                     sha256 = "c8b3b7141387f9c317b098147cf674166154a98dcad3fcd322b07c882ba1eed4",
+                },
+            },
+            ["0.67.0"] = {
+                x86_64 = {
+                    url = "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_windows_x86_64.zip",
+                    sha256 = "beda3b6aa59d78224264d2b98748c231bb34b66525e5553b66af7c854a64a24e",
+                },
+                aarch64 = {
+                    url = "https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_windows_arm64.zip",
+                    sha256 = "c0508ad1c2dfc4cb20e87d2ece1c326d3ccdc66e18a985ebfea7655da06f025d",
                 },
             },
         },

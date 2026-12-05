@@ -84,7 +84,7 @@ for platform, arches in pairs(matrix) do
         assert(entry.arch_alias[arch] == alias)
         local sha = assert(entry.sha256[arch])
         assert(#sha == 64 and sha:match("^%x+$"))
-        local expected = p.source:gsub("%%${version}", "1.0.1"):gsub("%%${arch_alias}", alias)
+        local expected = p.source.GLOBAL:gsub("%%${version}", "1.0.1"):gsub("%%${arch_alias}", alias)
         local actual = au.resources.GLOBAL.url[platform][arch]:gsub("%%${tag}", "v1.0.1"):gsub("%%${version}", "1.0.1")
         assert(expected == actual)
         count = count + 1
