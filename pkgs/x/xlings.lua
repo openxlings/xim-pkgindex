@@ -37,7 +37,14 @@ package = {
         linux = {
             -- Written by xlings' release (openxlings/xlings tools/bump_index.py):
             -- each version an XLINGS_RES entry with its sha256, and latest.
-            ["latest"] = { ref = "2026.12.5.2" },
+            ["latest"] = { ref = "2026.12.5.3" },
+            ["2026.12.5.3"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    aarch64 = "47d5b8025b172312f83ac44f5496e30547fc3e62c0d67f96bc7d84f82a46152f",
+                    x86_64 = "1532775c31307d912f4fb548164cdfdb8fa222ff2060b4b84fd72e4d3b2fbf85",
+                },
+            },
             ["2026.12.5.2"] = {
                 url = "XLINGS_RES",
                 sha256 = {
@@ -1151,7 +1158,13 @@ package = {
         macosx = {
             -- Written by xlings' release (openxlings/xlings tools/bump_index.py):
             -- each version an XLINGS_RES entry with its sha256, and latest.
-            ["latest"] = { ref = "2026.12.5.2" },
+            ["latest"] = { ref = "2026.12.5.3" },
+            ["2026.12.5.3"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    aarch64 = "6a408e0266de9ea588da7ad64acab64fbd2692c892523eccab680b2920273c3e",
+                },
+            },
             ["2026.12.5.2"] = {
                 url = "XLINGS_RES",
                 sha256 = {
@@ -2071,7 +2084,13 @@ package = {
         windows = {
             -- Written by xlings' release (openxlings/xlings tools/bump_index.py):
             -- each version an XLINGS_RES entry with its sha256, and latest.
-            ["latest"] = { ref = "2026.12.5.2" },
+            ["latest"] = { ref = "2026.12.5.3" },
+            ["2026.12.5.3"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    x86_64 = "c4e7548d23ad84362dbda09f5a3407869968ff9b84a401496facc1b2a60aaa3d",
+                },
+            },
             ["2026.12.5.2"] = {
                 url = "XLINGS_RES",
                 sha256 = {
