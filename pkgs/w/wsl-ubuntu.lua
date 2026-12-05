@@ -14,7 +14,9 @@ package = {
 
     xpm = {
         windows = {
-            deps = { "wsl@winget" },
+            -- No dependency: `wsl --install -d Ubuntu` (install()) installs WSL
+            -- where it is missing. `wsl@winget` was the host package manager's
+            -- name (pmwrapper.lua), which no client resolves.
             ["latest"] = { },
         },
     },
