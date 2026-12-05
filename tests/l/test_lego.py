@@ -27,7 +27,7 @@ from tests.lib.xpkg_parser import parse_xpkg
 
 PKG = "lego"
 PKG_FILE = "pkgs/l/lego.lua"
-VERSION = "5.8.1"
+VERSION = "5.9.0"
 REPO = Path(__file__).resolve().parents[2]
 
 
