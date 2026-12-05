@@ -1,6 +1,6 @@
 ---
 name: llvm-subpackaging
-description: LLVM all-platform sub-packaging spec / design / SOP. Carves the upstream monolithic LLVM toolchain into two self-contained packages — `llvm` (slim self-contained toolchain = compiler + lld + binutils + libc++ + compiler-rt) and `llvm-tools` (clang-format/tidy/clangd) — and publishes them to the xlings-res dual mirrors (GitHub gh + GitCode gtc). Use it to add/align the llvm package for a platform, upgrade versions, and keep linux/macosx/windows consistent.
+description: LLVM all-platform sub-packaging spec / design / SOP. Carves the upstream monolithic LLVM toolchain into two self-contained packages — `llvm` (slim self-contained toolchain = compiler + lld + binutils + libc++ + compiler-rt) and `llvm-tools` (clang-format/tidy/clangd) — and publishes them to the xlings-res dual mirrors (GitHub gh + GitCode gitany). Use it to add/align the llvm package for a platform, upgrade versions, and keep linux/macosx/windows consistent.
 ---
 
 # LLVM Sub-packaging Spec / SOP (2-package model)
@@ -10,7 +10,7 @@ instead of pulling the whole bundle every time (which also carries 1.2GB of unus
 
 > Detailed manifests and commands:
 > - `references/split-manifest.md` — binary/library manifests of the two packages, platform matrix, self-containment facts
-> - `references/publish-resources.md` — gh / gtc dual-mirror publishing SOP, asset naming, sha256 verification
+> - `references/publish-resources.md` — gh / gitany dual-mirror publishing SOP, asset naming, sha256 verification
 
 ## 0) Background facts (these determine the whole design)
 
@@ -70,8 +70,8 @@ build-llvm-subpkg.sh --in <dir>                  --pkg tools  --version 22.1.8 -
 - Naming: `<pkg>-<ver>-<platform>-<arch>.<ext>` (`pkg`∈{`llvm`,`llvm-tools`}; platform `linux-x86_64`/
   `macosx-arm64`/`windows-x86_64`; ext: mac=`tar.xz`, win=`tar.xz`+`zip`, linux=`tar.gz`+`tar.xz`).
 - **GLOBAL**: `gh release upload <tag> <file>... --clobber --repo xlings-res/llvm` (overwrite supported).
-- **CN**: GitCode cannot overwrite; **for a new asset name just run `gtc release upload`**; if replacing an old asset with the same name,
-  **the maintainer manually deletes the old asset on the web page** and I then upload (gtc cannot delete).
+- **CN**: GitCode cannot overwrite; **for a new asset name just run `gitany asset upload`**; if replacing an old asset with the same name,
+  **the maintainer manually deletes the old asset on the web page** and I then upload (use `gitany asset delete` for a replacement).
 - After publishing, compare sha256 across GLOBAL, CN and the carve output (all three must match); when backfilling an old version, `latest` must not go backwards.
 - Full commands: `references/publish-resources.md`.
 

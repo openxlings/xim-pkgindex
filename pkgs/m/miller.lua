@@ -62,7 +62,7 @@ package = {
                 GLOBAL = "https://github.com/johnkerl/miller/releases/download/v${version}/miller-${version}-linux-${arch_alias}.tar.gz",
                 CN = "https://gitcode.com/xlings-res/miller/releases/download/${version}/miller-${version}-linux-${arch_alias}.tar.gz",
             },
-            ["latest"] = { ref = "6.23.0" },
+            ["latest"] = { ref = "6.23.1" },
             ["6.23.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
@@ -71,6 +71,16 @@ package = {
                 },
                 revision = 1,
             },
+            ["6.23.1"] = {
+                arch_alias = {
+                    x86_64 = "amd64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "498de90c308618aac0b4d5197c35c954f339e33d6cd574c945530a2c7054f027",
+                    aarch64 = "c823b11f6aae03f986d3fc458f15945cd77c706c8e0a1c687b6ac376c05259d0",
+                },
+            },
         },
         macosx = {
             source = {
@@ -78,7 +88,7 @@ package = {
                 GLOBAL = "https://github.com/johnkerl/miller/releases/download/v${version}/miller-${version}-darwin-${arch_alias}.tar.gz",
                 CN = "https://gitcode.com/xlings-res/miller/releases/download/${version}/miller-${version}-darwin-${arch_alias}.tar.gz",
             },
-            ["latest"] = { ref = "6.23.0" },
+            ["latest"] = { ref = "6.23.1" },
             ["6.23.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
@@ -87,6 +97,16 @@ package = {
                 },
                 revision = 1,
             },
+            ["6.23.1"] = {
+                arch_alias = {
+                    x86_64 = "amd64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "5d015e4daa66f4a3a27b16001ddad62d603e2bdfff7163358ec311abd0659d86",
+                    aarch64 = "3f697632f484b775f184a825f31ace6b392d3fa4cc497d6b538ac758080fe4bc",
+                },
+            },
         },
         windows = {
             source = {
@@ -94,7 +114,7 @@ package = {
                 GLOBAL = "https://github.com/johnkerl/miller/releases/download/v${version}/miller-${version}-windows-${arch_alias}.zip",
                 CN = "https://gitcode.com/xlings-res/miller/releases/download/${version}/miller-${version}-windows-${arch_alias}.zip",
             },
-            ["latest"] = { ref = "6.23.0" },
+            ["latest"] = { ref = "6.23.1" },
             ["6.23.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
@@ -102,6 +122,16 @@ package = {
                     aarch64 = "86a14238d63d441e10a1d979a882afc444eedc291f5c98d8650a8f9b40162cbc",
                 },
                 revision = 1,
+            },
+            ["6.23.1"] = {
+                arch_alias = {
+                    x86_64 = "amd64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "260ce6677d62a4ebd527211b7279d020192cf9365deb33548e3d51c70066cf2d",
+                    aarch64 = "1f24b2902c27c4e02173df868c0c547536b280fd52e7f6f9f56ce1c5c48dfb0e",
+                },
             },
         },
     },

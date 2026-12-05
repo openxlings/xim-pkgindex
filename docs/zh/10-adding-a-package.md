@@ -112,6 +112,9 @@ end
 - `install()` 放置文件；没有它时，安装目录恰好是归档中的条目。
 - `config()` 注册命令、链接进 sysroot、声明环境变量 —— 每个 scope 运行一次，按
   revision 记录。
+- `installed()` 是可选的。客户端只在 payload 缺失或记录显示上次安装未完成时调用，且只把
+  非空版本字符串当作“已安装”（boolean 不算）。同一版本只改布局应提升 `revision`，
+  不是写 `installed()` 的理由。
 - 钩子只使用标准 Lua 和 `xim.libxpkg.*`：不调用宿主的包管理器，不改 `.bashrc`，不直接
   改 `PATH`（隔离测试会让这些失败）。
 - `libs/` 下的共享模块替多个 xpkg 回答同一类问题：`xim.pkgindex.winpath`
@@ -156,6 +159,8 @@ deps = {
   标记（`ninja` 1.13.2-mcpp.1）。
 - 已发布的键不改名、不删除。此规则之前的键保持原样（`binutils` 2.42.1，即 2.42 的载荷）；
   此后的版本遵循此规则。
+- 包只由维护者移出索引：变更删除其配方，并在 `.github/removed-packages.txt` 中写明它和原因。
+  包 CI 拒绝其他任何删除，更新器分支从不删除配方。
 
 ## 保证包正确的规则
 
