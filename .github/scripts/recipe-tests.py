@@ -15,8 +15,14 @@ removal had left behind.)
 
 A recipe without a module, or whose module has no test of these levels for
 this host, is named in the summary and is not a failure: the levels below
-(static, isolation) and the install itself have run for it. A failing test
-fails the job.
+(static, isolation) and the install itself have run for it. A recipe of
+`namespace = "config"` is skipped by the same rule as the install step's (its
+install writes the user's configuration). A failing test fails the job.
+
+The name is the one the install step registered: the namespace the recipe
+declares, else `xim:` or `local:` (tests.lib.platform_utils.under_test). A
+name the home does not know makes the client refresh its index, which takes
+the install step's overlays with it.
 """
 import pathlib
 import subprocess
@@ -28,6 +34,7 @@ LEVELS = ["-m", "lifecycle or verify"]
 
 sys.path.insert(0, str(ROOT))
 from tests.lib.platform_utils import under_test  # noqa: E402
+from tests.lib.xpkg_parser import parse_xpkg  # noqa: E402
 
 
 def module_of(recipe):
@@ -35,15 +42,23 @@ def module_of(recipe):
     return ROOT / "tests" / path.parent.name / ("test_" + path.stem.replace("-", "_") + ".py")
 
 
-def name_of(recipe):
+def name_of(recipe, namespace=""):
     """The name that installs the recipe under test (tests.lib.platform_utils)."""
     path = pathlib.PurePosixPath(recipe)
-    return f"luban:{path.stem}" if path.parent.name == "luban" else under_test(path.stem)
+    if path.parent.name == "luban":
+        return f"luban:{path.stem}"
+    if namespace not in ("", "local", "xim"):
+        return f"{namespace}:{path.stem}"
+    return under_test(path.stem)
 
 
 def main(recipes):
     without, failed = [], []
     for recipe in recipes:
+        namespace = parse_xpkg(str(ROOT / recipe)).namespace
+        if namespace == "config":
+            without.append(f"{recipe}: namespace 'config', not installed in CI (as in the install step)")
+            continue
         module = module_of(recipe)
         if not module.is_file():
             without.append(f"{recipe}: no test module ({module.relative_to(ROOT)})")
@@ -54,7 +69,7 @@ def main(recipes):
             without.append(f"{recipe}: no lifecycle or verify test")
             continue
         print(f"::group::{recipe}", flush=True)
-        name = name_of(recipe)
+        name = name_of(recipe, namespace)
         codes = []
         # Lifecycle first (a module's own install and uninstall), then verify,
         # each after an install: a lifecycle test that ends with the removal

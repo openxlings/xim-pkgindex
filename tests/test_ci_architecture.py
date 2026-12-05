@@ -432,6 +432,17 @@ def test_the_edited_recipes_are_named_once_for_their_own_tests(monkeypatch):
     assert sorted(entries[0]['files'].split()) == ['pkgs/a/a.lua', 'pkgs/b/b.lua']
 
 
+def test_an_edited_recipe_is_tested_under_the_name_the_install_step_registered():
+    """A declared namespace is the recipe's name; a name the home does not know refreshes the index."""
+    recipes = module('recipe-tests')
+    assert recipes.name_of('pkgs/f/fontconfig-user-moyingji.lua', 'config') == 'config:fontconfig-user-moyingji'
+    assert recipes.name_of('pkgs/d/dbpp.lua', 'farnaherry') == 'farnaherry:dbpp'
+    assert recipes.name_of('pkgs/luban/luban-core.lua', 'subos') == 'luban:luban-core'
+    assert recipes.name_of('pkgs/g/genact.lua', '').split(':')[0] in ('xim', 'local')
+    # Install step: "skip (install/uninstall not asserted for namespace='config')".
+    assert recipes.main(['pkgs/f/fontconfig-user-moyingji.lua']) == 0
+
+
 def test_a_small_install_plan_is_one_unnamed_job(monkeypatch):
     monkeypatch.setattr(planner, 'supported_platforms', lambda src: {'linux'})
     p = planner.plan(['pkgs/a/a.lua'], {}, {'pkgs/a/a.lua': pkg()}, PROFILES)
