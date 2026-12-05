@@ -96,3 +96,15 @@ def test_timeout_stops_the_shim_child_before_retry_or_uninstall(probe, tmp_path)
 def test_probe_rejects_windows_loader_failures(probe, status):
     result = probe(f"import ctypes; ctypes.windll.kernel32.ExitProcess({status})")
     assert result["Status"] == "not-executable"
+
+
+@pytest.mark.skipif(os.name != "nt", reason="the GUI subsystem is a Windows image's")
+def test_a_window_program_open_at_the_end_is_a_window_not_a_hang(probe):
+    pythonw = Path(sys.executable).with_name("pythonw.exe")
+    if not pythonw.is_file():
+        pytest.skip("no pythonw.exe beside the interpreter")
+    # A console shim that starts a window program as its child, as xvm's shim does.
+    window = f"import subprocess, time; subprocess.Popen([{str(pythonw)!r}, '-c', 'import time; time.sleep(60)']); time.sleep(60)"
+    result = probe(window, timeout=3000)
+    assert result["Status"] == "window", result["Output"]
+    assert "pythonw.exe" in result["Output"]

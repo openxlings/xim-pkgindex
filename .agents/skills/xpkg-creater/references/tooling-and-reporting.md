@@ -7,7 +7,7 @@ updater, the CI, or the index's own machinery. Fix your xpkg first
 ## 1. Versions
 
 - CI installs one fixed xlings. Its version is the `version` default in
-  `.github/actions/setup-xlings/action.yml` (a tag such as `v2026.11.23.1`).
+  `.github/actions/setup-xlings/action.yml` (a tag such as `v2026.12.5.2`).
 - Locally: `xlings --version`. If it is **older** than the pin, behaviour you see may already be
   fixed, or may differ from CI.
 - To move forward: `xlings self update` (or the version the pin names). It changes the user's
