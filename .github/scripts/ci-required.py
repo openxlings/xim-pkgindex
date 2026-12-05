@@ -59,7 +59,7 @@ def failures(needs, jobs=None):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('--jobs', help='gh api .../jobs --paginate output')
+    parser.add_argument('--jobs', help="the jobs API's answer (one page of 100, through gitany api)")
     args = parser.parse_args()
     jobs = load_jobs(args.jobs)
     errors = failures(json.load(sys.stdin), jobs)

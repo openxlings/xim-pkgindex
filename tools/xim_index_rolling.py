@@ -9,7 +9,7 @@ assets; once full, every publish fails with HTTP 422. Two commands:
   trim    Before an upload: remove from `latest` the artifacts of all but the
           newest --keep versions of one index (--base), each only when its
           archive release holds the same file. The `*-latest.json` pointers
-          stay. Used by publish_xim_index.sh.
+          stay. Used by publish_index.py, through gitany.
 
   backup  Once, for a release that is already full: everything of every
           index beyond the newest --keep versions is downloaded (checked
@@ -72,6 +72,13 @@ def parse(name):
     return (m.group(1) or "", m.group(2)) if m else None
 
 
+def age(asset):
+    """Upload order: GitHub's `created_at` where the answer has it; otherwise the
+    asset id, which GitHub assigns in increasing order (gitany's asset states no time)."""
+    ident = str(asset.get("id") or "")
+    return (asset.get("created_at") or "", int(ident) if ident.isdigit() else 0)
+
+
 def beyond(items, keep, base=None):
     """The assets of every index (or of `base`) beyond its newest `keep` versions."""
     by_index = {}
@@ -82,7 +89,7 @@ def beyond(items, keep, base=None):
     out = []
     for rows in by_index.values():
         order = []
-        for a, v in sorted(rows, key=lambda r: r[0]["created_at"]):
+        for a, v in sorted(rows, key=lambda r: age(r[0])):
             if v not in order:
                 order.append(v)
         kept = set(order[-keep:]) if keep > 0 else set()
@@ -101,23 +108,37 @@ def delete(repo, asset):
     request("DELETE", f"{API}/repos/{repo}/releases/assets/{asset['id']}")
 
 
-def cmd_trim(args):
-    rel = release(args.repo, args.tag)
-    if not rel:
+def trim(repo, tag, base, keep, dry_run=False):
+    """Remove from `tag` the artifacts of all but the newest `keep` versions of one
+    index, each only when its archive release `v<version>` holds the same file.
+    Through gitany: every page of both releases is read."""
+    try:
+        import gitany_client as g
+    except ImportError:  # imported as tools.xim_index_rolling
+        from tools import gitany_client as g
+    items = g.asset_list(g.GITHUB, repo, tag)
+    if items is None:
         return 0
     cache, removed = {}, 0
-    for a in beyond(assets(args.repo, rel), args.keep, args.base):
+    for a in beyond(items, keep, base):
         version = parse(a["name"])[1]
-        if not archived(args.repo, version, a["name"], cache):
+        if version not in cache:
+            cache[version] = {x["name"] for x in (g.asset_list(g.GITHUB, repo, f"v{version}") or [])}
+        if a["name"] not in cache[version]:
             print(f"[rolling] keep {a['name']}: no copy in v{version}")
             continue
-        if args.dry_run:
+        if dry_run:
             print(f"[rolling] would remove {a['name']}")
         else:
-            delete(args.repo, a)
+            g.asset_delete(g.GITHUB, repo, tag, a["name"])
         removed += 1
-    print(f"[rolling] {args.tag}: {removed} artifact(s) beyond the newest {args.keep} of "
-          f"'{args.base or 'main'}' {'would be ' if args.dry_run else ''}removed")
+    print(f"[rolling] {tag}: {removed} artifact(s) beyond the newest {keep} of "
+          f"'{base or 'main'}' {'would be ' if dry_run else ''}removed")
+    return removed
+
+
+def cmd_trim(args):
+    trim(args.repo, args.tag, args.base, args.keep, args.dry_run)
     return 0
 
 

@@ -85,8 +85,8 @@ local global_url = assert(auto.resources and auto.resources.GLOBAL and auto.reso
 
 for _, plat in ipairs({"linux", "macosx", "windows"}) do
     local section = assert(package.xpm[plat], "missing xpm." .. plat)
-    assert(section.latest and section.latest.ref == "1.13.10")
-    local ver = assert(section["1.13.10"], "missing 1.13.10 in " .. plat)
+    assert(section.latest and section.latest.ref == "1.13.11")
+    local ver = assert(section["1.13.11"], "missing 1.13.11 in " .. plat)
     assert(ver.arch_alias and ver.arch_alias.x86_64 == "amd64" and ver.arch_alias.aarch64 == "arm64")
     assert(ver.sha256)
     for _, arch in ipairs({"x86_64", "aarch64"}) do
@@ -110,13 +110,13 @@ payload = assert(loadfile("libs/payload.lua"))()
 dofile(arg[1])
 
 local files, dirs, execs, xvm_adds, xvm_rms = {}, {}, {}, {}, {}
-files["/cache/tofu_1.13.10_linux_amd64.tar.gz"] = true
+files["/cache/tofu_1.13.11_linux_amd64.tar.gz"] = true
 
 pkginfo = {
     name = function() return "opentofu" end,
-    version = function() return "1.13.10" end,
-    install_file = function() return "/cache/tofu_1.13.10_linux_amd64.tar.gz" end,
-    install_dir = function() return "/xpkgs/opentofu/1.13.10" end,
+    version = function() return "1.13.11" end,
+    install_file = function() return "/cache/tofu_1.13.11_linux_amd64.tar.gz" end,
+    install_dir = function() return "/xpkgs/opentofu/1.13.11" end,
 }
 os.host = function() return "linux" end
 os.isfile = function(p) return files[p] == true end
@@ -128,8 +128,8 @@ system = {
     exec = function(cmd)
         table.insert(execs, cmd)
         if cmd:match("^tar %-xzf ") then
-            files["/xpkgs/opentofu/1.13.10/tofu"] = true
-            files["/xpkgs/opentofu/1.13.10/LICENSE"] = true
+            files["/xpkgs/opentofu/1.13.11/tofu"] = true
+            files["/xpkgs/opentofu/1.13.11/LICENSE"] = true
         end
     end,
 }
@@ -141,20 +141,20 @@ xvm = {
 assert(not installed())
 assert(install())
 assert(#execs == 2)
-assert(execs[1] == 'tar -xzf "/cache/tofu_1.13.10_linux_amd64.tar.gz" -C "/xpkgs/opentofu/1.13.10"')
-assert(execs[2] == 'chmod +x "/xpkgs/opentofu/1.13.10/tofu"')
+assert(execs[1] == 'tar -xzf "/cache/tofu_1.13.11_linux_amd64.tar.gz" -C "/xpkgs/opentofu/1.13.11"')
+assert(execs[2] == 'chmod +x "/xpkgs/opentofu/1.13.11/tofu"')
 assert(installed())
 
-files["/xpkgs/opentofu/1.13.10/tofu"] = nil
+files["/xpkgs/opentofu/1.13.11/tofu"] = nil
 assert(not installed(), "accepted missing tofu binary")
-files["/xpkgs/opentofu/1.13.10/tofu"] = true
-files["/xpkgs/opentofu/1.13.10/LICENSE"] = nil
+files["/xpkgs/opentofu/1.13.11/tofu"] = true
+files["/xpkgs/opentofu/1.13.11/LICENSE"] = nil
 assert(not installed(), "accepted missing LICENSE")
-files["/xpkgs/opentofu/1.13.10/LICENSE"] = true
+files["/xpkgs/opentofu/1.13.11/LICENSE"] = true
 
 assert(config())
 assert(#xvm_adds == 2)
-assert(xvm_adds[1][1] == "tofu" and xvm_adds[1][2].bindir == "/xpkgs/opentofu/1.13.10")
+assert(xvm_adds[1][1] == "tofu" and xvm_adds[1][2].bindir == "/xpkgs/opentofu/1.13.11")
 assert(xvm_adds[2][1] == "opentofu" and xvm_adds[2][2].type == "group")
 
 assert(uninstall())
@@ -177,9 +177,9 @@ local files, dirs, execs, xvm_adds, xvm_rms = {}, {}, {}, {}, {}
 
 pkginfo = {
     name = function() return "opentofu" end,
-    version = function() return "1.13.10" end,
-    install_file = function() return "C:/cache/tofu_1.13.10_windows_amd64.zip" end,
-    install_dir = function() return "C:/xpkgs/opentofu/1.13.10" end,
+    version = function() return "1.13.11" end,
+    install_file = function() return "C:/cache/tofu_1.13.11_windows_amd64.zip" end,
+    install_dir = function() return "C:/xpkgs/opentofu/1.13.11" end,
 }
 os.host = function() return "windows" end
 os.getenv = function(k) return k == "SystemRoot" and "C:\\\\Windows" or nil end
@@ -195,20 +195,20 @@ xvm = {
 system = {
     exec = function(cmd)
         table.insert(execs, cmd)
-        files["C:/xpkgs/opentofu/1.13.10/tofu.exe"] = true
-        files["C:/xpkgs/opentofu/1.13.10/LICENSE"] = true
+        files["C:/xpkgs/opentofu/1.13.11/tofu.exe"] = true
+        files["C:/xpkgs/opentofu/1.13.11/LICENSE"] = true
     end,
 }
 
 assert(not installed())
 assert(install())
 assert(#execs == 1)
-assert(execs[1]:match('^C:\\\\Windows\\\\System32\\\\tar%.exe %-xf "C:\\\\cache\\\\tofu_1%.13%.10_windows_amd64%.zip" %-C "C:\\\\xpkgs\\\\opentofu\\\\1%.13%.10"$'))
+assert(execs[1]:match('^C:\\\\Windows\\\\System32\\\\tar%.exe %-xf "C:\\\\cache\\\\tofu_1%.13%.11_windows_amd64%.zip" %-C "C:\\\\xpkgs\\\\opentofu\\\\1%.13%.11"$'))
 assert(installed())
 
 assert(config())
 assert(#xvm_adds == 2)
-assert(xvm_adds[1][1] == "tofu" and xvm_adds[1][2].bindir == "C:/xpkgs/opentofu/1.13.10")
+assert(xvm_adds[1][1] == "tofu" and xvm_adds[1][2].bindir == "C:/xpkgs/opentofu/1.13.11")
 assert(xvm_adds[2][1] == "opentofu" and xvm_adds[2][2].type == "group")
 
 assert(uninstall())
@@ -289,7 +289,7 @@ class TestVerify:
     @skip_if_not("linux")
     def test_version(self):
         out = self._run_tofu("version")
-        expected = os.environ.get("XLINGS_TEST_VERSION", "1.13.10")
+        expected = os.environ.get("XLINGS_TEST_VERSION", "1.13.11")
         assert f"OpenTofu v{expected}" in out, out
 
     @pytest.mark.verify

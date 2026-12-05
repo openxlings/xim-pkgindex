@@ -51,7 +51,7 @@ package = {
     xpm = {
         linux = {
             source = "https://github.com/netbirdio/netbird/releases/download/v${version}/netbird_${version}_linux_${arch_alias}.tar.gz",
-            ["latest"] = { ref = "0.84.0" },
+            ["latest"] = { ref = "0.84.1" },
             ["0.84.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
@@ -59,10 +59,20 @@ package = {
                     aarch64 = "8099c6095ff6dfe4468ae23095c65850d5c4ae3c823492e73574984d3553816e",
                 },
             },
+            ["0.84.1"] = {
+                x86_64 = {
+                    url = "https://github.com/netbirdio/netbird/releases/download/v0.84.1/netbird_0.84.1_linux_amd64.tar.gz",
+                    sha256 = "f15fa32026307d58e41f8a7905d5f5448f902b3cb9af912f807fcc90aba18ded",
+                },
+                aarch64 = {
+                    url = "https://github.com/netbirdio/netbird/releases/download/v0.84.1/netbird_0.84.1_linux_arm64.tar.gz",
+                    sha256 = "e5d5fd19c1ae05d1028b25759abd607754ea0f55377971f80ab9ac1818998ad8",
+                },
+            },
         },
         macosx = {
             source = "https://github.com/netbirdio/netbird/releases/download/v${version}/netbird_${version}_darwin_${arch_alias}.tar.gz",
-            ["latest"] = { ref = "0.84.0" },
+            ["latest"] = { ref = "0.84.1" },
             ["0.84.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
@@ -70,15 +80,35 @@ package = {
                     aarch64 = "35474a4cb7ff2295c6f6eee3494747c017f61f711b9db2c5c5d45fc649d63a05",
                 },
             },
+            ["0.84.1"] = {
+                x86_64 = {
+                    url = "https://github.com/netbirdio/netbird/releases/download/v0.84.1/netbird_0.84.1_darwin_amd64.tar.gz",
+                    sha256 = "3f1bfd277ada033f5597d7e21e4f07775310846921f487a101a584d71f1fa373",
+                },
+                aarch64 = {
+                    url = "https://github.com/netbirdio/netbird/releases/download/v0.84.1/netbird_0.84.1_darwin_arm64.tar.gz",
+                    sha256 = "562fd181103e9d62340a7bb1b5cebde57d8823beb310a0b92205d4f2d2f83145",
+                },
+            },
         },
         windows = {
             source = "https://github.com/netbirdio/netbird/releases/download/v${version}/netbird_${version}_windows_${arch_alias}.tar.gz",
-            ["latest"] = { ref = "0.84.0" },
+            ["latest"] = { ref = "0.84.1" },
             ["0.84.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
                     x86_64 = "a6bae4176f4d2f70d05b2b52f2be88122d49b5e1190f5812c83a63ced5a9fe3f",
                     aarch64 = "906df8b2070690cb33649db10d2dbc0b8479865dacce1ec4fd2767848b4f6e14",
+                },
+            },
+            ["0.84.1"] = {
+                x86_64 = {
+                    url = "https://github.com/netbirdio/netbird/releases/download/v0.84.1/netbird_0.84.1_windows_amd64.tar.gz",
+                    sha256 = "fb727b988aec271beb2afa48622c7d5cc935ed6a0fc99feb2c35efe098f1271a",
+                },
+                aarch64 = {
+                    url = "https://github.com/netbirdio/netbird/releases/download/v0.84.1/netbird_0.84.1_windows_arm64.tar.gz",
+                    sha256 = "c1d2c5eb3ed6271d958e7366fc6b1800b251cdf438f186849c906efad9a60870",
                 },
             },
         },
