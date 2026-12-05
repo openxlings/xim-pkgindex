@@ -264,7 +264,9 @@ def assert_xim_add_succeeds(lua_path: str):
 
     A recipe in a namespace this index reserves (`config`, `subos`, ...) is the
     index's own: a client refuses to take it into the local overlay (xlings
-    2026.12.5.1, #750) and says why, which is what is asserted for it.
+    2026.12.5.1, #750) and says why, which is what is asserted for it. One
+    identical to the index's copy is not taken either: the client says there is
+    nothing to add before it reads the namespace.
     """
     if not os.path.isabs(lua_path):
         from tests.lib.platform_utils import project_root
@@ -272,7 +274,9 @@ def assert_xim_add_succeeds(lua_path: str):
     ok, out = XlingsClient.xim_add_xpkg(lua_path)
     namespace = parse_xpkg(lua_path).namespace
     if namespace in _reserved_namespaces():
-        assert not ok and f"the namespace '{namespace}'" in out, \
+        refused = not ok and f"the namespace '{namespace}'" in out
+        identical = ok and "nothing to add" in out
+        assert refused or identical, \
             f"--add-xpkg of a recipe in the reserved namespace '{namespace}' was not refused: {out}"
         return
     assert ok, f"xlings config --add-xpkg 失败: {out}"
