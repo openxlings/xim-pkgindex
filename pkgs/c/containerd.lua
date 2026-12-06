@@ -17,7 +17,7 @@ package = {
     categories = { "tools" },
     keywords = { "containers", "oci", "runtime", "kubernetes" },
     -- Common commands; the platform's runtime shim is registered as well.
-    programs = { "containerd", "ctr", "containerd-stress" },
+    programs = { "containerd", "ctr" },
     xvm_enable = true,
     ci = { mirror = true },
     extensions = {
@@ -66,7 +66,7 @@ import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
-local PROGRAMS = { "containerd", "ctr", "containerd-stress" }
+local PROGRAMS = { "containerd", "ctr" }
 
 local function shim()
     return pkginfo.platform() == "windows" and "containerd-shim-runhcs-v1" or "containerd-shim-runc-v2"
@@ -74,16 +74,23 @@ end
 
 local function required_files()
     local suffix = pkginfo.platform() == "windows" and ".exe" or ""
-    return { "containerd" .. suffix, "ctr" .. suffix,
-             "containerd-stress" .. suffix, shim() .. suffix }
+    return { "containerd" .. suffix, "ctr" .. suffix, shim() .. suffix }
+end
+
+-- The upstream developer stress tool raises hard resource limits before even
+-- parsing --help/--version. Do not distribute it as a general-purpose command.
+local function stress_file()
+    return "containerd-stress" .. (pkginfo.platform() == "windows" and ".exe" or "")
 end
 
 function installed()
+    if os.isfile(pkginfo.install_dir() .. "/" .. stress_file()) then return false end
     return payload.present(required_files()) and pkginfo.version() or false
 end
 
 function install()
     payload.unpack { extracted = "bin" }
+    os.tryrm(pkginfo.install_dir() .. "/" .. stress_file())
     payload.require(required_files())
     return true
 end

@@ -101,6 +101,50 @@ end
 ''')
         assert result.returncode == 0, result.stdout + result.stderr
 
+    @pytest.mark.static
+    @pytest.mark.parametrize("platform", ["linux", "windows"])
+    def test_installed_rejects_incomplete_and_obsolete_payload(self, tmp_path, platform):
+        lua = shutil.which("lua5.4") or shutil.which("lua")
+        assert lua, "Lua is required"
+        result = subprocess.run([lua, "-", PKG_FILE, str(tmp_path), platform], cwd=ROOT,
+                                capture_output=True, text=True, timeout=15, input=r'''
+function import() end
+assert(loadfile(arg[1]))()
+pkginfo = {
+    install_dir = function() return arg[2] end,
+    platform = function() return arg[3] end,
+    version = function() return "2.4.3" end,
+}
+os.isfile = function(path)
+    local file = io.open(path, "rb")
+    if not file then return false end
+    file:close()
+    return true
+end
+payload = assert(loadfile("libs/payload.lua"))()
+local suffix = arg[3] == "windows" and ".exe" or ""
+local shim = arg[3] == "windows" and "containerd-shim-runhcs-v1" or "containerd-shim-runc-v2"
+local files = {"containerd", "ctr", shim}
+local function touch(name)
+    local file = assert(io.open(arg[2] .. "/" .. name .. suffix, "wb"))
+    file:write("payload")
+    file:close()
+end
+assert(not installed())
+for _, name in ipairs(files) do touch(name) end
+assert(installed() == "2.4.3")
+for _, name in ipairs(files) do
+    assert(os.remove(arg[2] .. "/" .. name .. suffix))
+    assert(not installed())
+    touch(name)
+end
+touch("containerd-stress")
+assert(not installed(), "the former stress-bearing layout must require reinstall")
+assert(os.remove(arg[2] .. "/containerd-stress" .. suffix))
+assert(installed() == "2.4.3")
+''')
+        assert result.returncode == 0, result.stdout + result.stderr
+
 
 class TestIsolation:
     @pytest.mark.isolation
@@ -133,13 +177,21 @@ class TestVerify:
     def test_delivered_programs(self):
         shim = "containerd-shim-runhcs-v1" if os.name == "nt" else "containerd-shim-runc-v2"
         registry = json.loads((shim_dir().parent / ".xlings.json").read_text(encoding="utf-8"))
-        for name in ("containerd", "ctr", "containerd-stress", shim):
+        for name in ("containerd", "ctr", shim):
             output = run_program(name, "--version")
             assert name in output, output
             if os.environ.get("XLINGS_TEST_VERSION") and name != "containerd-shim-runhcs-v1":
                 assert os.environ["XLINGS_TEST_VERSION"] in output, output
             node = registry["workspace"][name]
             assert node["active"] in node["installed"]
+        stress = "containerd-stress" + (".exe" if os.name == "nt" else "")
+        assert "containerd-stress" not in registry["workspace"]
+        stress_shim = shim_dir() / stress
+        assert not stress_shim.exists() and not stress_shim.is_symlink()
+        namespace, _, version = registry["workspace"][PKG]["active"].rpartition(":")
+        payload_dir = Path(xlings_home()) / "data" / "xpkgs" / f"{namespace or 'xim'}-x-containerd" / version
+        assert payload_dir.is_dir()
+        assert not (payload_dir / stress).exists()
 
     @pytest.mark.verify
     @SUPPORTED
