@@ -83,6 +83,7 @@ function install()
     -- The published tarballs are flat; never move the shared extraction parent.
     if target == "windows" then
         local tar = winpath.native(os.getenv("SystemRoot") or "C:\\Windows") .. "\\System32\\tar.exe"
+        -- exec-quoting-ok: system tar.exe is the first cmd.exe token, as in libs/payload.lua; keep it unquoted.
         system.exec(string.format('%s -xzf "%s" -C "%s"', tar,
                                  winpath.native(archive), winpath.native(dir)))
     else
