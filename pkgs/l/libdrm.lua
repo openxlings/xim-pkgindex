@@ -18,11 +18,11 @@ package = {
     extensions = {
         autoupdate = {
             source = "https://github.com/xlings-res/libdrm/releases",
+            -- Track x86_64 until aarch64 payloads for >=2.4.134 are built via res-build.
             resources = {
                 GLOBAL = {
                     url = {
                         linux = {
-                            aarch64 = "https://github.com/xlings-res/libdrm/releases/download/${version}/libdrm-${version}-linux-aarch64.tar.gz",
                             x86_64 = "https://github.com/xlings-res/libdrm/releases/download/${version}/libdrm-${version}-linux-x86_64.tar.gz",
                         },
                     },
@@ -31,7 +31,6 @@ package = {
                 CN = {
                     url = {
                         linux = {
-                            aarch64 = "https://gitcode.com/xlings-res/libdrm/releases/download/${version}/libdrm-${version}-linux-aarch64.tar.gz",
                             x86_64 = "https://gitcode.com/xlings-res/libdrm/releases/download/${version}/libdrm-${version}-linux-x86_64.tar.gz",
                         },
                     },

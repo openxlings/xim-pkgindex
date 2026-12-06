@@ -51,11 +51,11 @@ package = {
     extensions = {
         autoupdate = {
             source = "https://github.com/xlings-res/mesa/releases",
+            -- Track x86_64 until aarch64 payloads for >=26.2.8 are built via res-build.
             resources = {
                 GLOBAL = {
                     url = {
                         linux = {
-                            aarch64 = "https://github.com/xlings-res/mesa/releases/download/${version}/mesa-${version}-linux-aarch64.tar.gz",
                             x86_64 = "https://github.com/xlings-res/mesa/releases/download/${version}/mesa-${version}-linux-x86_64.tar.gz",
                         },
                     },
@@ -64,7 +64,6 @@ package = {
                 CN = {
                     url = {
                         linux = {
-                            aarch64 = "https://gitcode.com/xlings-res/mesa/releases/download/${version}/mesa-${version}-linux-aarch64.tar.gz",
                             x86_64 = "https://gitcode.com/xlings-res/mesa/releases/download/${version}/mesa-${version}-linux-x86_64.tar.gz",
                         },
                     },
