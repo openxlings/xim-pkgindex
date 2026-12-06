@@ -112,6 +112,8 @@ def test_profile_disposable_child(installed_profiler, tmp_path):
     diagnostic = result.stdout + result.stderr
     # macOS task_for_pid and restrictive containers can prohibit sampling even
     # one's own child. Never elevate privileges or change host security policy.
+    if sys.platform == "darwin" and result.returncode != 0 and "requires root on OSX" in diagnostic:
+        pytest.skip("Upstream requires root for macOS profiling; no privilege escalation: " + diagnostic)
     if result.returncode != 0 and any(message in diagnostic.lower() for message in (
         "permission denied", "operation not permitted")):
         pytest.skip("Host process-inspection policy denies disposable-child profiling: " + diagnostic)
