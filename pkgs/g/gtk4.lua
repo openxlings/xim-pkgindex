@@ -107,13 +107,19 @@ package = {
             exports = {
                 runtime = { libdirs = { "lib" } },
             },
+            -- Revision 1 backports upstream's MIN(version, 5) clamp when
+            -- binding zwp_linux_dmabuf_v1 so GTK 4.16.13 does not SIGSEGV in
+            -- tranche_done() under Wayland compositors advertising dmabuf v6
+            -- (which no longer sends main_device).
             ["latest"] = { ref = "4.16.13" },
             ["4.16.13"] = {
+                revision = 1,
+                floor = 1,
                 url = {
-                    GLOBAL = "https://github.com/xlings-res/gtk4/releases/download/4.16.13/gtk4-4.16.13-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/gtk4/releases/download/4.16.13/gtk4-4.16.13-linux-x86_64.tar.gz",
+                    GLOBAL = "https://github.com/xlings-res/gtk4/releases/download/4.16.13-r1/gtk4-4.16.13-r1-linux-x86_64.tar.gz",
+                    CN     = "https://gitcode.com/xlings-res/gtk4/releases/download/4.16.13-r1/gtk4-4.16.13-r1-linux-x86_64.tar.gz",
                 },
-                sha256 = { x86_64 = "d0231c393bdec7a4df5fde2b4657a9e666051f4e17ceb5d41360a3e2099c73f2" },
+                sha256 = { x86_64 = "6b78a460386b4b7531d183b1cd43fb2f3910440dc01c2410084228551a4b8617" },
             },
         },
     },
