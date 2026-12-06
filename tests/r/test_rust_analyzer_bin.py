@@ -153,7 +153,8 @@ class TestVerify:
     def test_version(self, offline_profile):
         result = subprocess.run([str(native_binary()), "--version"], env=offline_profile,
                                 text=True, capture_output=True, check=True, timeout=10)
-        assert result.stdout.strip() == "rust-analyzer 0.3.3138-standalone"
+        # Some official targets append their commit/date provenance.
+        assert result.stdout.split()[:2] == ["rust-analyzer", "0.3.3138-standalone"]
 
     @pytest.mark.verify
     def test_offline_rust_parse(self, tmp_path, offline_profile):
