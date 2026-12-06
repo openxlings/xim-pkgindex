@@ -27,7 +27,17 @@
 -- their versions").
 local versions = {
     deps = { "xim:okrun" },
-    ["latest"] = { ref = "2026.12.5.1" },
+    ["latest"] = { ref = "2026.12.6.1" },
+    ["2026.12.6.1"] = {
+        url = {
+            GLOBAL = "https://github.com/Sunrisepeak/gitany/releases/download/v2026.12.6.1/gitany-2026.12.6.1-openkal.tar.gz",
+            CN = "https://gitcode.com/xlings-res-1/gitany/releases/download/v2026.12.6.1/gitany-2026.12.6.1-openkal.tar.gz",
+        },
+        sha256 = {
+            ["aarch64"] = "a635b1b3e7ec9cdfa9354f7771ca172824642d13a4fe28ea3088f3213311c8d8",
+            ["x86_64"] = "a635b1b3e7ec9cdfa9354f7771ca172824642d13a4fe28ea3088f3213311c8d8",
+        },
+    },
     ["2026.12.5.1"] = {
         url = {
             GLOBAL = "https://github.com/Sunrisepeak/gitany/releases/download/v2026.12.5.1/gitany-2026.12.5.1-openkal.tar.gz",
@@ -113,7 +123,7 @@ local versions = {
 package = {
     spec = "2",
     name = "gitany",
-    description = "One static CLI for releases, issues, pull requests and CI runs on any git platform (GitHub, GitLab, Gitee, GitCode, and your own) — one ok-image package for every system",
+    description = "One static CLI for releases, issues, pull requests, CI runs and members on any git platform (GitHub, GitLab, Gitee, GitCode, and your own) — one ok-image package for every system",
 
     authors = {"Sunrisepeak"},
     maintainers = {"https://github.com/Sunrisepeak/gitany/graphs/contributors"},
