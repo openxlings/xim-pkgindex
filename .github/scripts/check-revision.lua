@@ -11,9 +11,13 @@
 -- already has, in every `xpm` platform section:
 --
 --   * its effective URL, mirrors and digest are compared for each previously
---     supported architecture. Equivalent scalar/per-arch shapes, new
---     architectures and adding a complete digest to an unchanged URL preserve
---     existing payload identity;
+--     supported architecture, in the recipe as a client of that architecture
+--     loads it (os.arch() and is_arch() answer for it: a top level that picks
+--     the URL by architecture gave each its own asset). Equivalent scalar/
+--     per-arch shapes, new architectures and adding a complete digest to an
+--     unchanged URL preserve existing payload identity; so does no longer
+--     giving an architecture the one artifact the old entry gave every
+--     architecture the package listed (an arm64 archive given to x86_64);
 --   * if the resource differs, the head's revision must be HIGHER than the
 --     base's. A client that implements revision reinstalls a payload whose
 --     recorded revision differs from the recipe's; one whose revision did not
@@ -48,10 +52,28 @@
 -- CI runs it through check-revision.sh, which finds the interpreter and the
 -- base ref. Directly:
 --
---     lua check-revision.lua --base <ref> [--head <ref>] [<repo-root>]
+--     lua check-revision.lua --base <ref> [--head <ref>] [--equivalent]
+--                            [--cn-resources <file>] [<repo-root>]
 --
 -- Exit 0 = every compared entry is consistent; 1 = a violation or a recipe
 -- that cannot be loaded; 2 = usage error or an unusable base ref.
+--
+-- `--equivalent` also prints `equivalent<TAB><file><TAB><platform><TAB><version>`
+-- for every compared entry whose text may differ while every architecture
+-- still gets the same resource at the same revision and floor: a change of
+-- form only (a digest written per architecture, a URL picked by os.arch()
+-- written as a template). The published-version guard of the updater
+-- (autoupdate-ci.py guard) reads those as unchanged. It prints
+-- `revised<TAB>...` for an entry whose every architecture still gets the same
+-- resource and floor under a raised revision: a configuration-only repack,
+-- which the guard reads as unchanged in a reviewed change only.
+--
+-- `--cn-resources <file>` writes `<file>\t<platform>\t<version>\t<arch>\t<url>`
+-- for every architecture whose CN address on the xlings-res mirror
+-- (https://gitcode.com/xlings-res/) the change adds or moves -- a new
+-- version, a new architecture, a new asset. cn-mirror-check.py reads each one
+-- back: the CN half of a publish failed silently once, and the entries named
+-- a mirror that answered 404 (xim-pkgindex #1477, the aarch64 graphics closure).
 --
 
 local SCRIPT_DIR = (arg and arg[0] or ""):match("^(.*)/[^/]*$") or "."
@@ -159,9 +181,41 @@ local function arch_map(entry)
     return next(out) and out or nil
 end
 
+-- The architectures a per-architecture digest names (`sha256 = { x86_64 =
+-- h }`, the same hash under several when the bytes have no machine code):
+-- the entry serves those, as the client reads it (libxpkg's
+-- entry_architectures), whatever `package.archs` says.
+local function digest_archs(entry)
+    if type(entry) ~= "table" then return nil end
+    local hash = rawget(entry, "sha256") or rawget(entry, "sha256_by_arch")
+    if type(hash) ~= "table" or hash == sandbox.stub then return nil end
+    local out = {}
+    for key in pairs(hash) do
+        if ARCH_NAMES[key] then out[normalized_arch(key)] = entry end
+    end
+    return next(out) and out or nil
+end
+
+-- One artifact for every architecture the package lists: no per-architecture
+-- map, no per-architecture digest, no `${arch}` in the URL.
+local function single_artifact(entry)
+    if arch_map(entry) or digest_archs(entry) then return false end
+    local url = type(entry) == "table" and entry.url or entry
+    local function templated(u)
+        return type(u) == "string" and (u:find("${arch}", 1, true) or u:find("${arch_alias}", 1, true))
+    end
+    if templated(url) then return false end
+    if type(url) == "table" then
+        for _, u in pairs(url) do if templated(u) then return false end end
+    end
+    return true
+end
+
 local function resource_archs(entry, pkg, platform)
     local mapped = arch_map(entry)
     if mapped then return mapped end
+    local digested = digest_archs(entry)
+    if digested then return digested end
     local out = {}
     local url = type(entry) == "table" and entry.url or entry
     if type(url) == "table" then url = url.GLOBAL or url.CN end
@@ -177,7 +231,10 @@ local function resource_archs(entry, pkg, platform)
     return out
 end
 
-local function effective_resource(entry, pkg, platform, version, arch)
+-- The URL an architecture's client downloads: a string, a table of regions
+-- (GLOBAL, CN), or the official-source token of a platform whose format the
+-- client chooses at download time.
+local function effective_url(entry, pkg, platform, version, arch)
     local pdata = pkg.xpm[platform]
     local value = type(entry) == "table" and entry or { url = entry }
     local aliases = value.arch_alias or pdata.arch_alias or {}
@@ -214,6 +271,11 @@ local function effective_resource(entry, pkg, platform, version, arch)
         end
         url = urls
     end
+    return url, value
+end
+
+local function effective_resource(entry, pkg, platform, version, arch)
+    local url, value = effective_url(entry, pkg, platform, version, arch)
     local hash = value.sha256 or value.sha256_by_arch
     if type(hash) == "table" then hash = hash[arch] or hash[alias] end
     local extra = {}
@@ -226,33 +288,62 @@ local function effective_resource(entry, pkg, platform, version, arch)
     return { url=canon(url), hash=hash, extra=canon(extra) }
 end
 
-local function resource_changed(old, new, base_pkg, head_pkg, platform, version)
-    local before = resource_archs(old, base_pkg, platform)
-    local after = resource_archs(new, head_pkg, platform)
-    local old_url = type(old) == "table" and old.url or old
-    local old_source = base_pkg.xpm[platform].source or base_pkg.xpm.source
-    local old_official = not arch_map(old) and
-        (old_url == "XLINGS_RES" or old_url == "xlings-res"
-         or (not old_url and (old_source == "xlings-res" or old_source == "XLINGS_RES"
-              or type(old) == "table" and old.res == true)))
-    for arch, resource in pairs(before) do
-        if after[arch] ~= nil then
-            local a = effective_resource(resource, base_pkg, platform, version, arch)
-            local b = effective_resource(after[arch], head_pkg, platform, version, arch)
-            if a.url ~= b.url or a.extra ~= b.extra then return true end
-            if a.hash ~= b.hash then
-                -- Adding a complete digest to an unchanged URL strengthens
-                -- identity. Replacing or removing an existing digest changes it.
-                if a.hash ~= nil or type(b.hash) ~= "string"
-                   or #b.hash ~= 64 or not b.hash:match("^[0-9a-fA-F]+$") then
+-- The entry `version` of `platform` in a package loaded for an architecture.
+local function entry_in(pkg, platform, version)
+    local xpm = type(pkg) == "table" and rawget(pkg, "xpm") or nil
+    local section = type(xpm) == "table" and rawget(xpm, platform) or nil
+    return type(section) == "table" and rawget(section, version) or nil
+end
+
+-- Did the resource some architecture installs change? Each architecture is
+-- compared in the recipe as a client of that architecture loaded it
+-- (`loaded(arch)` -> base and head packages): a recipe whose top level picks
+-- its URL with os.arch() gave an aarch64 client the arm64 asset, which one
+-- load for every architecture would read as the amd64 one.
+local function resource_changed(old, base_pkg, platform, version, loaded)
+    local archs = {}
+    for arch in pairs(resource_archs(old, base_pkg, platform)) do archs[arch] = true end
+    archs.x86_64, archs.aarch64 = true, true
+    for _, arch in ipairs(sorted_keys(archs)) do
+        local base_a, head_a = loaded(arch)
+        local old_a = entry_in(base_a, platform, version)
+        local new_a = entry_in(head_a, platform, version)
+        if old_a ~= nil and not is_alias(old_a) and new_a ~= nil and not is_alias(new_a) then
+            local before = resource_archs(old_a, base_a, platform)
+            local after = resource_archs(new_a, head_a, platform)
+            if before[arch] ~= nil then
+                local old_url = type(old_a) == "table" and old_a.url or old_a
+                local old_source = base_a.xpm[platform].source or base_a.xpm.source
+                local old_official = not arch_map(old_a) and
+                    (old_url == "XLINGS_RES" or old_url == "xlings-res"
+                     or (not old_url and (old_source == "xlings-res" or old_source == "XLINGS_RES"
+                          or type(old_a) == "table" and old_a.res == true)))
+                if after[arch] ~= nil then
+                    local a = effective_resource(before[arch], base_a, platform, version, arch)
+                    local b = effective_resource(after[arch], head_a, platform, version, arch)
+                    if a.url ~= b.url or a.extra ~= b.extra then return true end
+                    if a.hash ~= b.hash then
+                        -- Adding a complete digest to an unchanged URL strengthens
+                        -- identity. Replacing or removing an existing digest changes it.
+                        if a.hash ~= nil or type(b.hash) ~= "string"
+                           or #b.hash ~= 64 or not b.hash:match("^[0-9a-fA-F]+$") then
+                            return true
+                        end
+                    end
+                elseif single_artifact(old_a) then
+                    -- One artifact the old entry gave every architecture the
+                    -- package listed, and the new entry no longer gives this
+                    -- one: the bytes of the architectures it still gives are
+                    -- compared above; this one was given another machine's
+                    -- (an arm64 archive to an x86_64 host). Refusing it from
+                    -- now on changes nothing anyone installed correctly.
+                elseif not old_official then
+                    -- A finite published resource map loses a usable coordinate.
+                    -- Legacy official source tokens are parametric (Open in xlings),
+                    -- so narrowing those records does not prove a payload was removed.
                     return true
                 end
             end
-        elseif not old_official then
-            -- A finite published resource map loses a usable coordinate.
-            -- Legacy official source tokens are parametric (Open in xlings),
-            -- so narrowing those records does not prove a payload was removed.
-            return true
         end
     end
     return false
@@ -342,16 +433,21 @@ end
 
 -- ── the check ──────────────────────────────────────────────────────────
 local function usage()
-    io.stderr:write("usage: check-revision.lua --base <ref> [--head <ref>] [<repo-root>]\n")
+    io.stderr:write("usage: check-revision.lua --base <ref> [--head <ref>] [--equivalent] "
+                    .. "[--cn-resources <file>] [<repo-root>]\n")
     os.exit(2)
 end
 
 local base_ref, head_ref, root = nil, nil, "."
+local list_equivalent = false
+local cn_out = nil
 local i = 1
 while arg[i] do
     local a = arg[i]
     if a == "--base" then base_ref = arg[i + 1]; i = i + 2
     elseif a == "--head" then head_ref = arg[i + 1]; i = i + 2
+    elseif a == "--equivalent" then list_equivalent = true; i = i + 1
+    elseif a == "--cn-resources" then cn_out = arg[i + 1]; i = i + 2
     elseif a:sub(1, 2) == "--" then usage()
     else root = a; i = i + 1 end
 end
@@ -379,7 +475,22 @@ for line in names:gmatch("[^\n]+") do
 end
 table.sort(changed)
 
-local errors, notes = {}, {}
+local errors, notes, equivalent = {}, {}, {}
+local cn_lines, cn_seen = {}, {}
+local CN_MIRROR = "https://gitcode.com/xlings-res/"
+
+-- The CN address of the xlings-res mirror an architecture's client downloads,
+-- or nil (another host, no CN region, an official-source token).
+local function cn_url_of(pkg, platform, version, arch)
+    local entry = entry_in(pkg, platform, version)
+    if entry == nil or is_alias(entry) then return nil end
+    local served = resource_archs(entry, pkg, platform)[arch]
+    if served == nil then return nil end
+    local url = effective_url(served, pkg, platform, version, arch)
+    local cn = type(url) == "table" and rawget(url, "CN") or nil
+    if type(cn) == "string" and cn:sub(1, #CN_MIRROR) == CN_MIRROR then return cn end
+    return nil
+end
 local compared, validated = 0, 0
 
 local function err(file, msg)
@@ -418,6 +529,20 @@ for _, file in ipairs(changed) do
         local head_entries = entries_of(head_pkg)
         local base_entries = entries_of(base_pkg)
 
+        -- The recipe as a client of each architecture loads it, on demand.
+        local per_arch = {}
+        local function loaded(arch)
+            local cached = per_arch[arch]
+            if not cached then
+                local b = base_pkg and base_text
+                    and sandbox.load_recipe_text(base_text, file .. "@base", { arch = arch }) or nil
+                local h = sandbox.load_recipe_text(head_text, file, { arch = arch })
+                cached = { base = b, head = h }
+                per_arch[arch] = cached
+            end
+            return cached.base, cached.head
+        end
+
         for _, plat in ipairs(sorted_keys(head_entries)) do
             local section = head_entries[plat]
             for _, ver in ipairs(sorted_keys(section)) do
@@ -430,6 +555,21 @@ for _, file in ipairs(changed) do
                     err(file, where .. ": " .. p)
                 end
 
+                -- `--cn-resources`: the CN address of every architecture whose
+                -- download this change adds or moves, for the mirror check
+                -- (cn-mirror-check.py) to read back.
+                if cn_out and not is_alias(entry) then
+                    for _, arch in ipairs({ "x86_64", "aarch64" }) do
+                        local base_a, head_a = loaded(arch)
+                        local new_cn = head_a and cn_url_of(head_a, plat, ver, arch)
+                        local old_cn = base_a and cn_url_of(base_a, plat, ver, arch)
+                        if new_cn and new_cn ~= old_cn and not cn_seen[new_cn] then
+                            cn_seen[new_cn] = true
+                            cn_lines[#cn_lines + 1] = table.concat({ file, plat, ver, arch, new_cn }, "\t")
+                        end
+                    end
+                end
+
                 local old = base_entries[plat] and base_entries[plat][ver]
                 if old ~= nil and not is_alias(old) and not is_alias(entry) then
                     compared = compared + 1
@@ -440,8 +580,14 @@ for _, file in ipairs(changed) do
                             .. "increases; a client holding revision %d would take the "
                             .. "entry for a different payload and reinstall it.",
                             where, base_rev, head_rev, base_rev))
-                    elseif resource_changed(old, entry, base_pkg, head_pkg, plat, ver)
-                       and head_rev <= base_rev then
+                    elseif not resource_changed(old, base_pkg, plat, ver, loaded) then
+                        local same_floor = rawget(type(entry) == "table" and entry or {}, "floor")
+                            == rawget(type(old) == "table" and old or {}, "floor")
+                        if same_floor then
+                            equivalent[#equivalent + 1] = string.format("%s\t%s\t%s\t%s",
+                                head_rev == base_rev and "equivalent" or "revised", file, plat, ver)
+                        end
+                    elseif head_rev <= base_rev then
                         err(file, string.format(
                             "%s: the resource of a published version changed while its "
                             .. "revision stayed %d. A published url and sha256 are "
@@ -466,6 +612,18 @@ for _, file in ipairs(changed) do
 end
 
 for _, n in ipairs(notes) do io.write("note: " .. n .. "\n") end
+if cn_out then
+    local f = io.open(cn_out, "w")
+    if not f then
+        io.stderr:write("check-revision: cannot write " .. cn_out .. "\n")
+        os.exit(2)
+    end
+    for _, line in ipairs(cn_lines) do f:write(line, "\n") end
+    f:close()
+end
+if list_equivalent then
+    for _, e in ipairs(equivalent) do io.write(e .. "\n") end
+end
 for _, e in ipairs(errors) do io.write(e .. "\n") end
 
 if #errors > 0 then
