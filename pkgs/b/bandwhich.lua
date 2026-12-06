@@ -27,7 +27,6 @@ package = {
     keywords = {"bandwhich", "bandwidth", "network", "process", "terminal"},
     programs = {"bandwhich"},
     xvm_enable = true,
-    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/imsnif/bandwhich/releases",
@@ -47,20 +46,32 @@ package = {
     },
     xpm = {
         linux = {
-            source = "https://github.com/imsnif/bandwhich/releases/download/v${version}/bandwhich-v${version}-${arch}-unknown-linux-musl.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/bandwhich
+                GLOBAL = "https://github.com/imsnif/bandwhich/releases/download/v${version}/bandwhich-v${version}-${arch}-unknown-linux-musl.tar.gz",
+                CN = "https://gitcode.com/xlings-res/bandwhich/releases/download/${version}/bandwhich-v${version}-${arch}-unknown-linux-musl.tar.gz",
+            },
             ["latest"] = { ref = "0.23.1" },
             ["0.23.1"] = { sha256 = {
                 x86_64 = "fec93e01c393cd3ef8aa168a675dffb8fa4841d5fd93390b5d14f238ae29e59c",
                 aarch64 = "6bbf084e5280a1a10833b8f466728ff428a7d637282c0487d6fcda0c4781357a",
-            } },
+            },
+            revision = 1,
+        },
         },
         macosx = {
-            source = "https://github.com/imsnif/bandwhich/releases/download/v${version}/bandwhich-v${version}-${arch}-apple-darwin.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/bandwhich
+                GLOBAL = "https://github.com/imsnif/bandwhich/releases/download/v${version}/bandwhich-v${version}-${arch}-apple-darwin.tar.gz",
+                CN = "https://gitcode.com/xlings-res/bandwhich/releases/download/${version}/bandwhich-v${version}-${arch}-apple-darwin.tar.gz",
+            },
             ["latest"] = { ref = "0.23.1" },
             ["0.23.1"] = { sha256 = {
                 x86_64 = "d4c8f25b997c3f1ad807f251db1d3a0ac53cfcc4d98757d6932360316789ff29",
                 aarch64 = "3b440e6a48c94c2ca7507d45f769d8e97fe9069bafa6f718b045a185addfad36",
-            } },
+            },
+            revision = 1,
+        },
         },
     },
 }

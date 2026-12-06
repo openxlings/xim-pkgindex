@@ -78,6 +78,7 @@ package = {
                     url = "https://github.com/vale-cli/vale/releases/download/v3.29.0/vale_3.29.0_Linux_arm64.tar.gz",
                     sha256 = "ffff63b3aaf97ca3c7e0a0c5226a8ddf7c21f21f1695e40461b0037d2189ba74",
                 },
+                revision = 1,
             },
         },
         macosx = {
@@ -99,6 +100,7 @@ package = {
                     url = "https://github.com/vale-cli/vale/releases/download/v3.29.0/vale_3.29.0_macOS_arm64.tar.gz",
                     sha256 = "62b0eb911aa9255ad4520afa5284d0b8a27f11eea5ffe40390a1eaaca9baab73",
                 },
+                revision = 1,
             },
         },
         windows = {
@@ -120,6 +122,7 @@ package = {
                     url = "https://github.com/vale-cli/vale/releases/download/v3.29.0/vale_3.29.0_Windows_arm64.zip",
                     sha256 = "139641ed5ef31b6a4b05b93570aa1be4246e64816c55fe20724abd07821d2c7c",
                 },
+                revision = 1,
             },
         },
     },

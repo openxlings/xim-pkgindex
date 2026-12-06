@@ -263,6 +263,11 @@ def plan(changed, before, after, profiles, *, force=False):
                     entry['shard'] = f'{i + 1}/{shards}'
                 matrix.append(entry)
     flags = {}
+    # A workflow file is validated by ci_tools (actionlint); it is not a
+    # package-acceptance trigger. Pinning actions across many workflows must not
+    # fan out into every package suite (2026-12-03: one pin-only PR queued
+    # node/apple/luban/toolchain for an hour). CI self-tests keep their paths.
+    ci_self = {'ci_xpkg_test', 'ci_tools', 'ci_candidates'}
     for name, config in profiles.items():
         # direct_only: the profile fires on directly edited files only. Its
         # path set names heavyweight acceptance suites (luban: 40min workspace
@@ -271,6 +276,8 @@ def plan(changed, before, after, profiles, *, force=False):
         # the suite for nearly every package PR (#1144: one claude version
         # bump). Deliberate publication stays possible via workflow_dispatch.
         subjects = changed if config.get('direct_only') else changed + packages
+        if name not in ci_self:
+            subjects = [p for p in subjects if not p.startswith('.github/workflows/')]
         flags[name] = force or matches(subjects, config['paths'])
     if framework:
         flags.update(ci_xpkg_test=True, ci_tools=True, eden_smoke=True)
@@ -282,8 +289,29 @@ def plan(changed, before, after, profiles, *, force=False):
     closure = force or bool(set(packages) & {'pkgs/n/ncurses.lua', 'pkgs/g/glibc.lua', 'pkgs/g/gcc-runtime.lua'}) or framework
     # Only resource declarations require a remote archive probe. Script changes
     # still select the profile and its unit tests through the route registry.
+    index_full = framework or any(p.startswith('tests/') for p in changed)
     return {'changed': changed, 'packages': packages, 'install_matrix': {'include': matrix},
-            'flags': flags, 'closure': closure, 'framework': framework}
+            'flags': flags, 'closure': closure, 'framework': framework,
+            'index_full': index_full}
+
+
+def job_matrix(install_matrix):
+    """The install matrix as the jobs receive it: each platform's overlay once.
+
+    Every entry of a platform carries the same overlay (all the platform's
+    changed providers). Repeated per shard it is the bulk of the plan's job
+    outputs, which GitHub caps at 1 MiB: a migration PR touching most recipes
+    passed the cap and failed the plan job with every step green. ci-test.yml
+    reads `overlays[matrix.platform]`.
+    """
+    overlays, include = {}, []
+    for entry in install_matrix['include']:
+        entry = dict(entry)
+        overlay = entry.pop('overlay', None)
+        if overlay is not None:
+            assert overlays.setdefault(entry['platform'], overlay) == overlay, entry['platform']
+        include.append(entry)
+    return {'include': include}, overlays
 
 
 def main():
@@ -304,10 +332,14 @@ def main():
     Path(args.output).write_text(json.dumps(result, indent=2) + '\n')
     print(json.dumps(result, indent=2))
     if args.github_output:
+        matrix, overlays = job_matrix(result['install_matrix'])
         values = {k: str(v).lower() for k,v in result['flags'].items()}
         values.update(base_sha=base, head_sha=head, install=str(bool(result['install_matrix']['include'])).lower(),
-                      matrix=json.dumps(result['install_matrix'], separators=(',', ':')), closure=str(result['closure']).lower(),
-                      files=' '.join(sorted(set(result['changed'] + result['packages']))))
+                      matrix=json.dumps(matrix, separators=(',', ':')),
+                      overlays=json.dumps(overlays, separators=(',', ':')), closure=str(result['closure']).lower(),
+                      files=' '.join(sorted(set(result['changed'] + result['packages']))),
+                      index_packages=' '.join(result['packages']),
+                      index_full=str(result['index_full']).lower())
         with args.github_output.open('a') as f:
             for key, value in values.items(): f.write(f'{key}={value}\n')
     summary = os.environ.get('GITHUB_STEP_SUMMARY')

@@ -96,7 +96,10 @@ dofile(arg[1])
 assert(package.spec == "2", "spec must be 2")
 assert(package.name == "pastel")
 assert(package.xvm_enable == true, "xvm_enable must be true")
-assert(package.ci and package.ci.mirror == true, "ci.mirror must be true")
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.programs and #package.programs == 1 and package.programs[1] == "pastel")
 
 local au = assert(package.extensions and package.extensions.autoupdate, "missing extensions.autoupdate")
@@ -124,7 +127,8 @@ for plat, arches in pairs(expected) do
     local ref = assert(p.latest and p.latest.ref, "missing latest ref for " .. plat)
     assert(ref == "''' + VERSION + '''", plat .. " latest should be ''' + VERSION + '''")
     local entry = assert(p[ref], "missing version entry for " .. plat)
-    assert(type(p.source) == "string" and p.source:find("${version}", 1, true), plat .. " source missing ${version}")
+    assert(type(p.source) == "table" and type(p.source.GLOBAL) == "string"
+           and p.source.GLOBAL:find("${version}", 1, true), plat .. " source missing ${version}")
 
     local allowed = {}
     for _, arch in ipairs(arches) do
@@ -135,7 +139,7 @@ for plat, arches in pairs(expected) do
         seen[h] = true
 
         local arch_token = (entry.arch_alias and entry.arch_alias[arch]) or arch
-        local xpm_resolved = p.source:gsub("%${version}", ref):gsub("%${arch_alias}", arch_token):gsub("%${arch}", arch)
+        local xpm_resolved = p.source.GLOBAL:gsub("%${version}", ref):gsub("%${arch_alias}", arch_token):gsub("%${arch}", arch)
         local tmpl = assert(url_map[plat] and url_map[plat][arch], "missing autoupdate template for " .. plat .. "/" .. arch)
         assert(tmpl:find("${tag}", 1, true), "autoupdate template must use ${tag}: " .. plat .. "/" .. arch)
         local auto_resolved = tmpl:gsub("%${tag}", "v" .. ref):gsub("%${version}", ref)

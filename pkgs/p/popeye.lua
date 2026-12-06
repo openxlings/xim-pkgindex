@@ -28,7 +28,6 @@ package = {
     repo = "https://github.com/derailed/popeye",
     docs = "https://popeyecli.io",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -69,7 +68,11 @@ package = {
     -- Windows PE executables import only kernel32.dll, so no runtime deps are needed.
     xpm = {
         linux = {
-            source = "https://github.com/derailed/popeye/releases/download/v${version}/popeye_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/popeye
+                GLOBAL = "https://github.com/derailed/popeye/releases/download/v${version}/popeye_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/popeye/releases/download/${version}/popeye_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.22.1" },
             ["0.22.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -77,10 +80,15 @@ package = {
                     x86_64 = "d58a3c0ba45805d452c32628320eecdcb5172fd5f42c82e12aeecc7a17eb930b",
                     aarch64 = "5188b0b521966113580f0fef7769173af6303061dee10df247536f9bb55fe988",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/derailed/popeye/releases/download/v${version}/popeye_darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/popeye
+                GLOBAL = "https://github.com/derailed/popeye/releases/download/v${version}/popeye_darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/popeye/releases/download/${version}/popeye_darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.22.1" },
             ["0.22.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -88,10 +96,15 @@ package = {
                     x86_64 = "3dafce865dd778e2501ccbfd53fcbeecfc3244a43d4d1b02446064e39ac58d4e",
                     aarch64 = "71dc8b8dc7d7cad60f9c377d4bb22a0ef5bac189c617951ebc20343f83a6704d",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/derailed/popeye/releases/download/v${version}/popeye_windows_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/popeye
+                GLOBAL = "https://github.com/derailed/popeye/releases/download/v${version}/popeye_windows_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/popeye/releases/download/${version}/popeye_windows_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.22.1" },
             ["0.22.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -99,6 +112,7 @@ package = {
                     x86_64 = "fa5c155d65313e93985bdb7ed1a79fb0e310b7868848dfaf381ea081f349dacc",
                     aarch64 = "91aee5c13655f6fa509e79a87963ec0a81dd23486bb54a4845b3d0db33dabfb0",
                 },
+                revision = 1,
             },
         },
     },

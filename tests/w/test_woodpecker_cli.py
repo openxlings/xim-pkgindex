@@ -90,7 +90,7 @@ for _, platform in ipairs({"linux", "macosx", "windows"}) do
     local entry = assert(p[version])
     assert(p.deps == nil, "standalone binaries need no extra runtime")
     for arch, digest in pairs(entry.sha256) do
-        local url = p.source:gsub("%${version}", version)
+        local url = p.source.GLOBAL:gsub("%${version}", version)
                             :gsub("%${arch_alias}", assert(entry.arch_alias[arch]))
         local template = assert(auto.resources.GLOBAL.url[platform][arch])
         assert(template:gsub("%${tag}", "v" .. version) == url)

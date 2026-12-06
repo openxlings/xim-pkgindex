@@ -25,7 +25,6 @@ package = {
     repo = "https://github.com/vi/websocat",
     docs = "https://github.com/vi/websocat#readme",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -62,32 +61,47 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/vi/websocat/releases/download/v${version}/websocat.${arch}-unknown-linux-musl",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/websocat
+                GLOBAL = "https://github.com/vi/websocat/releases/download/v${version}/websocat.${arch}-unknown-linux-musl",
+                CN = "https://gitcode.com/xlings-res/websocat/releases/download/${version}/websocat.${arch}-unknown-linux-musl",
+            },
             ["latest"] = { ref = "1.14.2" },
             ["1.14.2"] = {
                 sha256 = {
                     x86_64 = "cd26f92cb507f620e2d54fe6e126f4dc191f3eee90f2b53bccf07eac0645ec84",
                     aarch64 = "cdd6b0bee24c81c537cb9ef257b433625355e0bbe002235f8df1e70acbd2c1dd",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/vi/websocat/releases/download/v${version}/websocat.${arch}-apple-darwin",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/websocat
+                GLOBAL = "https://github.com/vi/websocat/releases/download/v${version}/websocat.${arch}-apple-darwin",
+                CN = "https://gitcode.com/xlings-res/websocat/releases/download/${version}/websocat.${arch}-apple-darwin",
+            },
             ["latest"] = { ref = "1.14.2" },
             ["1.14.2"] = {
                 sha256 = {
                     x86_64 = "220b2706d32b1b87d4aa5dc2f50741032874754658aaaac914738c4aad10be9c",
                     aarch64 = "c11a379994e7cf7f14c8e5575de1667eeb64c31bacb0aea97b13a7704502384a",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/vi/websocat/releases/download/v${version}/websocat.${arch}-pc-windows-gnu.exe",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/websocat
+                GLOBAL = "https://github.com/vi/websocat/releases/download/v${version}/websocat.${arch}-pc-windows-gnu.exe",
+                CN = "https://gitcode.com/xlings-res/websocat/releases/download/${version}/websocat.${arch}-pc-windows-gnu.exe",
+            },
             ["latest"] = { ref = "1.14.2" },
             ["1.14.2"] = {
                 sha256 = {
                     x86_64 = "90797ce63356c5d2acb2e295c62642d8d28e86dd12908eaa5c3d254370036acd",
                 },
+                revision = 1,
             },
         },
     },

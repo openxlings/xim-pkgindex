@@ -43,7 +43,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
       - name: Prepare native build tools
         run: |
           set -euo pipefail
@@ -74,17 +74,17 @@ jobs:
           mapfile -t headers < <(find "$RUNNER_TEMP/glibc-uapi" -type f -path '*/include/linux/limits.h')
           [[ ${#headers[@]} == 1 ]]
           export GLIBC_BUILD_HEADERS="${headers[0]%/linux/limits.h}"
-          bash .agents/tools/graphics/build-glibc.sh 2.44 2.44.3 3
+          bash tools/res/graphics/build-glibc.sh 2.44 2.44.3 3
           python3 .agents/tools/check-glibc-data-inventory.py "$XLINGS_GFX_WORK/dist/glibc-2.44.3-r3-linux-$XLINGS_GFX_ARCH.tar.gz" --arch "$XLINGS_GFX_ARCH" --revision 3
           cd "$XLINGS_GFX_WORK/dist"
           sha256sum *.tar.gz > SHA256SUMS
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: glibc-2.44.3-r3-linux-${{ matrix.arch }}
           path: ${{ runner.temp }}/glibc-work/dist/
           if-no-files-found: warn
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: failure()
         with:
           name: glibc-build-logs-${{ matrix.arch }}
@@ -96,7 +96,7 @@ jobs:
     runs-on: ubuntu-24.04-arm
     environment: xlings-res-publish
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
         with:
           fetch-depth: 0
       - name: Validate the reviewed successful native source and ledger
@@ -104,13 +104,13 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SOURCE_RUN_ID: ${{ inputs.source_run_id }}
         run: python3 .agents/tools/publish-glibc-r3-assets.py "$SOURCE_RUN_ID" /tmp/glibc-r3-assets
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: glibc-2.44.3-r3-linux-aarch64
           run-id: ${{ inputs.source_run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: /tmp/glibc-r3-assets/aarch64
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: glibc-2.44.3-r3-linux-x86_64
           run-id: ${{ inputs.source_run_id }}

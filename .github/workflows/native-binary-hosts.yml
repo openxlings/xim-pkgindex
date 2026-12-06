@@ -39,7 +39,7 @@ permissions:
   contents: read
 
 env:
-  NATIVE: "xim:bun xim:esbuild xim:codex xim:openclaw xim:pnpm xim:npm xim:claude xim:opencode xim:pi"
+  NATIVE: "xim:bun xim:esbuild xim:codex xim:openclaw xim:npm xim:claude xim:opencode xim:pi"
 
 jobs:
   hosts:
@@ -56,7 +56,10 @@ jobs:
           - { leg: host-machine-root-x86_64, runner: ubuntu-24.04, arch: x86_64, mode: root }
           - { leg: host-machine-root-aarch64, runner: ubuntu-24.04-arm, arch: aarch64, mode: root }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+      # gh, not gitany, on purpose: this job tests the xlings it installs into the
+      # runner's home, and gitany is installed through xlings — installing it first
+      # would change the system under test. github.token, read-only, this step only.
       - name: The xlings under test (a given run's build, or the published release)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -80,7 +83,9 @@ jobs:
         run: |
           list="$NATIVE"
           # dsh is built for x86_64 only (luban:tools-agent adds it there).
-          [[ "$ARCH" == x86_64 ]] && list="$list xim:dsh"
+          # pnpm's Linux entries name x86_64 only: an aarch64 host is refused
+          # (E_UNSUPPORTED_TARGET), no longer given x86_64 bytes.
+          [[ "$ARCH" == x86_64 ]] && list="$list xim:dsh xim:pnpm"
           # The packages Luban's agent editions list, in the host machine's root.
           [[ "$MODE" == root ]] && list="$list luban:tools-agent luban:tools-dev"
           echo "packages=$list" >> "$GITHUB_OUTPUT"
@@ -109,7 +114,7 @@ jobs:
           EVIDENCE="$PWD/evidence" sh scripts/native-binary-hosts.sh root build/release.tar.gz "$PWD" $PACKAGES
       - name: Evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: native-binary-hosts-${{ matrix.leg }}
           path: evidence/

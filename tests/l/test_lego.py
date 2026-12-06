@@ -27,7 +27,7 @@ from tests.lib.xpkg_parser import parse_xpkg
 
 PKG = "lego"
 PKG_FILE = "pkgs/l/lego.lua"
-VERSION = "5.8.1"
+VERSION = "5.9.0"
 REPO = Path(__file__).resolve().parents[2]
 
 
@@ -75,7 +75,7 @@ for _, platform in ipairs({"linux", "macosx", "windows"}) do
     for _ in pairs(release.sha256) do count = count + 1 end
     assert(count == 2, "each platform must cover both architectures")
     for _, arch in ipairs(package.archs) do
-        local url = section.source:gsub("%${version}", version)
+        local url = section.source.GLOBAL:gsub("%${version}", version)
             :gsub("%${arch_alias}", assert(release.arch_alias[arch]))
         local update = assert(auto.resources.GLOBAL.url[platform][arch])
             :gsub("%${tag}", "v" .. version):gsub("%${version}", version)
