@@ -81,13 +81,19 @@ package = {
             -- same-version republish changes the sha256 under every home that
             -- already resolved the old one, and breaks main until the recipe
             -- lands with it.
+            -- Revision 1 rebuilds 2.88.3 with
+            -- -Dgio_module_dir=/nonexistent/xlings-gio-modules so libgio never
+            -- scans host /usr/lib/gio/modules (32-bit ELFCLASS32 on Fedora or
+            -- host-glibc modules on Arch).
             ["latest"] = { ref = "2.88.3" },
             ["2.88.3"] = {
+                revision = 1,
+                floor = 1,
                 url = {
-                    GLOBAL = "https://github.com/xlings-res/glib/releases/download/2.88.3/glib-2.88.3-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/glib/releases/download/2.88.3/glib-2.88.3-linux-x86_64.tar.gz",
+                    GLOBAL = "https://github.com/xlings-res/glib/releases/download/2.88.3-r1/glib-2.88.3-r1-linux-x86_64.tar.gz",
+                    CN     = "https://gitcode.com/xlings-res/glib/releases/download/2.88.3-r1/glib-2.88.3-r1-linux-x86_64.tar.gz",
                 },
-                sha256 = { x86_64 = "0d0c462b71320fe710f4c8e46982a035d7b40758f3a970b041fe7745e6695153" },
+                sha256 = { x86_64 = "5db5e8b84109a0e3ad07474e5e1d5e51fa031b861abc4574f50ccb305dea2565" },
             },
             ["2.80.0"] = {
                 url = {
