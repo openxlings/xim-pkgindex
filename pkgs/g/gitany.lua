@@ -16,20 +16,51 @@
 -- xlings-res holds its limit of 500 projects.
 -- Maintained by hand: the upstream declares no automatic update.
 --
--- Tab completion is stated as intent here (`register_completion{ name, bin,
--- args }`, `unregister_completion(name)`); generating the script from the
--- just-installed binary, checking it, placing it and maintaining the marked
--- block in xlings' own profiles (never the user's ~/.bashrc, config.fish or
--- PowerShell profile) is xim.pkgindex.shell_profile's business, for every
--- package alike. `gitany completion <shell>` prints the script.
+-- Tab completion: gitany answers its own (`gitany __complete <words>`,
+-- mcpplibs.cmdline's protocol), so config() declares the protocol and xlings
+-- writes the four adapters, places them in the SubOS and loads them from its
+-- profile; they follow `xlings use` and go with the version (xlings design
+-- 2026-11-27 §22.3 item 8).
 
 -- The client looks up the section of its own platform, so the three sections
 -- stay; they are one table (docs/specs/xpackage-v2.md, "Platforms that share
 -- their versions").
 local versions = {
     deps = { "xim:okrun" },
-    ["latest"] = { ref = "2026.12.4.1" },
+    ["latest"] = { ref = "2026.12.6.2" },
+    ["2026.12.6.2"] = {
+        url = {
+            GLOBAL = "https://github.com/Sunrisepeak/gitany/releases/download/v2026.12.6.2/gitany-2026.12.6.2-openkal.tar.gz",
+            CN = "https://gitcode.com/xlings-res-1/gitany/releases/download/v2026.12.6.2/gitany-2026.12.6.2-openkal.tar.gz",
+        },
+        sha256 = {
+            ["aarch64"] = "8ba1c7cfe83704c444c03e96267e2f59f34ee4d51e09645cbd694935e9a4cb2d",
+            ["x86_64"] = "8ba1c7cfe83704c444c03e96267e2f59f34ee4d51e09645cbd694935e9a4cb2d",
+        },
+    },
+    ["2026.12.6.1"] = {
+        url = {
+            GLOBAL = "https://github.com/Sunrisepeak/gitany/releases/download/v2026.12.6.1/gitany-2026.12.6.1-openkal.tar.gz",
+            CN = "https://gitcode.com/xlings-res-1/gitany/releases/download/v2026.12.6.1/gitany-2026.12.6.1-openkal.tar.gz",
+        },
+        sha256 = {
+            ["aarch64"] = "a635b1b3e7ec9cdfa9354f7771ca172824642d13a4fe28ea3088f3213311c8d8",
+            ["x86_64"] = "a635b1b3e7ec9cdfa9354f7771ca172824642d13a4fe28ea3088f3213311c8d8",
+        },
+    },
+    ["2026.12.5.1"] = {
+        url = {
+            GLOBAL = "https://github.com/Sunrisepeak/gitany/releases/download/v2026.12.5.1/gitany-2026.12.5.1-openkal.tar.gz",
+            CN = "https://gitcode.com/xlings-res-1/gitany/releases/download/v2026.12.5.1/gitany-2026.12.5.1-openkal.tar.gz",
+        },
+        sha256 = {
+            ["aarch64"] = "6892525e476a6b061a21f1cb348823d1676e01b5bf5384792d1c5872b06378a7",
+            ["x86_64"] = "6892525e476a6b061a21f1cb348823d1676e01b5bf5384792d1c5872b06378a7",
+        },
+    },
     ["2026.12.4.1"] = {
+        -- 1: config() declares the completion protocol (no profile block).
+        revision = 1,
         url = {
             GLOBAL = "https://github.com/Sunrisepeak/gitany/releases/download/v2026.12.4.1/gitany-2026.12.4.1-openkal.tar.gz",
             CN = "https://gitcode.com/xlings-res-1/gitany/releases/download/v2026.12.4.1/gitany-2026.12.4.1-openkal.tar.gz",
@@ -40,6 +71,9 @@ local versions = {
         },
     },
     ["2026.12.3.5"] = {
+        -- 1: the GitCode mirror (#1913).
+        -- 2: config() declares the completion protocol (no profile block).
+        revision = 2,
         url = {
             GLOBAL = "https://github.com/Sunrisepeak/gitany/releases/download/v2026.12.3.5/gitany-2026.12.3.5-openkal.tar.gz",
             CN = "https://gitcode.com/xlings-res-1/gitany/releases/download/v2026.12.3.5/gitany-2026.12.3.5-openkal.tar.gz",
@@ -48,9 +82,10 @@ local versions = {
             ["aarch64"] = "55b62a33a2dbf5c9cc858dc5c9aa5bc6b2be72923437ab33b91e68c8d6bde2d6",
             ["x86_64"] = "55b62a33a2dbf5c9cc858dc5c9aa5bc6b2be72923437ab33b91e68c8d6bde2d6",
         },
-        revision = 1,
     },
     ["2026.12.3.4"] = {
+        -- 1: config() declares the completion protocol (no profile block).
+        revision = 1,
         url = "https://github.com/Sunrisepeak/gitany/releases/download/v2026.12.3.4/gitany-2026.12.3.4-openkal.tar.gz",
         sha256 = {
             ["aarch64"] = "6e129adbd668e693e9145a28b02a470194baa121ccf8c1399bc74944406c13dc",
@@ -58,6 +93,8 @@ local versions = {
         },
     },
     ["2026.12.3.3"] = {
+        -- 1: config() declares the completion protocol (no profile block).
+        revision = 1,
         url = {
             GLOBAL = "https://github.com/Sunrisepeak/gitany/releases/download/v2026.12.3.3/gitany-2026.12.3.3-openkal.tar.gz",
             CN = "https://gitcode.com/xlings-res-1/gitany/releases/download/v2026.12.3.3/gitany-2026.12.3.3-openkal.tar.gz",
@@ -68,6 +105,8 @@ local versions = {
         },
     },
     ["2026.12.3.2"] = {
+        -- 1: config() declares the completion protocol (no profile block).
+        revision = 1,
         url = {
             GLOBAL = "https://github.com/Sunrisepeak/gitany/releases/download/v2026.12.3.2/gitany-2026.12.3.2-openkal.tar.gz",
             CN = "https://gitcode.com/xlings-res-1/gitany/releases/download/v2026.12.3.2/gitany-2026.12.3.2-openkal.tar.gz",
@@ -78,6 +117,8 @@ local versions = {
         },
     },
     ["2026.12.3.1"] = {
+        -- 1: config() declares the completion protocol (no profile block).
+        revision = 1,
         url = {
             GLOBAL = "https://github.com/Sunrisepeak/gitany/releases/download/v2026.12.3.1/gitany-2026.12.3.1-openkal.tar.gz",
             CN = "https://gitcode.com/xlings-res-1/gitany/releases/download/v2026.12.3.1/gitany-2026.12.3.1-openkal.tar.gz",
@@ -92,7 +133,7 @@ local versions = {
 package = {
     spec = "2",
     name = "gitany",
-    description = "One static CLI for releases, issues, pull requests and CI runs on any git platform (GitHub, GitLab, Gitee, GitCode, and your own) — one ok-image package for every system",
+    description = "One static CLI for releases, issues, pull requests, CI runs and members on any git platform (GitHub, GitLab, Gitee, GitCode, and your own) — one ok-image package for every system",
 
     authors = {"Sunrisepeak"},
     maintainers = {"https://github.com/Sunrisepeak/gitany/graphs/contributors"},
@@ -118,27 +159,6 @@ import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.log")
 
-local function gitany_bin()
-    local exe = "gitany"
-    if os.host() == "windows" then
-        exe = "gitany.exe"
-    end
-    return path.join(pkginfo.install_dir(), "bin", exe)
-end
-
--- The module is imported INSIDE the hooks: uninstall() runs from a snapshot of
--- this file where a top-level import of an index lib is a silent no-op stub
--- (openxlings/xlings#743). Best-effort by its contract: an older xlings costs
--- the completion, never the install.
-local function profile_lib()
-    local lib = import("xim.pkgindex.shell_profile")
-    if type(lib.register_completion) ~= "function" then
-        log.warn("gitany: xim.pkgindex.shell_profile is not available here, tab completion left as it is")
-        return nil
-    end
-    return lib
-end
-
 function install()
     -- The archive's one top-level directory is the package; it is named
     -- after the archive, which xim unpacks beside it.
@@ -155,20 +175,12 @@ end
 function config()
     local opts = { bindir = path.join(pkginfo.install_dir(), "bin") }
     if os.host() == "windows" then opts.alias = "gitany.exe" end
+    opts.completion = { protocol = "cmdline" }
     xvm.add("gitany", opts)
-    local lib = profile_lib()
-    if lib then
-        lib.register_completion{ name = "gitany", bin = gitany_bin(),
-                                 args = { "completion", "{shell}" } }
-    end
     return true
 end
 
 function uninstall()
     xvm.remove("gitany")
-    local lib = profile_lib()
-    if lib then
-        lib.unregister_completion("gitany")
-    end
     return true
 end

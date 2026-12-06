@@ -1,5 +1,5 @@
 package = {
-    spec = "1",
+    spec = "3",
     -- base info
     name = "windows-acp",
     description = "ACP: Beta: Use Unicode UTF-8 for worldwide language support",
@@ -10,6 +10,7 @@ package = {
 
     -- xim pkg info
     type = "package",
+    archs = {"x86_64"},
     status = "dev", -- dev, stable, deprecated
     categories = {"encode", "lang", "windows" },
     keywords = {"encode", "lang"},
@@ -35,8 +36,9 @@ function config()
         alias = cmd_alias,
     })
 
-    log.info([[run 'windows-acp' to show current status ...]])
-    os.exec("windows-acp")
+    -- xvm.add is a declaration the host carries out after this hook: the
+    -- program does not exist yet, so it is not run here.
+    log.info([[run 'windows-acp' to show the current code page]])
 
     return true
 end

@@ -1,5 +1,5 @@
--- TODO: Linux 运行时缺 libwebkit2gtk-4.1.so.0，pmwrapper 中 webkit2gtk 映射的是 4.0 版本(libwebkit2gtk-4.0-37)
---       需要更新 pmwrapper.lua 或 deps 中的系统依赖为 libwebkit2gtk-4.1-dev
+-- Linux: the program loads libwebkit2gtk-4.1.so.0, which is the host's (no
+-- package of this index provides it); a host without WebKitGTK 4.1 cannot run it.
 
 -- graphics-ok: a .deb on the host's loader, drawing with the host's webkit2gtk and GL.
 
@@ -28,7 +28,7 @@ package = {
 
     -- xim pkg info
     type = "package", -- package, config
-    archs = {"x86_64", "aarch64"},
+    archs = {"x86_64"},
     status = "stable", -- dev, stable, deprecated
     categories = {"desktop-tools", "graph-tools"},
     keywords = { "project", "topology", "drawing", "graph" },
@@ -54,29 +54,31 @@ package = {
             }
         },
         linux = {
-            deps = { "webkit2gtk" },
             ["latest"] = { ref = "1.7.10" },
+            -- The nightly release ships an amd64 .deb only.
             ["nightly"] = {
-                url = "%.deb$", -- url pattern
-                github_release_tag = "nightly",
+                x86_64 = {
+                    url = "%.deb$", -- url pattern
+                    github_release_tag = "nightly",
+                },
             },
-            ["1.7.10"] = { url = _linux_donwload_url("1.7.10"), sha256 = nil },
-            ["1.7.0"] = { url = _linux_donwload_url("1.7.0"), sha256 = nil },
-            ["1.6.0"] = { url = _linux_donwload_url("1.6.0"), sha256 = nil },
-            ["1.5.1"] = { url = _linux_donwload_url("1.5.1"), sha256 = nil },
-            ["1.5.0"] = { url = _linux_donwload_url("1.5.0"), sha256 = nil },
-            ["1.4.0"] = { url = _linux_donwload_url("1.4.0"), sha256 = nil },
-            ["1.2.7"] = { url = _linux_donwload_url("1.2.7"), sha256 = nil },
-            ["1.2.6"] = { url = _linux_donwload_url("1.2.6"), sha256 = nil },
-            ["1.2.5"] = { url = _linux_donwload_url("1.2.5"), sha256 = nil },
-            ["1.2.0"] = { url = _linux_donwload_url("1.2.0"), sha256 = nil },
+            ["1.7.10"] = { url = _linux_donwload_url("1.7.10"), sha256 = { x86_64 = "679a46ea5dcf8384e7dded193d42e85a8bc363ec2c5f787fd0b82988c9f4046f" } },
+            ["1.7.0"] = { url = _linux_donwload_url("1.7.0"), sha256 = { x86_64 = "6e9b3e66d784cf9b9df9ebe69ffb02f465b6a0b564fcdb9e17bff087a7891282" } },
+            ["1.6.0"] = { url = _linux_donwload_url("1.6.0"), sha256 = { x86_64 = "7be45c916ad17764fba9fc836b01a447929732a4c682634140d0e3098354dc16" } },
+            ["1.5.1"] = { url = _linux_donwload_url("1.5.1"), sha256 = { x86_64 = "33acf7d564d5e15a4914c4160c030894c871d5e0739fb68545ef8c4acf18b2d8" } },
+            ["1.5.0"] = { url = _linux_donwload_url("1.5.0"), sha256 = { x86_64 = "92100f2db9e8974601409fa63828a3a8cf9877c4ff7c2091775237e58a727926" } },
+            ["1.4.0"] = { url = _linux_donwload_url("1.4.0"), sha256 = { x86_64 = "df853ef1f6afb734c9461589ac15f39278672abed22afc8ce17988515b32d90c" } },
+            ["1.2.7"] = { url = _linux_donwload_url("1.2.7"), sha256 = { x86_64 = "7f65a36acfeedd4dd2d3308ff816ea906c5dc05b37b897bde585d93c413eac83" } },
+            ["1.2.6"] = { url = _linux_donwload_url("1.2.6"), sha256 = { x86_64 = "13eb74c6f422d3feb826ab51fa51d129dbdc1055361d8377fad31c29bb6956b5" } },
+            ["1.2.5"] = { url = _linux_donwload_url("1.2.5"), sha256 = { x86_64 = "d6d8fc9cdab703cf594b72535fc8f049f8201d8fa4df3572c69b7a168814fa54" } },
+            ["1.2.0"] = { url = _linux_donwload_url("1.2.0"), sha256 = { x86_64 = "ab3d0144d4a0c101a391b20739b9b3e30853adb74a74c1aa69d54b1096a3e27b" } },
             ["1.1.0"] = {
                 url = "https://github.com/LiRenTech/project-graph/releases/download/v1.1.0/Project.Graph_1.1.0_amd64.deb",
-                sha256 = "220ffb27c20f15008b77138612a237eefea22691638f09b351d276085af02d32",
+                sha256 = { x86_64 = "220ffb27c20f15008b77138612a237eefea22691638f09b351d276085af02d32" },
             },
             ["1.0.0"] = {
                 url = "https://github.com/LiRenTech/project-graph/releases/download/v1.0.0/Project.Graph_1.0.0_amd64.deb",
-                sha256 = nil,
+                sha256 = { x86_64 = "07e88708fe3f92965673594607a44eb4a7e315a0ecf999f084102b1f963c5ab4" },
             },
         },
     },
@@ -93,11 +95,10 @@ local binname = {
 
 function install()
     if os.host() == "windows" then
-        log.debug("安装tips:")
-        log.debug("\t 0.打开安装提示")
-        log.debug("\t 1.选择对应语言")
-        log.debug('\t 2.点击"下一步"直到安装完成')
-        os.exec(pkginfo.install_file() .. " /SILENT")
+        -- The setup is NSIS (Tauri): /S installs without its wizard, for the
+        -- current user, in %LOCALAPPDATA%\Project Graph. (/SILENT is Inno
+        -- Setup's; NSIS ignored it and waited on the wizard.)
+        os.exec(pkginfo.install_file() .. " /S")
     elseif os.host() == "linux" then
         os.tryrm("project-graph")
         os.tryrm(pkginfo.install_dir())
@@ -126,7 +127,7 @@ end
 
 function uninstall()
     if os.host() == "windows" then
-        os.exec("\"C:\\Users\\" .. os.getenv("USERNAME") .. "\\AppData\\Local\\Project Graph\\uninstall.exe\"")
+        os.exec("\"C:\\Users\\" .. os.getenv("USERNAME") .. "\\AppData\\Local\\Project Graph\\uninstall.exe\" /S")
     elseif os.host() == "linux" then
         _config_desktop_shortcut("delete")
     end

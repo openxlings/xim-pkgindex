@@ -4,7 +4,8 @@
 def native_runner(platform, arch):
     # Upstream assets do not imply xlings release support. These known targets
     # retain resource verification, but must not create native installation jobs.
-    if (platform, arch) in {('macosx', 'x86_64'), ('windows', 'aarch64')}:
+    # 32-bit x86 (esbuild's linux-ia32, windows-ia32) has no xlings release.
+    if (platform, arch) in {('macosx', 'x86_64'), ('windows', 'aarch64'), ('linux', 'x86'), ('windows', 'x86')}:
         return None
     runner = {'linux': {'x86_64': 'ubuntu-latest', 'aarch64': 'ubuntu-24.04-arm'},
               'macosx': {'aarch64': 'macos-latest'},

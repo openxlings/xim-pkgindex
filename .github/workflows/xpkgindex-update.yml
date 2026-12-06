@@ -27,8 +27,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 env:
   PYTHONUTF8: '1'
-  UPDATER_COMMIT: 44475867afdaacfc4ee0cc901f7a2b694c4b2ebb
-  XLINGS_VERSION: v2026.11.23.1
+  UPDATER_COMMIT: 4324e8eb35fbc6c7205e10a86e04a36c63400922
+  XLINGS_VERSION: v2026.12.5.2
 jobs:
   cadence:
     runs-on: ubuntu-latest
