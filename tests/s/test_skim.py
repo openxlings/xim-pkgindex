@@ -152,10 +152,11 @@ class TestVerify:
         reaped = False
         try:
             deadline = time.monotonic() + 10
-            while b"apple" not in screen and time.monotonic() < deadline:
+            # The query renders before the asynchronous matcher has a selection.
+            while b"1/3" not in screen and time.monotonic() < deadline:
                 if select.select([terminal], [], [], 0.1)[0]:
                     screen.extend(os.read(terminal, 65536))
-            assert b"apple" in screen, screen
+            assert b"1/3" in screen and b"apple" in screen, screen
             os.write(terminal, key)
             while time.monotonic() < deadline:
                 done, outcome = os.waitpid(pid, os.WNOHANG)
