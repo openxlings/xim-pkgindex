@@ -107,7 +107,16 @@ def test_help(executable, isolated_user):
     before = config.read_bytes()
     result = subprocess.run([executable, "--help"], env=env, capture_output=True,
                             text=True, timeout=15)
-    assert result.returncode == 0, result.stderr
+    if result.returncode != 0:
+        # Keep shim failures fatal, but expose whether the installed program
+        # itself fails too (rather than hiding an xvm routing/runtime failure).
+        namespace = under_test("lazyssh").split(":", 1)[0]
+        suffix = ".exe" if os.name == "nt" else ""
+        payload = (Path(xlings_home()) / "data" / "xpkgs"
+                   / (namespace + "-x-lazyssh") / VERSION / "bin" / ("lazyssh" + suffix))
+        direct = subprocess.run([str(payload), "--help"], env=env,
+                                capture_output=True, text=True, timeout=15)
+        pytest.fail(f"shim help failed: {result!r}; payload help: {direct!r}")
     assert "Lazy SSH server picker TUI" in result.stdout
     assert "lazyssh [flags]" in result.stdout
     assert config.read_bytes() == before
@@ -147,7 +156,7 @@ def test_browse_synthetic_ssh_config(executable, isolated_user):
                     break
                 chunks.extend(data)
                 plain = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", chunks.decode(errors="replace"))
-                if "xim-offline-test" in plain and "192.0.2.1" in plain:
+                if all(value in plain for value in ("xim-offline-test", "192.0.2.1", "isolated-user", VERSION)):
                     break
         plain = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", chunks.decode(errors="replace"))
         assert "xim-offline-test" in plain, plain

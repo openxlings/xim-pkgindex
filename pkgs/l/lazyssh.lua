@@ -40,7 +40,11 @@ package = {
     },
     xpm = {
         linux = {
-            deps = {"xim:glibc@>=2.34"},
+            -- patchelf 0.18 corrupts this Go ELF when growing INTERP/RPATH.
+            deps = {
+                runtime = {"xim:glibc@>=2.34"},
+                build = {"xim:patchelf@0.19.3"},
+            },
             source = "https://github.com/Adembc/lazyssh/releases/download/v${version}/lazyssh_Linux_${arch_alias}.tar.gz",
             ["latest"] = {ref = "0.3.0"},
             ["0.3.0"] = {
