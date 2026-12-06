@@ -191,8 +191,11 @@ package = {
             -- No `floor`: a payload installed at revision 0 or 1 still works,
             -- and is replaced the next time glibc@2.44 is installed. 2.44 stays
             -- x86_64 only (aarch64 clients never held it).
+            -- Revision 3 installs the 2.44-r2 asset and extends the install hook
+            -- to compile en_US.utf8, zh_CN.utf8, and any active UTF-8 host
+            -- locale beside C.utf8.
             ["2.44"] = {
-                revision = 2,
+                revision = 3,
                 x86_64 = {
                     url = {
                         GLOBAL = "https://github.com/xlings-res/glibc/releases/download/2.44-r2/glibc-2.44-r2-linux-x86_64.tar.gz",
@@ -333,8 +336,11 @@ package = {
             -- Rust program: rustc links with its own lld), and config()
             -- links `libm-2.44.a`, the archive `libm.a` names. Payloads
             -- installed at revision 4 still link with GNU ld; `floor` stays.
+            -- Revision 6 installs the revision 4 asset and extends the install
+            -- hook to compile en_US.utf8, zh_CN.utf8, and any active UTF-8 host
+            -- locale beside C.utf8.
             ["2.44.3"] = {
-                revision = 5,
+                revision = 6,
                 x86_64 = {
                     url = {
                         GLOBAL = "https://github.com/xlings-res/glibc/releases/download/2.44.3-r4/glibc-2.44.3-r4-linux-x86_64.tar.gz",
@@ -1154,12 +1160,31 @@ end
 -- succeeded), and iconv must convert UTF-8 to GBK through lib/gconv. The
 -- environment variables that would redirect either lookup are removed, so a
 -- pass means the relocated paths were used.
+function __compile_utf8_locale(run, dir, localedir, src_name, out_name)
+    local target = path.join(localedir, out_name)
+    os.tryrm(target)
+    -- localedef exits 1 when it wrote the locale with warnings, so the verdict
+    -- is the file it produced, not its status. The UTF-8 charmap is read from
+    -- share/i18n/charmaps, where the build ships it uncompressed as well, so
+    -- that localedef does not need a host gzip.
+    local out = run("I18NPATH=" .. __sh_quote(path.join(dir, "share", "i18n")),
+                    "localedef", "--no-archive -i " .. __sh_quote(src_name)
+                    .. " -f UTF-8 " .. __sh_quote(target))
+    if not os.isfile(path.join(target, "LC_CTYPE")) then
+        return false, out
+    end
+    local charmap = run("LC_ALL=" .. __sh_quote(src_name .. ".UTF-8"), "locale", "charmap")
+    if charmap:gsub("%s+$", "") ~= "UTF-8" then
+        return false, "`locale charmap` says " .. charmap
+    end
+    return true, nil
+end
+
 function __generate_c_utf8()
     local dir = pkginfo.install_dir()
     local libname, loader_name = runtime_layout()
     local libdir = path.join(dir, libname)
     local localedir = path.join(dir, "lib", "locale")
-    local target = path.join(localedir, "C.utf8")
     -- A payload program on the payload's loader, with `env` assignments first.
     local function run(env, program, args)
         return __run("env -u LD_PRELOAD -u LOCPATH -u GCONV_PATH " .. env .. " "
@@ -1168,22 +1193,38 @@ function __generate_c_utf8()
             .. __sh_quote(path.join(dir, "bin", program)) .. " " .. args)
     end
 
-    os.tryrm(target)
     os.mkdir(localedir)
-    -- localedef exits 1 when it wrote the locale with warnings, so the verdict
-    -- is the file it produced, not its status. The UTF-8 charmap is read from
-    -- share/i18n/charmaps, where the build ships it uncompressed as well, so
-    -- that localedef does not need a host gzip.
-    local out = run("I18NPATH=" .. __sh_quote(path.join(dir, "share", "i18n")),
-                    "localedef", "--no-archive -i C -f UTF-8 " .. __sh_quote(target))
-    if not os.isfile(path.join(target, "LC_CTYPE")) then
-        raise("the payload's localedef did not produce lib/locale/C.utf8:\n" .. out)
+    local ok, err = __compile_utf8_locale(run, dir, localedir, "C", "C.utf8")
+    if not ok then
+        raise("the payload's localedef did not produce lib/locale/C.utf8:\n" .. tostring(err))
     end
 
-    local charmap = run("LC_ALL=C.UTF-8", "locale", "charmap")
-    if charmap:gsub("%s+$", "") ~= "UTF-8" then
-        raise("lib/locale/C.utf8 was compiled but setlocale(LC_ALL, \"C.UTF-8\") "
-              .. "does not load it: `locale charmap` says " .. charmap)
+    -- Compile common UTF-8 locales plus the active session UTF-8 locale from
+    -- the payload's own i18n sources so GTK/GUI apps do not fall back to C.
+    local extra_locales = { "en_US", "zh_CN" }
+    local seen = { C = true, POSIX = true, en_US = true, zh_CN = true }
+    for _, env_name in ipairs({ "LC_ALL", "LC_CTYPE", "LC_MESSAGES", "LANG" }) do
+        local val = os.getenv(env_name)
+        if val and val ~= "" then
+            local base, charset = val:match("^([%w_]+)(%.[^@]+)")
+            if base and charset and charset:lower():gsub("-", "") == ".utf8"
+               and not seen[base] then
+                seen[base] = true
+                table.insert(extra_locales, base)
+            end
+        end
+    end
+
+    local compiled = { "C.utf8" }
+    for _, base in ipairs(extra_locales) do
+        if os.isfile(path.join(dir, "share", "i18n", "locales", base)) then
+            local ok_extra, err_extra = __compile_utf8_locale(run, dir, localedir, base, base .. ".utf8")
+            if ok_extra then
+                table.insert(compiled, base .. ".utf8")
+            else
+                log.warn("failed to compile optional locale %s.utf8: %s", base, tostring(err_extra))
+            end
+        end
     end
 
     -- U+4E2D is E4 B8 AD in UTF-8 and D6 D0 in GBK. The probe files live in
@@ -1202,6 +1243,6 @@ function __generate_c_utf8()
               .. "lib/gconv: " .. iconv_out)
     end
 
-    log.info("compiled lib/locale/C.utf8; setlocale(C.UTF-8) and UTF-8 -> GBK "
-             .. "work from this payload")
+    log.info("compiled lib/locale (%s); setlocale and UTF-8 -> GBK "
+             .. "work from this payload", table.concat(compiled, ", "))
 end

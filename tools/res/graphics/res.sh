@@ -41,7 +41,7 @@ gfx_skip="alsa-lib libXi libXcursor libXtst libxkbcommon"
 # replaced), under the same payload directory.
 src_version="${version%-r[0-9]*}"
 case "$what" in
-    mesa) src_version="${version%.*}" ;;
+    mesa) [[ "$src_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] && src_version="${src_version%.*}" ;;
 esac
 
 cp -r "$here/graphics" "$work/graphics"

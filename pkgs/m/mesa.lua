@@ -3,7 +3,7 @@ package = {
 
     homepage = "https://mesa3d.org",
     name = "mesa",
-    description = "Mesa 3D — OpenGL and Vulkan: llvmpipe, radeonsi, iris, nouveau, zink, d3d12, virgl, RADV",
+    description = "Mesa 3D — OpenGL and Vulkan: llvmpipe, radeonsi, iris, nouveau, zink, d3d12, virgl, RADV, ANV",
 
     authors = {"Mesa contributors"},
     licenses = {"MIT"},
@@ -94,7 +94,7 @@ package = {
             deps = {
                 "xim:libllvm@20.1.7",
                 "xim:libglvnd@>=1.7",
-                "xim:libdrm@>=2.4",
+                "xim:libdrm@>=2.4.133",
                 "xim:libX11@>=1.8",
                 "xim:libxcb@>=1.17",
                 "xim:libXext@>=1.3",
@@ -120,12 +120,25 @@ package = {
                 -- fix. A floor is also what lets a newer glibc satisfy this —
                 -- glibc is backward compatible, so a 2.44 runtime runs this
                 -- 2.39-built payload, and a pin would refuse it.
-                "xim:glibc@>=2.38",
+                "xim:glibc@>=2.43",
             },
             exports = {
                 runtime = { libdirs = { "lib" } },
             },
-            ["latest"] = { ref = "25.0.7.3" },
+            ["latest"] = { ref = "26.2.8" },
+            -- 26.2.8: adds Intel Panther Lake (0xb080) without requiring
+            -- INTEL_FORCE_PROBE, enables ANV (Intel Vulkan) alongside RADV,
+            -- and includes mesa-26.2.8-relocatable-pc-vars.patch so dri.pc and
+            -- gbm.pc emit ${prefix}/lib/... instead of hardcoded /usr/lib/...
+            ["26.2.8"] = {
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/mesa/releases/download/26.2.8/mesa-26.2.8-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/mesa/releases/download/26.2.8/mesa-26.2.8-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "d68a4ff35bcb3fe88f96bb0cad3a60d1214409ab0520a52674e6d198f068be38",
+                },
+            },
             -- 25.0.7.3: adds virgl to gallium-drivers -- OpenGL inside a Luban
             -- machine, on the host's GPU through virtio-gpu (xlings design
             -- 2026-10-20 WuXian §7.5; the host side is xim:qemu-system-gl).
@@ -207,7 +220,8 @@ function install()
     -- ASSET is named 25.0.7.1. Moving the wrong name leaves the download cache
     -- as the payload and install() still returns true, which is how this was
     -- found: a package that installed cleanly and had no `lib/` at all.
-    os.mv("mesa-25.0.7", dir)
+    local src_ver = pkginfo.version():match("^(%d+%.%d+%.%d+)") or pkginfo.version()
+    os.mv("mesa-" .. src_ver, dir)
 
     -- The glvnd vendor JSON ships a bare SONAME, which is how it is shipped
     -- upstream: the host's ld.so cache resolves it. There is no such cache in

@@ -51,7 +51,16 @@ package = {
             exports = {
                 runtime = { libdirs = { "lib" } },
             },
-            ["latest"] = { ref = "2.4.123" },
+            ["latest"] = { ref = "2.4.134" },
+            ["2.4.134"] = {
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libdrm/releases/download/2.4.134/libdrm-2.4.134-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libdrm/releases/download/2.4.134/libdrm-2.4.134-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "6aee99bba3fbf067f7ea686e97b6edd88289c0c80c60ac46a9a617496de02541",
+                },
+            },
             ["2.4.123"] = {
                 x86_64 = {
                     url = {
@@ -81,7 +90,7 @@ import("xim.pkgindex.selfcontain")
 function install()
     local dir = pkginfo.install_dir()
     os.tryrm(dir)
-    os.mv("libdrm-2.4.123", dir)
+    os.mv("libdrm-" .. pkginfo.version(), dir)
 
     -- Stamp this payload's own dependency closure onto its libraries, so
     -- they resolve from our payloads and not from the host's ld.so.cache.

@@ -66,10 +66,17 @@ package = {
                 -- a load path for something that can never be loaded.
                 build = { includedirs = { "include" } },
             },
-            ["latest"] = { ref = "1.614.1" },
-            -- 1.614.1 is exactly mesa's floor (`version : '>= 1.614.1'`,
-            -- meson.build:607). Being ahead of the consumer's requirement buys
-            -- nothing and makes the pairing harder to reason about.
+            ["latest"] = { ref = "1.721.2" },
+            -- 1.721.2 satisfies mesa 26.2.8's floor (`version : '>= 1.619.1'`).
+            ["1.721.2"] = {
+                url = {
+                    GLOBAL = "https://github.com/xlings-res/directx-headers/releases/download/1.721.2/directx-headers-1.721.2-linux-x86_64.tar.gz",
+                    CN     = "https://gitcode.com/xlings-res/directx-headers/releases/download/1.721.2/directx-headers-1.721.2-linux-x86_64.tar.gz",
+                },
+                sha256 = { x86_64 = "b378713e94cd9f79e39706f7144740fd6cede727b09d6c68914f0de95fb9f891" },
+            },
+            -- 1.614.1 is exactly mesa 25.0.7's floor (`version : '>= 1.614.1'`,
+            -- meson.build:607).
             ["1.614.1"] = {
                 url = {
                     GLOBAL = "https://github.com/xlings-res/directx-headers/releases/download/1.614.1/directx-headers-1.614.1-linux-x86_64.tar.gz",
