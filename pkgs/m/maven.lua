@@ -86,14 +86,20 @@ package = {
                     GLOBAL = "https://archive.apache.org/dist/maven/maven-3/3.9.16/binaries/apache-maven-3.9.16-bin.zip",
                     CN = "https://mirrors.cloud.tencent.com/apache/maven/maven-3/3.9.16/binaries/apache-maven-3.9.16-bin.zip",
                 },
-                sha256 = "5af3b743dd8b876b5c45da33b676251e5f1687712644abb4ee519ca56e1d89ce",
+                sha256 = {
+                    x86_64 = "5af3b743dd8b876b5c45da33b676251e5f1687712644abb4ee519ca56e1d89ce",
+                    aarch64 = "5af3b743dd8b876b5c45da33b676251e5f1687712644abb4ee519ca56e1d89ce",
+                },
             },
             ["3.10.2"] = {
                 url = {
                     CN = "https://mirrors.cloud.tencent.com/apache/maven/maven-3/3.10.2/binaries/apache-maven-3.10.2-bin.zip",
                     GLOBAL = "https://archive.apache.org/dist/maven/maven-3/3.10.2/binaries/apache-maven-3.10.2-bin.zip",
                 },
-                sha256 = "7d69999d218e025cf1c14691ba748a09706e47999bd505009403cef9d757c2df",
+                sha256 = {
+                    x86_64 = "7d69999d218e025cf1c14691ba748a09706e47999bd505009403cef9d757c2df",
+                    aarch64 = "7d69999d218e025cf1c14691ba748a09706e47999bd505009403cef9d757c2df",
+                },
             },
         },
         macosx = {

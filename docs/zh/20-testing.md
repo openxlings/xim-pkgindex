@@ -168,6 +168,11 @@ L3 和 L4 在 CI 中只针对改动涉及的包运行，以及在每周轮转中
 L4 测试；改动只经依赖波及的 xpkg，被安装并移除。因此，一个模块在 L4 断言的内容，就是它的 xpkg
 接纳新版本或新修订的条件：摘要相符、安装成功的载荷仍可能不可用，这一点由模块陈述。
 
+托管 runner 无法承受其安装的 recipe 要自己声明：`ci = { install = false, why = "..." }`
+（wsl-ubuntu：`wsl --install` 需要管理员权限和重启）。安装作业会注册它，但不安装，并说明原因；
+它的静态与隔离测试照常运行，缺少 `why` 的声明会让它们失败（`tests/test_ci_install_declaration.py`）。
+`namespace = "config"` 的 recipe 出于同类原因只做注册。
+
 ### 基座包
 
 根目录带 `mcpp.toml` 的 sysroot 是 mcpp 的基座包。它的模块调用
