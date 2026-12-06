@@ -1,4 +1,4 @@
-"""Pueue client/daemon payload, isolation, and native command checks."""
+"""Pueue client payload, dependency wiring, isolation, and native command checks."""
 import os
 from pathlib import Path
 import re
@@ -30,12 +30,12 @@ PKG = "pueue"
 PKG_FILE = "pkgs/p/pueue.lua"
 VERSION = "4.0.5"
 ROOT = Path(__file__).resolve().parents[2]
-TARGETS = {
-    "x86_64-unknown-linux-musl": "de73266add8b61d622bd011a078929a2a788609b7e8511fb07e9162e6977ad7e",
-    "aarch64-unknown-linux-musl": "0b93fbd026d8df88010189e4e2f7d300a4f16354a6e4f9b2a81ec4bd072f6797",
-    "aarch64-apple-darwin": "18c377cdccb7714c5545d90cf18fcc592b17ae15d5900fe8dab2f8ca9288d6f1",
-    "x86_64-pc-windows-msvc.exe": "047a0dbe0148de8fcb6ec18c503a3709b466e80ac8449f14955290f5e8196937",
-}
+TARGETS = [
+    "x86_64-unknown-linux-musl",
+    "aarch64-unknown-linux-musl",
+    "aarch64-apple-darwin",
+    "x86_64-pc-windows-msvc.exe",
+]
 SUPPORTED = (
     current_platform(), {"arm64": "aarch64"}.get(current_arch(), current_arch())
 ) in {("linux", "x86_64"), ("linux", "aarch64"), ("macosx", "aarch64"), ("windows", "x86_64")}
@@ -50,6 +50,17 @@ def run_lua(script, *args):
         capture_output=True, text=True, timeout=15,
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def _shim_path(command):
+    suffix = ".exe" if os.name == "nt" else ""
+    subos = os.environ.get("XLINGS_TEST_SUBOS")
+    candidates = [subos] if subos else ["current", "default"]
+    for name in candidates:
+        path = Path(xlings_home()) / "subos" / name / "bin" / (command + suffix)
+        if path.is_file():
+            return path
+    return Path(xlings_home()) / "subos" / candidates[0] / "bin" / (command + suffix)
 
 
 @pytest.fixture(scope="module")
@@ -67,11 +78,11 @@ class TestStatic:
         assert_valid_xvm_node_kinds(meta)
         assert_config_registers_package_name(meta)
         assert meta.spec == "2"
-        assert meta.programs == ["pueue", "pueued"]
+        assert meta.programs == ["pueue"]
         assert set(meta.platforms) == {"linux", "macosx", "windows"}
 
     @pytest.mark.static
-    def test_supported_resources(self):
+    def test_supported_resources_and_deps(self):
         run_lua('''
 import = function() end
 dofile(arg[1])
@@ -92,24 +103,27 @@ for platform, arches in pairs(expected) do
     end
     assert(next(arches) == nil, "missing architecture")
 end
-assert(package.xpm.windows.deps.runtime[1] == "xim:vcruntime")
-assert(package.xpm.linux.deps == nil)
-assert(package.xpm.macosx.deps == nil)
+assert(package.xpm.linux.deps.runtime[1] == "xim:pueued@4")
+assert(#package.xpm.linux.deps.runtime == 1)
+assert(package.xpm.macosx.deps.runtime[1] == "xim:pueued@4")
+assert(#package.xpm.macosx.deps.runtime == 1)
+assert(package.xpm.windows.deps.runtime[1] == "xim:pueued@4")
+assert(package.xpm.windows.deps.runtime[2] == "xim:vcruntime")
+assert(#package.xpm.windows.deps.runtime == 2)
 ''')
 
     @pytest.mark.static
-    @pytest.mark.parametrize("target,digest", TARGETS.items())
-    @pytest.mark.parametrize("scenario", ["ok", "bad-hash", "missing-daemon", "lost-daemon"])
-    def test_pair_install_requires_verified_daemon(self, target, digest, scenario):
+    @pytest.mark.parametrize("target", TARGETS)
+    def test_install_places_client_without_downloading(self, target):
         run_lua('''
 import = function() end
 dofile(arg[1])
-local target, digest, scenario = arg[2], arg[3], arg[4]
+local target = arg[2]
 local windows = target:match("%.exe$") ~= nil
 local suffix = windows and ".exe" or ""
 local dir = "/payload"
 local src = "/cache/pueue-" .. target
-local client, daemon = dir .. "/pueue" .. suffix, dir .. "/pueued" .. suffix
+local client = dir .. "/pueue" .. suffix
 local files = { [src] = true, ["/crt/bin/vcruntime140.dll"] = true }
 local executable = {}
 pkginfo = {
@@ -119,56 +133,28 @@ pkginfo = {
     dep_install_dir = function(name) assert(name == "xim:vcruntime"); return "/crt" end,
 }
 fs = { mkdir_p = function() end, files = function() return {"/crt/bin/vcruntime140.dll"} end }
-winpath = { native = function(p) return p end }
+shell = { exec = function(argv)
+    assert(argv[1] == "chmod" and argv[2] == "+x" and argv[3] == client)
+    executable[client] = true
+end }
 os.isfile = function(p) return files[p] == true end
 os.tryrm = function(p) files[p] = nil end
 os.mv = function(a, b) assert(files[a]); files[b] = files[a]; files[a] = nil end
 os.cp = function(a, b) files[b .. "/vcruntime140.dll"] = files[a] end
-os.iorun = function(cmd)
-    local hash = scenario == "bad-hash" and string.rep("0", 64) or digest
-    if windows then
-        assert(cmd == 'certutil -hashfile "' .. daemon .. '" SHA256')
-        return "SHA256 hash of file:\\n" .. hash:upper():gsub("(%x%x)", "%1 ") .. "\\nCertUtil: completed."
-    end
-    local program = target:match("apple%-darwin$") and "shasum -a 256" or "sha256sum"
-    assert(cmd == program .. ' "' .. daemon .. '"')
-    return hash .. "  " .. daemon
-end
-system = { exec = function(cmd)
-    if cmd:match("^curl ") then
-        assert(cmd:find("https://github.com/Nukesor/pueue/releases/download/v4.0.5/pueued-" .. target, 1, true))
-        if scenario ~= "missing-daemon" then files[daemon] = true end
-    elseif cmd:match("^chmod ") then
-        executable[client], executable[daemon] = true, true
-    else
-        error("unexpected external command: " .. cmd)
-    end
-end }
 assert(installed() == false)
-local ok, message = pcall(install)
-if scenario == "bad-hash" then
-    assert(not ok and message:find("SHA256 mismatch", 1, true))
-    assert(not files[daemon] and not installed())
-elseif scenario == "missing-daemon" then
-    assert(not ok and message:find("missing daemon", 1, true))
-    assert(not installed())
+assert(install())
+assert(installed() and files[client])
+if windows then
+    assert(files[dir .. "/vcruntime140.dll"])
+    files[dir .. "/vcruntime140.dll"] = nil
+    assert(not installed(), "missing CRT must invalidate the payload")
+    files[dir .. "/vcruntime140.dll"] = true
 else
-    assert(ok, message)
-    assert(installed() and files[client] and files[daemon])
-    if windows then
-        assert(files[dir .. "/vcruntime140.dll"])
-        files[dir .. "/vcruntime140.dll"] = nil
-        assert(not installed(), "missing CRT must invalidate the payload")
-        files[dir .. "/vcruntime140.dll"] = true
-    else
-        assert(executable[client] and executable[daemon])
-    end
-    if scenario == "lost-daemon" then
-        files[daemon] = nil
-        assert(not installed(), "client alone is not an installation")
-    end
+    assert(executable[client])
 end
-''', target, digest, scenario)
+files[client] = nil
+assert(not installed(), "missing client must fail installed()")
+''', target)
 
 
 class TestIsolation:
@@ -181,11 +167,11 @@ class TestIsolation:
         assert_uses_new_api(PKG_FILE)
         source = (ROOT / PKG_FILE).read_text()
         imports = re.findall(r'import\("([^"]+)"\)', source)
-        assert all(x.startswith("xim.libxpkg.") or x == "xim.pkgindex.winpath" for x in imports)
-        assert not re.search(r'\b(?:path\.|os\.host\(|os\.arch\(|raise\(|systemctl\b)', source)
+        assert all(x.startswith("xim.libxpkg.") or x == "xim.pkgindex.shell" for x in imports)
+        assert not re.search(r'\b(?:path\.|os\.host\(|os\.arch\(|raise\(|systemctl\b|curl\b)', source)
 
     @pytest.mark.isolation
-    def test_hooks_only_route_both_programs(self):
+    def test_hooks_only_route_pueue(self):
         run_lua('''
 import = function() end
 dofile(arg[1])
@@ -193,17 +179,16 @@ pkginfo = { install_dir = function() return "/payload" end, version = function()
 local registered, removed = {}, {}
 xvm = {
     add = function(name, options)
-        assert(name == "pueue" or name == "pueued")
+        assert(name == "pueue")
         assert(options.bindir == "/payload")
         registered[name] = options
     end,
     remove = function(name) removed[name] = true end,
 }
 assert(config())
-assert(registered.pueue and registered.pueued)
-assert(registered.pueued.binding == "pueue@4.0.5")
+assert(registered.pueue)
 assert(uninstall())
-assert(removed.pueue and removed.pueued)
+assert(removed.pueue)
 ''')
 
 
@@ -226,8 +211,7 @@ class TestVerify:
     @pytest.mark.parametrize("command", ["pueue", "pueued"])
     def test_version_and_shim(self, command):
         assert_xvm_registered(command)
-        suffix = ".exe" if os.name == "nt" else ""
-        binary = Path(xlings_home()) / "subos" / "current" / "bin" / (command + suffix)
+        binary = _shim_path(command)
         assert binary.is_file(), f"Missing native command shim: {binary}"
         result = subprocess.run([str(binary), "--version"], capture_output=True, text=True, timeout=15)
         assert result.returncode == 0, result.stdout + result.stderr

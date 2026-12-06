@@ -1,7 +1,6 @@
--- Official v4.0.5 assets and SHA256 values verified against GitHub release digests.
--- Upstream publishes client and daemon separately. The pinned updater supports
--- one resource per platform/architecture, not a second, version-coupled payload;
--- keep this package manual until it can update and verify both binaries together.
+-- Official v4.0.5 client assets and SHA256 values verified against GitHub release digests.
+-- The daemon ships as its own official release asset and package (xim:pueued);
+-- depend on the compatible major series so client and daemon update cleanly.
 package = {
     spec = "2",
     name = "pueue",
@@ -15,10 +14,30 @@ package = {
     status = "stable",
     categories = {"tools", "cli"},
     keywords = {"task", "queue", "shell", "daemon"},
-    programs = {"pueue", "pueued"},
+    programs = {"pueue"},
     xvm_enable = true,
+    extensions = {
+        autoupdate = {
+            source = "https://github.com/Nukesor/pueue/releases",
+            resources = {
+                GLOBAL = { url = {
+                    linux = {
+                        x86_64 = "https://github.com/Nukesor/pueue/releases/download/${tag}/pueue-x86_64-unknown-linux-musl",
+                        aarch64 = "https://github.com/Nukesor/pueue/releases/download/${tag}/pueue-aarch64-unknown-linux-musl",
+                    },
+                    macosx = {
+                        aarch64 = "https://github.com/Nukesor/pueue/releases/download/${tag}/pueue-aarch64-apple-darwin",
+                    },
+                    windows = {
+                        x86_64 = "https://github.com/Nukesor/pueue/releases/download/${tag}/pueue-x86_64-pc-windows-msvc.exe",
+                    },
+                } },
+            },
+        },
+    },
     xpm = {
         linux = {
+            deps = { runtime = {"xim:pueued@4"} },
             source = "https://github.com/Nukesor/pueue/releases/download/v${version}/pueue-${arch}-unknown-linux-musl",
             ["latest"] = { ref = "4.0.5" },
             ["4.0.5"] = {
@@ -29,6 +48,7 @@ package = {
             },
         },
         macosx = {
+            deps = { runtime = {"xim:pueued@4"} },
             source = "https://github.com/Nukesor/pueue/releases/download/v${version}/pueue-${arch}-apple-darwin",
             ["latest"] = { ref = "4.0.5" },
             ["4.0.5"] = {
@@ -38,9 +58,9 @@ package = {
             },
         },
         windows = {
-            -- Both PE binaries import VCRUNTIME140.dll; copy the declared CRT
-            -- app-local rather than installing or configuring a system runtime.
-            deps = { runtime = {"xim:vcruntime"} },
+            -- PE binary imports VCRUNTIME140.dll; deploy xim:vcruntime app-locally
+            -- rather than installing or configuring a system runtime.
+            deps = { runtime = {"xim:pueued@4", "xim:vcruntime"} },
             source = "https://github.com/Nukesor/pueue/releases/download/v${version}/pueue-${arch}-pc-windows-msvc.exe",
             ["latest"] = { ref = "4.0.5" },
             ["4.0.5"] = {
@@ -54,31 +74,8 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
-import("xim.pkgindex.winpath")
-
--- Match the already-resolved client filename, never infer the host architecture.
-local DAEMONS = {
-    ["4.0.5"] = {
-        ["pueue-x86_64-unknown-linux-musl"] = {
-            url = "https://github.com/Nukesor/pueue/releases/download/v4.0.5/pueued-x86_64-unknown-linux-musl",
-            sha256 = "de73266add8b61d622bd011a078929a2a788609b7e8511fb07e9162e6977ad7e",
-        },
-        ["pueue-aarch64-unknown-linux-musl"] = {
-            url = "https://github.com/Nukesor/pueue/releases/download/v4.0.5/pueued-aarch64-unknown-linux-musl",
-            sha256 = "0b93fbd026d8df88010189e4e2f7d300a4f16354a6e4f9b2a81ec4bd072f6797",
-        },
-        ["pueue-aarch64-apple-darwin"] = {
-            url = "https://github.com/Nukesor/pueue/releases/download/v4.0.5/pueued-aarch64-apple-darwin",
-            sha256 = "18c377cdccb7714c5545d90cf18fcc592b17ae15d5900fe8dab2f8ca9288d6f1",
-        },
-        ["pueue-x86_64-pc-windows-msvc.exe"] = {
-            url = "https://github.com/Nukesor/pueue/releases/download/v4.0.5/pueued-x86_64-pc-windows-msvc.exe",
-            sha256 = "047a0dbe0148de8fcb6ec18c503a3709b466e80ac8449f14955290f5e8196937",
-        },
-    },
-}
+import("xim.pkgindex.shell")
 
 local function crt_payload()
     local dir = pkginfo.dep_install_dir("xim:vcruntime")
@@ -87,8 +84,8 @@ end
 
 function installed()
     local dir = pkginfo.install_dir()
-    if os.isfile(dir .. "/pueue") and os.isfile(dir .. "/pueued") then return true end
-    if not (os.isfile(dir .. "/pueue.exe") and os.isfile(dir .. "/pueued.exe")) then return false end
+    if os.isfile(dir .. "/pueue") then return true end
+    if not os.isfile(dir .. "/pueue.exe") then return false end
     local dlls = crt_payload()
     if #dlls == 0 then return false end
     for _, dll in ipairs(dlls) do
@@ -98,64 +95,36 @@ function installed()
 end
 
 function install()
-    local src = pkginfo.install_file()
-    local filename = src:match("[^/\\]+$")
-    local resources = assert(DAEMONS[pkginfo.version()], "pueue: unverified daemon version")
-    local daemon = assert(resources[filename], "pueue: no verified daemon for " .. filename)
-    local windows = filename:match("%.exe$") ~= nil
-    local suffix = windows and ".exe" or ""
+    local src = tostring(pkginfo.install_file())
+    local filename = src:match("[^/\\]+$") or ""
+    local windows = filename:lower():match("%.exe$") ~= nil
     local dir = pkginfo.install_dir()
-    local client_path = dir .. "/pueue" .. suffix
-    local daemon_path = dir .. "/pueued" .. suffix
-    if not os.isfile(src) then error("pueue: missing downloaded client at " .. src) end
+    local binary_path = dir .. (windows and "/pueue.exe" or "/pueue")
+    if not os.isfile(src) then error("pueue: missing downloaded binary at " .. src) end
+    os.tryrm(dir)
     fs.mkdir_p(dir)
-
-    local command_path = windows and winpath.native(daemon_path) or daemon_path
-    system.exec(string.format('curl -fsSL -o "%s" "%s"', command_path, daemon.url))
-    if not os.isfile(daemon_path) then error("pueue: missing daemon at " .. daemon_path) end
-    local hash_command
-    if windows then
-        hash_command = 'certutil -hashfile "%s" SHA256'
-    elseif filename:match("apple%-darwin$") then
-        hash_command = 'shasum -a 256 "%s"'
-    else
-        hash_command = 'sha256sum "%s"'
-    end
-    local output = os.iorun(string.format(hash_command, command_path)) or ""
-    local actual
-    for line in output:gmatch("[^\r\n]+") do
-        local hex = windows and line:gsub("%s+", "") or line:match("^%s*(%x+)")
-        if hex and #hex == 64 then actual = hex:lower(); break end
-    end
-    if actual ~= daemon.sha256 then
-        os.tryrm(daemon_path)
-        error("pueue: daemon SHA256 mismatch: " .. tostring(actual))
-    end
-    os.mv(src, client_path)
-
+    os.mv(src, binary_path)
     if windows then
         local dlls = crt_payload()
-        if #dlls == 0 then error("pueue: missing CRT dependency payload") end
+        if #dlls == 0 then error("pueue: missing xim:vcruntime dependency payload") end
         for _, dll in ipairs(dlls) do
             os.cp(dll, dir)
             local target = dir .. "/" .. dll:match("[^/\\]+$")
             if not os.isfile(target) then error("pueue: missing app-local runtime at " .. target) end
         end
     else
-        system.exec(string.format('chmod +x "%s" "%s"', client_path, daemon_path))
+        shell.exec({"chmod", "+x", binary_path})
     end
-    if not installed() then error("pueue: client/daemon payload is incomplete in " .. dir) end
+    if not installed() then error("pueue: payload is incomplete in " .. dir) end
     return true
 end
 
 function config()
     xvm.add("pueue", { bindir = pkginfo.install_dir() })
-    xvm.add("pueued", { bindir = pkginfo.install_dir(), binding = "pueue@" .. pkginfo.version() })
     return true
 end
 
 function uninstall()
-    xvm.remove("pueued")
     xvm.remove("pueue")
     return true
 end
