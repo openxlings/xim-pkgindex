@@ -130,12 +130,14 @@ class TestVerify:
     @pytest.mark.parametrize("key,expected,status", [(b"\r", "apple\n", 0), (b"\x03", "", 130)])
     def test_interactive_selection_and_abort(self, tmp_path, key, expected, status):
         import select
+        import shlex
         import signal
         import termios
         import time
 
         source = tmp_path / "candidates.txt"
         selected = tmp_path / "selected.txt"
+        ready = tmp_path / "match-ready"
         source.write_text("pear\napple\napricot\n", encoding="utf-8")
         executable = str(shim_path())
         pid, terminal = os.forkpty()
@@ -147,16 +149,19 @@ class TestVerify:
             env = os.environ.copy()
             env["TERM"] = "xterm-256color"
             env.pop("SKIM_DEFAULT_OPTIONS", None)
-            os.execve(executable, [executable, "--query", "apple", "--no-mouse"], env)
+            os.execve(executable, [executable, "--query", "apple", "--no-mouse",
+                                  "--bind", "one:execute-silent(touch "
+                                  + shlex.quote(str(ready)) + ")"], env)
         screen = bytearray()
         reaped = False
         try:
             deadline = time.monotonic() + 10
-            # The query renders before the asynchronous matcher has a selection.
-            while b"1/3" not in screen and time.monotonic() < deadline:
+            # Match-count updates are terminal deltas, not complete text frames.
+            # The real one-match event synchronizes the subsequent keyboard input.
+            while not ready.is_file() and time.monotonic() < deadline:
                 if select.select([terminal], [], [], 0.1)[0]:
                     screen.extend(os.read(terminal, 65536))
-            assert b"1/3" in screen and b"apple" in screen, screen
+            assert ready.is_file() and b"apple" in screen, screen
             os.write(terminal, key)
             while time.monotonic() < deadline:
                 done, outcome = os.waitpid(pid, os.WNOHANG)
