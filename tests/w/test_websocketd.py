@@ -162,7 +162,13 @@ def test_loopback_websocket_child_roundtrip(tmp_path):
                         assert _read_exact(stream, frame[1]) == b"websocketd:" + message
                     connection.sendall(b"\x88\x80\x12\x34\x56\x78")
         finally:
-            proc.terminate()
+            if os.name == "nt" and proc.poll() is None:
+                # Windows xvm shims spawn the payload rather than exec it.
+                # Killing only the shim leaves the real server listening.
+                subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"],
+                               capture_output=True, check=True, timeout=10)
+            else:
+                proc.terminate()
             try:
                 proc.wait(timeout=5)
             except subprocess.TimeoutExpired:
