@@ -1,7 +1,8 @@
--- The release tarballs contain ONLY Go helpers. Install the complete tagged
--- shell application as well, retaining every command and library module.
--- Manual updates: the source archive and both helper archives must be reviewed
--- together; a helper-only autoupdate cannot update the application's source pin.
+-- Official tagged shell application tree for tw93/Mole (V1.75.0, commit 9c8d45cfa256df5fdce8c804e28b6b486bd6efaf).
+-- The per-architecture Go helpers live in the companion xim:mole-helpers package
+-- and are copied beside bin/analyze.sh and bin/status.sh at install time.
+-- Manual updates: FILES enumerates the tagged bin/ and lib/ runtime modules so
+-- installed() rejects an incomplete tree; review tag layout changes on bump.
 package = {
     spec = "2",
     name = "mole",
@@ -19,14 +20,15 @@ package = {
     xvm_enable = true,
     ci = { mirror = true },
     xpm = {
-        source = "https://github.com/tw93/Mole/releases/download/V${version}/binaries-darwin-${arch_alias}.tar.gz",
+        source = "https://github.com/tw93/Mole/archive/refs/tags/V${version}.tar.gz",
         macosx = {
+            deps = { runtime = { "xim:mole-helpers@1" } },
             ["latest"] = { ref = "1.75.0" },
             ["1.75.0"] = {
-                arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
+                -- Tag archive V1.75.0 has identical bytes on both architectures.
                 sha256 = {
-                    x86_64 = "536dc6d9652242e2f8b49a968506cf6889e662d7202c33455d9cbfd4ddc6d49e",
-                    aarch64 = "d1f1dc554a6e525cecf1eb0f7d41be7559a4b827b7bd698eb4dc758c9d356b39",
+                    x86_64 = "120a3ebaf9102a64c1ae12ee1fd3bac34db2b6380ac58993dafb2c18c5862594",
+                    aarch64 = "120a3ebaf9102a64c1ae12ee1fd3bac34db2b6380ac58993dafb2c18c5862594",
                 },
             },
         },
@@ -34,13 +36,10 @@ package = {
 }
 
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
+import("xim.pkgindex.shell")
 
--- Official V1.75.0 tag, commit 9c8d45cfa256df5fdce8c804e28b6b486bd6efaf.
-local SOURCE_URL = "https://codeload.github.com/tw93/Mole/tar.gz/refs/tags/V1.75.0"
-local SOURCE_SHA256 = "120a3ebaf9102a64c1ae12ee1fd3bac34db2b6380ac58993dafb2c18c5862594"
 local FILES = {
     "mole", "mo", "LICENSE", "install.sh",
     "bin/analyze-go", "bin/status-go",
@@ -67,43 +66,29 @@ local FILES = {
     "lib/uninstall/review.sh", "lib/uninstall/steam.sh",
 }
 
-local function quote(value)
-    return "'" .. value:gsub("'", "'\\''") .. "'"
-end
-
 function installed()
     return payload.present(FILES)
 end
 
 function install()
+    payload.unpack{ extracted = "Mole-" .. pkginfo.version() }
     local dir = pkginfo.install_dir()
-    local source = dir .. "/.mole-source.tar.gz"
-    os.mkdir(dir)
-    -- Use stock macOS tools; never invoke upstream's installer (sudo/config).
-    system.exec("/usr/bin/curl -fLsS --connect-timeout 15 --max-time 120 -o "
-        .. quote(source) .. " " .. quote(SOURCE_URL))
-    local digest = os.iorun("/usr/bin/shasum -a 256 " .. quote(source))
-    if digest:match("^(%x+)") ~= SOURCE_SHA256 then
-        error("mole: source archive SHA256 mismatch")
-    end
-    system.exec("/usr/bin/tar -xzf " .. quote(source)
-        .. " --strip-components=1 -C " .. quote(dir))
-    os.tryrm(source)
-    system.exec("/usr/bin/tar -xzf " .. quote(pkginfo.install_file())
-        .. " -C " .. quote(dir .. "/bin"))
-    -- The framework selected the architecture; consume that archive's names
-    -- rather than repeating host/architecture detection inside the recipe.
-    for _, helper in ipairs({ "analyze", "status" }) do
-        local binary
-        for _, arch in ipairs({ "amd64", "arm64" }) do
-            local candidate = dir .. "/bin/" .. helper .. "-darwin-" .. arch
-            if os.isfile(candidate) then binary = candidate; break end
+    local helpers = assert(pkginfo.dep_install_dir("xim:mole-helpers"),
+                           "mole: xim:mole-helpers payload directory is missing")
+    for _, helper in ipairs({ "analyze-go", "status-go" }) do
+        local src = helpers .. "/bin/" .. helper
+        if not os.isfile(src) then
+            error("mole: missing helper binary in xim:mole-helpers: " .. src)
         end
-        if not binary then error("mole: missing official " .. helper .. " helper") end
-        os.mv(binary, dir .. "/bin/" .. helper .. "-go")
+        os.cp(src, dir .. "/bin/" .. helper)
     end
-    system.exec("/bin/chmod +x " .. quote(dir .. "/mole") .. " " .. quote(dir .. "/mo")
-        .. " " .. quote(dir .. "/bin") .. "/*")
+    local chmod_argv = { "/bin/chmod", "+x", dir .. "/mole", dir .. "/mo" }
+    for _, rel in ipairs(FILES) do
+        if rel:match("^bin/") then
+            chmod_argv[#chmod_argv + 1] = dir .. "/" .. rel
+        end
+    end
+    shell.exec(chmod_argv)
     return payload.require(FILES)
 end
 
