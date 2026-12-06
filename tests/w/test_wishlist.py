@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 
 import pytest
 
@@ -51,6 +52,9 @@ def isolated_env(tmp_path):
     }.items():
         directory.mkdir(exist_ok=True)
         env[name] = str(directory)
+    if sys.platform == "darwin":
+        # Go's os.UserCacheDir ignores XDG_CACHE_HOME on macOS.
+        (Path(env["HOME"]) / "Library" / "Caches").mkdir(parents=True)
     return env
 
 
