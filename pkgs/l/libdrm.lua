@@ -18,11 +18,11 @@ package = {
     extensions = {
         autoupdate = {
             source = "https://github.com/xlings-res/libdrm/releases",
+            -- Track x86_64 until aarch64 payloads for >=2.4.134 are built via res-build.
             resources = {
                 GLOBAL = {
                     url = {
                         linux = {
-                            aarch64 = "https://github.com/xlings-res/libdrm/releases/download/${version}/libdrm-${version}-linux-aarch64.tar.gz",
                             x86_64 = "https://github.com/xlings-res/libdrm/releases/download/${version}/libdrm-${version}-linux-x86_64.tar.gz",
                         },
                     },
@@ -31,7 +31,6 @@ package = {
                 CN = {
                     url = {
                         linux = {
-                            aarch64 = "https://gitcode.com/xlings-res/libdrm/releases/download/${version}/libdrm-${version}-linux-aarch64.tar.gz",
                             x86_64 = "https://gitcode.com/xlings-res/libdrm/releases/download/${version}/libdrm-${version}-linux-x86_64.tar.gz",
                         },
                     },
@@ -51,7 +50,16 @@ package = {
             exports = {
                 runtime = { libdirs = { "lib" } },
             },
-            ["latest"] = { ref = "2.4.123" },
+            ["latest"] = { ref = "2.4.134" },
+            ["2.4.134"] = {
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libdrm/releases/download/2.4.134/libdrm-2.4.134-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libdrm/releases/download/2.4.134/libdrm-2.4.134-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "6aee99bba3fbf067f7ea686e97b6edd88289c0c80c60ac46a9a617496de02541",
+                },
+            },
             ["2.4.123"] = {
                 x86_64 = {
                     url = {
@@ -81,7 +89,7 @@ import("xim.pkgindex.selfcontain")
 function install()
     local dir = pkginfo.install_dir()
     os.tryrm(dir)
-    os.mv("libdrm-2.4.123", dir)
+    os.mv("libdrm-" .. pkginfo.version(), dir)
 
     -- Stamp this payload's own dependency closure onto its libraries, so
     -- they resolve from our payloads and not from the host's ld.so.cache.
