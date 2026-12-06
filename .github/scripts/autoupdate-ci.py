@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -81,6 +82,11 @@ def audit():
 
 
 def shared_arches(info, entry, template=None):
+    # One artifact named for its architectures (`sha256 = { x86_64 = h }`):
+    # those, whatever its file name or `package.archs` say.
+    named = xim.named_artifact(entry)
+    if named:
+        return set(named)
     try:
         resource = entry.plain()
     except Invalid:
@@ -150,6 +156,25 @@ def summarize_coverage(report):
                      'See coverage.json for each package and candidate-evidence.json for actual installations.\n')
 
 
+def use_checkout_as_index(home):
+    """The default index is this checkout, read in place (xlings design
+    2026-11-27 P14): `source = git` skips the published artifact, and a local
+    path is linked, not cloned, so the candidate and every dependency resolve
+    as this tree has them."""
+    config = home / '.xlings.json'
+    data = json.loads(config.read_text(encoding='utf-8')) if config.exists() else {}
+    if not isinstance(data, dict):
+        raise Invalid(f'{config} is not a JSON object')
+    root = ROOT.as_posix()
+    repos = [r for r in data.get('index_repos') or [] if not (isinstance(r, dict) and r.get('name') == 'xim')]
+    data['index_repos'] = [{'name': 'xim', 'url': root, 'source': 'git'}] + repos
+    xim_config = data.get('xim') if isinstance(data.get('xim'), dict) else {}
+    xim_config['index-repo'] = root
+    data['xim'] = xim_config
+    config.parent.mkdir(parents=True, exist_ok=True)
+    config.write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8')
+
+
 def run_candidate(identity, filename, version, expected_arch=None):
     path = ROOT / filename
     info = xim.package_info(path, ROOT)
@@ -161,16 +186,19 @@ def run_candidate(identity, filename, version, expected_arch=None):
         if actual != expected_arch:
             raise Invalid(f'candidate runner architecture differs: {actual} != {expected_arch}')
     xlings = 'xlings'
-    subprocess.run([xlings, 'update', '--yes', '--agent'], check=True)
-    subprocess.run([xlings, 'config', '--add-xpkg', str(path)], check=True)
-    name = identity.split(':', 1)[-1]
-    # Registration preserves an explicit descriptor namespace; only omitted ones become local.
-    namespace = info['package'].get('namespace')
-    target = (namespace.string() if namespace else 'local') + ':' + name + '@' + version
-    subprocess.run([xlings, 'install', target, '-y'], check=True)
     home = Path(os.environ.get('XLINGS_HOME', Path.home() / '.xlings'))
+    use_checkout_as_index(home)
+    subprocess.run([xlings, 'update', '--yes', '--agent'], check=True)
+    name = identity.split(':', 1)[-1]
+    # The candidate by its own identity: the index is this checkout, so no
+    # overlay decides which recipe answers (an overlay of a name the index has
+    # is the index's, xlings 2026.12; #747).
+    target = identity + '@' + version
+    subprocess.run([xlings, 'install', target, '-y', '--agent'], check=True)
     installs = list((home / 'data/xpkgs').glob('*-x-' + name + '/' + version))
-    if not installs or not any((d / '.xpkg.lua').exists() for d in installs):
+    # The recipe the payload keeps for its later hooks: an index of one recipe
+    # (.xpkg/pkgs/, xlings 2026.12) or, from an older client, .xpkg.lua.
+    if not installs or not any((d / '.xpkg' / 'pkgs').is_dir() or (d / '.xpkg.lua').exists() for d in installs):
         raise Invalid('candidate installation metadata not found')
     if not any(len(list(d.iterdir())) > 1 for d in installs):
         raise Invalid('candidate installation has metadata but no payload')
@@ -205,6 +233,65 @@ def run_candidate(identity, filename, version, expected_arch=None):
         raise Invalid('candidate payload survived uninstall')
     evidence.update(status='verified-and-removed', removed=True)
     write('candidate-evidence.json', evidence)
+
+
+# The revision gate: it loads each recipe as the clients of each architecture
+# did, so it is what can tell a change of form from a change of resource.
+CHECK_REVISION = Path(__file__).resolve().parent / 'check-revision.lua'
+
+
+def _lua():
+    for name in ('lua5.4', 'lua5.3', 'lua'):
+        path = shutil.which(name)
+        if path and subprocess.run([path, '-e', 'os.exit(math.type ~= nil and 0 or 1)'],
+                                   capture_output=True).returncode == 0:
+            return path
+    return None
+
+
+def equivalent_entries(base, reviewed=False):
+    """Published entries whose text changed while every architecture still
+    installs the same resource at the same revision and floor (check-revision.lua
+    --equivalent): a digest written per architecture, a URL a recipe picked with
+    os.arch() written as a template. A reviewed change also counts the ones
+    whose resources and floor stayed under a raised revision (`revised`: a
+    configuration-only repack, the form a hook correction takes -- an automatic
+    one never raises a revision). Empty without Lua 5.3+, and then a changed
+    text is a changed entry, as before."""
+    lua = _lua()
+    if not lua:
+        return set()
+    result = subprocess.run([lua, str(CHECK_REVISION), '--base', base, '--equivalent', str(ROOT)],
+                            capture_output=True, text=True)
+    found = set()
+    for line in result.stdout.splitlines():
+        parts = line.split('\t')
+        if len(parts) == 4 and (parts[0] == 'equivalent' or (reviewed and parts[0] == 'revised')):
+            found.add((parts[1], parts[2], parts[3]))
+    return found
+
+
+def adopt_equivalent(before, after, filename, equivalent):
+    """`before` with the entries `equivalent` names for `filename` written as
+    `after` writes them, so that the updater's guard -- which compares a
+    published entry as text -- sees what did not change as unchanged. Every
+    other entry, and everything else the guard checks, is left to it."""
+    wanted = sorted((plat, version) for name, plat, version in equivalent if name == filename)
+    if not wanted:
+        return before
+    old_xpm, new_xpm = parse(before).fields.get('xpm'), parse(after).fields.get('xpm')
+    if not old_xpm or not new_xpm:
+        return before
+    edits = []
+    for plat, version in wanted:
+        old_plat, new_plat = old_xpm.fields.get(plat), new_xpm.fields.get(plat)
+        old_node = old_plat.fields.get(version) if old_plat else None
+        new_node = new_plat.fields.get(version) if new_plat else None
+        if old_node is not None and new_node is not None:
+            edits.append((old_node.start, old_node.end, after[new_node.start:new_node.end]))
+    for start, end, text in sorted(edits, reverse=True):
+        before = before[:start] + text + before[end:]
+    return before
 
 
 def declares_autoupdate(text):
@@ -265,27 +352,59 @@ def _reviewed_mirror_addition(before, after):
     return changed
 
 
+REMOVALS = '.github/removed-packages.txt'
+
+
+def removals():
+    """The recipes the maintainers removed from the index: `<path> <reason>` per line
+    (`#` starts a comment line). The file is maintainer-owned (.github/CODEOWNERS)."""
+    path = ROOT / REMOVALS
+    out = {}
+    for line in (path.read_text(encoding='utf-8').splitlines() if path.exists() else []):
+        if not line.strip() or line.lstrip().startswith('#'):
+            continue
+        name, _, reason = line.strip().partition(' ')
+        if not reason.strip():
+            raise Invalid(f'{REMOVALS}: {name} names no reason')
+        if (ROOT / name).exists():
+            raise Invalid(f'{REMOVALS}: {name} is listed as removed but is present')
+        out[name] = reason.strip()
+    return out
+
+
 def guard(base, reviewed=False):
     """A pull request's recipes against its base. Published versions are kept in
-    every recipe. A recipe declaring extensions.autoupdate also keeps its latest
+    every recipe -- a change of form the revision gate proves to install the same
+    bytes on every architecture is no change (equivalent_entries). A recipe declaring extensions.autoupdate also keeps its latest
     policy: latest moves only by advance, to a newly appended version. What only
     an automatic update must leave alone -- dependencies, other metadata, hooks --
     is frozen unless the change is reviewed (anything but an updater branch,
     ci-candidates.yml): a reviewed change may correct a hook, and package CI
     installs it. One nobody's bot writes (a hand-kept edition, a package xlings'
-    release writes: tests/test_release_owned.py) moves its latest by review."""
+    release writes: tests/test_release_owned.py) moves its latest by review.
+    A recipe leaves the index only by a reviewed change that names it in
+    .github/removed-packages.txt with the reason."""
     files = git('ls-tree', '-r', '--name-only', base, '--', 'pkgs').splitlines()
+    removed = removals()
     changed = []
+    equivalent = equivalent_entries(base, reviewed)
     for filename in files:
         if not filename.endswith('.lua'):
             continue
         path = ROOT / filename
         if not path.exists():
-            raise Invalid(f'existing descriptor was removed: {filename}')
+            # A package leaves the index only by a reviewed change that names it in
+            # the removal list; an updater branch never removes one.
+            if reviewed and filename in removed:
+                changed.append({'path': filename, 'rules': 'removed'})
+                continue
+            raise Invalid(f'existing descriptor was removed: {filename} '
+                          f'(a removal by the maintainers names it in {REMOVALS})')
         before = subprocess.check_output(['git', 'show', f'{base}:{filename}'], cwd=ROOT, text=True, encoding='utf-8')
         after = path.read_text(encoding='utf-8')
         if before == after:
             continue
+        before = adopt_equivalent(before, after, filename, equivalent)
         try:
             if declares_autoupdate(after):
                 xim.guard(before, after, reviewed=reviewed)
@@ -300,9 +419,38 @@ def guard(base, reviewed=False):
     return {'checked_descriptors': len(files), 'status': 'preserved', 'changed': changed}
 
 
+def verify(base, reviewed=False, output=None):
+    """The updater's verification of the versions a change adds to a recipe that
+    declares autoupdate (`python -m xpkgindex_update verify`: each resource
+    downloaded and hashed, no release discovered), whose own guard reads the
+    base as guard() does: the entries the revision gate proves equivalent are
+    written as the head writes them."""
+    from xpkgindex_update.cli import config as updater_config, write_report
+    from xpkgindex_update.github import GitHub
+    policy = updater_config(ROOT)
+    github = GitHub(None, request_budget=policy['request_budget'], resource_bytes=policy['resource_bytes'],
+                    download_bytes=policy['download_bytes'])
+    equivalent = equivalent_entries(base, reviewed)
+    records = []
+    for filename in git('diff', '--name-only', '--diff-filter=M', base, 'HEAD', '--', 'pkgs').splitlines():
+        path = ROOT / filename
+        if not filename.endswith('.lua') or not path.exists():
+            continue
+        info = xim.package_info(path, ROOT)
+        if not info['autoupdate']:
+            continue
+        before = subprocess.check_output(['git', 'show', f'{base}:{filename}'], cwd=ROOT, text=True, encoding='utf-8')
+        try:
+            records.extend(xim.verify_candidates(info, adopt_equivalent(before, info['text'], filename, equivalent),
+                                                 github, reviewed=reviewed))
+        except Invalid as e:
+            raise Invalid(f'{filename}: {e}') from e
+    write_report({'packages': records, 'requests': github.requests, 'downloaded_bytes': github.downloaded}, output)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['audit', 'matrix', 'candidate', 'guard'])
+    parser.add_argument('command', choices=['audit', 'matrix', 'candidate', 'guard', 'verify'])
     parser.add_argument('--base', default='origin/main')
     parser.add_argument('--output', default='autoupdate-report.json')
     parser.add_argument('--package')
@@ -318,6 +466,8 @@ def main():
         report = audit()
         write(args.output, report)
         summarize_coverage(report)
+    elif args.command == 'verify':
+        verify(args.base, args.reviewed, args.output)
     else:
         write(args.output, guard(args.base, args.reviewed) if args.command == 'guard'
               else candidates(args.base))

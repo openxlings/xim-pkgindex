@@ -217,14 +217,18 @@ function Invoke-ProgramProbe {
     param(
         [string]$FilePath,
         [string[]]$ProbeArgs,
-        [int]$TimeoutMs = 30000
+        [int]$TimeoutMs = 30000,
+        # Standard input at its end instead of the console: a server that reads
+        # its protocol there (a language server) exits when the input ends,
+        # and waits forever on a console nobody types into.
+        [switch]$StdinAtEnd
     )
 
     $proc = [System.Diagnostics.Process]::new()
     $proc.StartInfo.FileName = $FilePath
     $proc.StartInfo.UseShellExecute = $false
     $proc.StartInfo.CreateNoWindow = -not $IsWindows
-    $proc.StartInfo.RedirectStandardInput = -not $IsWindows
+    $proc.StartInfo.RedirectStandardInput = $StdinAtEnd -or -not $IsWindows
     $proc.StartInfo.RedirectStandardOutput = $true
     $proc.StartInfo.RedirectStandardError = $true
     foreach ($arg in $ProbeArgs) { $proc.StartInfo.ArgumentList.Add($arg) }
@@ -232,7 +236,7 @@ function Invoke-ProgramProbe {
         $consoleInput = $null
         $restoreInput = $false
         try {
-            if ($IsWindows) {
+            if ($IsWindows -and -not $StdinAtEnd) {
                 if (-not ("ProgramProbeConsole" -as [type])) {
                     Add-Type @'
 using System;
@@ -284,6 +288,41 @@ public static class ProgramProbeConsole {
         $stdout = $proc.StandardOutput.ReadToEndAsync()
         $stderr = $proc.StandardError.ReadToEndAsync()
         if (-not $proc.WaitForExit($TimeoutMs)) {
+            # A program of the Windows GUI subsystem is a window: it runs until
+            # someone closes it, so being open at the end of the probe is what
+            # it does when it works (Dev-C++, a Tauri app). A console program
+            # still running is a hang. The shim starts the program as its
+            # child, so the tree is read before it is stopped. conhost and
+            # WerFault are GUI images the system starts beside a console
+            # program or a crash; they are not the program.
+            $window = $null
+            if ($IsWindows) {
+                function Get-PeSubsystem([string]$Path) {
+                    try {
+                        $stream = [System.IO.File]::OpenRead($Path)
+                        try {
+                            $reader = [System.IO.BinaryReader]::new($stream)
+                            $stream.Position = 0x3C
+                            # PE signature (4) + COFF header (20); Subsystem is at
+                            # offset 68 of the optional header, PE32 and PE32+ alike.
+                            $stream.Position = $reader.ReadInt32() + 4 + 20 + 68
+                            return [int]$reader.ReadUInt16()
+                        } finally { $stream.Dispose() }
+                    } catch { return 0 }
+                }
+                $all = @(Get-CimInstance Win32_Process)
+                $tree = @([uint32]$proc.Id)
+                do {
+                    $more = @($all | Where-Object {
+                        $tree -contains $_.ParentProcessId -and $tree -notcontains $_.ProcessId
+                    } | ForEach-Object { $_.ProcessId })
+                    $tree += $more
+                } while ($more.Count -gt 0)
+                foreach ($member in $all | Where-Object { $tree -contains $_.ProcessId -and $_.ExecutablePath }) {
+                    if ($member.Name -in @("conhost.exe", "OpenConsole.exe", "WerFault.exe")) { continue }
+                    if ((Get-PeSubsystem $member.ExecutablePath) -eq 2) { $window = $member.Name; break }
+                }
+            }
             # The shim launches the real executable as a child. Killing only
             # the shim leaves a TUI alive, holding the console/payload open.
             $proc.Kill($true)
@@ -293,6 +332,9 @@ public static class ProgramProbeConsole {
             $output = "Probe exceeded $TimeoutMs ms"
             if ($stdout.IsCompletedSuccessfully) { $output += "`n" + $stdout.Result }
             if ($stderr.IsCompletedSuccessfully) { $output += "`n" + $stderr.Result }
+            if ($window) {
+                return @{ Status = "window"; Output = "$window is a window program, open after $TimeoutMs ms (stopped)`n$output" }
+            }
             return @{ Status = "timeout"; Output = $output }
         }
         if (-not [System.Threading.Tasks.Task]::WaitAll(
@@ -400,6 +442,14 @@ foreach ($relFile in $files) {
     # Other namespaces remain full lifecycle tests.
     if ($pkgNs -eq "config") {
         Log-Info "skip (install/uninstall not asserted for namespace='config')"
+        continue
+    }
+    # `ci = { install = false, why = ... }`: what its install does a hosted
+    # runner cannot take (an administrator's step and a reboot). Registered
+    # above; the static suite requires the reason.
+    if ($meta.ci_install -eq $false) {
+        $why = if ($meta.ci_why) { $meta.ci_why } else { "no reason given" }
+        Log-Info "skip (ci.install = false: $why)"
         continue
     }
 
@@ -514,14 +564,21 @@ foreach ($relFile in $files) {
                 Log-Info "$prog --version timed out; stopped its process tree, trying /?"
                 $result = Invoke-ProgramProbe -FilePath $full -ProbeArgs @("/?")
             }
+            if ($result.Status -eq "timeout") {
+                if ($result.Output) { Log-Info $result.Output }
+                Log-Info "$prog /? timed out; trying --version with standard input at its end"
+                $result = Invoke-ProgramProbe -FilePath $full -ProbeArgs @("--version") -StdinAtEnd
+            }
             if ($result.Output) { Log-Info $result.Output }
             if ($result.Status -eq "exited") {
                 Log-Pass "ran $prog (exit $($result.ExitCode))"
+            } elseif ($result.Status -eq "window") {
+                Log-Pass "ran $prog (a window program: open until closed)"
             } elseif ($result.Status -eq "not-executable") {
                 Log-Fail "declared program '$prog' could not be executed (exit $($result.ExitCode))"
                 $failures += "$relFile (program-not-executable:$prog)"
             } else {
-                Log-Fail "declared program '$prog' did not exit within 30s on either probe"
+                Log-Fail "declared program '$prog' did not exit within 30s on any probe"
                 $failures += "$relFile (program-hangs:$prog)"
             }
         }

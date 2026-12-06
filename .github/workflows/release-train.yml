@@ -36,9 +36,9 @@ jobs:
     timeout-minutes: 30
     runs-on: ubuntu-latest
     env:
-      XLINGS_RES_TOKEN: ${{ secrets.XLINGS_RES_TOKEN }}
-      GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
-      GH_TOKEN: ${{ secrets.XLINGS_RES_TOKEN }}
+      # Whether the publishing token is there, not the token: a token is in the
+      # environment of the step that uses it and of no other.
+      HAS_RES_TOKEN: ${{ secrets.XLINGS_RES_TOKEN != '' }}
       INDEX_GITCODE_ENABLED: ${{ vars.INDEX_GITCODE_ENABLED || 'false' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
@@ -52,10 +52,18 @@ jobs:
           EVENT: ${{ github.event_name }}
         run: python3 .github/scripts/ci-publication-scope.py --target index --event "$EVENT" --github-output "$GITHUB_OUTPUT"
 
+      - uses: ./.github/actions/setup-xlings
+        if: steps.scope.outputs.changed == 'true'
+        with:
+          version: v2026.12.5.2
+
+      - uses: ./.github/actions/setup-gitany
+        if: steps.scope.outputs.changed == 'true'
+
       - name: Require successful main CI for this exact source
         if: steps.scope.outputs.changed == 'true' && inputs.bypass_main != true
         env:
-          GH_TOKEN: ${{ github.token }}
+          GITANY_TOKEN_GITHUB: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
         run: python3 .github/scripts/ci-verified-source.py --repository "$REPOSITORY"
 
@@ -64,36 +72,52 @@ jobs:
         run: |
           echo "bypass_main=true: publishing $(git rev-parse HEAD)"
 
-      - uses: ./.github/actions/setup-xlings
-        if: steps.scope.outputs.changed == 'true'
-        with:
-          version: v2026.11.23.1
-
-      - uses: ./.github/actions/setup-gitany
-        if: steps.scope.outputs.changed == 'true'
-        with:
-          github_token: ${{ secrets.XLINGS_RES_TOKEN }}
-          gitcode_token: ${{ secrets.GITCODE_TOKEN }}
-          gitcode: ${{ vars.INDEX_GITCODE_ENABLED || 'false' }}
-
-      - name: Build and publish the index
-        if: steps.scope.outputs.changed == 'true' && env.XLINGS_RES_TOKEN != ''
+      - name: Build the index
+        if: steps.scope.outputs.changed == 'true' && env.HAS_RES_TOKEN == 'true'
         run: |
           set -euo pipefail
           VER="$(git rev-parse --short HEAD)"
-          echo "publishing xim-index @ $VER"
+          echo "VER=$VER" >> "$GITHUB_ENV"
+          echo "building xim-index @ $VER"
           bash tools/build_xim_index_artifact.sh --src . --version "$VER" --out build/index
-          if [ "${INDEX_GITCODE_ENABLED}" = "true" ]; then
-            bash tools/publish_xim_index.sh --version "$VER" --dir build/index
-          else
-            bash tools/publish_xim_index.sh --version "$VER" --dir build/index --skip-gitcode
-          fi
-          export XLINGS_CLIENT_LATEST="$(gh api repos/openxlings/xlings/releases/latest --jq '.tag_name | ltrimstr("v")')"
-          test -n "$XLINGS_CLIENT_LATEST"
-          bash tools/push_index_pointers.sh build/index
+
+      # One plan: per platform, the archive v<VER> and the rolling latest, each
+      # ensured by digest (an unchanged HEAD writes nothing).
+      - name: Publish the index artifact
+        if: steps.scope.outputs.changed == 'true' && env.HAS_RES_TOKEN == 'true'
+        env:
+          GITANY_TOKEN_GITHUB: ${{ secrets.XLINGS_RES_TOKEN }}
+          GITANY_TOKEN_GITCODE: ${{ vars.INDEX_GITCODE_ENABLED == 'true' && secrets.GITCODE_TOKEN || '' }}
+        run: |
+          set -euo pipefail
+          gitcode=(); [ "$INDEX_GITCODE_ENABLED" = true ] || gitcode=(--skip-gitcode)
+          python3 tools/publish_index.py artifact --version "$VER" --dir build/index "${gitcode[@]}"
+
+      # #476: the newest xlings release, recorded at the pointer's top level.
+      - name: The newest xlings
+        if: steps.scope.outputs.changed == 'true' && env.HAS_RES_TOKEN == 'true'
+        env:
+          GITANY_TOKEN_GITHUB: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$(gitany -R github.com/openxlings/xlings release get --latest --json --jq .data.tag)"
+          test -n "$tag"
+          echo "XLINGS_CLIENT_LATEST=${tag#v}" >> "$GITHUB_ENV"
+
+      # The combined pointer, compare-and-swap on each platform: a pointer that
+      # cannot be written fails the job.
+      - name: Publish the pointer
+        if: steps.scope.outputs.changed == 'true' && env.HAS_RES_TOKEN == 'true'
+        env:
+          GITANY_TOKEN_GITHUB: ${{ secrets.XLINGS_RES_TOKEN }}
+          GITANY_TOKEN_GITCODE: ${{ vars.INDEX_GITCODE_ENABLED == 'true' && secrets.GITCODE_TOKEN || '' }}
+        run: |
+          set -euo pipefail
+          gitcode=(); [ "$INDEX_GITCODE_ENABLED" = true ] || gitcode=(--skip-gitcode)
+          python3 tools/publish_index.py pointers --dir build/index "${gitcode[@]}"
 
       - name: Skipped (no XLINGS_RES_TOKEN)
-        if: ${{ env.XLINGS_RES_TOKEN == '' }}
+        if: ${{ env.HAS_RES_TOKEN != 'true' }}
         run: echo "XLINGS_RES_TOKEN not set - skipping index publish."
 
   site:
@@ -115,10 +139,18 @@ jobs:
           EVENT: ${{ github.event_name }}
         run: python3 .github/scripts/ci-publication-scope.py --target site --event "$EVENT" --github-output "$GITHUB_OUTPUT"
 
+      - uses: ./.github/actions/setup-xlings
+        if: steps.scope.outputs.changed == 'true'
+        with:
+          version: v2026.12.5.2
+
+      - uses: ./.github/actions/setup-gitany
+        if: steps.scope.outputs.changed == 'true'
+
       - name: Require successful main CI for this exact source
         if: steps.scope.outputs.changed == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GITANY_TOKEN_GITHUB: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
         run: python3 .github/scripts/ci-verified-source.py --repository "$REPOSITORY"
 
@@ -130,6 +162,14 @@ jobs:
       - name: Install xpkgindex
         if: steps.scope.outputs.changed == 'true'
         run: pip install -r .xpkgindex/requirements.txt
+
+      # The coverage table is read from the recipes being published, so the
+      # page never lags them; the committed copy is only the docs tree's.
+      - name: Architecture coverage table
+        if: steps.scope.outputs.changed == 'true'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends lua5.4 # host-dep-ok: the census loads recipes as Lua
+          python3 tools/arch_census.py coverage --output docs/generated/architecture-coverage.md
 
       - name: Generate static site
         if: steps.scope.outputs.changed == 'true'

@@ -123,54 +123,21 @@ def _active_code():
 
 
 class TestCompletion:
-    """TAB 补全注册契约（`mcpp self completion`，bash/zsh/fish/PowerShell）。
-
-    配方只声明意图：`register_completion{ name, bin, args }` 与
-    `unregister_completion(name)`。生成脚本、校验、放置、写入 xlings 自己的 profile
-    （标记块、整体替换/删除、换行风格、$XLINGS_HOME 引用、各 shell 守卫、旧版本
-    一次探测即短路）的行为契约在 tests/test_shell_profile.py。系统 shell 配置一行
-    都不碰 —— subos 隔离边界即此 feature 的边界。
+    """TAB 补全：mcpp 2026.11.27.1 起自己回答（`mcpp __complete <words>`，mcpplibs.cmdline
+    的协议），配方在 xvm.add 上声明协议，适配器由 xlings 写、放进 SubOS、随 `xlings use`
+    移动（xlings 设计 2026-11-27 §22.3 第 8 条）；更早的版本没有这个入口，不声明。
     """
 
     @pytest.mark.static
-    def test_declares_intent_through_the_shared_module(self):
-        active = _active_code()
-        assert "lib.register_completion{" in active
-        assert "lib.unregister_completion(" in active
-        assert '"self", "completion", "{shell}", "--print"' in active
-        # profile 文件名、标记块、各 shell 守卫、脚本表都属于模块，不在配方里重复。
-        for owned in ("xlings-profile", "# >>>", "# <<<", "BASH_VERSION",
-                      "mcpp.bash", "mcpp.zsh", "system.exec"):
-            assert owned not in active, f"completion machinery duplicated in the recipe: {owned}"
-
-    @pytest.mark.static
-    def test_the_module_is_imported_inside_the_hooks(self):
-        # xlings runs uninstall() from a snapshot of the recipe in the install
-        # directory; a top-level import() of an index module is a silent stub
-        # there and the profile block would never be cut (openxlings/xlings#743).
-        active = _active_code()
-        top_level = [l for l in active.splitlines() if l.startswith("import(")]
-        assert not any("shell_profile" in l for l in top_level), \
-            "import xim.pkgindex.shell_profile inside the hook, not at the top of the file"
-        assert 'local lib = import("xim.pkgindex.shell_profile")' in active
-        assert 'type(lib.register_completion) ~= "function"' in active, \
-            "a stub module must be refused"
-
-    @pytest.mark.static
-    def test_no_system_shell_config(self):
-        active = _active_code()
-        for forbidden in (".bashrc", "bash_profile", "config.fish",
-                          "PowerShell_profile", "zshrc", "append_to_shell_profile"):
-            assert forbidden not in active, f"system shell config referenced: {forbidden}"
-
-    @pytest.mark.static
-    def test_both_hooks_use_it(self):
-        # 注册在 config()，清理在 uninstall()；缺一则 profile 里留下无主的块。
+    def test_declares_the_completion_protocol_for_the_versions_that_answer(self):
         active = _active_code()
         config = active[active.index("function config()"):active.index("function uninstall()")]
-        uninstall = active[active.index("function uninstall()"):]
-        assert "register_completion" in config and "unregister_completion" not in config
-        assert "unregister_completion" in uninstall
+        assert 'opts.completion = { protocol = "cmdline" }' in config
+        assert "answers_completion(pkginfo.version())" in config
+        for owned in ("xlings-profile", "shell_profile", "register_completion", "BASH_VERSION",
+                      "system.exec", ".bashrc", "bash_profile", "config.fish", "PowerShell_profile",
+                      "zshrc", "append_to_shell_profile"):
+            assert owned not in active, f"the recipe writes shell configuration: {owned}"
 
 
 class TestLifecycle:

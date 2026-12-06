@@ -75,16 +75,15 @@ jobs:
           python-version: '3.12'
       - uses: ./.github/actions/setup-xlings
         with:
-          version: v2026.11.23.1
+          version: v2026.12.5.2
       - uses: ./.github/actions/setup-gitany
-        with:
-          github_token: ${{ secrets.XLINGS_RES_TOKEN }}
-          gitcode_token: ${{ secrets.GITCODE_TOKEN }}
-          gitcode: ${{ inputs.gitcode }}
       - name: Provision ${{ matrix.package }}
         env:
+          GITANY_TOKEN_GITHUB: ${{ secrets.XLINGS_RES_TOKEN }}
+          GITANY_TOKEN_GITCODE: ${{ inputs.gitcode && secrets.GITCODE_TOKEN || '' }}
+          # the mirror repositories are seeded over git (tools/xpkg_ci.py)
           XLINGS_RES_TOKEN: ${{ secrets.XLINGS_RES_TOKEN }}
-          GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
+          GITCODE_TOKEN: ${{ inputs.gitcode && secrets.GITCODE_TOKEN || '' }}
         run: |
           set -euo pipefail
           args=()

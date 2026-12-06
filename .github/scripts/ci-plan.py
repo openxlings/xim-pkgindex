@@ -295,6 +295,25 @@ def plan(changed, before, after, profiles, *, force=False):
             'index_full': index_full}
 
 
+def job_matrix(install_matrix):
+    """The install matrix as the jobs receive it: each platform's overlay once.
+
+    Every entry of a platform carries the same overlay (all the platform's
+    changed providers). Repeated per shard it is the bulk of the plan's job
+    outputs, which GitHub caps at 1 MiB: a migration PR touching most recipes
+    passed the cap and failed the plan job with every step green. ci-test.yml
+    reads `overlays[matrix.platform]`.
+    """
+    overlays, include = {}, []
+    for entry in install_matrix['include']:
+        entry = dict(entry)
+        overlay = entry.pop('overlay', None)
+        if overlay is not None:
+            assert overlays.setdefault(entry['platform'], overlay) == overlay, entry['platform']
+        include.append(entry)
+    return {'include': include}, overlays
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--base', required=True)
@@ -313,9 +332,11 @@ def main():
     Path(args.output).write_text(json.dumps(result, indent=2) + '\n')
     print(json.dumps(result, indent=2))
     if args.github_output:
+        matrix, overlays = job_matrix(result['install_matrix'])
         values = {k: str(v).lower() for k,v in result['flags'].items()}
         values.update(base_sha=base, head_sha=head, install=str(bool(result['install_matrix']['include'])).lower(),
-                      matrix=json.dumps(result['install_matrix'], separators=(',', ':')), closure=str(result['closure']).lower(),
+                      matrix=json.dumps(matrix, separators=(',', ':')),
+                      overlays=json.dumps(overlays, separators=(',', ':')), closure=str(result['closure']).lower(),
                       files=' '.join(sorted(set(result['changed'] + result['packages']))),
                       index_packages=' '.join(result['packages']),
                       index_full=str(result['index_full']).lower())

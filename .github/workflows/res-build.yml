@@ -48,9 +48,9 @@ jobs:
   build:
     name: ${{ matrix.what }} ${{ matrix.version }} (${{ matrix.arch }})
     runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
-    # gcc and the mingw cross gcc are the long ones (an hour or two on four
-    # cores); the rest take minutes.
-    timeout-minutes: ${{ (matrix.what == 'gcc' || matrix.what == 'mingw-cross-gcc') && 330 || 120 }}
+    # gcc, the mingw cross gcc, LLVM and mesa (which builds LLVM in its SubOS)
+    # are the long ones (hours on four cores); the rest take minutes.
+    timeout-minutes: ${{ (matrix.what == 'gcc' || matrix.what == 'mingw-cross-gcc' || matrix.what == 'libllvm' || matrix.what == 'mesa') && 350 || 120 }}
     needs: plan
     if: needs.plan.result == 'success'
     strategy:
@@ -59,7 +59,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
       - name: Room to build
-        if: (matrix.what == 'gcc' || matrix.what == 'mingw-cross-gcc' || matrix.what == 'kernel-virt' || matrix.what == 'llvm')
+        if: (matrix.what == 'gcc' || matrix.what == 'mingw-cross-gcc' || matrix.what == 'kernel-virt' || matrix.what == 'llvm' || matrix.what == 'libllvm' || matrix.what == 'mesa')
         run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache || true
           df -h /
@@ -91,25 +91,50 @@ jobs:
     environment: xlings-res-publish
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+        with:
+          fetch-depth: 0   # a source run's head must be on main
+      - uses: ./.github/actions/setup-xlings
+      - uses: ./.github/actions/setup-gitany
+      # Only a build of this repository's res-build.yml, on main, that succeeded, and
+      # whose head main contains, is published: a run id alone names any run.
       - name: The artifacts
         env:
-          GH_TOKEN: ${{ github.token }}
+          GITANY_TOKEN_GITHUB: ${{ github.token }}
           RUNS: ${{ github.event.inputs.publish_runs }}
         run: |
+          set -euo pipefail
           mkdir -p art merged
-          for r in $RUNS; do gh run download "$r" -R "$GITHUB_REPOSITORY" -D "art/$r" || echo "(run $r: no artifacts)"; done
+          repo="github.com/$GITHUB_REPOSITORY"
+          for r in $RUNS; do
+            gitany -R "$repo" run view "$r" --json > "art/$r.run.json"
+            python3 - "art/$r.run.json" "$GITHUB_REPOSITORY" <<'PY'
+          import json, subprocess, sys
+          run = json.load(open(sys.argv[1]))["data"]
+          problems = []
+          if run.get("workflow_path") != ".github/workflows/res-build.yml": problems.append(f"workflow {run.get('workflow_path')}")
+          if run.get("branch") != "main": problems.append(f"branch {run.get('branch')}")
+          if run.get("conclusion") != "success": problems.append(f"conclusion {run.get('conclusion')}")
+          if run.get("head_repo") not in (None, sys.argv[2]): problems.append(f"head repository {run.get('head_repo')}")
+          if subprocess.run(["git", "merge-base", "--is-ancestor", str(run.get("sha")), "origin/main"]).returncode != 0:
+              problems.append(f"head {run.get('sha')} is not on main")
+          if problems:
+              sys.exit(f"::error::run {run.get('id')} is not a publishable build: " + "; ".join(problems))
+          PY
+            if gitany -R "$repo" run download "$r" -D "art/$r" > /dev/null; then
+              # each artifact is its archive; unpacked to the directory gh used to make
+              for z in "art/$r"/*.zip; do [ -f "$z" ] || continue; mkdir -p "${z%.zip}"; unzip -q -o "$z" -d "${z%.zip}"; rm -f "$z"; done
+            else
+              echo "(run $r: no artifacts)"
+            fi
+          done
           # The newest run's build of a resource wins (runs listed oldest first).
           for r in $RUNS; do for d in art/$r/res-*; do [ -d "$d" ] && rm -rf "merged/$(basename "$d")" && cp -r "$d" merged/; done; done
           ls merged
-      - uses: ./.github/actions/setup-xlings
-      - uses: ./.github/actions/setup-gitany
-        with:
-          github_token: ${{ secrets.XLINGS_RES_TOKEN }}
-          gitcode_token: ${{ secrets.GITCODE_TOKEN }}
-          gitcode: 'true'
       - name: Publish
         env:
-          GH_TOKEN: ${{ secrets.XLINGS_RES_TOKEN }}
+          GITANY_TOKEN_GITHUB: ${{ secrets.XLINGS_RES_TOKEN }}
+          GITANY_TOKEN_GITCODE: ${{ secrets.GITCODE_TOKEN }}
+          # the mirror repositories are seeded over git (tools/xpkg_ci.py)
           XLINGS_RES_TOKEN: ${{ secrets.XLINGS_RES_TOKEN }}
           GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
         run: python3 tools/res/publish.py merged ${{ github.event.inputs.execute == 'true' && '--execute' || '' }}

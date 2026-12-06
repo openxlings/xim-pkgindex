@@ -36,6 +36,7 @@ jobs:
       base_sha: ${{ steps.plan.outputs.base_sha }}
       head_sha: ${{ steps.plan.outputs.head_sha }}
       matrix: ${{ steps.plan.outputs.matrix }}
+      overlays: ${{ steps.plan.outputs.overlays }}
       files: ${{ steps.plan.outputs.files }}
       index_packages: ${{ steps.plan.outputs.index_packages }}
       index_full: ${{ steps.plan.outputs.index_full }}
@@ -70,7 +71,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
         with:
           repository: openxlings/xpkgindex-update
-          ref: c60835a1f00f902dd02f85739d5be9680cd52754
+          ref: 4324e8eb35fbc6c7205e10a86e04a36c63400922
           path: .updater
           persist-credentials: false
       - name: Plan validations from the complete comparison
@@ -100,6 +101,7 @@ jobs:
     uses: ./.github/workflows/ci-test.yml
     with:
       matrix: ${{ needs.plan.outputs.matrix }}
+      overlays: ${{ needs.plan.outputs.overlays }}
   ci_xpkg_test:
     needs: plan
     if: needs.plan.outputs.ci_xpkg_test == 'true'
@@ -269,15 +271,25 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+      # The job details only exempt a job cancelled before its first step; without
+      # them the gate classifies from needs alone (conservative). So a failed set-up
+      # degrades the classification and never fails the gate by itself.
+      - uses: ./.github/actions/setup-xlings
+        continue-on-error: true
+      - uses: ./.github/actions/setup-gitany
+        continue-on-error: true
       - name: Collect job results for infrastructure classification
         env:
-          GH_TOKEN: ${{ github.token }}
+          GITANY_TOKEN_GITHUB: ${{ github.token }}
         run: |
           set -uo pipefail
           jobs="$RUNNER_TEMP/jobs.json"
           tmp="$jobs.tmp"
+          command -v gitany >/dev/null || { echo "::warning::gitany unavailable; required gate will classify from needs only"; exit 0; }
           for attempt in 1 2 3; do
-            if timeout 30s gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --paginate --slurp > "$tmp"; then
+            # the platform's own answer: a job's steps are what the gate reads
+            if gitany -R "github.com/$GITHUB_REPOSITORY" --timeout 30 --output-format raw \
+                 api "repos/{owner}/{repo}/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" > "$tmp"; then
               mv "$tmp" "$jobs"
               exit 0
             fi
@@ -286,7 +298,13 @@ jobs:
           done
           rm -f "$tmp"
           echo "::warning::jobs API unavailable; required gate will classify from needs only"
+      # The needs are written to a file, not given as a variable: with a large plan
+      # (matrix, overlays, files) they are over the 128 KiB one variable may hold,
+      # and bash did not start ("Argument list too long"). A JSON line is never the
+      # quoted delimiter alone (its strings keep their newlines escaped).
       - name: Every planned validation must succeed
-        env:
-          RESULTS: ${{ toJSON(needs) }}
-        run: printf '%s' "$RESULTS" | python3 .github/scripts/ci-required.py --jobs "$RUNNER_TEMP/jobs.json"
+        run: |
+          cat > "$RUNNER_TEMP/needs.json" <<'NEEDS_JSON'
+          ${{ toJSON(needs) }}
+          NEEDS_JSON
+          python3 .github/scripts/ci-required.py --jobs "$RUNNER_TEMP/jobs.json" < "$RUNNER_TEMP/needs.json"

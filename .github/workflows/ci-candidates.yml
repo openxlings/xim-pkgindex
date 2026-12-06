@@ -12,8 +12,8 @@ permissions:
   contents: read
 env:
   PYTHONUTF8: '1'
-  UPDATER_COMMIT: c60835a1f00f902dd02f85739d5be9680cd52754
-  XLINGS_VERSION: v2026.11.23.1
+  UPDATER_COMMIT: 4324e8eb35fbc6c7205e10a86e04a36c63400922
+  XLINGS_VERSION: v2026.12.5.2
 jobs:
   scan:
     runs-on: ubuntu-latest
@@ -53,6 +53,11 @@ jobs:
           auto/bump-*) echo "REVIEWED=" >> "$GITHUB_ENV" ;;
           *) echo "REVIEWED=--reviewed" >> "$GITHUB_ENV" ;;
         esac
+    # check-revision.lua --equivalent tells a published entry rewritten in the
+    # same meaning (a digest per architecture, an os.arch() URL as a template)
+    # from a changed one; without Lua every changed text is a changed entry.
+    - name: Lua for the equivalence check
+      run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends lua5.4 # host-dep-ok: check-revision.lua runs in Lua
     - name: Protect published versions
       env:
         BASE: ${{ inputs.base_sha || github.event.pull_request.base.sha }}
@@ -73,7 +78,9 @@ jobs:
         BASE: ${{ inputs.base_sha || github.event.pull_request.base.sha }}
       run: |
         resolved=$(git rev-parse --verify "$BASE^{commit}" 2>/dev/null || git rev-parse --verify "origin/$BASE^{commit}")
-        python -m xpkgindex_update verify --base "$resolved" $REVIEWED --output candidate-resources.json
+        # autoupdate-ci.py verify: the updater's verification, its guard reading
+        # the base as the guard step does (entries check-revision proves equivalent).
+        python .github/scripts/autoupdate-ci.py verify --base "$resolved" $REVIEWED --output candidate-resources.json
     - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
       if: always()
       with:

@@ -27,8 +27,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 env:
   PYTHONUTF8: '1'
-  UPDATER_COMMIT: c60835a1f00f902dd02f85739d5be9680cd52754
-  XLINGS_VERSION: v2026.11.23.1
+  UPDATER_COMMIT: 4324e8eb35fbc6c7205e10a86e04a36c63400922
+  XLINGS_VERSION: v2026.12.5.2
 jobs:
   cadence:
     runs-on: ubuntu-latest
@@ -88,10 +88,16 @@ jobs:
           path: .update-state.json
           key: unified-update-state-${{ github.run_id }}
           restore-keys: unified-update-state-
+      # The state store and the CI dispatch reach GitHub through gitany; the
+      # updater's own steps keep GH_TOKEN.
+      - uses: ./.github/actions/setup-xlings
+        if: github.ref_name == github.event.repository.default_branch && !inputs.dry_run && inputs.package == '' && inputs.validation_base == ''
+      - uses: ./.github/actions/setup-gitany
+        if: github.ref_name == github.event.repository.default_branch && !inputs.dry_run && inputs.package == '' && inputs.validation_base == ''
       - name: Load durable progress and candidate queue
         if: github.ref_name == github.event.repository.default_branch && !inputs.dry_run && inputs.package == '' && inputs.validation_base == ''
         env:
-          GH_TOKEN: ${{ github.token }}
+          GITANY_TOKEN_GITHUB: ${{ github.token }}
         run: python .github/scripts/autoupdate-state.py load
       - name: Check real upstream resources once
         id: check
@@ -175,6 +181,8 @@ jobs:
           path: .updater
           persist-credentials: false
       - run: echo "PYTHONPATH=$PWD/.updater/src" >> "$GITHUB_ENV"
+      - uses: ./.github/actions/setup-xlings
+      - uses: ./.github/actions/setup-gitany
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: unified-update-plan
@@ -193,7 +201,7 @@ jobs:
       - name: Dispatch successfully created or refreshed PR heads
         if: always() && steps.proposal.outcome != 'skipped'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GITANY_TOKEN_GITHUB: ${{ github.token }}
           BASE: ${{ github.ref_name }}
         run: |
           if [[ -f proposals.json ]]; then
@@ -228,6 +236,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
         with:
           persist-credentials: false
+      - uses: ./.github/actions/setup-xlings
+      - uses: ./.github/actions/setup-gitany
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: unified-update-plan
@@ -240,7 +250,7 @@ jobs:
           path: .proposal-progress
       - name: Save the newest checkpoint with compare-and-swap
         env:
-          GH_TOKEN: ${{ github.token }}
+          GITANY_TOKEN_GITHUB: ${{ github.token }}
         run: |
           checkpoint=.scan-progress
           if [[ -f .proposal-progress/.update-state.json && -f .proposal-progress/.update-state-store.json ]]; then checkpoint=.proposal-progress; fi

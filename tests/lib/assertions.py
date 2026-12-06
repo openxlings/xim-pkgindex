@@ -1,4 +1,5 @@
 """通用断言函数 — 覆盖静态分析、隔离合规、生命周期、功能验证"""
+import json
 import re
 import os
 import subprocess
@@ -37,7 +38,9 @@ def assert_valid_spec(meta: XpkgMeta):
     """spec 版本必须是已知值"""
     if meta.is_ref:
         return
-    assert meta.spec in ("0", "1", "2"), f"未知 spec 版本: {meta.spec}"
+    # "3": the hook interface without the compatibility layer, the host landing
+    # the download (libxpkg 0.0.68, xlings design 2026-11-27 §9.6).
+    assert meta.spec in ("0", "1", "2", "3"), f"未知 spec 版本: {meta.spec}"
 
 
 def assert_valid_type(meta: XpkgMeta):
@@ -246,12 +249,36 @@ def assert_no_direct_pkg_manager(lua_path: str):
 #  L1: 索引注册
 # ═══════════════════════════════════════════
 
+def _reserved_namespaces() -> set:
+    """The namespaces this index keeps for itself (index-compat.json)."""
+    from tests.lib.platform_utils import project_root
+    try:
+        with open(os.path.join(project_root(), "index-compat.json"), encoding="utf-8") as f:
+            return set(json.load(f).get("namespaces", {}).get("reserved", []))
+    except FileNotFoundError:
+        return set()
+
+
 def assert_xim_add_succeeds(lua_path: str):
-    """xlings config --add-xpkg 能成功注册"""
+    """xlings config --add-xpkg 能成功注册。
+
+    A recipe in a namespace this index reserves (`config`, `subos`, ...) is the
+    index's own: a client refuses to take it into the local overlay (xlings
+    2026.12.5.1, #750) and says why, which is what is asserted for it. One
+    identical to the index's copy is not taken either: the client says there is
+    nothing to add before it reads the namespace.
+    """
     if not os.path.isabs(lua_path):
         from tests.lib.platform_utils import project_root
         lua_path = os.path.join(project_root(), lua_path)
     ok, out = XlingsClient.xim_add_xpkg(lua_path)
+    namespace = parse_xpkg(lua_path).namespace
+    if namespace in _reserved_namespaces():
+        refused = not ok and f"the namespace '{namespace}'" in out
+        identical = ok and "nothing to add" in out
+        assert refused or identical, \
+            f"--add-xpkg of a recipe in the reserved namespace '{namespace}' was not refused: {out}"
+        return
     assert ok, f"xlings config --add-xpkg 失败: {out}"
 
 
@@ -266,8 +293,16 @@ def assert_install_succeeds(pkg_name: str, timeout: int = 180):
 
 
 def assert_uninstall_succeeds(pkg_name: str):
-    """xlings remove 成功"""
+    """xlings remove 成功.
+
+    A removal the client refuses because installed packages still need the
+    package ("is required by N installed package(s)") is its truthful answer,
+    not a failure of the recipe: the install job's harness leaves such a
+    package in place the same way (posix-test.sh, "uninstall not asserted").
+    """
     ok, out = XlingsClient.remove(pkg_name)
+    if not ok and re.search(r"is required by \d+ installed package", out):
+        pytest.skip(f"{pkg_name} is still required by installed packages: {out[-300:]}")
     assert ok, f"卸载失败: {out[-200:]}"
 
 

@@ -38,8 +38,11 @@ Invoke-ProgramProbe -FilePath $env:PROBE_EXE -ProbeArgs $argsList -TimeoutMs ([i
         args = ["-c", code] if code is not None else []
         env = dict(os.environ, PROBE_HARNESS=str(HARNESS), PROBE_EXE=executable,
                    PROBE_ARGS=json.dumps(args), PROBE_TIMEOUT=str(timeout))
+        # The bound is PowerShell's own start plus the probe: the first pwsh of a
+        # fresh Windows runner took more than 10 s twice on 2026-12-04 (the rest of
+        # the file's starts take about 3 s), and the probe's own timeout is PROBE_TIMEOUT.
         result = subprocess.run([pwsh, "-NoProfile", "-File", str(runner)], env=env,
-                                text=True, capture_output=True, timeout=10)
+                                text=True, capture_output=True, timeout=60)
         assert result.returncode == 0, result.stdout + result.stderr
         return json.loads(result.stdout)
 
@@ -93,3 +96,15 @@ def test_timeout_stops_the_shim_child_before_retry_or_uninstall(probe, tmp_path)
 def test_probe_rejects_windows_loader_failures(probe, status):
     result = probe(f"import ctypes; ctypes.windll.kernel32.ExitProcess({status})")
     assert result["Status"] == "not-executable"
+
+
+@pytest.mark.skipif(os.name != "nt", reason="the GUI subsystem is a Windows image's")
+def test_a_window_program_open_at_the_end_is_a_window_not_a_hang(probe):
+    pythonw = Path(sys.executable).with_name("pythonw.exe")
+    if not pythonw.is_file():
+        pytest.skip("no pythonw.exe beside the interpreter")
+    # A console shim that starts a window program as its child, as xvm's shim does.
+    window = f"import subprocess, time; subprocess.Popen([{str(pythonw)!r}, '-c', 'import time; time.sleep(60)']); time.sleep(60)"
+    result = probe(window, timeout=3000)
+    assert result["Status"] == "window", result["Output"]
+    assert "pythonw.exe" in result["Output"]

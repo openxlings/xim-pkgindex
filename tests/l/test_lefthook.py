@@ -99,15 +99,15 @@ local expected = {
 
 for plat, arches in pairs(expected) do
     local section = assert(package.xpm[plat], "missing xpm." .. plat)
-    assert(section.latest and section.latest.ref == "2.2.3")
-    local ver = assert(section["2.2.3"], "missing 2.2.3 in " .. plat)
+    assert(section.latest and section.latest.ref == "2.3.1")
+    local ver = assert(section["2.3.1"], "missing 2.3.1 in " .. plat)
     for arch, alias in pairs(arches) do
         assert(ver.arch_alias[arch] == alias, plat .. "/" .. arch .. " alias mismatch")
         local h = assert(ver.sha256[arch], "missing sha256 for " .. plat .. "/" .. arch)
         assert(#h == 64 and h:match("^%x+$"), "invalid sha256 for " .. plat .. "/" .. arch)
         local tmpl = assert(global_url[plat] and global_url[plat][arch])
-        local resolved_au = tmpl:gsub("%${tag}", "v2.2.3"):gsub("%${version}", "2.2.3")
-        local resolved_xpm = section.source.GLOBAL:gsub("%${version}", "2.2.3"):gsub("%${arch_alias}", alias)
+        local resolved_au = tmpl:gsub("%${tag}", "v2.3.1"):gsub("%${version}", "2.3.1")
+        local resolved_xpm = section.source.GLOBAL:gsub("%${version}", "2.3.1"):gsub("%${arch_alias}", alias)
         assert(resolved_au == resolved_xpm, "autoupdate/xpm URL mismatch for " .. plat .. "/" .. arch)
     end
     for arch in pairs(ver.sha256) do
@@ -131,11 +131,11 @@ dofile(arg[1])
 local files, dirs, execs, moved, adds, rms = {}, {}, {}, {}, {}, {}
 pkginfo = {
     name = function() return "lefthook" end,
-    version = function() return "2.2.3" end,
-    install_file = function() return "/cache/lefthook_2.2.3_Linux_x86_64.gz" end,
-    install_dir = function() return "/xpkgs/lefthook/2.2.3" end,
+    version = function() return "2.3.1" end,
+    install_file = function() return "/cache/lefthook_2.3.1_Linux_x86_64.gz" end,
+    install_dir = function() return "/xpkgs/lefthook/2.3.1" end,
 }
-files["/cache/lefthook_2.2.3_Linux_x86_64.gz"] = true
+files["/cache/lefthook_2.3.1_Linux_x86_64.gz"] = true
 os.isfile = function(p) return files[p] == true end
 os.isdir = function(p) return dirs[p] == true end
 os.tryrm = function(p) dirs[p] = nil end
@@ -149,7 +149,7 @@ system = {
     exec = function(cmd)
         table.insert(execs, cmd)
         if cmd:find("gzip %-dc", 1, false) then
-            files["/xpkgs/lefthook/2.2.3/lefthook"] = true
+            files["/xpkgs/lefthook/2.3.1/lefthook"] = true
         end
     end,
 }
@@ -162,41 +162,41 @@ assert(not installed())
 assert(install())
 assert(#execs == 2)
 assert(execs[1]:find('gzip %-dc', 1, false))
-assert(execs[1]:find('"/cache/lefthook_2.2.3_Linux_x86_64.gz"', 1, true))
-assert(execs[1]:find('"/xpkgs/lefthook/2.2.3/lefthook"', 1, true))
-assert(execs[2] == 'chmod +x "/xpkgs/lefthook/2.2.3/lefthook"')
+assert(execs[1]:find('"/cache/lefthook_2.3.1_Linux_x86_64.gz"', 1, true))
+assert(execs[1]:find('"/xpkgs/lefthook/2.3.1/lefthook"', 1, true))
+assert(execs[2] == 'chmod +x "/xpkgs/lefthook/2.3.1/lefthook"')
 assert(installed())
 assert(config())
-assert(#adds == 1 and adds[1][1] == "lefthook" and adds[1][2].bindir == "/xpkgs/lefthook/2.2.3")
+assert(#adds == 1 and adds[1][1] == "lefthook" and adds[1][2].bindir == "/xpkgs/lefthook/2.3.1")
 assert(uninstall())
 assert(#rms == 1 and rms[1] == "lefthook")
 
 -- 2. POSIX pre-decompressed binary beside .gz fallback
 files, dirs, execs, moved = {}, {}, {}, {}
-files["/cache/lefthook_2.2.3_Linux_x86_64"] = true
+files["/cache/lefthook_2.3.1_Linux_x86_64"] = true
 assert(install())
-assert(#moved == 1 and moved[1][1] == "/cache/lefthook_2.2.3_Linux_x86_64"
-       and moved[1][2] == "/xpkgs/lefthook/2.2.3/lefthook")
-assert(#execs == 1 and execs[1] == 'chmod +x "/xpkgs/lefthook/2.2.3/lefthook"')
+assert(#moved == 1 and moved[1][1] == "/cache/lefthook_2.3.1_Linux_x86_64"
+       and moved[1][2] == "/xpkgs/lefthook/2.3.1/lefthook")
+assert(#execs == 1 and execs[1] == 'chmod +x "/xpkgs/lefthook/2.3.1/lefthook"')
 assert(installed())
 
 -- 3. Windows raw .exe moved directly into install_dir/lefthook.exe
 files, dirs, execs, moved, adds, rms = {}, {}, {}, {}, {}, {}
 pkginfo = {
     name = function() return "lefthook" end,
-    version = function() return "2.2.3" end,
-    install_file = function() return "C:/cache/lefthook_2.2.3_Windows_x86_64.exe" end,
-    install_dir = function() return "C:/xpkgs/lefthook/2.2.3" end,
+    version = function() return "2.3.1" end,
+    install_file = function() return "C:/cache/lefthook_2.3.1_Windows_x86_64.exe" end,
+    install_dir = function() return "C:/xpkgs/lefthook/2.3.1" end,
 }
-files["C:/cache/lefthook_2.2.3_Windows_x86_64.exe"] = true
+files["C:/cache/lefthook_2.3.1_Windows_x86_64.exe"] = true
 assert(not installed())
 assert(install())
 assert(#execs == 0)
-assert(#moved == 1 and moved[1][1] == "C:/cache/lefthook_2.2.3_Windows_x86_64.exe"
-       and moved[1][2] == "C:/xpkgs/lefthook/2.2.3/lefthook.exe")
+assert(#moved == 1 and moved[1][1] == "C:/cache/lefthook_2.3.1_Windows_x86_64.exe"
+       and moved[1][2] == "C:/xpkgs/lefthook/2.3.1/lefthook.exe")
 assert(installed())
 assert(config())
-assert(#adds == 1 and adds[1][1] == "lefthook" and adds[1][2].bindir == "C:/xpkgs/lefthook/2.2.3")
+assert(#adds == 1 and adds[1][1] == "lefthook" and adds[1][2].bindir == "C:/xpkgs/lefthook/2.3.1")
 assert(uninstall())
 assert(#rms == 1 and rms[1] == "lefthook")
 
@@ -281,7 +281,7 @@ class TestVerify:
     @skip_if_not("linux")
     def test_version(self):
         _, out = self._run_lefthook("version")
-        expected = os.environ.get("XLINGS_TEST_VERSION", "2.2.3")
+        expected = os.environ.get("XLINGS_TEST_VERSION", "2.3.1")
         assert expected in out, out
 
     @pytest.mark.verify
