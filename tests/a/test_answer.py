@@ -168,7 +168,15 @@ class TestVerify:
                 assert (data / "i18n" / "en_US.yaml").is_file()
                 assert not (data / "conf" / "config.yaml").exists(), "Wizard must wait for user configuration"
             finally:
-                process.terminate()
+                if current_platform() == "windows" and process.poll() is None:
+                    # The Windows xvm shim spawns the executable instead of
+                    # replacing itself; kill the tree, not only the shim.
+                    subprocess.run(
+                        ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+                        capture_output=True, check=True, timeout=5,
+                    )
+                else:
+                    process.terminate()
                 try:
                     process.wait(timeout=5)
                 except subprocess.TimeoutExpired:
