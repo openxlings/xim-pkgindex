@@ -55,7 +55,7 @@ jobs:
       - uses: ./.github/actions/setup-xlings
         if: steps.scope.outputs.changed == 'true'
         with:
-          version: v2026.11.23.1
+          version: v2026.12.5.2
 
       - uses: ./.github/actions/setup-gitany
         if: steps.scope.outputs.changed == 'true'
@@ -142,7 +142,7 @@ jobs:
       - uses: ./.github/actions/setup-xlings
         if: steps.scope.outputs.changed == 'true'
         with:
-          version: v2026.11.23.1
+          version: v2026.12.5.2
 
       - uses: ./.github/actions/setup-gitany
         if: steps.scope.outputs.changed == 'true'
@@ -162,6 +162,14 @@ jobs:
       - name: Install xpkgindex
         if: steps.scope.outputs.changed == 'true'
         run: pip install -r .xpkgindex/requirements.txt
+
+      # The coverage table is read from the recipes being published, so the
+      # page never lags them; the committed copy is only the docs tree's.
+      - name: Architecture coverage table
+        if: steps.scope.outputs.changed == 'true'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends lua5.4 # host-dep-ok: the census loads recipes as Lua
+          python3 tools/arch_census.py coverage --output docs/generated/architecture-coverage.md
 
       - name: Generate static site
         if: steps.scope.outputs.changed == 'true'

@@ -14,6 +14,9 @@ Fields in the output:
   has_linux    true if the package declares a linux branch in xpm
   has_macosx   true if the package declares a macosx branch in xpm
   has_windows  true if the package declares a windows branch in xpm
+  ci_install   false when the recipe states `ci = { install = false, why = ... }`:
+               the install test registers it and does not install it
+  ci_why       that statement's reason
 """
 import json
 import re
@@ -72,6 +75,8 @@ def main() -> int:
         "has_macosx": bool(meta.platforms.get("macosx")),
         "has_windows": bool(meta.platforms.get("windows")),
         "latest": _latest_refs(source),
+        "ci_install": bool(meta.ci_install),
+        "ci_why": meta.ci_why,
     }))
     return 0
 
