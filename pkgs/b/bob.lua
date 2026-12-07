@@ -16,6 +16,7 @@ package = {
     keywords = { "neovim", "version-manager" },
     programs = { "bob" },
     xvm_enable = true,
+    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/MordechaiHadad/bob/releases",
