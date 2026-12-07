@@ -68,6 +68,10 @@ xpkg 只有在以下各项都成立后才引用一个资源：
 1. **它声明的每个平台和架构**都有资产，GitHub 和 GitCode 上同名。
 2. **以一次构建为准**：sha256 从它计算，然后分别从上游、GitHub、GitCode 下载并逐字节比较。
    GitCode 用 GET 而不是 HEAD 验证（它对 HEAD 返回 401）。
+   `tools/res/graphics/publish.sh` 会间隔一段时间重试 GitCode 一侧（GitCode 在连续几次上传后
+   返回 401），副本仍读不回来时以退出码 3 结束并列出包名。CI 会读回一次改动在镜像上新增的每个
+   版本、每个架构的 CN 地址（`check-revision.lua --cn-resources`、
+   `.github/scripts/cn-mirror-check.py`）：404 使改动失败，镜像主机响应慢只给出警告。
 3. **每个资产都有 `.sha256` sidecar**；缺少某个受支持架构的 hash 时，
    `xpkgindex-update apply --plan plan.json` 失败且不做任何修改。
 4. **`latest` 只移到已验证的版本**，补发旧版本时绝不后退。

@@ -15,6 +15,9 @@ on:
       closure:
         type: boolean
         default: false
+      xlings_sha:
+        type: string
+        default: ""
       mirror_precheck:
         type: boolean
         default: false
@@ -59,7 +62,14 @@ jobs:
           bash .github/scripts/check-no-gnu-only-stat.sh
           bash .github/scripts/check-no-blocking-input.sh
           bash .github/scripts/check-dep-namespace.sh
-          bash .github/scripts/check-revision.sh
+          bash .github/scripts/check-revision.sh --cn-resources "$RUNNER_TEMP/cn-resources.tsv"
+          bash .github/scripts/check-arch.sh
+
+      # The CN address of every version and architecture this change adds on the
+      # xlings-res mirror is read back (check-revision.lua --cn-resources lists
+      # them): a 404 fails, naming the entry; a slow mirror host warns.
+      - name: The CN mirror of what this change adds
+        run: python3 .github/scripts/cn-mirror-check.py "$RUNNER_TEMP/cn-resources.tsv"
 
       - name: L0 Static Analysis
         run: pytest tests/ -m static --tb=short -q
@@ -112,7 +122,8 @@ jobs:
 
       - uses: ./.github/actions/setup-xlings
         with:
-          version: v2026.11.23.1
+          version: v2026.12.5.2
+          xlings_sha: ${{ inputs.xlings_sha }}
 
       # Refresh the index. The release tarball bundles a pkgindex snapshot
       # frozen at build time, so without this a package's DEPENDENCIES resolve
@@ -181,7 +192,8 @@ jobs:
 
       - uses: ./.github/actions/setup-xlings
         with:
-          version: v2026.11.23.1
+          version: v2026.12.5.2
+          xlings_sha: ${{ inputs.xlings_sha }}
 
       # 先 update 再 overlay, 且之后不得再 update —— update 会重拉发布
       # artifact 把覆盖进去的文件盖回去。overlay 让 ncurses 的 deps 按本

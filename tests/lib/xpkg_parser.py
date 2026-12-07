@@ -22,6 +22,10 @@ class XpkgMeta:
     has_uninstall: bool = False
     has_installed: bool = False
     has_xvm_enable: bool = False
+    # `ci = { install = false, why = "..." }`: the install test does not install
+    # it (a hosted runner cannot take what its install does); `why` says why.
+    ci_install: bool = True
+    ci_why: str = ""
     raw_content: str = ""
 
 
@@ -51,6 +55,7 @@ def parse_xpkg(lua_path: str) -> XpkgMeta:
     meta.pkg_type = _extract_field(content, "type") or ""
     meta.namespace = _extract_field(content, "namespace") or ""
     meta.has_xvm_enable = "xvm_enable = true" in content
+    meta.ci_install, meta.ci_why = ci_install(content)
 
     # programs 列表
     # `--` 行注释要先剥掉再扫引号字符串,否则注释里被注释掉的程序名会被当作
@@ -77,6 +82,26 @@ def parse_xpkg(lua_path: str) -> XpkgMeta:
     meta.has_installed = bool(re.search(r'^function\s+installed\s*\(', content, re.MULTILINE))
 
     return meta
+
+
+def ci_install(content: str) -> tuple[bool, str]:
+    """`ci.install` and `ci.why` of a recipe: (False, why) for `install = false`.
+
+    The table is the `ci = {` that starts a line (a comment that mentions it
+    starts with `--`); its body is read to the brace that closes it.
+    """
+    marker = re.search(r'^[ \t]*ci\s*=\s*\{', content, re.MULTILINE)
+    if not marker:
+        return True, ""
+    depth, index = 1, marker.end()
+    while index < len(content) and depth:
+        depth += {"{": 1, "}": -1}.get(content[index], 0)
+        index += 1
+    body = content[marker.end():index - 1]
+    if not re.search(r'\binstall\s*=\s*false\b', body):
+        return True, ""
+    why = re.search(r'\bwhy\s*=\s*"([^"]*)"', body)
+    return False, why.group(1) if why else ""
 
 
 def _extract_field(content: str, field_name: str) -> str | None:

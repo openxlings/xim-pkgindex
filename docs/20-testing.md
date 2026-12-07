@@ -183,6 +183,13 @@ new version or revision of its xpkg: a payload whose digest matches and
 whose install succeeds can still be unusable, and the module is where that is
 stated.
 
+A recipe whose install a hosted runner cannot take states it:
+`ci = { install = false, why = "..." }` (wsl-ubuntu: `wsl --install` needs an
+administrator and a reboot). The install job registers it and does not install
+it, and says why; its static and isolation tests still run, and a declaration
+without `why` fails them (`tests/test_ci_install_declaration.py`). A
+`namespace = "config"` recipe is registered only, for the same kind of reason.
+
 ### Base packages
 
 A sysroot that carries `mcpp.toml` at its root is an mcpp base package. Its
