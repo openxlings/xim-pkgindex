@@ -50,7 +50,7 @@ package = {
                 GLOBAL = "https://github.com/danielmiessler/Fabric/releases/download/v${version}/fabric_Linux_${arch_alias}.tar.gz",
                 CN = "https://gitcode.com/xlings-res/fabric/releases/download/${version}/fabric_Linux_${arch_alias}.tar.gz",
             },
-            ["latest"] = { ref = "1.4.585" },
+            ["latest"] = { ref = "1.4.588" },
             ["1.4.585"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
                 sha256 = {
@@ -59,6 +59,16 @@ package = {
                 },
                 revision = 1,
             },
+            ["1.4.588"] = {
+                arch_alias = {
+                    x86_64 = "x86_64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "b6b8820749e83650f0fbacba2892f58dcf225ddda5474158d9f66c12b58e33f5",
+                    aarch64 = "fe88159aae6e93e3e3a4b369324b34862c0a2447eb7c7f0dfdcf107d4e1cf30b",
+                },
+            },
         },
         macosx = {
             source = {
@@ -66,7 +76,7 @@ package = {
                 GLOBAL = "https://github.com/danielmiessler/Fabric/releases/download/v${version}/fabric_Darwin_${arch_alias}.tar.gz",
                 CN = "https://gitcode.com/xlings-res/fabric/releases/download/${version}/fabric_Darwin_${arch_alias}.tar.gz",
             },
-            ["latest"] = { ref = "1.4.585" },
+            ["latest"] = { ref = "1.4.588" },
             ["1.4.585"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
                 sha256 = {
@@ -75,6 +85,16 @@ package = {
                 },
                 revision = 1,
             },
+            ["1.4.588"] = {
+                arch_alias = {
+                    x86_64 = "x86_64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "132f3702a4b04d6b08a3712bbbb437235d9202cc015f77660619141f24cec0a5",
+                    aarch64 = "5ee1f54c3664a4873f425a9dbc44bd2858453a6e12be91a38c89c34f0f8125d3",
+                },
+            },
         },
         windows = {
             source = {
@@ -82,7 +102,7 @@ package = {
                 GLOBAL = "https://github.com/danielmiessler/Fabric/releases/download/v${version}/fabric_Windows_${arch_alias}.zip",
                 CN = "https://gitcode.com/xlings-res/fabric/releases/download/${version}/fabric_Windows_${arch_alias}.zip",
             },
-            ["latest"] = { ref = "1.4.585" },
+            ["latest"] = { ref = "1.4.588" },
             ["1.4.585"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
                 sha256 = {
@@ -90,6 +110,16 @@ package = {
                     aarch64 = "666fd2fb0d200316f12b1b68193457f0171d27c5910a82e5a0a872ebcaa809d4",
                 },
                 revision = 1,
+            },
+            ["1.4.588"] = {
+                arch_alias = {
+                    x86_64 = "x86_64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "ca1ae8d5a30735ccc4c76493291662e3d4d77c447b37cec23253a746bd2700ef",
+                    aarch64 = "8a7ab33bab453b91a92b7d5a7d8be0cfab2af6cc7a11d00a8ccce7e96f898e20",
+                },
             },
         },
     },
