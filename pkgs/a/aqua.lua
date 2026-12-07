@@ -15,6 +15,7 @@ package = {
     keywords = {"aqua", "cli", "version-manager", "declarative"},
     programs = {"aqua"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
