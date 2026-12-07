@@ -16,6 +16,7 @@ package = {
     keywords = {"interactsh", "oast", "out-of-band", "client"},
     programs = {"interactsh-client"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
