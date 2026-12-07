@@ -48,6 +48,14 @@ and installs it natively. An updater proposal (`auto/bump-*`) must not change
 dependencies, other metadata or hooks; any other PR is reviewed and may correct
 them. Published versions and the latest policy hold for both.
 
+A backfill names every architecture the autoupdate declaration lists, unless upstream had
+not yet published one at that version. `since = { windows = { aarch64 = "19.9.0" } }` beside
+`resources` says where upstream began to publish a cell: a historical backfill may then leave
+out exactly the cells whose floor is above its version, and what it does name is verified as
+usual. Show the evidence in the pull request (the cell's URL answers 404 below the floor and
+200 at it). An update candidate still covers the whole matrix. `divergence = "platform"` is
+the separate declaration for a package whose platforms list different versions, as node's do.
+
 `latest = "advance"` and each resource target's `required = true` are defaults.
 Use `latest = "keep"` for a pinned/LTS default. A target can expand to
 `{ required = true, url = { linux = { x86_64 = "..." } } }`.
