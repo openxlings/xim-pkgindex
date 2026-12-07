@@ -1,4 +1,4 @@
-"""Quarto's official Linux release is self-contained and routes through xvm."""
+"""Quarto bundles its tools, declares their runtimes and routes through xvm."""
 import os
 from pathlib import Path
 import shutil
@@ -112,6 +112,19 @@ class TestVerify:
                                 capture_output=True, text=True, timeout=60)
         assert result.returncode == 0, result.stdout + result.stderr
         assert VERSION in result.stdout
+
+    @pytest.mark.verify
+    def test_render_html(self, tmp_path):
+        document = tmp_path / "smoke.qmd"
+        document.write_text("# Runtime closure smoke test\n\nHello from **Quarto**.\n",
+                            encoding="utf-8")
+        result = subprocess.run([shim(), "render", str(document), "--to", "html"],
+                                stdin=subprocess.DEVNULL, capture_output=True,
+                                text=True, timeout=120)
+        assert result.returncode == 0, result.stdout + result.stderr
+        html = document.with_suffix(".html").read_text(encoding="utf-8")
+        assert "Runtime closure smoke test" in html
+        assert "Hello from <strong>Quarto</strong>" in html
 
     @pytest.mark.verify
     def test_xvm(self, monkeypatch):

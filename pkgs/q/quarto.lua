@@ -1,6 +1,10 @@
 -- Manual updates: xpkgindex-update is currently unavailable in the authoring
 -- environment, so keep releases hash-verified and update this recipe by review.
--- The official Linux archive bundles Deno and Pandoc; no host runtime deps.
+-- Linux 1.11.9: all eight bundled ELFs were inspected with readelf -d/-l/-V.
+-- Deno needs glibc >= 2.27; Dart >= 2.18; deno_dom and typst-gather >= 2.34.
+-- libgcc_s.so.1 needs GCC_4.2.0 at most (provided by gcc-runtime 15.1.0).
+-- Pandoc, esbuild, Typst and sass.snapshot have no DT_NEEDED or PT_INTERP.
+-- No bundled library satisfies the external glibc/libgcc_s dependencies.
 package = {
     spec = "2",
     name = "quarto",
@@ -22,6 +26,9 @@ package = {
     xpm = {
         source = "https://github.com/quarto-dev/quarto-cli/releases/download/v${version}/quarto-${version}-linux-amd64.tar.gz",
         linux = {
+            deps = {
+                runtime = { "xim:glibc@>=2.34", "xim:gcc-runtime@15.1.0" },
+            },
             ["latest"] = { ref = "1.11.9" },
             ["1.11.9"] = {
                 sha256 = {
