@@ -37,6 +37,12 @@ CI 直接校验当前 xpkg，自动生成 `coverage.json` 并上传 Actions arti
 平台、架构、必需区域和 SHA256 规则不变，并安排原生安装。updater 提议（`auto/bump-*` 分支）
 不得修改依赖、其他元数据和钩子；其余 PR 经人工评审，可以修正它们。两者都保护已发布版本和 latest 策略。
 
+历史补录要写出自动更新声明里的全部架构，除非上游在该版本时还没有发布其中某个架构。
+在 `resources` 旁写 `since = { windows = { aarch64 = "19.9.0" } }` 表示上游从哪个版本开始发布该格子：
+历史补录于是只可省略下限高于自身版本的格子，写出的部分照常校验。PR 里附上证据（该格子的 URL 在下限之前返回 404、
+在下限处返回 200）。更新候选仍须覆盖整个矩阵。`divergence = "platform"` 是另一个声明，用于各平台版本集合不同的包，
+node 即是如此。
+
 默认 `latest = "advance"`，每个目标默认 `required = true`；`latest = "keep"` 保留既有指针。
 复杂目标可写 `{ required = true, url = { linux = { x86_64 = "..." } } }`。
 版本来源识别 GitHub releases/tags 和以 `.xml` 结尾的公开 HTTPS Sparkle RSS appcast，下载模板可使用任意公开 HTTPS。
