@@ -14,6 +14,7 @@ package = {
     keywords = { "pdf", "document", "merge", "validate" },
     programs = { "pdfcpu" },
     xvm_enable = true,
+    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/pdfcpu/pdfcpu/releases",
