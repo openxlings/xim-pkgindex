@@ -16,6 +16,7 @@ package = {
     keywords = {"arkade", "kubernetes", "marketplace", "tools"},
     programs = {"arkade"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
