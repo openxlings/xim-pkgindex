@@ -16,6 +16,7 @@ package = {
     keywords = {"tuios", "terminal", "multiplexer", "tiling", "tui"},
     programs = {"tuios"},
     xvm_enable = true,
+    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/Gaurav-Gosain/tuios/releases",
