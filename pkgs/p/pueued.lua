@@ -14,6 +14,7 @@ package = {
     keywords = {"task", "queue", "shell", "daemon", "pueue"},
     programs = {"pueued"},
     xvm_enable = true,
+    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/Nukesor/pueue/releases",
