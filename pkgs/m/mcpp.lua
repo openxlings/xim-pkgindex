@@ -92,7 +92,7 @@ package = {
             -- res_versioned: version-bump bot tracks mcpp-community/mcpp releases
             -- and appends checked XLINGS_RES entries (see version-check.py).
 
-            ["latest"] = { ref = "2026.12.7.1" },
+            ["latest"] = { ref = "2026.12.7.2" },
             ["2026.10.21.1"] = {
                 url = "XLINGS_RES",
                 sha256 = {
@@ -2335,12 +2335,28 @@ package = {
                     sha256 = "200d99c9da9e6a5d7d44e368ac91f400a6f37b0f4892c8652b22d0a91b76576f",
                 },
             },
+            ["2026.12.7.2"] = {
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/mcpp/releases/download/2026.12.7.2/mcpp-2026.12.7.2-linux-aarch64.tar.gz",
+                        CN = "https://gitcode.com/xlings-res/mcpp/releases/download/2026.12.7.2/mcpp-2026.12.7.2-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "4cba2cd2361bb48220ec440c667867cb4e893855c11576400b026e4234514876",
+                },
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/mcpp/releases/download/2026.12.7.2/mcpp-2026.12.7.2-linux-x86_64.tar.gz",
+                        CN = "https://gitcode.com/xlings-res/mcpp/releases/download/2026.12.7.2/mcpp-2026.12.7.2-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "7bad805b1909eec5b464084a07d83845561144b29af6f09d422b235b8efa9b81",
+                },
+            },
         },
         macosx = {
             -- res_versioned: version-bump bot tracks mcpp-community/mcpp releases
             -- and appends checked XLINGS_RES entries (see version-check.py).
 
-            ["latest"] = { ref = "2026.12.7.1" },
+            ["latest"] = { ref = "2026.12.7.2" },
             ["2026.10.21.1"] = {
                 url = "XLINGS_RES",
                 sha256 = {
@@ -3814,12 +3830,21 @@ package = {
                     sha256 = "f7292e27f3703aa8f23dfa625820d0fa235d97b4aa9e7a4b7f466d293f5a3346",
                 },
             },
+            ["2026.12.7.2"] = {
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/mcpp/releases/download/2026.12.7.2/mcpp-2026.12.7.2-macosx-arm64.tar.gz",
+                        CN = "https://gitcode.com/xlings-res/mcpp/releases/download/2026.12.7.2/mcpp-2026.12.7.2-macosx-arm64.tar.gz",
+                    },
+                    sha256 = "627a56491b00009889736e85321acc509a4bf7eaf754b94715559503585c26fd",
+                },
+            },
         },
         windows = {
             -- res_versioned: version-bump bot tracks mcpp-community/mcpp releases
             -- and appends checked XLINGS_RES entries (see version-check.py).
 
-            ["latest"] = { ref = "2026.12.7.1" },
+            ["latest"] = { ref = "2026.12.7.2" },
             ["2026.10.21.1"] = {
                 url = "XLINGS_RES",
                 sha256 = {
@@ -5290,6 +5315,15 @@ package = {
                         CN = "https://gitcode.com/xlings-res/mcpp/releases/download/2026.12.7.1/mcpp-2026.12.7.1-windows-x86_64.zip",
                     },
                     sha256 = "22e53c94c0809eafcefae82736456bd2cb0726c70287f4d8993e84bfc5c3d998",
+                },
+            },
+            ["2026.12.7.2"] = {
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/mcpp/releases/download/2026.12.7.2/mcpp-2026.12.7.2-windows-x86_64.zip",
+                        CN = "https://gitcode.com/xlings-res/mcpp/releases/download/2026.12.7.2/mcpp-2026.12.7.2-windows-x86_64.zip",
+                    },
+                    sha256 = "e772036bae3238e39d479c5e70ba985509d8a162a27f33ac413d3691355926d0",
                 },
             },
         },
