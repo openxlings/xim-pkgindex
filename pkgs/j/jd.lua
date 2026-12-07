@@ -16,6 +16,7 @@ package = {
     keywords = {"json", "yaml", "diff", "patch"},
     programs = {"jd"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
