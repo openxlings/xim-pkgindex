@@ -17,6 +17,7 @@ package = {
         "nsq_to_file", "nsq_to_http", "nsq_to_nsq", "to_nsq",
     },
     xvm_enable = true,
+    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/nsqio/nsq/releases",
