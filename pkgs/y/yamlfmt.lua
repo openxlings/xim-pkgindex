@@ -15,6 +15,7 @@ package = {
     keywords = {"yaml", "formatter", "lint"},
     programs = {"yamlfmt"},
     xvm_enable = true,
+    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/google/yamlfmt/releases",
