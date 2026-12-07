@@ -18,6 +18,7 @@ package = {
     keywords = { "question", "answer", "community", "knowledge-base" },
     programs = { "answer" },
     xvm_enable = true,
+    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/apache/answer/releases",
