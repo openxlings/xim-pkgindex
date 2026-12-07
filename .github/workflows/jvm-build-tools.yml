@@ -11,6 +11,9 @@ name: jvm build tools
 on:
   workflow_call:
     inputs:
+      xlings_sha:
+        type: string
+        default: ""
       base_sha:
         type: string
         default: ""
@@ -30,7 +33,13 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
 
+      - name: The client under test, an xlings commit's CI build
+        if: inputs.xlings_sha != ''
+        uses: ./.github/actions/setup-xlings
+        with:
+          xlings_sha: ${{ inputs.xlings_sha }}
       - name: Install xlings
+        if: inputs.xlings_sha == ''
         timeout-minutes: 15
         run: bash .github/scripts/program-checks/install-xlings.sh
 
@@ -56,12 +65,18 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
 
+      - name: The client under test, an xlings commit's CI build
+        if: inputs.xlings_sha != ''
+        uses: ./.github/actions/setup-xlings
+        with:
+          xlings_sha: ${{ inputs.xlings_sha }}
       - name: Install xlings
+        if: inputs.xlings_sha == ''
         timeout-minutes: 15
         shell: pwsh
         run: |
           $env:XLINGS_NON_INTERACTIVE = "1"
-          $env:XLINGS_VERSION = "v2026.11.23.1"
+          $env:XLINGS_VERSION = "v2026.12.5.2"
           iex (Invoke-WebRequest `
             -Uri "https://raw.githubusercontent.com/openxlings/xlings/main/tools/other/quick_install.ps1" `
             -UseBasicParsing).Content

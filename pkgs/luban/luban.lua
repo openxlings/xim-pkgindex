@@ -33,7 +33,21 @@ package = {
 
     xpm = {
         linux = {
-            ["latest"] = { ref = "2026.11.23.1" },
+            ["latest"] = { ref = "2026.12.5.2" },
+            ["2026.12.5.2"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    aarch64 = "8f6923386d402e414adcbc13bf770fb7fafa129f2fcc612b6e09ca3cfb84674f",
+                    x86_64 = "db3270553b141b437401fc665168549fa06dcada5994d679548cff5fbe6657c1",
+                },
+            },
+            ["2026.12.5.1"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    aarch64 = "0777b826e374b818b63248ec76659d9011e3be2ddb20f73b749e81742f0d9400",
+                    x86_64 = "5c82c6f1bbb5ac16abb030267e623b90dd448a6137253d0dc10a0c950c32df03",
+                },
+            },
             ["2026.11.23.1"] = {
                 url = "XLINGS_RES",
                 sha256 = {
@@ -211,7 +225,19 @@ package = {
             },
         },
         macosx = {
-            ["latest"] = { ref = "2026.11.23.1" },
+            ["latest"] = { ref = "2026.12.5.2" },
+            ["2026.12.5.2"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    aarch64 = "29058dbd0ccaf78253407e51d62af289ffc747669f1a6b33fa16d06b3ab13b5d",
+                },
+            },
+            ["2026.12.5.1"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    aarch64 = "77e66b6fc0cd6be62c72b56ba3386b7ebb06748b49ab35983e10fc5ea2293af7",
+                },
+            },
             ["2026.11.23.1"] = {
                 url = "XLINGS_RES",
                 sha256 = {
@@ -364,7 +390,19 @@ package = {
             },
         },
         windows = {
-            ["latest"] = { ref = "2026.11.23.1" },
+            ["latest"] = { ref = "2026.12.5.2" },
+            ["2026.12.5.2"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    x86_64 = "50822415efe9ac791bc1da90928486186d5237fa9252c421c61d57e341e48bd9",
+                },
+            },
+            ["2026.12.5.1"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    x86_64 = "cd650b05a15e0b348375368f213f2f07d9ce86fcd88519b51740f4e9a34d7b0d",
+                },
+            },
             ["2026.11.23.1"] = {
                 url = "XLINGS_RES",
                 sha256 = {

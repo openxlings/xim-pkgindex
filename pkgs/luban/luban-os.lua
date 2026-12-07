@@ -76,7 +76,19 @@ package = {
                 -- 2026.10.19.2, before which nothing uses it).
                 "luban:cursors",
             },
-            ["latest"] = { ref = "2026.11.23.1" },
+            ["latest"] = { ref = "2026.12.5.2" },
+            ["2026.12.5.2"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    x86_64 = "1f2c319b6dc6891db14c8e3b2a0e94511073e5faa01933730191ca28f3f2eb1f",
+                },
+            },
+            ["2026.12.5.1"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    x86_64 = "0f5cff9e0e999db17559bcdd56ea725032996432289ff97147469b720700bf45",
+                },
+            },
             ["2026.11.23.1"] = {
                 url = "XLINGS_RES",
                 sha256 = {
@@ -293,7 +305,19 @@ package = {
         },
         macosx = {
             deps = { "xim:luban-fonts", "luban:cursors" },
-            ["latest"] = { ref = "2026.11.23.1" },
+            ["latest"] = { ref = "2026.12.5.2" },
+            ["2026.12.5.2"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    aarch64 = "aa608e2117e26bd17e3d9edbab36a15608ae5f7a390b63b18d0e6c8be2dcf323",
+                },
+            },
+            ["2026.12.5.1"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    aarch64 = "d4351ddf768175f9bf8e29980880c6b0399a1ff699f4e3397c8abf5cb61edc59",
+                },
+            },
             ["2026.11.23.1"] = {
                 url = "XLINGS_RES",
                 sha256 = {
@@ -483,7 +507,19 @@ package = {
         },
         windows = {
             deps = { "xim:luban-fonts", "luban:cursors" },
-            ["latest"] = { ref = "2026.11.23.1" },
+            ["latest"] = { ref = "2026.12.5.2" },
+            ["2026.12.5.2"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    x86_64 = "a24b5c9f1cb4330c189d152a00453c98de964f7d83dae916ea98f1f9fc577978",
+                },
+            },
+            ["2026.12.5.1"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    x86_64 = "8c61b057f5cdc48f695072ae454de47d87eec70b2f00e4c39983abcebb00ed0a",
+                },
+            },
             ["2026.11.23.1"] = {
                 url = "XLINGS_RES",
                 sha256 = {

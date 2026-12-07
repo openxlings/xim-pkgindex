@@ -116,3 +116,18 @@ def test_mirror_dry_run_can_skip_gitcode(tmp_path, monkeypatch, capsys):
     out = json.loads(capsys.readouterr().out)
     assert {entry["platform"] for entry in out["plan"]} == {"github"}
     assert "gitcode_repo" not in out["plan"][0]
+
+
+def test_a_field_quoted_in_a_comment_is_not_a_declaration(tmp_path):
+    p = tmp_path / "quiet.lua"
+    p.write_text(
+        '-- not mirrored yet: the `ci = { mirror = true }` omission is deliberate\n'
+        '--[[ repo = "https://example.invalid/wrong" ]]\n'
+        'package = { name = "quiet", repo = "https://github.com/acme/quiet", '
+        'description = "-- a dash pair in a string", xpm = { linux = {} } }\n',
+        encoding="utf-8",
+    )
+    record = mod.inspect_package(p)
+    assert record["mirror"] is False
+    assert record["repo"] == "https://github.com/acme/quiet"
+    assert "-- a dash pair" in mod.lua_code(p.read_text(encoding="utf-8"))

@@ -84,40 +84,19 @@ def _active_code():
 
 
 class TestCompletion:
-    """TAB 补全注册契约（gitany 的 `completion <shell>`）。
-
-    配方只声明意图：`register_completion{ name, bin, args }` 与
-    `unregister_completion(name)`。生成脚本、校验、放置、写入 xlings 自己的 profile
-    的行为契约在 tests/test_shell_profile.py，配方不重复。
+    """TAB 补全：gitany 自己回答（`gitany __complete <words>`，mcpplibs.cmdline 的协议），
+    配方在 xvm.add 上声明协议，适配器由 xlings 写、放进 SubOS、随 `xlings use` 移动
+    （xlings 设计 2026-11-27 §22.3 第 8 条）。配方不碰任何 shell 配置。
     """
 
     @pytest.mark.static
-    def test_declares_intent_through_the_shared_module(self):
-        active = _active_code()
-        assert "lib.register_completion{" in active
-        assert "lib.unregister_completion(" in active
-        assert '"completion", "{shell}"' in active
-        for owned in ("xlings-profile", "# >>>", "# <<<", "BASH_VERSION",
-                      "gitany.bash", "gitany.zsh", "system.exec"):
-            assert owned not in active, f"completion machinery duplicated in the recipe: {owned}"
-
-    @pytest.mark.static
-    def test_the_module_is_imported_inside_the_hooks(self):
-        active = _active_code()
-        top_level = [l for l in active.splitlines() if l.startswith("import(")]
-        assert not any("shell_profile" in l for l in top_level), \
-            "import xim.pkgindex.shell_profile inside the hook, not at the top of the file"
-        assert 'local lib = import("xim.pkgindex.shell_profile")' in active
-        assert 'type(lib.register_completion) ~= "function"' in active, \
-            "a stub module must be refused"
-
-    @pytest.mark.static
-    def test_both_hooks_use_it(self):
+    def test_declares_the_completion_protocol(self):
         active = _active_code()
         config = active[active.index("function config()"):active.index("function uninstall()")]
-        uninstall = active[active.index("function uninstall()"):]
-        assert "register_completion" in config and "unregister_completion" not in config
-        assert "unregister_completion" in uninstall
+        assert 'completion = { protocol = "cmdline" }' in config
+        for owned in ("xlings-profile", "shell_profile", "register_completion", "BASH_VERSION",
+                      "system.exec", ".bashrc", "config.fish"):
+            assert owned not in active, f"the recipe writes shell configuration: {owned}"
 
 
 class TestLifecycle:
