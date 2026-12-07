@@ -13,6 +13,7 @@ package = {
     keywords = {"diun", "docker", "registry", "notifications"},
     programs = {"diun"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
