@@ -192,8 +192,8 @@ package = {
             -- and is replaced the next time glibc@2.44 is installed. 2.44 stays
             -- x86_64 only (aarch64 clients never held it).
             -- Revision 3 installs the 2.44-r2 asset and extends the install hook
-            -- to compile en_US.utf8, zh_CN.utf8, and any active UTF-8 host
-            -- locale beside C.utf8.
+            -- to compile the fixed en_US.utf8 and zh_CN.utf8 locales beside
+            -- C.utf8, independently of the installing session's locale.
             ["2.44"] = {
                 revision = 3,
                 x86_64 = {
@@ -337,8 +337,8 @@ package = {
             -- links `libm-2.44.a`, the archive `libm.a` names. Payloads
             -- installed at revision 4 still link with GNU ld; `floor` stays.
             -- Revision 6 installs the revision 4 asset and extends the install
-            -- hook to compile en_US.utf8, zh_CN.utf8, and any active UTF-8 host
-            -- locale beside C.utf8.
+            -- hook to compile the fixed en_US.utf8 and zh_CN.utf8 locales
+            -- beside C.utf8, independently of the installing session's locale.
             ["2.44.3"] = {
                 revision = 6,
                 x86_64 = {
@@ -1167,7 +1167,7 @@ function __compile_utf8_locale(run, dir, localedir, src_name, out_name)
     -- is the file it produced, not its status. The UTF-8 charmap is read from
     -- share/i18n/charmaps, where the build ships it uncompressed as well, so
     -- that localedef does not need a host gzip.
-    local out = run("I18NPATH=" .. __sh_quote(path.join(dir, "share", "i18n")),
+    local out = run("LC_ALL=C I18NPATH=" .. __sh_quote(path.join(dir, "share", "i18n")),
                     "localedef", "--no-archive -i " .. __sh_quote(src_name)
                     .. " -f UTF-8 " .. __sh_quote(target))
     if not os.isfile(path.join(target, "LC_CTYPE")) then
@@ -1194,37 +1194,17 @@ function __generate_c_utf8()
     end
 
     os.mkdir(localedir)
-    local ok, err = __compile_utf8_locale(run, dir, localedir, "C", "C.utf8")
-    if not ok then
-        raise("the payload's localedef did not produce lib/locale/C.utf8:\n" .. tostring(err))
-    end
-
-    -- Compile common UTF-8 locales plus the active session UTF-8 locale from
-    -- the payload's own i18n sources so GTK/GUI apps do not fall back to C.
-    local extra_locales = { "en_US", "zh_CN" }
-    local seen = { C = true, POSIX = true, en_US = true, zh_CN = true }
-    for _, env_name in ipairs({ "LC_ALL", "LC_CTYPE", "LC_MESSAGES", "LANG" }) do
-        local val = os.getenv(env_name)
-        if val and val ~= "" then
-            local base, charset = val:match("^([%w_]+)(%.[^@]+)")
-            if base and charset and charset:lower():gsub("-", "") == ".utf8"
-               and not seen[base] then
-                seen[base] = true
-                table.insert(extra_locales, base)
-            end
+    -- The shared payload must not depend on the installing session's locale.
+    -- All three locales are required wherever this relocatable payload is used.
+    local compiled = {}
+    for _, base in ipairs({ "C", "en_US", "zh_CN" }) do
+        local name = base .. ".utf8"
+        local ok, err = __compile_utf8_locale(run, dir, localedir, base, name)
+        if not ok then
+            error("the payload's localedef did not produce a working lib/locale/"
+                  .. name .. ":\n" .. tostring(err))
         end
-    end
-
-    local compiled = { "C.utf8" }
-    for _, base in ipairs(extra_locales) do
-        if os.isfile(path.join(dir, "share", "i18n", "locales", base)) then
-            local ok_extra, err_extra = __compile_utf8_locale(run, dir, localedir, base, base .. ".utf8")
-            if ok_extra then
-                table.insert(compiled, base .. ".utf8")
-            else
-                log.warn("failed to compile optional locale %s.utf8: %s", base, tostring(err_extra))
-            end
-        end
+        table.insert(compiled, name)
     end
 
     -- U+4E2D is E4 B8 AD in UTF-8 and D6 D0 in GBK. The probe files live in
@@ -1239,7 +1219,7 @@ function __generate_c_utf8()
     os.remove(input)
     os.remove(output)
     if gbk ~= "\214\208" then
-        raise("iconv from UTF-8 to GBK does not work through this payload's "
+        error("iconv from UTF-8 to GBK does not work through this payload's "
               .. "lib/gconv: " .. iconv_out)
     end
 

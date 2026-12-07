@@ -522,3 +522,119 @@ class TestLinkerScriptNames:
         (lib / "libm.a").write_bytes(b"!<arch>\n")
         _run("names", root)
         assert (lib / "libm.a").read_bytes() == b"!<arch>\n"
+
+
+LOCALE_SANDBOX = r'''
+local recipe, dir, version = ...
+local function quote(s) return "'" .. s:gsub("'", "'\\''") .. "'" end
+path = { join = function(...) return table.concat({...}, "/") end }
+os.isfile = function(p) return os.execute("test -f " .. quote(p)) == true end
+os.mkdir = function(p) assert(os.execute("mkdir -p " .. quote(p))) end
+os.tryrm = function(p) assert(os.execute("rm -rf " .. quote(p))) end
+local proxy
+proxy = setmetatable({}, { __index = function() return proxy end,
+                          __call = function() return proxy end })
+local modules = {
+    pkginfo = { install_dir = function() return dir end,
+                install_file = function() return "glibc-linux-x86_64.tar.gz" end,
+                version = function() return version end },
+    log = { info = function(fmt, ...) print(string.format(fmt, ...)) end },
+    shell = { quote = quote },
+}
+function import(name) _G[name:match("[^.]+$")] = modules[name:match("[^.]+$")] or proxy end
+dofile(recipe)
+__generate_c_utf8()
+'''
+
+
+class TestUtf8Locales:
+    """Exercise the hook with payload programs, not host locale data."""
+
+    @staticmethod
+    def _payload(root, loader="ld-linux-x86-64.so.2"):
+        scripts = {
+            f"lib64/{loader}": '#!/bin/sh\nshift 2\nexec "$@"\n',
+            "bin/localedef": '''#!/bin/sh
+source="$I18NPATH/locales/$3"
+if ! test -f "$source" || grep -q FAIL "$source"; then
+    echo "localedef: cannot compile $3" >&2
+    exit 2
+fi
+mkdir -p "$6"
+printf '%s\\n%s\\n' "$3" "$LC_ALL" > "$6/LC_CTYPE"
+if grep -q WARN "$source"; then exit 1; fi
+''',
+            "bin/locale": '''#!/bin/sh
+base="${LC_ALL%%.*}"
+root="${0%/bin/locale}"
+if test -f "$root/lib/locale/$base.utf8/LC_CTYPE"; then echo UTF-8; else echo ANSI_X3.4-1968; fi
+''',
+            "bin/iconv": '#!/bin/sh\nprintf "\\326\\320" > "$7"\n',
+        }
+        for name, script in scripts.items():
+            p = root / name
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(script)
+            p.chmod(0o755)
+        sources = root / "share/i18n/locales"
+        sources.mkdir(parents=True)
+        for name in ("C", "en_US", "zh_CN", "de_DE", "fr_FR", "ja_JP", "ko_KR"):
+            (sources / name).write_text("locale source\n")
+
+    @staticmethod
+    def _generate(root, version="2.44.3", **locale_env):
+        env = {k: v for k, v in os.environ.items()
+               if k != "LANG" and not k.startswith("LC_")}
+        env.update(locale_env)
+        return subprocess.run(
+            [_lua(), "-", str(REPO / PKG_FILE), str(root), version],
+            input=LOCALE_SANDBOX, env=env, capture_output=True, text=True)
+
+    @needs_lua_relocate
+    @pytest.mark.static
+    @pytest.mark.parametrize("version,loader", [
+        ("2.44", "ld-linux-x86-64.so.2"),
+        ("2.44.3", "ld-linux-x86-64.so.2"),
+        ("2.44.3", "ld-linux-aarch64.so.1"),
+    ])
+    def test_session_locale_does_not_change_payload(self, tmp_path, version, loader):
+        root = tmp_path / "glibc" / version
+        self._payload(root, loader)
+        snapshots = []
+        for env in ({}, {"LC_ALL": "de_DE.UTF-8", "LC_CTYPE": "fr_FR.utf8",
+                         "LC_MESSAGES": "ja_JP.UTF-8", "LANG": "ko_KR.UTF-8",
+                         "LC_TIME": "fr_FR.UTF-8"}):
+            result = self._generate(root, version, **env)
+            assert result.returncode == 0, result.stdout + result.stderr
+            snapshots.append({str(p.relative_to(root)): p.read_bytes()
+                              for p in (root / "lib/locale").rglob("*") if p.is_file()})
+        assert snapshots[0] == snapshots[1] == {
+            f"lib/locale/{name}.utf8/LC_CTYPE": f"{name}\nC\n".encode()
+            for name in ("C", "en_US", "zh_CN")
+        }
+
+    @needs_lua_relocate
+    @pytest.mark.static
+    @pytest.mark.parametrize("name", ["C", "en_US", "zh_CN"])
+    @pytest.mark.parametrize("failure", ["missing", "localedef"])
+    def test_required_locale_failure_is_visible(self, tmp_path, name, failure):
+        self._payload(tmp_path)
+        source = tmp_path / "share/i18n/locales" / name
+        if failure == "missing":
+            source.unlink()
+        else:
+            source.write_text("FAIL\n")
+        result = self._generate(tmp_path)
+        assert result.returncode != 0
+        assert f"lib/locale/{name}.utf8" in result.stderr
+        assert f"localedef: cannot compile {name}" in result.stderr
+        assert "work from this payload" not in result.stdout
+
+    @needs_lua_relocate
+    @pytest.mark.static
+    def test_localedef_warning_with_working_locale_is_accepted(self, tmp_path):
+        self._payload(tmp_path)
+        (tmp_path / "share/i18n/locales/C").write_text("WARN\n")
+        result = self._generate(tmp_path)
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert "C.utf8, en_US.utf8, zh_CN.utf8" in result.stdout
