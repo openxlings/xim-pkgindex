@@ -17,6 +17,7 @@ package = {
     keywords = {"dns", "ddns", "dynamic-dns"},
     programs = {"ddns-updater"},
     xvm_enable = true,
+    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/qdm12/ddns-updater/releases",
