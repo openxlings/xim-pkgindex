@@ -16,6 +16,7 @@ package = {
     keywords = {"llama-swap", "llm", "proxy", "openai", "anthropic"},
     programs = {"llama-swap"},
     xvm_enable = true,
+    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
