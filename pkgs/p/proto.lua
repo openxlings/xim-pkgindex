@@ -13,6 +13,7 @@ package = {
     repo = "https://github.com/moonrepo/proto",
     homepage = "https://moonrepo.dev/proto",
     xvm_enable = true,
+    ci = { mirror = true },
     programs = { "proto" },
     extensions = {
         autoupdate = {
