@@ -78,7 +78,7 @@ package = {
                 GLOBAL = "https://github.com/schollz/croc/releases/download/v${version}/croc_v${version}_Linux-${arch_alias}.tar.gz",
                 CN = "https://gitcode.com/xlings-res/croc/releases/download/${version}/croc_v${version}_Linux-${arch_alias}.tar.gz",
             },
-            ["latest"] = { ref = "11.6.6" },
+            ["latest"] = { ref = "11.6.7" },
             ["11.6.6"] = {
                 arch_alias = { x86_64 = "64bit", aarch64 = "ARM64" },
                 sha256 = {
@@ -87,6 +87,16 @@ package = {
                 },
                 revision = 1,
             },
+            ["11.6.7"] = {
+                arch_alias = {
+                    x86_64 = "64bit",
+                    aarch64 = "ARM64",
+                },
+                sha256 = {
+                    x86_64 = "575a7b4fe53e7b8f2143e30c0f4971b7eb4573af0f921bb5e2db1e703a3bc180",
+                    aarch64 = "5af04506c30f525eaf0979a5ab2c84ec5289531d2a95edcb2ae804f7be7eea0d",
+                },
+            },
         },
         macosx = {
             source = {
@@ -94,7 +104,7 @@ package = {
                 GLOBAL = "https://github.com/schollz/croc/releases/download/v${version}/croc_v${version}_macOS-${arch_alias}.tar.gz",
                 CN = "https://gitcode.com/xlings-res/croc/releases/download/${version}/croc_v${version}_macOS-${arch_alias}.tar.gz",
             },
-            ["latest"] = { ref = "11.6.6" },
+            ["latest"] = { ref = "11.6.7" },
             ["11.6.6"] = {
                 arch_alias = { x86_64 = "64bit", aarch64 = "ARM64" },
                 sha256 = {
@@ -103,6 +113,16 @@ package = {
                 },
                 revision = 1,
             },
+            ["11.6.7"] = {
+                arch_alias = {
+                    x86_64 = "64bit",
+                    aarch64 = "ARM64",
+                },
+                sha256 = {
+                    x86_64 = "47b0fd2ac4c7754e7a6ce4ebec545f7d8ed4be83ca7e45d717d1214fe99f8892",
+                    aarch64 = "3933971f25c70230cb0330ea398c4952b425314e825471c50b07591670541bc4",
+                },
+            },
         },
         windows = {
             source = {
@@ -110,7 +130,7 @@ package = {
                 GLOBAL = "https://github.com/schollz/croc/releases/download/v${version}/croc_v${version}_Windows-${arch_alias}.zip",
                 CN = "https://gitcode.com/xlings-res/croc/releases/download/${version}/croc_v${version}_Windows-${arch_alias}.zip",
             },
-            ["latest"] = { ref = "11.6.6" },
+            ["latest"] = { ref = "11.6.7" },
             ["11.6.6"] = {
                 arch_alias = { x86_64 = "64bit", aarch64 = "ARM64" },
                 sha256 = {
@@ -118,6 +138,16 @@ package = {
                     aarch64 = "a88819bfe5fa9ec86a5e25925cc813894d5f6471467b30d2f3fc459d97f5767c",
                 },
                 revision = 1,
+            },
+            ["11.6.7"] = {
+                arch_alias = {
+                    x86_64 = "64bit",
+                    aarch64 = "ARM64",
+                },
+                sha256 = {
+                    x86_64 = "44de6a9d107e0021238222f3cbf83696e83d627e951fb0bfe3ad615786e539e0",
+                    aarch64 = "94f3149757173e1ae3b54ae56433d12504933d8f8c86d5109193e6a11c5d537e",
+                },
             },
         },
     },
