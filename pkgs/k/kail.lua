@@ -15,6 +15,7 @@ package = {
     keywords = { "kail", "kubernetes", "logs", "pods" },
     programs = { "kail" },
     xvm_enable = true,
+    ci = { mirror = true },
     extensions = {
         autoupdate = {
             source = "https://github.com/boz/kail/releases",
