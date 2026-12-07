@@ -6,7 +6,8 @@
 -- thing that proves it at install time: a CN copy that ever diverges from
 -- nodejs.org fails the install loudly instead of installing a different node.
 -- Every version listed in `xpm` must appear here (windows-only keys are absent
--- for versions no windows section lists; 18.20.8 has no win-arm64 build at all).
+-- for versions no windows section lists; 18.20.8 has no win-arm64 build at all,
+-- so its Windows entry names x86_64 alone, below `since` in `extensions.autoupdate`).
 local _sha256 = {
     ["26.13.1"] = {
         linux_x64     = "5c063e46bab0fbc1c17cc445d7ff129cbdcd0471be6ed83b6ab864f8143bc864",
@@ -135,6 +136,7 @@ local _sha256 = {
         linux_arm64   = "224e569dbe7b0ea4628ce383d9d482494b57ee040566583f1c54072c86d1116b",
         darwin_x64    = "ed2554677188f4afc0d050ecd8bd56effb2572d6518f8da6d40321ede6698509",
         darwin_arm64  = "bae4965d29d29bd32f96364eefbe3bca576a03e917ddbb70b9330d75f2cacd76",
+        win_x64       = "1a1e40260a6facba83636e4cd0ba01eb5bd1386896824b36645afba44857384a",
     },
 }
 
@@ -259,6 +261,13 @@ package = {
                 },
             },
             latest = "advance",
+            -- Platform version sets differ on purpose (platform_versions_diverge above):
+            -- a reviewed pull request may add a version to some platforms only. The
+            -- platforms' `latest` still agree, which tests/n/test_node.py checks.
+            divergence = "platform",
+            -- Node began to publish win-arm64 at 19.9.0 (404 for 18.20.8 and 19.8.1, 200 for
+            -- 19.9.0 and 20.0.0), so a Windows backfill below it names x86_64 alone.
+            since = { windows = { aarch64 = "19.9.0" } },
         },
     },
 
@@ -302,6 +311,17 @@ package = {
             -- was a bare x86_64 url+sha256; the builder keeps that same asset
             -- and hash and adds the win-arm64 half this version does publish.
             ["22.12.0"] = _win_url("22.12.0"),
+            -- Node 18 has no win-arm64 build: x86_64 only, as a literal block (the updater
+            -- reads a reviewed backfill's explicit URL and hash, not `_win_url()`).
+            ["18.20.8"] = {
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://nodejs.org/dist/v18.20.8/node-v18.20.8-win-x64.zip",
+                        CN = "https://cdn.npmmirror.com/binaries/node/v18.20.8/node-v18.20.8-win-x64.zip",
+                    },
+                    sha256 = "1a1e40260a6facba83636e4cd0ba01eb5bd1386896824b36645afba44857384a",
+                },
+            },
             ["26.13.1"] = {
                 x86_64 = {
                     url = {
