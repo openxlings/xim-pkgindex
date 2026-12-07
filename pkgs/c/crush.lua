@@ -55,7 +55,7 @@ package = {
     xpm = {
         linux = {
             source = "https://github.com/charmbracelet/crush/releases/download/v${version}/crush_${version}_Linux_${arch_alias}.tar.gz",
-            ["latest"] = { ref = "0.103.0" },
+            ["latest"] = { ref = "0.104.0" },
             ["0.103.0"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
                 sha256 = {
@@ -63,10 +63,20 @@ package = {
                     aarch64 = "5758bf5bcf24476c0eaf55e0f244cf847fcef0782f5f149abbba1f1db5dc6eea",
                 },
             },
+            ["0.104.0"] = {
+                arch_alias = {
+                    x86_64 = "x86_64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "e18659eaa503183c8e9bb30931c493d0384dd28a0b18c644e38313507bc2a405",
+                    aarch64 = "f89ae37cb2dd525692c324f8c6010ff19e1fd11eddf9a0228677e0270b5cdbc0",
+                },
+            },
         },
         macosx = {
             source = "https://github.com/charmbracelet/crush/releases/download/v${version}/crush_${version}_Darwin_${arch_alias}.tar.gz",
-            ["latest"] = { ref = "0.103.0" },
+            ["latest"] = { ref = "0.104.0" },
             ["0.103.0"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
                 sha256 = {
@@ -74,15 +84,35 @@ package = {
                     aarch64 = "d09bbdab30fc09498a29c096551f4acf53eb7d6abad87a0c1a408855342aab1f",
                 },
             },
+            ["0.104.0"] = {
+                arch_alias = {
+                    x86_64 = "x86_64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "a4f7f3897ceb505c464d9526a38b52b4c30abd0973843479d261d72c525e17d9",
+                    aarch64 = "3cd1ce44e26755159c5873bcc684b5011c55c55fc1e14dece6a752d0265a9b24",
+                },
+            },
         },
         windows = {
             source = "https://github.com/charmbracelet/crush/releases/download/v${version}/crush_${version}_Windows_${arch_alias}.zip",
-            ["latest"] = { ref = "0.103.0" },
+            ["latest"] = { ref = "0.104.0" },
             ["0.103.0"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
                 sha256 = {
                     x86_64 = "e5845ae5cc160c7ea47c33fd96035d5361246db9efb2ed7a22ea6c1cfe718753",
                     aarch64 = "5d7d154fc2da4375a71e46a5383c5ba77943864720e8f9b8aa0e803a4147ddba",
+                },
+            },
+            ["0.104.0"] = {
+                arch_alias = {
+                    x86_64 = "x86_64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "2a306e2b0c7ab24ef1a59efc9b53f79e95d0a97a97c0e5244ac164eedc620e9e",
+                    aarch64 = "2bf62a485ed9109df76d9760971383ef2cbb7d2040da6b767ea417031e2bdca3",
                 },
             },
         },
