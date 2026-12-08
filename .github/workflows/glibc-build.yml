@@ -11,6 +11,11 @@ name: glibc-build
 # to xlings-res is a maintainer's step (docs/11-official-resources.md): a
 # published asset is never replaced, so a rebuild is `<version>-r<revision>`.
 on:
+  # TEMPORARY: a workflow this branch adds cannot be dispatched before it is on
+  # the default branch; the push below runs it once from the branch.
+  push:
+    branches: [feat/res-glib-gtk4-glibc-locale-libs]
+    paths: [.github/workflows/glibc-build.yml]
   workflow_dispatch:
     inputs:
       upstream:
@@ -54,9 +59,9 @@ jobs:
           GLIBC_BUILD_CC: /usr/bin/gcc
           GLIBC_BUILD_CXX: /usr/bin/g++
           XLINGS_GFX_JOBS: '8'
-          UPSTREAM: ${{ inputs.upstream }}
-          VERSION: ${{ inputs.version }}
-          REVISION: ${{ inputs.revision }}
+          UPSTREAM: ${{ inputs.upstream || '2.44' }}
+          VERSION: ${{ inputs.version || '2.44.3' }}
+          REVISION: ${{ inputs.revision || '6' }}
         run: |
           set -euo pipefail
           export XLINGS_HOME="$RUNNER_TEMP/glibc-home"
@@ -80,7 +85,7 @@ jobs:
           python3 .agents/tools/check-glibc-data-inventory.py "$XLINGS_GFX_WORK/dist/glibc-$VERSION-r$REVISION-linux-$XLINGS_GFX_ARCH.tar.gz" --arch "$XLINGS_GFX_ARCH" --revision "$REVISION"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: glibc-${{ inputs.version }}-r${{ inputs.revision }}-linux-${{ matrix.arch }}
+          name: glibc-${{ inputs.version || '2.44.3' }}-r${{ inputs.revision || '6' }}-linux-${{ matrix.arch }}
           path: ${{ runner.temp }}/glibc-work/dist/
           if-no-files-found: error
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
