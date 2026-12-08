@@ -107,6 +107,7 @@ def main() -> int:
                      "path": item["sidecar"]},
                 ],
             }]
+            plan_path = Path(root) / "publish-plan.json"
             plan_path.write_text(json.dumps(plan, indent=2), encoding="utf-8")
             xpkg_ci.gitany_client.mirror(plan_path, execute=True)
         except xpkg_ci.gitany_client.GitanyError as exc:

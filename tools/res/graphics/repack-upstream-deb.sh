@@ -140,7 +140,7 @@ sha256sum "$OUT" | sed 's/^/[repack] sha256: /'
 
 # Stage into the build subos so the next tier can configure against it.
 if [[ "${XLINGS_GFX_STAGE:-1}" == "1" ]]; then
-    SUBOS="$HOME/.xlings/subos/${XLINGS_GFX_SUBOS:-gtk4build}"
+    SUBOS="${XLINGS_HOME:-$HOME/.xlings}/subos/${XLINGS_GFX_SUBOS:-gtk4build}"
     if [[ -d "$SUBOS" ]]; then
         mkdir -p "$SUBOS/usr"
         cp -a "$PAYLOAD/." "$SUBOS/usr/"

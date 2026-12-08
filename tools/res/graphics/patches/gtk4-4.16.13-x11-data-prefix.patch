@@ -1,0 +1,14 @@
+--- a/gtk/meson.build
++++ b/gtk/meson.build
+@@ -1015,7 +1015,10 @@
+ ]
+ 
+ if x11_enabled
+-  x11_data_prefix = dependency('x11').get_variable(pkgconfig: 'prefix')
++  # Not x11.pc's prefix: that is the directory the X11 libraries were installed
++  # in on the machine that built this, and it would be compiled into libgtk-4.
++  # The Compose tables are searched in the system's own X11 data directory.
++  x11_data_prefix = '/usr'
+ 
+   gtk_cargs += [ '-DX11_DATA_PREFIX="@0@"'.format(x11_data_prefix), ]
+   gtk_sources += gtk_x11_sources

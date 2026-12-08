@@ -108,12 +108,20 @@ package = {
                 runtime = { libdirs = { "lib" } },
             },
             ["latest"] = { ref = "4.16.13" },
+            -- Revision 1 rebuilds the stack without the build machine's paths
+            -- and adds two patches under tools/res/graphics/patches/:
+            -- the Wayland dmabuf feedback version is clamped to the v5 the
+            -- code implements (a compositor offering v6+ aborted GTK), and
+            -- the X11 data prefix is /usr rather than the builder's. Revision
+            -- 0 stays published unchanged; `floor = 1` reinstalls it.
             ["4.16.13"] = {
+                revision = 1,
+                floor = 1,
                 url = {
-                    GLOBAL = "https://github.com/xlings-res/gtk4/releases/download/4.16.13/gtk4-4.16.13-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/gtk4/releases/download/4.16.13/gtk4-4.16.13-linux-x86_64.tar.gz",
+                    GLOBAL = "https://github.com/xlings-res/gtk4/releases/download/4.16.13-r1/gtk4-4.16.13-r1-linux-x86_64.tar.gz",
+                    CN     = "https://gitcode.com/xlings-res/gtk4/releases/download/4.16.13-r1/gtk4-4.16.13-r1-linux-x86_64.tar.gz",
                 },
-                sha256 = { x86_64 = "d0231c393bdec7a4df5fde2b4657a9e666051f4e17ceb5d41360a3e2099c73f2" },
+                sha256 = { x86_64 = "c8d1a63dc73f95772d1ffaa0e23e5b9ec93e34679d9a166ffd96f7e2df878018" },
             },
         },
     },

@@ -141,3 +141,8 @@ meson 1.8.2 c105816d8158c76b72adcb9ff60297719096da7d07f6b1f000fd8c013cd387af
 cmake-linux-aarch64 4.5.1 3bec208f11ed96c173032eeaf97937c54dd246acefee22acd7794a6b4e70d536
 freetype 2.13.2 12991c4e55c506dd7f9b765933e62fd2be2e06d421505d7950a132e4f1bb484d
 fontconfig 2.15.0 63a0658d0e06e0fa886106452b58ef04f21f58202ea02a94c39de0d3335d7c0e
+# Shared glibc libraries (built in Debian 12 for Linux x86_64 and aarch64).
+# libaio: Debian archive snapshot of upstream 0.3.113 tarball (pagure.io/libaio).
+libaio 0.3.113 2c44d1c5fd0d43752287c9ae1eb9c023f04ef848ea8d4aafa46e9aedb678200b
+numactl 2.0.19 f2672a0381cb59196e9c246bf8bcc43d5568bc457700a697f1a1df762b9af884
+libcurl 8.23.0 8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5

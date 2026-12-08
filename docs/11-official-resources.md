@@ -37,6 +37,12 @@ into a package's release.
 | mirrored | a third-party release with `ci.mirror = true` | the mirror workflow verifies and copies it ([CI](13-ci-mirror-and-update.md)) |
 | built here | bwrap, pasta, e2fsprogs, limine, qemu-system, gcc for aarch64 | the resource factory, `tools/res/` |
 
+Not every built resource is a `res-build` target yet. `glibc` is built natively on both
+architectures by `.github/workflows/glibc-build.yml` (dispatched with the revision it
+names); `glib` and `gtk4` by `tools/res/graphics/build-gtk4-stack.sh` in an xlings subos
+(`XLINGS_HOME` isolated; x86_64 only, as their entries are). All three publish through the
+same gates below.
+
 ## The resource factory
 
 `tools/res/build.sh <what> <version> <out>` builds one resource on the
@@ -49,6 +55,16 @@ architecture it is for. The `res-build` workflow runs it on `ubuntu-24.04` and
 - every build checks what it made — it runs, it is static where it says so, it
   needs only glibc where it links it, it holds no hard link — before it is an
   artifact;
+- `libaio`, `numactl` and `libcurl` also reject unreadable ELF metadata,
+  RPATH/RUNPATH, DWARF `.debug_*` sections and known factory/CI path prefixes.
+  Ordinary runtime home paths are allowed; `--strict-tmp` additionally scans
+  every payload file for temporary paths;
+- every archive is reproducible (members sorted, mtime fixed, no gzip timestamp: two
+  builds of one input give one digest), and the graphics builds and `glibc` keep the
+  build machine out of what they publish: DWARF stripped, the unpack directory mapped
+  out of the objects, what the link left behind cleared
+  (`tools/res/graphics/scrub-builder-paths.py`), and the build fails on any file that
+  still names the work tree, the xlings home or the user's directory;
 - each payload carries a `README.provenance`: its inputs, their digests, the
   container, and the packages installed inside it.
 

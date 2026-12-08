@@ -8,7 +8,8 @@ from pathlib import Path
 import tarfile
 
 REQUIRED = ('share/zoneinfo/Asia/Tokyo', 'share/zoneinfo/Etc/UTC',
-            'lib/locale/C.utf8/LC_CTYPE', 'lib/gconv/GBK.so',
+            'lib/locale/C.utf8/LC_CTYPE', 'lib/locale/en_US.utf8/LC_CTYPE',
+            'lib/locale/zh_CN.utf8/LC_CTYPE', 'lib/gconv/GBK.so',
             'LICENSE', 'TZDATA-LICENSE', 'PROVENANCE.txt', 'ELF-MANIFEST.txt')
 
 
