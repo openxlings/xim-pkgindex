@@ -1,0 +1,92 @@
+name: glibc-build
+
+# Builds the managed glibc payload (tools/res/graphics/build-glibc.sh) on each
+# architecture it is for, natively, with the runner's own compiler: the
+# payload's loader, libc and data are glibc's own, the bootstrap compiler leaves
+# nothing in them, and the script's gates read every file for the build
+# machine's paths before it is allowed to be an artifact.
+#
+# Dispatched, not run on a pull request (glibc-root-runtime.yml does that for the
+# script). Building holds no secret and writes nothing; publishing the artifacts
+# to xlings-res is a maintainer's step (docs/11-official-resources.md): a
+# published asset is never replaced, so a rebuild is `<version>-r<revision>`.
+on:
+  workflow_dispatch:
+    inputs:
+      upstream:
+        description: "upstream glibc release the script has a reviewed digest for"
+        required: false
+        default: "2.44"
+      version:
+        description: "the index key the asset is published under"
+        required: false
+        default: "2.44.3"
+      revision:
+        description: "the version entry's revision (names the asset and its release tag)"
+        required: true
+
+# Two runs of one revision give one digest per architecture (checked on 2.44.3 r6).
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+      - name: Prepare native build tools
+        run: |
+          set -euo pipefail
+          sudo timeout --signal=TERM --kill-after=15s 240s apt-get -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::Retries=2 update
+          sudo timeout --signal=TERM --kill-after=15s 420s apt-get -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::Retries=2 install -y build-essential bison gawk patchelf lua5.4
+      - name: Build, check and package
+        env:
+          XLINGS_GFX_ARCH: ${{ matrix.arch }}
+          XLINGS_GFX_SUBOS: native-glibc
+          GLIBC_BUILD_CC: /usr/bin/gcc
+          GLIBC_BUILD_CXX: /usr/bin/g++
+          XLINGS_GFX_JOBS: '8'
+          UPSTREAM: ${{ inputs.upstream }}
+          VERSION: ${{ inputs.version }}
+          REVISION: ${{ inputs.revision }}
+        run: |
+          set -euo pipefail
+          export XLINGS_HOME="$RUNNER_TEMP/glibc-home"
+          export XLINGS_GFX_WORK="$RUNNER_TEMP/glibc-work"
+          mkdir -p "$RUNNER_TEMP/glibc-uapi"
+          lua5.4 - pkgs/l/linux-headers.lua "$XLINGS_GFX_ARCH" > "$RUNNER_TEMP/glibc-uapi/resource" <<'LUA'
+          function import() end
+          assert(loadfile(arg[1]))()
+          local r = package.xpm.linux["5.11.1"][arg[2]]
+          print(r.url.GLOBAL)
+          print(r.sha256)
+          LUA
+          mapfile -t resource < "$RUNNER_TEMP/glibc-uapi/resource"
+          curl -fL --retry 3 -o "$RUNNER_TEMP/glibc-uapi/headers.tar.gz" "${resource[0]}"
+          printf '%s  %s\n' "${resource[1]}" "$RUNNER_TEMP/glibc-uapi/headers.tar.gz" | sha256sum -c -
+          tar -xf "$RUNNER_TEMP/glibc-uapi/headers.tar.gz" -C "$RUNNER_TEMP/glibc-uapi"
+          mapfile -t headers < <(find "$RUNNER_TEMP/glibc-uapi" -type f -path '*/include/linux/limits.h')
+          [[ ${#headers[@]} == 1 ]]
+          export GLIBC_BUILD_HEADERS="${headers[0]%/linux/limits.h}"
+          bash tools/res/graphics/build-glibc.sh "$UPSTREAM" "$VERSION" "$REVISION"
+          python3 .agents/tools/check-glibc-data-inventory.py "$XLINGS_GFX_WORK/dist/glibc-$VERSION-r$REVISION-linux-$XLINGS_GFX_ARCH.tar.gz" --arch "$XLINGS_GFX_ARCH" --revision "$REVISION"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: glibc-${{ inputs.version }}-r${{ inputs.revision }}-linux-${{ matrix.arch }}
+          path: ${{ runner.temp }}/glibc-work/dist/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: failure()
+        with:
+          name: glibc-build-logs-${{ matrix.arch }}
+          path: ${{ runner.temp }}/glibc-work/*log
+          if-no-files-found: ignore

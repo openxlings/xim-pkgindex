@@ -559,6 +559,12 @@ export CPPFLAGS="-I$SUBOS/usr/include"
 # on transitive symbols with the library sitting right there.
 export LDFLAGS="-L$SUBOS/lib -L$SUBOS/usr/lib -Wl,-rpath-link,$SUBOS/usr/lib -Wl,-rpath-link,$SUBOS/lib -Wl,-rpath,\$ORIGIN"
 
+# The directory the sources were unpacked in is not part of the program: an
+# assert's __FILE__ and the debug info would otherwise carry it to every machine
+# the payload reaches (#1341). CPPFLAGS and not CFLAGS: an autotools package that
+# finds CFLAGS set no longer adds its own -g -O2, and this changes no code.
+export CPPFLAGS="${CPPFLAGS:+$CPPFLAGS }-ffile-prefix-map=$WORK/src=."
+
 # Libraries that must WIN over the subos farm, by SONAME.
 #
 # XLINGS_GFX_LDFLAGS_FIRST is prepended, so its -Wl,-rpath entries precede every
@@ -1188,6 +1194,25 @@ if [[ "${XLINGS_GFX_NO_STRIP:-0}" != "1" ]]; then
     log "  ${before}K -> ${after}K"
 fi
 
+# ── the build machine is not part of the payload ────────────────────────
+#
+# The checks above read the RPATH and the files that carry paths on purpose
+# (.pc, .la). What they cannot see is what the link left behind: the program
+# interpreter naming this home's loader, and the dead strings of the rpath
+# patchelf replaced. A payload ships to machines this one has never seen, and
+# it must not tell them whose home it was built in (#1341). scrub-builder-paths.py
+# clears what is unreferenced, and fails the build on any file that still names
+# the home, the work tree or the user's own directory.
+#
+# On a COPY, the one that is packaged. The payload itself is what the next tier
+# is staged from, and its programs run here, on this home's loader: with the
+# standard interpreter they would start on the host's.
+SHIP="$WORK/ship"
+rm -rf "$SHIP"; mkdir -p "$SHIP"
+cp -a "$PAYLOAD" "$SHIP/$NAME-$VERSION"
+python3 -I "$HERE/scrub-builder-paths.py" "$SHIP/$NAME-$VERSION" "$XHOME" "$WORK" "${HOME:-}" \
+    || fail "the payload still names the machine it was built on"
+
 # ── package ─────────────────────────────────────────────────────────────
 OUT="$WORK/dist/$NAME-$VERSION-linux-$ARCH.tar.gz"
 mkdir -p "$(dirname "$OUT")"
@@ -1208,7 +1233,7 @@ tar --sort=name \
     --owner=0 --group=0 --numeric-owner \
     --mtime="@${SOURCE_DATE_EPOCH:-0}" \
     --format=gnu \
-    -cf - -C "$WORK/payload" "$NAME-$VERSION" \
+    -cf - -C "$SHIP" "$NAME-$VERSION" \
   | gzip -n -9 > "$OUT"
 log "→ $OUT  ($(du -h "$OUT" | cut -f1))"
 sha256sum "$OUT" | sed 's/^/[gfx-build] sha256: /'

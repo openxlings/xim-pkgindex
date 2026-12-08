@@ -220,7 +220,12 @@ log "configuring $UPSTREAM (prefix=$PREFIX)"
 #   visible links a host library into the payload. 2.44.2 was built without it
 #   (its makedb NEEDs libc.so.6 only); this makes that a decision, not a host
 #   accident.
+# CFLAGS: glibc's own defaults (-g -O2) plus a prefix map, so that the debug info
+# and every __FILE__ name the source tree as glibc-$UPSTREAM/ and not the
+# directory this machine happened to build in (openxlings/xim-pkgindex#1341).
+# Nothing else changes: the same optimisation, the same code.
 ../configure \
+    CFLAGS="-g -O2 -ffile-prefix-map=$BUILDDIR=glibc-$UPSTREAM" \
     --prefix="$PREFIX" \
     --libdir="$PREFIX/lib" \
     --with-headers="$KERNEL_HEADERS" \
@@ -256,8 +261,9 @@ cp "$BUILDDIR/COPYING.LIB" "$PAYLOAD/LICENSE"
 {
     printf 'Upstream: glibc %s\nPackage: %s revision %s\nArchitecture: %s\n' "$UPSTREAM" "$VERSION" "$REVISION" "$BUILD_ARCH"
     printf 'Bootstrap compiler: %s\n' "$("$CC" --version | head -1)"
-    printf 'Source digest: '; sha256sum "$TARBALL"
-    printf 'Isolation patches:\n'; sha256sum "$PATCHDIR/glibc-$UPSTREAM-"*.patch
+    # File names, not the paths of the machine that built it.
+    printf 'Source digest: '; (cd "$SRC" && sha256sum "$(basename "$TARBALL")")
+    printf 'Isolation patches:\n'; (cd "$PATCHDIR" && sha256sum glibc-"$UPSTREAM"-*.patch)
 } > "$PAYLOAD/PROVENANCE.txt"
 
 # lib64 beside lib, because that is where the recipe and every elfpatched
@@ -314,6 +320,30 @@ else
     fail "patchelf not found — cannot remove the build subos's injected RPATH"
 fi
 
+# Debug info is where a build records the directory it ran in (DW_AT_comp_dir,
+# DW_AT_name: the unpack directory of the CI runner or of whoever built it), and
+# the prefix map above cannot reach every object (the start files, the
+# assembler's own line tables). A published payload carries none of it: it is
+# stripped of DWARF here, symbols and sections the loader needs kept
+# (openxlings/xim-pkgindex#1341: "no debug info in published assets").
+stripped_dbg=0
+while IFS= read -r -d '' f; do
+    case "$(head -c 8 "$f" 2>/dev/null)" in
+        $'\x7fELF'*|'!<arch>'*) strip --strip-debug "$f" 2>/dev/null && stripped_dbg=$((stripped_dbg+1)) ;;
+    esac
+done < <(find "$PAYLOAD" -type f ! -type l -print0)
+log "stripped the debug info of $stripped_dbg files"
+
+# `--remove-rpath` takes the entry out; the string it named stays in .dynstr,
+# unreferenced, and still tells a reader which machine linked the file. Clear
+# those (scrub-builder-paths.py, shared with build-in-subos.sh), and let it fail
+# the build on any file that still names the work tree or the user's home.
+HERE_GFX="$(dirname "$PATCHDIR")"   # PATCHDIR was resolved before the build changed directory
+scrub_needles=("$WORK")
+[[ -z "${HOME:-}" || "$HOME" == / ]] || scrub_needles+=("$HOME")
+python3 -I "$HERE_GFX/scrub-builder-paths.py" "$PAYLOAD" "${scrub_needles[@]}" \
+    || fail "the payload still names the machine it was built on"
+
 # ── the checks ──────────────────────────────────────────────────────────
 log "checking the payload"
 leaks=0
@@ -352,7 +382,7 @@ cp "$TZ_SRC/LICENSE" "$PAYLOAD/TZDATA-LICENSE"
 cp "$TZ_SRC/zone.tab" "$TZ_SRC/zone1970.tab" "$TZ_SRC/iso3166.tab" "$PAYLOAD/share/zoneinfo/"
 {
     printf '\nTimezone data: IANA %s\nSource digest: ' "$TZ_VERSION"
-    sha256sum "$TZ_TARBALL"
+    (cd "$SRC" && sha256sum "$(basename "$TZ_TARBALL")")
 } >> "$PAYLOAD/PROVENANCE.txt"
 
 # `strings X | grep -q Y` CANNOT BE USED HERE, and the reason is not style.
@@ -559,27 +589,33 @@ done < <(grep -rlaFZ "$RESERVED_PREFIX" "$PAYLOAD")
 # the file it produced, not its status. It runs with an empty PATH, so a pass
 # also shows that it needed no host tool (the uncompressed charmap above).
 if [[ -n "$LOADER" ]]; then
-    LPROBE="$WORK/locale-probe"; rm -rf "$LPROBE"; mkdir -p "$LPROBE"
-    env PATH=/nonexistent I18NPATH="$PAYLOAD/share/i18n" \
-        "$LOADER" --library-path "$PAYLOAD/lib" \
-        "$PAYLOAD/bin/localedef" --no-archive -i C -f UTF-8 "$LPROBE/C.utf8" \
-        > "$LPROBE/localedef.log" 2>&1
-    if [[ -f "$LPROBE/C.utf8/LC_CTYPE" ]]; then
-        mkdir -p "$PAYLOAD/lib/locale"
-        cp -a "$LPROBE/C.utf8" "$PAYLOAD/lib/locale/" || fail "compiled C.utf8 staging"
-        charmap="$(LOCPATH="$LPROBE" LC_ALL=C.UTF-8 "$LOADER" --library-path "$PAYLOAD/lib" \
-                   "$PAYLOAD/bin/locale" charmap 2>&1)"
-        if [[ "$charmap" == "UTF-8" ]]; then
-            log "  C.utf8: compiled by the payload's localedef, loaded by its libc"
+    # The fixed locale set every consumer may rely on is compiled HERE, by the
+    # payload's own localedef from its own sources, and shipped in lib/locale:
+    # an install only unpacks it (pkgs/g/glibc.lua). LC_ALL=C pins localedef's
+    # own diagnostics, so the result does not depend on the session that builds.
+    LPROBE="$WORK/locale-probe"; rm -rf "$LPROBE"; mkdir -p "$LPROBE" "$PAYLOAD/lib/locale"
+    for loc in C en_US zh_CN; do
+        env PATH=/nonexistent LC_ALL=C I18NPATH="$PAYLOAD/share/i18n" \
+            "$LOADER" --library-path "$PAYLOAD/lib" \
+            "$PAYLOAD/bin/localedef" --no-archive -i "$loc" -f UTF-8 "$LPROBE/$loc.utf8" \
+            > "$LPROBE/localedef-$loc.log" 2>&1
+        if [[ -f "$LPROBE/$loc.utf8/LC_CTYPE" ]]; then
+            rm -rf "$PAYLOAD/lib/locale/$loc.utf8"
+            cp -a "$LPROBE/$loc.utf8" "$PAYLOAD/lib/locale/" || fail "compiled $loc.utf8 staging"
+            charmap="$(env -u LC_ALL LOCPATH="$LPROBE" LC_ALL="$loc.utf8" "$LOADER" --library-path "$PAYLOAD/lib" \
+                       "$PAYLOAD/bin/locale" charmap 2>&1)"
+            if [[ "$charmap" == "UTF-8" ]]; then
+                log "  $loc.utf8: compiled by the payload's localedef, loaded by its libc"
+            else
+                echo "    $loc.utf8 was compiled but does not load under this libc: $charmap"
+                leaks=$((leaks+1))
+            fi
         else
-            echo "    C.utf8 was compiled but does not load under this libc: $charmap"
+            echo "    the payload's localedef did not produce $loc.utf8:"
+            tail -5 "$LPROBE/localedef-$loc.log" | sed 's/^/      /'
             leaks=$((leaks+1))
         fi
-    else
-        echo "    the payload's localedef did not produce C.utf8:"
-        tail -5 "$LPROBE/localedef.log" | sed 's/^/      /'
-        leaks=$((leaks+1))
-    fi
+    done
     # U+4E2D is D6 D0 in GBK.
     gbk="$(printf '\xe4\xb8\xad' | GCONV_PATH="$PAYLOAD/lib/gconv" \
            "$LOADER" --library-path "$PAYLOAD/lib" "$PAYLOAD/bin/iconv" -f UTF-8 -t GBK \
@@ -686,6 +722,27 @@ printf 'Runtime data policy: managed TZDIR, locale and gconv defaults; host NSS 
 XLINGS_GFX_CC="$CC" bash "$PATCHDIR/../check-glibc-root-cache.sh" "$PAYLOAD" \
     || fail "logical-root cache / preload boundary"
 
+# The build machine must not be written into what ships (#1341): not in the
+# debug info (the prefix map above), not in PROVENANCE (file names only), and
+# not in any other file. Every file of the payload is read, binary or not, for
+# this machine's own directories and for the paths a CI runner or an agent
+# session leaves.
+log "  scanning every file for the build machine's paths"
+build_paths=("$WORK" "$SRC" "$STAGE" "$DIST")
+[[ -z "${HOME:-}" || "$HOME" == / ]] || build_paths+=("$HOME")
+for needle in "${build_paths[@]}"; do
+    hits="$(grep -rlaF -- "$needle" "$PAYLOAD" | head -5 || true)"
+    if [[ -n "$hits" ]]; then
+        echo "    the payload names $needle:"; sed "s|^$PAYLOAD/|      |" <<< "$hits"
+        leaks=$((leaks+1))
+    fi
+done
+hits="$(grep -rlaE '/home/runner|/Users/runner|scratchpad|\.xlings_data|/tmp/(tmp\.|cc[A-Za-z0-9]{6})' "$PAYLOAD" | head -5 || true)"
+if [[ -n "$hits" ]]; then
+    echo "    the payload names a CI runner's or an agent session's directory:"; sed "s|^$PAYLOAD/|      |" <<< "$hits"
+    leaks=$((leaks+1))
+fi
+
 (( leaks == 0 )) || fail "$leaks problem(s) — payload not packaged"
 
 : > "$PAYLOAD/ELF-MANIFEST.txt"
@@ -696,10 +753,13 @@ while IFS= read -r -d '' elf; do
     readelf -h "$elf" | grep -q "Machine:.*$machine" || fail "foreign ELF: $elf"
     {
         printf '\nFile: %s\n' "${elf#"$PAYLOAD/"}"
-        sha256sum "$elf"
+        (cd "$PAYLOAD" && sha256sum -- "${elf#"$PAYLOAD/"}")    # the name inside the payload, not this machine's path
         readelf -h -l -d -V "$elf"
     } >> "$PAYLOAD/ELF-MANIFEST.txt"
 done < <(find "$PAYLOAD" -type f -print0)
+for needle in "${build_paths[@]}"; do
+    ! grep -qaF -- "$needle" "$PAYLOAD/ELF-MANIFEST.txt" || fail "ELF-MANIFEST.txt names $needle"
+done
 
 # Reproducible packaging, the form build-in-subos.sh uses and states the
 # reason for: member order, owner and mtime fixed, and no gzip timestamp.
