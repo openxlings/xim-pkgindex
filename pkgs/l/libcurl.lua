@@ -81,6 +81,7 @@ import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.path")
+import("xim.libxpkg.fs")
 import("xim.pkgindex.sysroot")
 import("xim.pkgindex.selfcontain")
 
@@ -98,11 +99,11 @@ function install()
     -- in Libs.private, and a consumer of the shared libcurl.so needs neither,
     -- so the one unresolvable requirement is dropped.
     local pc = path.join(pkginfo.install_dir(), "lib", "pkgconfig", "libcurl.pc")
-    local content = io.readfile(pc)
+    local content = fs.read(pc)
     if content then
         local fixed = content:gsub("(Requires%.private:[^\n]-)%f[%w]openssl%f[^%w],?", "%1")
         fixed = fixed:gsub("(Requires%.private:[^\n]-),%s*\n", "%1\n")
-        if fixed ~= content then io.writefile(pc, fixed) end
+        if fixed ~= content then fs.write(pc, fixed) end
     end
     return true
 end
