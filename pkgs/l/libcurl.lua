@@ -1,5 +1,5 @@
 package = {
-    spec = "2",
+    spec = "3",
     homepage = "https://curl.se",
     name = "libcurl",
     description = "Multiprotocol file transfer library (libcurl.so.4), shared; xim:curl stays the static CLI",

@@ -1,5 +1,5 @@
 package = {
-    spec = "2",
+    spec = "3",
     homepage = "https://github.com/numactl/numactl",
     name = "numactl",
     description = "NUMA policy library (libnuma.so.1) for Linux",

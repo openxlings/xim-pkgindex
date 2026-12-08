@@ -1,5 +1,5 @@
 package = {
-    spec = "2",
+    spec = "3",
     homepage = "https://pagure.io/libaio",
     name = "libaio",
     description = "Linux kernel asynchronous I/O access library (libaio.so.1)",
