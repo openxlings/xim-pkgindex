@@ -32,6 +32,10 @@ xpkg 并不从这里开始。包指向上游自己的发布，或知名第三方
 | 镜像 | 设了 `ci.mirror = true` 的第三方 release | 镜像 workflow 校验后复制（[CI](13-ci-mirror-and-update.md)） |
 | 在这里构建 | bwrap、pasta、e2fsprogs、limine、qemu-system、aarch64 的 gcc | 资源工厂 `tools/res/` |
 
+并非每个自建资源都已是 `res-build` 目标。`glibc` 由 `.github/workflows/glibc-build.yml` 在两种架构上
+原生构建（派发时给出 revision）；`glib` 与 `gtk4` 由 `tools/res/graphics/build-gtk4-stack.sh` 在
+xlings subos 里构建（`XLINGS_HOME` 隔离；与它们的条目一致，仅 x86_64）。三者都经过下面同一套门禁发布。
+
 ## 资源工厂
 
 `tools/res/build.sh <what> <version> <out>` 在目标架构上构建一个资源。`res-build` workflow
@@ -45,6 +49,10 @@ xpkg 并不从这里开始。包指向上游自己的发布，或知名第三方
 - `libaio`、`numactl` 和 `libcurl` 还拒绝无法解析的 ELF 元数据、RPATH/RUNPATH、
   DWARF `.debug_*` 节以及已知的工厂/CI 路径前缀。普通的运行时用户主目录路径不视为
   构建路径；`--strict-tmp` 另外扫描载荷中的所有文件，拒绝残留的临时目录路径；
+- 每个归档都可复现（成员排序、mtime 固定、无 gzip 时间戳：同一输入两次构建得到同一个
+  digest）；图形栈与 `glibc` 的构建还把构建机留在发布物之外：去掉 DWARF、把解包目录从目标
+  文件里映射掉、清理链接留下的痕迹（`tools/res/graphics/scrub-builder-paths.py`），并且
+  任何文件仍然出现工作目录、xlings home 或用户目录就让构建失败；
 - 每个载荷带一份 `README.provenance`：输入、它们的 digest、容器，以及容器内安装的包。
 
 ```bash
