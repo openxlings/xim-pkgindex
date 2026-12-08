@@ -89,6 +89,21 @@ function install()
     -- resolve from our payloads and not from the host's ld.so.cache.
     selfcontain.seal(pkginfo.install_dir())
     sysroot.relocate_pkgconfig(pkginfo.install_dir(), "lib/pkgconfig")
+
+    -- libcurl.pc says `Requires.private: zlib,openssl`. xim:zlib puts its zlib.pc
+    -- on the subos search path; xim:openssl does not (its .pc files sit in
+    -- lib64/pkgconfig and are not declared), so `pkg-config --cflags libcurl`
+    -- fails on "Package 'openssl' not found" -- pkg-config reads the private
+    -- requirements for --cflags too. The link line already names -lssl -lcrypto
+    -- in Libs.private, and a consumer of the shared libcurl.so needs neither,
+    -- so the one unresolvable requirement is dropped.
+    local pc = path.join(pkginfo.install_dir(), "lib", "pkgconfig", "libcurl.pc")
+    local content = io.readfile(pc)
+    if content then
+        local fixed = content:gsub("(Requires%.private:[^\n]-)%f[%w]openssl%f[^%w],?", "%1")
+        fixed = fixed:gsub("(Requires%.private:[^\n]-),%s*\n", "%1\n")
+        if fixed ~= content then io.writefile(pc, fixed) end
+    end
     return true
 end
 
