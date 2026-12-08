@@ -71,11 +71,12 @@ Keep the `platform -> version` model and pick the first that fits:
 | a resource the maintainers host on xlings-res | `xpm.source = "xlings-res"` and a per-architecture `sha256`; maintainers with access add it, so ask in an issue |
 | an older xpkg | `"XLINGS_RES"`, `res = true`, a single URL, a single hash — still accepted |
 
-**Mirror.** Declare `ci = { mirror = true }` by default: after merge CI copies the GLOBAL resources to
-xlings-res, so the index keeps its own copy. Users fetch that copy only once a `CN` leg points to it;
-a maintainer adds the leg later. Leave `ci.mirror` out if you declare a well-known CN mirror in `url`.
-A mirror never overwrites a `url`, `ci` or `CN` you wrote. The pull-request precheck fails when a changed
-package declares both. Details: [CI: Mirror and Update](13-ci-mirror-and-update.md).
+**Mirror.** A mirror is optional: a package with `GLOBAL` only is complete, and a client that finds no CN
+copy falls back to `GLOBAL`. Declare `ci = { mirror = true }` only if you want the package to be eligible
+for a maintainer's copy of the GLOBAL resources to xlings-res; nothing is copied after a merge by itself, and
+users fetch that copy only once a `CN` leg points to it. Leave `ci.mirror` out if you declare a well-known
+CN mirror in `url`: the lint rejects a changed package that declares both. A mirror never overwrites a
+`url`, `ci` or `CN` you wrote. Details: [CI: Mirror and Update](13-ci-mirror-and-update.md).
 
 A repack, a patched build or any packaging you maintain yourself sets
 `namespace = "<your handle>"` in `package`, so its id is `<namespace>:<name>@<version>`; host

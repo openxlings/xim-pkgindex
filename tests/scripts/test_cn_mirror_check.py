@@ -1,4 +1,4 @@
-"""cn-mirror-check.py: a CN address a change adds is read back; 404 fails, a slow host warns."""
+"""cn-mirror-check.py: a CN address a change adds is read back; a 404 or a slow host warns, nothing fails."""
 import importlib.util
 from pathlib import Path
 
@@ -36,14 +36,25 @@ def test_served_missing_and_unanswered_are_told_apart():
     assert calls["d"] == cn.TRIES
 
 
-def test_a_missing_address_fails_and_names_the_entry(tmp_path, monkeypatch, capsys):
+def test_a_missing_address_warns_and_names_the_entry(tmp_path, monkeypatch, capsys):
     listing = tmp_path / "cn.tsv"
     listing.write_text("\t".join(row("https://gitcode.com/xlings-res/x/y.tar.gz")) + "\n" * 2)
     monkeypatch.setattr(cn, "first_byte", lambda url: 404)
     monkeypatch.setattr(cn.time, "sleep", lambda s: None)
-    assert cn.main([str(listing)]) == 1
+    assert cn.main([str(listing)]) == 0       # the CN copy is optional: GLOBAL serves
     out = capsys.readouterr().out
-    assert '::error file=pkgs/m/mesa.lua::xpm.linux["25.0.7.3"] aarch64' in out
+    assert '::warning file=pkgs/m/mesa.lua::xpm.linux["25.0.7.3"] aarch64' in out
+    assert "::error" not in out
+    assert "0 served, 1 missing" in out
+
+
+def test_an_unanswered_host_warns_and_passes(tmp_path, monkeypatch, capsys):
+    listing = tmp_path / "cn.tsv"
+    listing.write_text("\t".join(row("https://gitcode.com/xlings-res/x/y.tar.gz")) + "\n")
+    monkeypatch.setattr(cn, "first_byte", lambda url: 503)
+    monkeypatch.setattr(cn.time, "sleep", lambda s: None)
+    assert cn.main([str(listing)]) == 0
+    assert "::warning" in capsys.readouterr().out
 
 
 def test_an_empty_listing_passes(tmp_path):

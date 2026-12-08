@@ -182,9 +182,17 @@ commit, descriptor, tag commit or resource bytes change.
 
 ## Mirror publication
 
+The mirror is **optional**. A package is complete with `GLOBAL` alone: a client
+that finds no CN copy falls back to `GLOBAL` (verified with xlings 2026.12.5.2:
+with the mirror set to CN it asks `gitcode.com` first, then `github.com`, and the
+install succeeds), and the sha256 in the xpkg decides what is accepted. CI never
+fails a change for a missing CN copy: `cn-mirror-check.py` reads the CN address of
+every entry a change adds and reports a 404 as a warning.
+
 `ci = { mirror = true }` marks a package as **eligible** for the `xlings-res`
-mirror; it does not publish anything by itself. Publication is a manual,
-reviewed batch:
+mirror; it does not publish anything by itself, and declaring it is optional.
+Publication is a manual, reviewed batch a maintainer starts when a CN copy is
+wanted; nothing publishes after a merge or a version bump:
 
 - `mirror-publish.yml` (`workflow_dispatch`) takes a package list and an
   `execute` flag (default false). It always checks out `main`; it never checks
@@ -199,16 +207,19 @@ reviewed batch:
   packages keep their URL; a new package goes to `xlings-res-1` ... `-4` by a
   deterministic allocator (`tools/mirror_orgs.py`), with a 480-project guard.
   `gitany` is pinned in `xlings-res-1` and is the only pinned exception.
-- A pull request that changes a package declaring `ci = { mirror = true }` is
-  materialized and verified by the `mirror-precheck` job inside
-  `ci-xpkg-test.yml`; nothing is published from a pull request.
+- Nothing is published from a pull request. The `mirror-precheck` job in
+  `ci-xpkg-test.yml` (materialize and verify, no publish) runs only when the
+  planner sets `mirror_precheck`, which it does not do today: it is not a merge
+  gate. A maintainer verifies a package by hand with `mirror-publish.yml` and
+  `execute=false`.
 - Publication is immutable: a release that exists with different assets is
   refused, never overwritten. The version tag is the package version.
 
 The mirror does not rewrite the package's `url`: a `CN` leg that points at the
 mirror is a separate reviewed change. Clients fall back between `GLOBAL` and
-`CN`, so a mirror published after the index is a slower path, not a broken
-install. A package with a well-known CN mirror in `url` must not also declare
+`CN`, so a mirror published after the index, or never, is a slower path, not a
+broken install. When an updater bump adds a version whose `CN` address is not
+published yet, the pull request still passes and the check warns. A package with a well-known CN mirror in `url` must not also declare
 `ci = { mirror = true }`; the lint rejects both.
 
 Self-built/repacked payloads need their own resource production workflow. The
