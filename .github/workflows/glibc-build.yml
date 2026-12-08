@@ -42,7 +42,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Prepare native build tools
         run: |
           set -euo pipefail
@@ -79,12 +79,12 @@ jobs:
           export GLIBC_BUILD_HEADERS="${headers[0]%/linux/limits.h}"
           bash tools/res/graphics/build-glibc.sh "$UPSTREAM" "$VERSION" "$REVISION"
           python3 .agents/tools/check-glibc-data-inventory.py "$XLINGS_GFX_WORK/dist/glibc-$VERSION-r$REVISION-linux-$XLINGS_GFX_ARCH.tar.gz" --arch "$XLINGS_GFX_ARCH" --revision "$REVISION"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: glibc-${{ inputs.version }}-r${{ inputs.revision }}-linux-${{ matrix.arch }}
           path: ${{ runner.temp }}/glibc-work/dist/
           if-no-files-found: error
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: glibc-build-logs-${{ matrix.arch }}
