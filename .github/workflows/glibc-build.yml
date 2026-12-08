@@ -30,6 +30,7 @@ on:
         description: "the version entry's revision (names the asset and its release tag)"
         required: true
 
+# Two runs of one revision give one digest per architecture (checked on 2.44.3 r6).
 permissions:
   contents: read
 
