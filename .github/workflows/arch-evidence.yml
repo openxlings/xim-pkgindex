@@ -32,7 +32,7 @@ jobs:
       matrix:
         shard: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Lua for the recipe loader
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends lua5.4 zstd # host-dep-ok: the census loads recipes as Lua; .zst archives
       - name: Read the bytes
