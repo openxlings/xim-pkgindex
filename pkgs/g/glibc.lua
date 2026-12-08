@@ -333,21 +333,28 @@ package = {
             -- Rust program: rustc links with its own lld), and config()
             -- links `libm-2.44.a`, the archive `libm.a` names. Payloads
             -- installed at revision 4 still link with GNU ld; `floor` stays.
+            -- Revision 6 is a new asset (2.44.3-r6): the locales xlings needs
+            -- (C, en_US, zh_CN, UTF-8) are compiled when the payload is built
+            -- and shipped in lib/locale, so the install no longer runs
+            -- localedef; the payload also carries no build machine path
+            -- (DWARF stripped, loader and rpath scrubbed, gated in
+            -- build-glibc.sh). An older asset still gets C.utf8 compiled at
+            -- install. The r4 asset stays published unchanged.
             ["2.44.3"] = {
-                revision = 5,
+                revision = 6,
                 x86_64 = {
                     url = {
-                        GLOBAL = "https://github.com/xlings-res/glibc/releases/download/2.44.3-r4/glibc-2.44.3-r4-linux-x86_64.tar.gz",
-                        CN     = "https://gitcode.com/xlings-res/glibc/releases/download/2.44.3-r4/glibc-2.44.3-r4-linux-x86_64.tar.gz",
+                        GLOBAL = "https://github.com/xlings-res/glibc/releases/download/2.44.3-r6/glibc-2.44.3-r6-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/glibc/releases/download/2.44.3-r6/glibc-2.44.3-r6-linux-x86_64.tar.gz",
                     },
-                    sha256 = "7ada8e9c05addbbc67fae964eafa608eace82fc4f13a8900c7249ad0205fad86",
+                    sha256 = "671177bc7eaba26d0481f6771840593bdd93d23aad17c49cb26e678b82941ae8",
                 },
                 aarch64 = {
                     url = {
-                        GLOBAL = "https://github.com/xlings-res/glibc/releases/download/2.44.3-r4/glibc-2.44.3-r4-linux-aarch64.tar.gz",
-                        CN     = "https://gitcode.com/xlings-res/glibc/releases/download/2.44.3-r4/glibc-2.44.3-r4-linux-aarch64.tar.gz",
+                        GLOBAL = "https://github.com/xlings-res/glibc/releases/download/2.44.3-r6/glibc-2.44.3-r6-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/glibc/releases/download/2.44.3-r6/glibc-2.44.3-r6-linux-aarch64.tar.gz",
                     },
-                    sha256 = "bd480264223d887de03fefeda34d0ee75566cb4bf4042e481818251fb463bfce",
+                    sha256 = "ca30962b416543b37de537bed9c6913a406731507a550ed29a9769e98862bfc6",
                 },
             },
         },
