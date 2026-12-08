@@ -30,6 +30,12 @@ PKG_FILE = "pkgs/d/d2.lua"
 REPO = Path(__file__).resolve().parents[2]
 
 
+def _latest_ref():
+    """The version `latest` points at in the xpkg, so a bump needs no edit here."""
+    text = (REPO / PKG_FILE).read_text(encoding="utf-8")
+    return re.search(r'\["latest"\]\s*=\s*\{\s*ref\s*=\s*"([^"]+)"', text).group(1)
+
+
 def _run_lua(script):
     lua = shutil.which("lua5.4") or shutil.which("lua")
     if not lua:
@@ -83,7 +89,7 @@ local count = 0
 assert(package.extensions.autoupdate.source == "https://github.com/d2lang/d2/releases")
 for platform, hashes in pairs(expected) do
     local p = assert(package.xpm[platform])
-    assert(p.latest.ref == "0.10.0")
+    -- 0.10.0 is a published entry that never changes: its digests stay pinned
     local entry = assert(p["0.10.0"])
     local osname = platform == "macosx" and "macos" or platform
     for i, arch in ipairs(package.archs) do
@@ -96,6 +102,20 @@ for platform, hashes in pairs(expected) do
         count = count + 1
     end
     for arch in pairs(entry.sha256) do assert(aliases[arch]) end
+
+    -- the latest entry is derived, not pinned: well-formed, and the installer and updater agree on its URL
+    local version = p.latest.ref
+    local newest = assert(p[version], "latest names no entry on " .. platform)
+    for _, arch in ipairs(package.archs) do
+        local digest = assert(newest.sha256[arch], platform .. "/" .. arch)
+        assert(#digest == 64 and digest:match("^%x+$"), platform .. "/" .. arch)
+        assert(newest.arch_alias[arch] == aliases[arch])
+        local url = p.source.GLOBAL:gsub("%${version}", version):gsub("%${arch_alias}", aliases[arch])
+        assert(url == "https://github.com/d2lang/d2/releases/download/v" .. version .. "/d2-v" .. version
+            .. "-" .. osname .. "-" .. aliases[arch] .. ".tar.gz")
+        local auto = package.extensions.autoupdate.resources.GLOBAL.url[platform][arch]
+        assert(auto:gsub("%${tag}", "v" .. version) == url)
+    end
 end
 assert(count == 6)
 ''')
@@ -202,7 +222,7 @@ class TestVerify:
             ["d2", "--version"], check=True, capture_output=True,
             text=True, timeout=10,
         )
-        assert "0.10.0" in result.stdout + result.stderr
+        assert _latest_ref() in result.stdout + result.stderr
 
     @pytest.mark.verify
     def test_offline_svg(self, tmp_path):

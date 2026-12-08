@@ -64,7 +64,7 @@ package = {
             deps = {
                 runtime = { "xim:glibc@>=2.39", "xim:gcc-runtime@15.1.0" },
             },
-            ["latest"] = { ref = "0.22.0" },
+            ["latest"] = { ref = "0.23.0" },
             ["0.22.0"] = {
                 x86_64 = {
                     url = "https://github.com/dandavison/delta/releases/download/0.22.0/delta-0.22.0-x86_64-unknown-linux-musl.tar.gz",
@@ -75,14 +75,30 @@ package = {
                     sha256 = "9f462d3ffb74d188964f2f0c408619f1d63f60425f87f3dce83bab0db1c71313",
                 },
             },
+            ["0.23.0"] = {
+                x86_64 = {
+                    url = "https://github.com/dandavison/delta/releases/download/0.23.0/delta-0.23.0-x86_64-unknown-linux-musl.tar.gz",
+                    sha256 = "1472cad04c27ef25e986a04bdec77f8eb0c2ba3b1a8c9c0a5ac5440e2a10c17a",
+                },
+                aarch64 = {
+                    url = "https://github.com/dandavison/delta/releases/download/0.23.0/delta-0.23.0-aarch64-unknown-linux-gnu.tar.gz",
+                    sha256 = "372f3247b8a53201f254a914afebf168e56428d2bb4a2066c6cdf917c6a2ba21",
+                },
+            },
         },
         macosx = {
             -- Only aarch64-apple-darwin is published by upstream 0.22.0.
-            ["latest"] = { ref = "0.22.0" },
+            ["latest"] = { ref = "0.23.0" },
             ["0.22.0"] = {
                 aarch64 = {
                     url = "https://github.com/dandavison/delta/releases/download/0.22.0/delta-0.22.0-aarch64-apple-darwin.tar.gz",
                     sha256 = "1baa389d6de21e41f6de8a328ed2e19a4fdef6112641420bf591ead50299cab5",
+                },
+            },
+            ["0.23.0"] = {
+                aarch64 = {
+                    url = "https://github.com/dandavison/delta/releases/download/0.23.0/delta-0.23.0-aarch64-apple-darwin.tar.gz",
+                    sha256 = "59d7c09bf77d0e7c16de6a763401192a0fb21d72f76d037caa75493fbbfa751e",
                 },
             },
         },
@@ -91,11 +107,17 @@ package = {
                 runtime = { "xim:vcruntime" },
             },
             -- Only x86_64-pc-windows-msvc is published by upstream 0.22.0.
-            ["latest"] = { ref = "0.22.0" },
+            ["latest"] = { ref = "0.23.0" },
             ["0.22.0"] = {
                 x86_64 = {
                     url = "https://github.com/dandavison/delta/releases/download/0.22.0/delta-0.22.0-x86_64-pc-windows-msvc.zip",
                     sha256 = "c9e1eb86cceaa4713c47bdeb4ce2476b78ac7f1082dac8b9cb66cad508cbdd5c",
+                },
+            },
+            ["0.23.0"] = {
+                x86_64 = {
+                    url = "https://github.com/dandavison/delta/releases/download/0.23.0/delta-0.23.0-x86_64-pc-windows-msvc.zip",
+                    sha256 = "8dafc839dec532f0c6aab7cbbdb346d61f86774f27a910e0d3ecc1e36a5c2423",
                 },
             },
         },

@@ -98,7 +98,7 @@ class TestVerify:
     @pytest.mark.verify
     @skip_if_not("linux")
     def test_version(self):
-        assert_command_output("delta --version", contains="delta 0.22.0")
+        assert_command_output("delta --version", contains="delta 0.23.0")
 
     @pytest.mark.verify
     @skip_if_not("linux")

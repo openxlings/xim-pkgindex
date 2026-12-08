@@ -28,7 +28,7 @@ from tests.lib.platform_utils import skip_if_not, under_test, xlings_home
 
 PKG = "dolt"
 PKG_FILE = "pkgs/d/dolt.lua"
-VERSION = "2.7.7"
+VERSION = "2.7.8"
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -134,7 +134,10 @@ assert(global_url.windows.aarch64 == nil)
 
     @pytest.mark.static
     def test_all_five_sha256_unique(self, meta):
-        sha_matches = re.findall(r'(?:x86_64|aarch64)\s*=\s*"([0-9a-f]{64})"', meta.raw_content)
+        blocks = re.findall(
+            r'\["' + re.escape(VERSION) + r'"\] = \{(.*?)\n            \},', meta.raw_content, re.S,
+        )
+        sha_matches = re.findall(r'(?:x86_64|aarch64)\s*=\s*"([0-9a-f]{64})"', "".join(blocks))
         assert len(sha_matches) == 5
         assert len(set(sha_matches)) == 5
 
@@ -254,7 +257,7 @@ system = {
 assert(not installed())
 assert(install())
 assert(#execs == 1)
-assert(execs[1]:match('^C:\\\\Windows\\\\System32\\\\tar%.exe %-xf "C:\\\\cache\\\\dolt%-windows%-amd64%.zip" %-%-strip%-components=1 %-C "C:\\\\xpkgs\\\\xim%-x%-dolt\\\\2%.7%.7"$'))
+assert(execs[1]:match('^C:\\\\Windows\\\\System32\\\\tar%.exe %-xf "C:\\\\cache\\\\dolt%-windows%-amd64%.zip" %-%-strip%-components=1 %-C "C:\\\\xpkgs\\\\xim%-x%-dolt\\\\' .. ver:gsub("%.", "%%.") .. '"$'))
 assert(installed())
 
 assert(config())
