@@ -320,6 +320,20 @@ else
     fail "patchelf not found — cannot remove the build subos's injected RPATH"
 fi
 
+# Debug info is where a build records the directory it ran in (DW_AT_comp_dir,
+# DW_AT_name: the unpack directory of the CI runner or of whoever built it), and
+# the prefix map above cannot reach every object (the start files, the
+# assembler's own line tables). A published payload carries none of it: it is
+# stripped of DWARF here, symbols and sections the loader needs kept
+# (openxlings/xim-pkgindex#1341: "no debug info in published assets").
+stripped_dbg=0
+while IFS= read -r -d '' f; do
+    case "$(head -c 8 "$f" 2>/dev/null)" in
+        $'\x7fELF'*|'!<arch>'*) strip --strip-debug "$f" 2>/dev/null && stripped_dbg=$((stripped_dbg+1)) ;;
+    esac
+done < <(find "$PAYLOAD" -type f ! -type l -print0)
+log "stripped the debug info of $stripped_dbg files"
+
 # `--remove-rpath` takes the entry out; the string it named stays in .dynstr,
 # unreferenced, and still tells a reader which machine linked the file. Clear
 # those (scrub-builder-paths.py, shared with build-in-subos.sh), and let it fail
