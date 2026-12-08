@@ -559,6 +559,12 @@ export CPPFLAGS="-I$SUBOS/usr/include"
 # on transitive symbols with the library sitting right there.
 export LDFLAGS="-L$SUBOS/lib -L$SUBOS/usr/lib -Wl,-rpath-link,$SUBOS/usr/lib -Wl,-rpath-link,$SUBOS/lib -Wl,-rpath,\$ORIGIN"
 
+# The directory the sources were unpacked in is not part of the program: an
+# assert's __FILE__ and the debug info would otherwise carry it to every machine
+# the payload reaches (#1341). CPPFLAGS and not CFLAGS: an autotools package that
+# finds CFLAGS set no longer adds its own -g -O2, and this changes no code.
+export CPPFLAGS="${CPPFLAGS:+$CPPFLAGS }-ffile-prefix-map=$WORK/src=."
+
 # Libraries that must WIN over the subos farm, by SONAME.
 #
 # XLINGS_GFX_LDFLAGS_FIRST is prepended, so its -Wl,-rpath entries precede every
