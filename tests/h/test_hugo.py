@@ -31,6 +31,12 @@ PKG_FILE = "pkgs/h/hugo.lua"
 REPO = Path(__file__).resolve().parents[2]
 
 
+def _latest_ref():
+    """The version `latest` points at in the xpkg, so a bump needs no edit here."""
+    text = (REPO / PKG_FILE).read_text(encoding="utf-8")
+    return re.search(r'\["latest"\]\s*=\s*\{\s*ref\s*=\s*"([^"]+)"', text).group(1)
+
+
 def _run_lua(script, *args):
     lua = shutil.which("lua5.4") or shutil.which("lua")
     if not lua:
@@ -290,7 +296,7 @@ class TestVerify:
     @pytest.mark.verify
     @skip_if_not("linux")
     def test_hugo_version(self):
-        assert_command_output("hugo version", contains="v0.170.1")
+        assert_command_output("hugo version", contains=f"v{_latest_ref()}")
 
     @pytest.mark.verify
     @skip_if_not("linux")

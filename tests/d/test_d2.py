@@ -30,6 +30,12 @@ PKG_FILE = "pkgs/d/d2.lua"
 REPO = Path(__file__).resolve().parents[2]
 
 
+def _latest_ref():
+    """The version `latest` points at in the xpkg, so a bump needs no edit here."""
+    text = (REPO / PKG_FILE).read_text(encoding="utf-8")
+    return re.search(r'\["latest"\]\s*=\s*\{\s*ref\s*=\s*"([^"]+)"', text).group(1)
+
+
 def _run_lua(script):
     lua = shutil.which("lua5.4") or shutil.which("lua")
     if not lua:
@@ -216,7 +222,7 @@ class TestVerify:
             ["d2", "--version"], check=True, capture_output=True,
             text=True, timeout=10,
         )
-        assert "0.10.0" in result.stdout + result.stderr
+        assert _latest_ref() in result.stdout + result.stderr
 
     @pytest.mark.verify
     def test_offline_svg(self, tmp_path):
