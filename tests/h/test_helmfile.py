@@ -100,7 +100,6 @@ local count = 0
 for plat, arches in pairs(expected) do
     local p = assert(package.xpm[plat], "missing xpm." .. plat)
     local ver = assert(p.latest and p.latest.ref, "missing latest.ref in " .. plat)
-    assert(ver == "1.8.5")
     local entry = assert(p[ver], "missing " .. ver .. " in " .. plat)
     for arch, alias in pairs(arches) do
         assert(entry.arch_alias and entry.arch_alias[arch] == alias, plat .. "/" .. arch)

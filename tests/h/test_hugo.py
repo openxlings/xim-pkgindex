@@ -97,7 +97,6 @@ local count = 0
 for platform, arches in pairs(expected) do
     local p = assert(package.xpm[platform], "missing platform: " .. platform)
     local version = assert(p.latest and p.latest.ref, "missing latest ref: " .. platform)
-    assert(version == "0.170.1", platform .. " latest should be 0.170.1")
     local entry = assert(p[version], "missing version entry: " .. platform)
     for arch, alias in pairs(arches) do
         if alias ~= "" then
@@ -116,7 +115,8 @@ for platform, arches in pairs(expected) do
     end
 end
 assert(count == 6)
-assert(package.xpm.macosx["0.170.1"].sha256.x86_64 == package.xpm.macosx["0.170.1"].sha256.aarch64)
+local macosx_latest = package.xpm.macosx[package.xpm.macosx.latest.ref]
+assert(macosx_latest.sha256.x86_64 == macosx_latest.sha256.aarch64)
 ''', PKG_FILE)
 
     @pytest.mark.static

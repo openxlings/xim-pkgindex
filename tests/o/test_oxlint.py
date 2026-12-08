@@ -33,7 +33,7 @@ from tests.lib.xpkg_parser import parse_xpkg
 PKG = "oxlint"
 PKG_FILE = "pkgs/o/oxlint.lua"
 REPO = Path(__file__).resolve().parents[2]
-VERSION = "1.95.0"
+VERSION = "1.96.0"
 
 
 def _run_lua(script, *args):
@@ -111,7 +111,8 @@ for _, plat in ipairs({"linux", "macosx", "windows"}) do
     assert(p.latest and p.latest.ref == ver, "latest mismatch on " .. plat)
     local entry = assert(p[ver], "missing version entry on " .. plat)
     for arch in pairs(expected_arches) do
-        local sha = assert(entry.sha256[arch], "missing sha256: " .. plat .. "/" .. arch)
+        -- the template form keeps a digest table; the updater's explicit form a url and a digest per architecture
+        local sha = assert(entry.sha256 and entry.sha256[arch] or entry[arch] and entry[arch].sha256, "missing sha256: " .. plat .. "/" .. arch)
         assert(type(sha) == "string" and #sha == 64 and sha:match("^%x+$"), plat .. "/" .. arch)
         local auto_tmpl = assert(auto.resources.GLOBAL.url[plat][arch])
         assert(auto_tmpl:find("${tag}", 1, true), "autoupdate URL must contain ${tag}")
@@ -124,7 +125,7 @@ for _, plat in ipairs({"linux", "macosx", "windows"}) do
         basenames[base] = true
         count = count + 1
     end
-    for arch in pairs(entry.sha256) do
+    for arch in pairs(entry.sha256 or entry) do
         assert(expected_arches[arch], "unexpected arch: " .. arch)
     end
 end

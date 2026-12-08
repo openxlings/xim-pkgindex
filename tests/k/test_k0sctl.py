@@ -28,7 +28,7 @@ from tests.lib.platform_utils import skip_if_not, xlings_home
 
 PKG = "k0sctl"
 PKG_FILE = "pkgs/k/k0sctl.lua"
-RELEASE_VERSION = "0.33.1"
+RELEASE_VERSION = "0.34.0"
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -107,16 +107,16 @@ assert(package.xvm_enable == true)
 assert(package.extensions and package.extensions.autoupdate)
 
 local xpm = package.xpm
-assert(xpm.linux.latest.ref == "0.33.1")
-assert(xpm.macosx.latest.ref == "0.33.1")
-assert(xpm.windows.latest.ref == "0.33.1")
+local latest = xpm.linux.latest.ref
+assert(xpm.macosx.latest.ref == latest)
+assert(xpm.windows.latest.ref == latest)
 
-assert(xpm.linux["0.33.1"].arch_alias.x86_64 == "amd64")
-assert(xpm.linux["0.33.1"].arch_alias.aarch64 == "arm64")
-assert(xpm.macosx["0.33.1"].arch_alias.x86_64 == "amd64")
-assert(xpm.macosx["0.33.1"].arch_alias.aarch64 == "arm64")
-assert(xpm.windows["0.33.1"].arch_alias.x86_64 == "amd64")
-assert(xpm.windows["0.33.1"].arch_alias.aarch64 == nil)
+assert(xpm.linux[latest].arch_alias.x86_64 == "amd64")
+assert(xpm.linux[latest].arch_alias.aarch64 == "arm64")
+assert(xpm.macosx[latest].arch_alias.x86_64 == "amd64")
+assert(xpm.macosx[latest].arch_alias.aarch64 == "arm64")
+assert(xpm.windows[latest].arch_alias.x86_64 == "amd64")
+assert(xpm.windows[latest].arch_alias.aarch64 == nil)
 '''
         )
 

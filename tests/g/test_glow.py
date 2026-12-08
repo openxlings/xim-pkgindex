@@ -108,7 +108,6 @@ for platform, arches in pairs(expected) do
     local p = assert(package.xpm[platform], "missing xpm." .. platform)
     assert(p.deps == nil, platform .. " static binary needs no runtime deps")
     local version = assert(p.latest and p.latest.ref, "missing latest.ref for " .. platform)
-    assert(version == "3.0.0", "expected latest.ref == 3.0.0 for " .. platform)
     local entry = assert(p[version], "missing version entry for " .. platform)
     for arch, alias in pairs(arches) do
         assert(entry.arch_alias[arch] == alias, platform .. "/" .. arch)

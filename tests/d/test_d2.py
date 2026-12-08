@@ -83,7 +83,7 @@ local count = 0
 assert(package.extensions.autoupdate.source == "https://github.com/d2lang/d2/releases")
 for platform, hashes in pairs(expected) do
     local p = assert(package.xpm[platform])
-    assert(p.latest.ref == "0.10.0")
+    -- 0.10.0 is a published entry that never changes: its digests stay pinned
     local entry = assert(p["0.10.0"])
     local osname = platform == "macosx" and "macos" or platform
     for i, arch in ipairs(package.archs) do
@@ -96,6 +96,20 @@ for platform, hashes in pairs(expected) do
         count = count + 1
     end
     for arch in pairs(entry.sha256) do assert(aliases[arch]) end
+
+    -- the latest entry is derived, not pinned: well-formed, and the installer and updater agree on its URL
+    local version = p.latest.ref
+    local newest = assert(p[version], "latest names no entry on " .. platform)
+    for _, arch in ipairs(package.archs) do
+        local digest = assert(newest.sha256[arch], platform .. "/" .. arch)
+        assert(#digest == 64 and digest:match("^%x+$"), platform .. "/" .. arch)
+        assert(newest.arch_alias[arch] == aliases[arch])
+        local url = p.source.GLOBAL:gsub("%${version}", version):gsub("%${arch_alias}", aliases[arch])
+        assert(url == "https://github.com/d2lang/d2/releases/download/v" .. version .. "/d2-v" .. version
+            .. "-" .. osname .. "-" .. aliases[arch] .. ".tar.gz")
+        local auto = package.extensions.autoupdate.resources.GLOBAL.url[platform][arch]
+        assert(auto:gsub("%${tag}", "v" .. version) == url)
+    end
 end
 assert(count == 6)
 ''')
