@@ -320,6 +320,16 @@ else
     fail "patchelf not found — cannot remove the build subos's injected RPATH"
 fi
 
+# `--remove-rpath` takes the entry out; the string it named stays in .dynstr,
+# unreferenced, and still tells a reader which machine linked the file. Clear
+# those (scrub-builder-paths.py, shared with build-in-subos.sh), and let it fail
+# the build on any file that still names the work tree or the user's home.
+HERE_GFX="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+scrub_needles=("$WORK")
+[[ -z "${HOME:-}" || "$HOME" == / ]] || scrub_needles+=("$HOME")
+python3 -I "$HERE_GFX/scrub-builder-paths.py" "$PAYLOAD" "${scrub_needles[@]}" \
+    || fail "the payload still names the machine it was built on"
+
 # ── the checks ──────────────────────────────────────────────────────────
 log "checking the payload"
 leaks=0

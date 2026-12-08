@@ -15,7 +15,7 @@ on:
   # the default branch; the push below runs it once from the branch.
   push:
     branches: [feat/res-glib-gtk4-glibc-locale-libs]
-    paths: [.github/workflows/glibc-build.yml]
+    paths: [.github/workflows/glibc-build.yml, tools/res/graphics/build-glibc.sh, tools/res/graphics/scrub-builder-paths.py]
   workflow_dispatch:
     inputs:
       upstream:
