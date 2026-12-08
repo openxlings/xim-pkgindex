@@ -20,8 +20,10 @@ what you do when it needs you.
 - The publisher is `gitany`: one plan covers GitHub and GitCode, creates the
   releases, uploads assets and verifies sha256. `xlings-res` is full; new
   packages go to `xlings-res-1` … `-4` through `tools/mirror_orgs.py`.
-- `ci-xpkg-test.yml`'s `mirror-precheck` job materializes and verifies a changed
-  `ci = { mirror = true }` package on a pull request; it publishes nothing.
+- The mirror is optional and nothing publishes by itself. `ci-xpkg-test.yml`'s `mirror-precheck`
+  job (materialize and verify, no publish) runs only if the planner sets `mirror_precheck`, which it
+  does not today; check a package by hand with `mirror-publish.yml` and `execute=false`. A CN address
+  that answers 404 is a CI warning (`cn-mirror-check.py`), not a failure.
 - Publication is immutable. A release that exists with different assets is
   refused, never overwritten.
 

@@ -78,8 +78,9 @@ things this ecosystem publishes; until then the container digest and
 
 A resource is named by an xpkg only after all of these hold:
 
-1. **Every platform and architecture** the xpkg claims has an asset, on GitHub
-   and on GitCode, with the same name.
+1. **Every platform and architecture** the xpkg claims has an asset on GitHub;
+   when the xpkg names a CN address, on GitCode too, with the same name (the CN
+   copy is optional, see 2).
 2. **One build is the authority**: the sha256 is computed from it, then each copy
    (upstream, GitHub, GitCode) is downloaded and compared byte for byte. GitCode
    is verified with GET, not HEAD (it answers HEAD with 401).
@@ -88,7 +89,8 @@ A resource is named by an xpkg only after all of these hold:
    package, when its copy does not read back. CI reads back the CN address of
    every version and architecture a change adds on the mirror
    (`check-revision.lua --cn-resources`, `.github/scripts/cn-mirror-check.py`):
-   a 404 fails the change, a slow mirror host warns.
+   a 404 or a slow mirror host is a warning that names the entry, not a failure.
+   The CN copy is optional: a client that does not find it falls back to `GLOBAL`.
 3. **The `.sha256` sidecar exists** for every asset; `xpkgindex-update apply --plan plan.json`
    fails, changing nothing, when a supported architecture's hash is missing.
 4. **`latest` moves only to a verified version**, and never backwards when an
