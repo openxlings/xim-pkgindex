@@ -162,10 +162,14 @@ seal() {    # file -> file.sha256
 # floor); a payload that needs no copy installs the same everywhere.
 pack() {    # directory under $work [contents only] -> $out/<name>-<version>-linux-<arch>.tar.gz
     local file="$out/$what-$version-linux-$arch.tar.gz"
+    # Reproducible: member order, owner and mtime fixed and no gzip timestamp, so
+    # the same payload is the same archive on every run (the digest is the
+    # asset's identity: two builds of one input must agree on it).
+    local flags=(--sort=name --owner=0 --group=0 --numeric-owner --mtime="@${SOURCE_DATE_EPOCH:-0}" --format=gnu --hard-dereference)
     if [[ "${2:-}" == contents ]]; then
-        tar --owner=0 --group=0 --numeric-owner --hard-dereference -czf "$file" -C "$work/$1" .
+        tar "${flags[@]}" -cf - -C "$work/$1" . | gzip -n -9 > "$file"
     else
-        tar --owner=0 --group=0 --numeric-owner --hard-dereference -czf "$file" -C "$work" "$1"
+        tar "${flags[@]}" -cf - -C "$work" "$1" | gzip -n -9 > "$file"
     fi
     seal "$file"
     python3 -c 'import sys, tarfile; sys.exit(any(m.islnk() for m in tarfile.open(sys.argv[1])))' "$file" \
