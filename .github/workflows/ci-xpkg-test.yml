@@ -67,8 +67,9 @@ jobs:
 
       # The CN address of every version and architecture this change adds on the
       # xlings-res mirror is read back (check-revision.lua --cn-resources lists
-      # them): a 404 fails, naming the entry; a slow mirror host warns.
-      - name: The CN mirror of what this change adds
+      # them): a 404 or a slow mirror host warns, naming the entry. The CN
+      # copy is optional (clients fall back to GLOBAL), so this never fails.
+      - name: The CN mirror of what this change adds (warns only)
         run: python3 .github/scripts/cn-mirror-check.py "$RUNNER_TEMP/cn-resources.tsv"
 
       - name: L0 Static Analysis

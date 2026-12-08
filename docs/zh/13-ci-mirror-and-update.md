@@ -133,8 +133,13 @@ xpkgindex-update apply --plan plan.json --package xim:foo
 
 ## 镜像发布
 
-`ci = { mirror = true }` 只表示该包**允许**进入 `xlings-res` 镜像，本身不发布任何内容。
-发布是人工审核的批次：
+镜像是**可选**的。只有 `GLOBAL` 的包就是完整的：客户端找不到 CN 副本时回退到 `GLOBAL`
+（用 xlings 2026.12.5.2 验证：镜像设为 CN 时先请求 `gitcode.com`，再请求 `github.com`，安装成功），
+xpkg 里的 sha256 决定接受什么。CI 不会因为缺少 CN 副本而让改动失败：`cn-mirror-check.py`
+读取改动新增条目的 CN 地址，404 只作为警告。
+
+`ci = { mirror = true }` 只表示该包**允许**进入 `xlings-res` 镜像，本身不发布任何内容，
+声明它也是可选的。发布是维护者在需要 CN 副本时发起的人工审核批次，合并或版本更新之后不会自动发布：
 
 - `mirror-publish.yml`（`workflow_dispatch`）接收包列表和 `execute` 开关（默认 false），
   总是 checkout `main`，绝不 checkout PR（该 job 持有发布 token）；`xlings-res-publish`
@@ -145,12 +150,14 @@ xpkgindex-update apply --plan plan.json --package xim:foo
 - GitCode 项目位置：`xlings-res` 已到 500 上限，已有包保留 URL；新包由
   `tools/mirror_orgs.py` 确定性分配到 `xlings-res-1` … `-4`，并受 480 上限保护。
   `gitany` 固定在 `xlings-res-1`，是唯一的 pinned 例外。
-- 修改了声明 `ci = { mirror = true }` 的包的 PR，由 `ci-xpkg-test.yml` 里的
-  `mirror-precheck` job 做 materialize/verify，不发布任何内容。
+- PR 不会发布任何内容。`ci-xpkg-test.yml` 里的 `mirror-precheck` job（materialize/verify，
+  不发布）只在 planner 设置 `mirror_precheck` 时运行，目前不会设置：它不是合并门禁。
+  维护者用 `mirror-publish.yml` 的 `execute=false` 手动验证。
 - 发布不可变：同名 release 资产不同会被拒绝，不会覆盖。tag 就是包版本。
 
 镜像不会改写包的 `url`：指向镜像的 `CN` 区域是另一条经过审核的改动。客户端会在
-`GLOBAL`/`CN` 之间回退，所以索引之后才发布镜像只是慢路径，不是装不上。若 `url` 已声明
+`GLOBAL`/`CN` 之间回退，所以索引之后才发布镜像（或一直不发布）只是慢路径，不是装不上。
+updater 追加的版本其 `CN` 地址还没发布时，PR 照常通过，检查只给出警告。若 `url` 已声明
 知名 CN 镜像，则不能再声明 `ci = { mirror = true }`，lint 会拒绝同时声明。
 
 自建/重打包载荷由独立工作流生产，updater 只消费已就绪资源；已发布资源变更仍走人工
