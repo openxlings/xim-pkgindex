@@ -522,3 +522,120 @@ class TestLinkerScriptNames:
         (lib / "libm.a").write_bytes(b"!<arch>\n")
         _run("names", root)
         assert (lib / "libm.a").read_bytes() == b"!<arch>\n"
+
+
+LOCALE_SANDBOX = r'''
+local recipe, dir, version = ...
+local function quote(s) return "'" .. s:gsub("'", "'\\''") .. "'" end
+raise = function(message) error(message, 0) end
+path = { join = function(...) return table.concat({...}, "/") end }
+os.isfile = function(p) return os.execute("test -f " .. quote(p)) == true end
+os.mkdir = function(p) assert(os.execute("mkdir -p " .. quote(p))) end
+os.tryrm = function(p) assert(os.execute("rm -rf " .. quote(p))) end
+local proxy
+proxy = setmetatable({}, { __index = function() return proxy end,
+                          __call = function() return proxy end })
+local modules = {
+    pkginfo = { install_dir = function() return dir end,
+                install_file = function() return "glibc-linux-x86_64.tar.gz" end,
+                version = function() return version end },
+    log = { info = function(fmt, ...) print(string.format(fmt, ...)) end },
+    shell = { quote = quote },
+}
+function import(name) _G[name:match("[^.]+$")] = modules[name:match("[^.]+$")] or proxy end
+dofile(recipe)
+__prepare_locales()
+'''
+
+FIXED_LOCALES = ("C.utf8", "en_US.utf8", "zh_CN.utf8")
+
+
+class TestFixedLocales:
+    """From 2.44.3 revision 6 the asset ships the locale set compiled at build
+    time, and the install only checks that the relocated libc loads it. An older
+    asset still gets C.utf8 compiled by its own localedef. Exercised with stand-in
+    payload programs, never the host's locale data."""
+
+    @staticmethod
+    def _payload(root, shipped=(), loads=FIXED_LOCALES, loader="ld-linux-x86-64.so.2"):
+        scripts = {
+            f"lib64/{loader}": '#!/bin/sh\nshift 2\nexec "$@"\n',
+            # records that it ran: a payload that ships its locales must not need it
+            "bin/localedef": '#!/bin/sh\nroot="${0%/bin/localedef}"\n'
+                             'echo run >> "$root/localedef.ran"\n'
+                             'mkdir -p "$6"; echo compiled > "$6/LC_CTYPE"\n',
+            "bin/locale": '#!/bin/sh\nroot="${0%/bin/locale}"\n'
+                          'name="$(printf %s "$LC_ALL" | sed "s/[.]UTF-8$/.utf8/")"\n'
+                          'if test -f "$root/lib/locale/$name/LC_CTYPE" && '
+                          'test -f "$root/loads/$name"; then echo UTF-8; '
+                          'else echo ANSI_X3.4-1968; fi\n',
+            "bin/iconv": '#!/bin/sh\nprintf "\\326\\320" > "$7"\n',
+        }
+        for name, script in scripts.items():
+            p = root / name
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(script)
+            p.chmod(0o755)
+        for name in shipped:
+            d = root / "lib" / "locale" / name
+            d.mkdir(parents=True)
+            (d / "LC_CTYPE").write_text("data\n")
+        (root / "loads").mkdir()
+        for name in loads:
+            (root / "loads" / name).write_text("")
+        return root
+
+    @staticmethod
+    def _prepare(root, version="2.44.3"):
+        return subprocess.run([_lua(), "-", str(REPO / PKG_FILE), str(root), version],
+                              input=LOCALE_SANDBOX, capture_output=True, text=True)
+
+    @needs_lua_relocate
+    @pytest.mark.static
+    @pytest.mark.parametrize("loader", ["ld-linux-x86-64.so.2", "ld-linux-aarch64.so.1"])
+    def test_a_shipped_set_is_checked_not_compiled(self, tmp_path, loader):
+        root = self._payload(tmp_path / "glibc", shipped=FIXED_LOCALES, loader=loader)
+        result = self._prepare(root)
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert "ships C.utf8, en_US.utf8 and zh_CN.utf8" in result.stdout
+        assert not (root / "localedef.ran").exists(), "localedef ran on a payload that ships its locales"
+
+    @needs_lua_relocate
+    @pytest.mark.static
+    @pytest.mark.parametrize("name", FIXED_LOCALES)
+    def test_a_shipped_locale_the_libc_does_not_load_is_named(self, tmp_path, name):
+        loads = tuple(n for n in FIXED_LOCALES if n != name)
+        root = self._payload(tmp_path / "glibc", shipped=FIXED_LOCALES, loads=loads)
+        result = self._prepare(root)
+        assert result.returncode != 0
+        assert f"lib/locale/{name}" in result.stderr
+        assert not (root / "localedef.ran").exists()
+
+    @needs_lua_relocate
+    @pytest.mark.static
+    @pytest.mark.parametrize("shipped", [(), ("C.utf8",), ("C.utf8", "en_US.utf8")])
+    def test_an_older_asset_gets_c_utf8_compiled_as_before(self, tmp_path, shipped):
+        root = self._payload(tmp_path / "glibc", shipped=shipped)
+        (root / "share/i18n/locales").mkdir(parents=True)
+        (root / "share/i18n/locales/C").write_text("source\n")
+        result = self._prepare(root)
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert (root / "localedef.ran").exists()
+        assert (root / "lib/locale/C.utf8/LC_CTYPE").read_text() == "compiled\n"
+        assert not (root / "lib/locale/zh_CN.utf8").exists()
+
+    @pytest.mark.static
+    def test_the_build_script_compiles_and_requires_the_set(self):
+        script = BUILD_SCRIPT.read_text(encoding="utf-8")
+        assert "for loc in C en_US zh_CN" in script
+        inventory = (REPO / ".agents/tools/check-glibc-data-inventory.py").read_text(encoding="utf-8")
+        for name in FIXED_LOCALES:
+            assert f"lib/locale/{name}/LC_CTYPE" in inventory
+
+    @pytest.mark.static
+    def test_the_build_keeps_the_build_machine_out(self):
+        script = BUILD_SCRIPT.read_text(encoding="utf-8")
+        assert "-ffile-prefix-map=" in script          # no unpack directory in the objects
+        assert "strip --strip-debug" in script         # no DWARF
+        assert "scrub-builder-paths.py" in script      # no dead rpath strings
+        assert "scanning every file for the build machine's paths" in script

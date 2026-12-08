@@ -103,3 +103,14 @@ def test_strict_tmp_checks_non_elf_payload_files(checker, elf):
     assert normal.returncode == 0, normal.stderr
     strict = scan(checker, binary.parent, strict=True)
     assert strict.returncode != 0, strict.stdout
+
+
+def test_publisher_defines_the_plan_file_it_writes():
+    """tools/res/publish.py wrote `plan_path` without assigning it from 2026-12-03
+    (#1886) until this test: every publish run would have died on a NameError."""
+    import ast
+    tree = ast.parse((ROOT / "tools/res/publish.py").read_text())
+    assigned = {t.id for n in ast.walk(tree) if isinstance(n, ast.Assign)
+                for t in n.targets if isinstance(t, ast.Name)}
+    used = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)}
+    assert "plan_path" in used and "plan_path" in assigned

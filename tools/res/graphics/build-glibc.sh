@@ -753,10 +753,13 @@ while IFS= read -r -d '' elf; do
     readelf -h "$elf" | grep -q "Machine:.*$machine" || fail "foreign ELF: $elf"
     {
         printf '\nFile: %s\n' "${elf#"$PAYLOAD/"}"
-        sha256sum "$elf"
+        (cd "$PAYLOAD" && sha256sum -- "${elf#"$PAYLOAD/"}")    # the name inside the payload, not this machine's path
         readelf -h -l -d -V "$elf"
     } >> "$PAYLOAD/ELF-MANIFEST.txt"
 done < <(find "$PAYLOAD" -type f -print0)
+for needle in "${build_paths[@]}"; do
+    ! grep -qaF -- "$needle" "$PAYLOAD/ELF-MANIFEST.txt" || fail "ELF-MANIFEST.txt names $needle"
+done
 
 # Reproducible packaging, the form build-in-subos.sh uses and states the
 # reason for: member order, owner and mtime fixed, and no gzip timestamp.
