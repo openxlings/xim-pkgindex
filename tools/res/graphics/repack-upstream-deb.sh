@@ -12,8 +12,14 @@
 #
 # What upstream does NOT do is ship it in a shape xlings can install: the
 # payload lives under /opt/libjpeg-turbo with a lib64/, and this index's
-# packages are `<name>-<version>-linux-x86_64/{bin,include,lib}` with a flat
-# lib/. So this script moves the tree, not its contents.
+# packages are `<name>-<version>-linux-<arch>/{bin,include,lib}` with a flat
+# lib/. So this script moves the tree, not its contents -- on both
+# architectures (the arm64 .deb carries the same layout).
+#
+# The .deb is checked against the digest tools/res/inputs.txt records for
+# `$NAME-deb-$ARCH`, the same way build-in-subos.sh checks a source tarball:
+# a repack of something else is exactly the silent-success shape this tree
+# keeps finding.
 #
 # WHAT IT DROPS, AND WHY THAT IS NOT REPACKAGING BY ANOTHER NAME
 #
@@ -28,23 +34,31 @@
 # Usage:
 #   repack-upstream-deb.sh --name libjpeg-turbo --version 3.2.0 \
 #       --url https://github.com/.../libjpeg-turbo-official_3.2.0_amd64.deb \
-#       --strip-prefix opt/libjpeg-turbo
+#       --arch x86_64 --strip-prefix opt/libjpeg-turbo
 #
 # Exit codes per .agents/tools/README.md: 0 proven, 1 broken, 3 could-not-run.
 set -uo pipefail
 
-NAME= VERSION= URL= STRIP_PREFIX=
+NAME= VERSION= URL= STRIP_PREFIX= ARCH= SHA256=
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --name)         NAME="$2"; shift 2 ;;
         --version)      VERSION="$2"; shift 2 ;;
         --url)          URL="$2"; shift 2 ;;
+        --arch)         ARCH="$2"; shift 2 ;;
+        --sha256)       SHA256="$2"; shift 2 ;;
         --strip-prefix) STRIP_PREFIX="$2"; shift 2 ;;
         *) echo "unknown argument: $1" >&2; exit 2 ;;
     esac
 done
-[[ -n "$NAME" && -n "$VERSION" && -n "$URL" && -n "$STRIP_PREFIX" ]] || {
-    echo "usage: $0 --name N --version V --url U --strip-prefix opt/foo" >&2; exit 2; }
+[[ -n "$NAME" && -n "$VERSION" && -n "$URL" && -n "$STRIP_PREFIX" && -n "$ARCH" ]] || {
+    echo "usage: $0 --name N --version V --url U --arch x86_64|aarch64 --strip-prefix opt/foo [--sha256 HEX]" >&2; exit 2; }
+# The digest, from the argument or from inputs.txt (the factory's caller has
+# the file; an ad-hoc run passes --sha256). Absent both, this is a could-not-
+# run, not a pass: nothing would have checked the .deb.
+if [[ -z "$SHA256" && -n "${XLINGS_GFX_INPUTS:-}" ]]; then
+    SHA256="$(awk -v n="$NAME-deb-$ARCH" -v v="$VERSION" '$1 == n && $2 == v { print $3 }' "$XLINGS_GFX_INPUTS")"
+fi
 
 WORK="${XLINGS_GFX_WORK:-${TMPDIR:-/tmp}/xlings-gfx}"
 SRC="$WORK/src"; DIST="$WORK/dist"; PAYLOAD="$WORK/payload/$NAME-$VERSION"
@@ -56,8 +70,14 @@ skip() { echo "[repack:$NAME] SKIP: $*" >&2; exit 3; }
 
 command -v dpkg-deb >/dev/null || command -v ar >/dev/null || skip "neither dpkg-deb nor ar"
 
-DEB="$SRC/$(basename "$URL")"
-[[ -f "$DEB" ]] || { log "fetching $(basename "$URL")"; curl -fsSL -o "$DEB" "$URL" || fail "download"; }
+# The .deb is cached under the archive's name AND the architecture: the
+# amd64 and arm64 assets differ, and a cache that ignores that hands the
+# second build the first one's file.
+DEB="$SRC/$ARCH-$(basename "$URL")"
+[[ -f "$DEB" ]] || { log "fetching $(basename "$URL")"; curl -fsSL --retry 3 -o "$DEB" "$URL" || fail "download"; }
+[[ -n "$SHA256" ]] || skip "no digest for $NAME-deb-$ARCH $VERSION (tools/res/inputs.txt or --sha256)"
+echo "$SHA256  $DEB" | sha256sum -c - >/dev/null 2>&1 \
+    || fail "$(basename "$URL") is not the .deb tools/res/inputs.txt records for $ARCH (sha256 $SHA256)"
 
 EXTRACT="$SRC/$NAME-$VERSION-deb"
 rm -rf "$EXTRACT"; mkdir -p "$EXTRACT"
@@ -131,7 +151,7 @@ while IFS= read -r -d '' f; do
     esac
 done < <(find "$PAYLOAD" -name '*.so*' -type f ! -type l -print0)
 
-OUT="$DIST/$NAME-$VERSION-linux-x86_64.tar.gz"
+OUT="$DIST/$NAME-$VERSION-linux-$ARCH.tar.gz"
 tar --sort=name --owner=0 --group=0 --numeric-owner \
     --mtime="@${SOURCE_DATE_EPOCH:-0}" --format=gnu \
     -cf - -C "$WORK/payload" "$NAME-$VERSION" | gzip -n -9 > "$OUT"

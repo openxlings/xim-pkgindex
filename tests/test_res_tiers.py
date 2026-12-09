@@ -14,7 +14,9 @@ And the dispatch: `only` takes a list, so a batch is one dispatch.
 """
 import importlib.util
 import json
+import os
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -69,11 +71,17 @@ def test_every_entry_has_its_digest_and_its_jobs(tier):
     rows = tiers()[tier]
     assert rows, f"tiers.sh has no {tier}"
     recorded, matrix = digests(), jobs()
-    for name, version, url, *_ in rows:
-        assert re.fullmatch(r"[0-9a-f]{64}", recorded.get((name, version), "")), \
-            f"tools/res/inputs.txt has no digest for {name} {version}"
+    for name, version, url, system, *_ in rows:
+        # A repack's digest is of upstream's .deb for the architecture, named
+        # `<name>-deb-<arch>` in inputs.txt (the archive is what is checked;
+        # the payload is its contents).
         for arch in TIERS_CHECKED[tier]:
-            assert any(e["what"] == name and e["version"] == version and e["arch"] == arch for e in matrix), \
+            key = f"{name}-deb-{arch}" if system == "repack" else name
+            assert re.fullmatch(r"[0-9a-f]{64}", recorded.get((key, version), "")), \
+                f"tools/res/inputs.txt has no digest for {key} {version}"
+            assert any(e["what"] == name and e["arch"] == arch
+                       and (e["version"] == version or e["version"].startswith(version + "-r"))
+                       for e in matrix), \
                 f".github/res-build-matrix.json has no {arch} job for {name} {version}"
 
 
@@ -97,6 +105,62 @@ def test_a_patch_a_tier_comment_names_is_there():
     patches = {p.name for p in (ROOT / "tools/res/graphics/patches").iterdir()}
     for named in re.findall(r"(patches/[A-Za-z0-9._+-]+\.patch)", TIERS.read_text(encoding="utf-8")):
         assert named.split("/")[-1] in patches, f"tiers.sh names {named}, which does not exist"
+
+
+def _tier_run(tmp_path, arch, target, extra=()):
+    """Run tiers.sh with a fake builder that records each call; return the names it built."""
+    home = tmp_path / "xh"
+    subos = home / "subos" / "gfxbuild"
+    (subos / "lib").mkdir(parents=True)
+    machine = {"x86_64": 62, "aarch64": 183}[arch]
+    libc = bytearray(64)
+    libc[18:20] = machine.to_bytes(2, "little")
+    (subos / "lib" / "libc.so.6").write_bytes(bytes(libc))
+    log = tmp_path / "built.log"
+    fake = tmp_path / "build.sh"
+    fake.write_text(f'#!/usr/bin/env bash\necho "$@" >> {log}\n', encoding="utf-8")
+    fake.chmod(0o755)
+    env = dict(os.environ, XLINGS_HOME=str(home), XLINGS_GFX_SUBOS="gfxbuild",
+               XLINGS_GFX_BUILD=str(fake), XLINGS_GFX_REPACK=str(fake))
+    run = subprocess.run(["bash", str(TIERS), "all", "--to", target, *extra],
+                         capture_output=True, text=True, env=env, timeout=60)
+    assert run.returncode == 0, run.stderr
+    built = []
+    for line in log.read_text(encoding="utf-8").splitlines():
+        args = line.split()
+        built.append(args[args.index("--name") + 1])
+    return built
+
+
+def test_a_t6_target_builds_the_tier_and_skips_mesa_and_llvm(tmp_path):
+    """The order a T6 job runs: helpers, T0 (x86_64 included), X, T4, T6 -- and not mesa."""
+    built = _tier_run(tmp_path, "x86_64", "gtk4")
+    t6 = [name for name, *_ in tiers()["T6"]]
+    # `file` is a TH package no build runs; the skip list leaves it out.
+    th = [name for name, *_ in tiers()["TH"] if name != "file"]
+    assert built[:len(th)] == th
+    assert "file" not in built
+    # freetype and fontconfig are T0 entries and gtk4 draws text with them;
+    # taking them from the index would make the job's inputs differ per arch.
+    assert {"freetype", "fontconfig"} <= set(built)
+    for absent in ("mesa", "libllvm", "elfutils", "glslang", "alsa-lib", "libXtst"):
+        assert absent not in built, absent
+    assert built[-len(t6):] == t6
+
+
+def test_a_t6_target_keeps_the_input_libraries_gtk4_links(tmp_path):
+    built = _tier_run(tmp_path, "aarch64", "gtk4")
+    for needed in ("libXi", "libXcursor", "libxkbcommon", "libglvnd", "cairo", "pango"):
+        assert needed in built, f"gtk4 links {needed}"
+
+
+def test_a_mesa_target_stops_before_t6_and_skips_its_text_stack(tmp_path):
+    built = _tier_run(tmp_path, "x86_64", "mesa")
+    assert built[-1] == "mesa"
+    assert not {"gtk4", "glib", "pango"} & set(built)
+    # mesa does not need freetype or fontconfig, and building them would only
+    # lengthen the job.
+    assert not {"freetype", "fontconfig"} & set(built)
 
 
 def test_the_dispatch_takes_a_batch():

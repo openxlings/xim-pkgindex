@@ -872,6 +872,13 @@ if [[ -n "${XLINGS_GFX_PKGCONFIG_EXTRA:-}" ]]; then
 fi
 
 export PKG_CONFIG_LIBDIR PKG_CONFIG_PATH="$PKG_CONFIG_LIBDIR" CPPFLAGS LDFLAGS
+# find_package() is the same rule as pkg-config: the subos and nothing else.
+# Without it a cmake build resolves a dependency from the host when the
+# staged copy exists (vulkan-loader's find_package(VulkanHeaders CONFIG
+# QUIET) is the one this was measured on) -- and quietly links the host's
+# headers into a payload that then checks clean, because a header leaves no
+# trace in DT_NEEDED.
+export CMAKE_PREFIX_PATH="$SUBOS/usr"
 
 # Resolve a meson to drive the build with.
 #
@@ -1101,21 +1108,60 @@ case "$SYSTEM" in
     # What the other systems get from --disable-static.
     find "$STAGE" -name '*.a' -type f -delete
     ;;
+  selinux)
+    # libselinux's Makefile is its own build system: no configure step, and
+    # the shared library is what ships (the static one is dropped below).
+    #
+    # libsepol is NOT needed, and that is the measured fact worth keeping:
+    # the only file that uses sepol_* is src/audit2why.c, which the Makefile
+    # filters out of the library's sources; libselinux.so.1's whole DT_NEEDED
+    # is libpcre2-8 and libc. Upstream's .pc still names libsepol in
+    # Requires.private from the days when it was a loadable dependency, which
+    # is why the .pc is edited below and not just installed.
+    #
+    # The staged subos provides pcre2 (built earlier in T6), which is the one
+    # dependency to link.
+    make -C src -n all > "$BUILDDIR/.gfx-make-commands.log" 2>/dev/null \
+        || { tail -30 "$BUILDDIR/.gfx-make-commands.log"; fail "make -n"; }
+    make -C src -j"$(nproc)" > "$WORK/$NAME-build.log" 2>&1 \
+        || { tail -30 "$WORK/$NAME-build.log"; fail "make (libselinux)"; }
+    # The .so normally lands in /lib (SHLIBDIR); a payload has one libdir,
+    # and the headers are a subdirectory's install of their own.
+    make -C src install PREFIX="$PREFIX" LIBDIR="$PREFIX/lib" \
+        SHLIBDIR="$PREFIX/lib" INCLUDEDIR="$PREFIX/include" DESTDIR="$STAGE" \
+        >> "$WORK/$NAME-build.log" 2>&1 \
+        || { tail -30 "$WORK/$NAME-build.log"; fail "make install (libselinux)"; }
+    make -C include install PREFIX="$PREFIX" DESTDIR="$STAGE" >> "$WORK/$NAME-build.log" 2>&1 \
+        || { tail -30 "$WORK/$NAME-build.log"; fail "make install (libselinux headers)"; }
+    # The install rule ships the static library too; payloads here are
+    # shared-only.
+    find "$STAGE" -name '*.a' -type f -delete
+    # libsepol is not linked in, so its .pc does not exist -- and a
+    # Requires.private on it fails every `pkg-config --libs libselinux` after
+    # this one (glib's -Dselinux runs exactly that). The x86_64 payload's .pc
+    # carries the pcre2 requirement alone, for the same reason.
+    sed -i 's|^Requires.private: libsepol |Requires.private: |' \
+        "$STAGE$PREFIX/lib/pkgconfig/libselinux.pc"
+    ;;
   *) fail "unknown build system '$SYSTEM'" ;;
 esac
 
 # ── what a payload must not keep, by name ───────────────────────────────
 #
-# gawk installs bin/gawkbug, a bug-reporting shell script that configure
-# writes with the compiler it found baked in:
-#
-#     CC=/w/xh/subos/default/bin/gcc
-#
-# Measured: the scrub refuses it (a payload must not name the machine it was
-# built on), and rightly so -- on every other machine that path does not
-# exist. The script is not a program the tier is for; gawk is.
+# A payload must not name the machine it was built on (the scrub below
+# enforces it), and a generated file can carry that name in ways a source
+# tarball never does. Each entry here is a measurement, not a guess.
 case "$NAME" in
-  gawk) rm -f "$STAGE$PREFIX/bin/gawkbug" ;;
+  # gawk's manual is built during the build and its pwcat example is the
+  # BUILD MACHINE's passwd entry (`/root:/bin/bash` at share/info/gawk.info:
+  # measured). The info tree is documentation nothing in a subos reads, and
+  # the alternative -- editing generated docs -- would be a patch per
+  # machine. bin/gawkbug is the bug-reporting script with configure's $CC
+  # baked in; neither is a program the tier is for, gawk is.
+  gawk) rm -f "$STAGE$PREFIX/bin/gawkbug"; rm -rf "$STAGE$PREFIX/share/info" ;;
+  # pcre2's pcre2-config is a second dev surface the x86_64 payload does not
+  # carry (it has lib/ and include/ alone); the .pc is what consumers read.
+  pcre2) rm -f "$STAGE$PREFIX/bin/pcre2-config" ;;
 esac
 
 # Inputs before payload, and before anything is packaged.

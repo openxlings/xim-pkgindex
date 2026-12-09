@@ -30,11 +30,6 @@ gfx_tools="glibc@2.44.3 gcc@16.2.0 gcc-runtime@15.1.0 binutils@2.47 ninja@1.12.1
 # cmake: Kitware's release for this architecture (inputs.txt), until the
 # index's cmake entry for it is published.
 gfx_cmake=4.5.1
-# Built by tiers.sh but not in mesa's closure (the JDK's, the keyboard's,
-# cmake-gui's). And `file`: a package of TH that no build runs.
-gfx_skip="alsa-lib libXi libXcursor libXtst libxkbcommon"
-[[ "$what" == file ]] || gfx_skip="$gfx_skip file"
-[[ "$what" == freetype || "$what" == fontconfig ]] || gfx_skip="$gfx_skip freetype fontconfig"
 
 # The upstream version tiers.sh builds, for the version the index publishes:
 # mesa 25.0.7.3 is the index's third build of 25.0.7; <version>-r<N> is the
@@ -57,7 +52,10 @@ source_of "cmake-linux-$arch" "$gfx_cmake" \
 if [[ "$what" == libllvm ]]; then
     gfx_step="XLINGS_GFX_STAGE=0 bash /w/graphics/build-libllvm.sh $src_version"
 else
-    gfx_step="bash /w/graphics/tiers.sh all --to $what --skip '$gfx_skip'"
+    # What the run skips is tiers.sh's answer, not this file's: only it knows
+    # which tier the target is in (a T6 target needs libXi, libXcursor and
+    # libxkbcommon; mesa does not, and needs no T6 at all).
+    gfx_step="bash /w/graphics/tiers.sh all --to $what"
 fi
 log "graphics: $what $src_version in a SubOS of xlings $gfx_client ($gfx_tools)"
 # The container's programs: the bootstrap set. It fetches and unpacks the
@@ -115,7 +113,16 @@ glibc_max="$(find "$work/pay/$d" -type f -exec sh -c 'head -c4 "$1" | grep -q EL
         | grep -oE 'GLIBC_2\.[0-9]+' | sort -t. -k2 -n -u | tail -1 || true)"
 log "runtime: every C++ and libgcc symbol version is gcc-runtime 15.1.0's; newest glibc one ${glibc_max:-none}"
 
-provenance "pay/$d" "$what $src_version for linux-$arch, built from upstream's source (sha256 in xim-pkgindex tools/res/inputs.txt) by tools/res/graphics (tiers.sh, build-in-subos.sh$([[ "$what" == libllvm || "$what" == mesa ]] && echo ", build-libllvm.sh")) in a SubOS that xlings $gfx_client made in Debian 12 with the index's $gfx_tools, the helpers of tiers.sh TH built from upstream's release ahead of it, and cmake $gfx_cmake (Kitware); checked: no input from outside the home, no host path in the payload, rule M on its surface ($n files), no symbol version beyond gcc-runtime 15.1.0 (newest glibc: ${glibc_max:-none})"
+if [[ "$what" == libjpeg-turbo ]]; then
+    provenance "pay/$d" "$what $src_version for linux-$arch, repacked from upstream's official signed .deb (sha256 in xim-pkgindex tools/res/inputs.txt) by tools/res/graphics/repack-upstream-deb.sh, which moves the tree and proves every shipped ELF byte-identical to the .deb's; checked: rule M on its surface ($n files), no symbol version beyond gcc-runtime 15.1.0 (newest glibc: ${glibc_max:-none})"
+else
+    provenance "pay/$d" "$what $src_version for linux-$arch, built from upstream's source (sha256 in xim-pkgindex tools/res/inputs.txt) by tools/res/graphics (tiers.sh, build-in-subos.sh$([[ "$what" == libllvm || "$what" == mesa ]] && echo ", build-libllvm.sh")) in a SubOS that xlings $gfx_client made in Debian 12 with the index's $gfx_tools, the helpers of tiers.sh TH built from upstream's release ahead of it, and cmake $gfx_cmake (Kitware); checked: no input from outside the home, no host path in the payload, rule M on its surface ($n files), no symbol version beyond gcc-runtime 15.1.0 (newest glibc: ${glibc_max:-none})"
+fi
+# The payload is complete, provenance included, and this is the last point
+# before it is sealed: a path of this machine in a shipped file is a build
+# record that fails on the next machine, and build-in-subos.sh's scrub ran on
+# its own payload only -- not on the README this step adds.
+check_factory_paths "$work/pay/$d"
 file="$out/$what-$version-linux-$arch.tar.gz"
 tar --sort=name --owner=0 --group=0 --numeric-owner --mtime=@0 --format=gnu --hard-dereference -cf - -C "$work/pay" "$d" | gzip -n -9 > "$file"
 python3 -c 'import sys, tarfile; sys.exit(any(m.islnk() for m in tarfile.open(sys.argv[1])))' "$file" || die "$file holds a hard link"
