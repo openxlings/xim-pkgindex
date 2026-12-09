@@ -8,7 +8,7 @@ package = {
     repo = "https://gitlab.com/libtiff/libtiff",
     docs = "https://libtiff.gitlab.io/libtiff/",
     type = "package",
-    archs = {"x86_64"},
+    archs = {"x86_64", "aarch64"},
     status = "stable",
     categories = {"library", "graphics", "image"},
     keywords = {"tiff", "image", "codec", "lib"},
@@ -22,13 +22,19 @@ package = {
             resources = {
                 GLOBAL = {
                     url = {
-                        linux = "https://github.com/xlings-res/libtiff/releases/download/${version}/libtiff-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://github.com/xlings-res/libtiff/releases/download/${version}/libtiff-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/libtiff/releases/download/${version}/libtiff-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
                 CN = {
                     url = {
-                        linux = "https://gitcode.com/xlings-res/libtiff/releases/download/${version}/libtiff-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://gitcode.com/xlings-res/libtiff/releases/download/${version}/libtiff-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res/libtiff/releases/download/${version}/libtiff-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
@@ -68,11 +74,21 @@ package = {
             -- and both are already here.
             ["latest"] = { ref = "4.7.2" },
             ["4.7.2"] = {
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/libtiff/releases/download/4.7.2/libtiff-4.7.2-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/libtiff/releases/download/4.7.2/libtiff-4.7.2-linux-x86_64.tar.gz",
+
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libtiff/releases/download/4.7.2/libtiff-4.7.2-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libtiff/releases/download/4.7.2/libtiff-4.7.2-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "bd5baf88fbb2fb0da9087478bc31b1d7ef12b0512944cd2c7430c2aa44ece940",
                 },
-                sha256 = { x86_64 = "bd5baf88fbb2fb0da9087478bc31b1d7ef12b0512944cd2c7430c2aa44ece940" },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libtiff/releases/download/4.7.2/libtiff-4.7.2-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libtiff/releases/download/4.7.2/libtiff-4.7.2-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "426bb5a20f40396b2211dfddec00abfd883c32923e125f9f8c7825cfb53c9a2a",
+                },
             },
         },
     },

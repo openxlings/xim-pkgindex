@@ -10,7 +10,7 @@ package = {
     repo = "https://gitlab.freedesktop.org/xorg/lib/libXi",
 
     type = "package",
-    archs = {"x86_64"},
+    archs = {"x86_64", "aarch64"},
     status = "stable",
     categories = {"graphics", "lib"},
     keywords = {"libxi", "graphics", "x11"},
@@ -21,13 +21,19 @@ package = {
             resources = {
                 GLOBAL = {
                     url = {
-                        linux = "https://github.com/xlings-res/libXi/releases/download/${version}/libXi-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://github.com/xlings-res/libXi/releases/download/${version}/libXi-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/libXi/releases/download/${version}/libXi-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
                 CN = {
                     url = {
-                        linux = "https://gitcode.com/xlings-res/libXi/releases/download/${version}/libXi-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://gitcode.com/xlings-res/libXi/releases/download/${version}/libXi-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res/libXi/releases/download/${version}/libXi-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
@@ -48,11 +54,21 @@ package = {
             },
             ["latest"] = { ref = "1.8.2" },
             ["1.8.2"] = {
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/libXi/releases/download/1.8.2/libXi-1.8.2-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/libXi/releases/download/1.8.2/libXi-1.8.2-linux-x86_64.tar.gz",
+
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libXi/releases/download/1.8.2/libXi-1.8.2-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libXi/releases/download/1.8.2/libXi-1.8.2-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "3f297ef4c3519797570f3420c4ce08c0b085efa80d6c04c97eea586990c19ee5",
                 },
-                sha256 = { x86_64 = "3f297ef4c3519797570f3420c4ce08c0b085efa80d6c04c97eea586990c19ee5" },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libXi/releases/download/1.8.2/libXi-1.8.2-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libXi/releases/download/1.8.2/libXi-1.8.2-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "e715d63b56bba7e8f74ae41c228b7616b0d2cfc14c542095cfbfd7df8e45bdea",
+                },
             },
         },
     },

@@ -9,7 +9,7 @@ package = {
     repo = "https://gitlab.freedesktop.org/pixman/pixman",
 
     type = "package",
-    archs = {"x86_64"},
+    archs = {"x86_64", "aarch64"},
     status = "stable",
     categories = {"graphics", "library"},
     keywords = {"pixman", "pixel", "graphics", "cairo"},
@@ -22,13 +22,19 @@ package = {
             resources = {
                 GLOBAL = {
                     url = {
-                        linux = "https://github.com/xlings-res/pixman/releases/download/${version}/pixman-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://github.com/xlings-res/pixman/releases/download/${version}/pixman-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/pixman/releases/download/${version}/pixman-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
                 CN = {
                     url = {
-                        linux = "https://gitcode.com/xlings-res/pixman/releases/download/${version}/pixman-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://gitcode.com/xlings-res/pixman/releases/download/${version}/pixman-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res/pixman/releases/download/${version}/pixman-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
@@ -42,11 +48,21 @@ package = {
             strip = 1,
             ["latest"] = { ref = "0.42.2" },
             ["0.42.2"] = {
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/pixman/releases/download/0.42.2/pixman-0.42.2-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/pixman/releases/download/0.42.2/pixman-0.42.2-linux-x86_64.tar.gz",
+
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/pixman/releases/download/0.42.2/pixman-0.42.2-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/pixman/releases/download/0.42.2/pixman-0.42.2-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "8b721ae3ae5ea1006245b0253684ed29ec5208751e9e6684b6e0abd7f27494cf",
                 },
-                sha256 = { x86_64 = "8b721ae3ae5ea1006245b0253684ed29ec5208751e9e6684b6e0abd7f27494cf" },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/pixman/releases/download/0.42.2/pixman-0.42.2-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/pixman/releases/download/0.42.2/pixman-0.42.2-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "eaac5d097ec72685d0aae0f57d12bb9834d4597e57ed090def9c5e599aa1f464",
+                },
             },
         },
     },

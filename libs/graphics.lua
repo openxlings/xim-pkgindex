@@ -878,4 +878,182 @@ function graphics.wire_glx_vendors(dispatch_dir, vendors)
     return n
 end
 
+-- Put a borrowed-userspace bridge on the search path of the object that looks
+-- for it. Design: .agents/docs/2026-12-09-graphics-gtk4-stack-closure-design.md §3
+--
+-- THE PROBLEM, MEASURED
+--
+-- On WSL2 mesa's d3d12 driver reaches the Windows GPU through two libraries
+-- this ecosystem does not own, `libd3d12.so` and `libdxcore.so`. The object
+-- that opens them is `libgallium-25.0.7.so` -- it embeds both names and
+-- imports `dlopen`; `libdril_dri.so` contains neither. Upstream mesa relies
+-- on WSL putting /usr/lib/wsl/lib on LD_LIBRARY_PATH for every process; this
+-- stack drops that variable (graphics-stack-spec §11), as it must: it is
+-- inherited by every child, host programs included.
+--
+-- WHAT DOES NOT WORK, AND WHY
+--
+-- * LD_LIBRARY_PATH -- forbidden, above.
+-- * the subos lib directory -- mesa's libraries carry DT_RUNPATH
+--   (`RUNPATH [$ORIGIN]` in the shipped asset), not DT_RPATH, so the entry is
+--   not searched for anybody else's lookup, and the bridge is a DEPENDENT of
+--   mesa: it is never on mesa's search path by construction.
+-- * our ld.so.cache -- hermetic, does not contain the host directory.
+--
+-- DT_RUNPATH serves exactly the lookups of the object that carries it, its
+-- own dlopen included. So the bridge's `lib/` is added to libgallium's
+-- RUNPATH and to nothing else: the same directory upstream gets from the
+-- environment, given to the one object that needs it.
+--
+-- WHY THE ASSEMBLER DOES IT
+--
+-- `graphics` is the only package that wires one payload to another; the
+-- sentinel stays the only answerer for the host fact (its `.wsl-host` is read
+-- here, the host is not probed). The directory appended is the sentinel's own
+-- `lib/`, not the host's: the curated set, re-linked by the sentinel whenever
+-- the host changes.
+--
+-- A PURE STEP OVER DIRECTORIES, like wire_glx_vendors: fixtures on disk stand
+-- in for payloads, and nothing here reads a version or asks the host.
+--
+-- `bridge`     the sentinel's payload directory
+-- `caller_dir` the mesa payload directory, whose libgallium is patched
+--
+-- Returns `line, verdict`. `line` is one record line,
+-- `bridge=wsl-gl-host-link state=<...> [reason=...] [missing=...] payload=<caller_dir>`,
+-- with `payload=` LAST because a path may contain a space and the reader takes
+-- the whole remainder. `verdict` is `{ state, reason, missing }` so the caller
+-- never parses its own record.
+--
+--   wired       libgallium's RUNPATH names the bridge's lib/ exactly once, and
+--               both libraries the driver opens are in it
+--   broken      it was wired and is not: the read-back disagrees, or a library
+--               is missing. Something is WRONG and the reason names it
+--   unverified  a tool did not run. Never spent as a verdict, above all never
+--               as `wired`: an absent observation is not a pass
+--   absent      not a WSL2 host with the D3D12 userspace; nothing was touched
+--
+-- NEVER `--force-rpath`: it rewrites DT_RPATH and changes the tag, and the
+-- stack's libraries keep DT_RUNPATH (graphics-stack-spec §5.1, §5.2). The
+-- read-back is the gate.
+function graphics.wire_host_bridge(opt)
+    local bridge, caller_dir = opt.bridge, opt.caller_dir
+    local libdir = path.join(bridge, "lib")
+    -- The names the driver opens, unversioned, as measured in libgallium 25.0.7.
+    local NEEDED = { "libd3d12.so", "libdxcore.so" }
+
+    local function done(state, extra)
+        return "bridge=wsl-gl-host-link state=" .. state .. (extra or "")
+               .. " payload=" .. caller_dir,
+               { state = state,
+      reason  = extra and extra:match("reason=(%S+)"),
+      missing = extra and extra:match("missing=(%S+)") or nil }
+    end
+
+    -- 1. The sentinel's answer, not a probe. First line `yes` or `no`.
+    local host = fs.read(path.join(bridge, ".wsl-host")) or ""
+    if (host:match("^[^\n]*") or ""):gsub("%s+$", "") ~= "yes" then
+        return done("absent")
+    end
+
+    -- 2. The objects that call dlopen. By pattern, not by version: mesa's
+    --    soname carries its version and this must not.
+    local callers = {}
+    for _, e in ipairs(fs.list(path.join(caller_dir, "lib"))) do
+        if e.type ~= "dir" and e.name:match("^libgallium%-.*%.so$") then
+            table.insert(callers, path.join(caller_dir, "lib", e.name))
+        end
+    end
+    if #callers == 0 then return done("unverified", " reason=no-caller") end
+
+    -- 3. patchelf, as a build dependency of the caller. `xim:` first, the bare
+    --    name for clients that resolve only that (as nvidia-gl-host-link does).
+    --    pcall, not `try`: the loader's sandbox fallback for `try` returns
+    --    nothing, and "not resolvable" is a state here, not an exception.
+    --    A missing build_dep function is the same state: the client is older
+    --    than the API, and an unpatched libgallium is exactly what `broken`
+    --    and `unverified` exist to describe rather than hide.
+    local bd
+    if type(pkginfo) == "table" and type(pkginfo.build_dep) == "function" then
+        local ok, r = pcall(pkginfo.build_dep, "xim:patchelf")
+        if not (ok and r and r.bin) then
+            ok, r = pcall(pkginfo.build_dep, "patchelf")
+        end
+        if ok and r and r.bin then bd = r end
+    end
+    if not bd then return done("unverified", " reason=no-patchelf") end
+    local pe = path.join(bd.bin, "patchelf")
+
+    -- The entries of one RUNPATH, as patchelf prints them: colon-separated.
+    -- Whitespace is trimmed because a future patchelf may space the list, and
+    -- an entry that differs by a space would be added a second time.
+    local function entries(text)
+        local out = {}
+        -- Trailing whitespace off BEFORE splitting. The pattern below needs a
+        -- `:` after each entry, so a trailing newline swallows the LAST entry
+        -- -- and the bridge's directory is appended last, which is precisely
+        -- the entry a second run must find.
+        for dir in ((text or ""):gsub("%s+$", "") .. ":"):gmatch("([^:\n]*):") do
+            dir = (dir:gsub("^%s+", ""):gsub("%s+$", ""))
+            if dir ~= "" then table.insert(out, dir) end
+        end
+        return out
+    end
+    local function count(list)
+        local n = 0
+        for _, dir in ipairs(list) do
+            if dir == libdir then n = n + 1 end
+        end
+        return n
+    end
+
+    -- 4 and 5, per caller. The first one that cannot be settled ends the step:
+    -- a record about one libgallium says nothing about a mesa with two.
+    for _, caller in ipairs(callers) do
+        -- Through system.run, never os.iorun: "" is the only signal that the
+        -- tool did not run, and that signal must not be lost. An object with
+        -- no RUNPATH prints nothing here too -- and mesa's libraries all carry
+        -- `RUNPATH [$ORIGIN]` -- so "" is never a healthy answer in this payload.
+        local rp = system.run(string.format([[%s --print-rpath "%s"]], pe, caller)).out
+        if rp == nil or rp == "" then
+            return done("unverified", " reason=tool-did-not-run")
+        end
+
+        local before = entries(rp)
+        if count(before) == 0 then
+            -- Measured: `--add-rpath` keeps DT_RUNPATH but is NOT idempotent --
+            -- it appends the entry again on every run -- so the entry is
+            -- added only when it is absent. The exit status is not consulted;
+            -- the read-back below is the gate, and it catches a patchelf that
+            -- answers 0 without writing.
+            os.exec(string.format([["%s" --add-rpath "%s" "%s"]], pe, libdir, caller))
+        end
+
+        local back = system.run(string.format([[%s --print-rpath "%s"]], pe, caller)).out
+        if back == nil or back == "" then
+            return done("unverified", " reason=tool-did-not-run")
+        end
+        -- Exactly once. Zero means the add did not take; two means an earlier
+        -- run appended it to a path that already had it, and a doubled entry
+        -- is the same run of the tool disagreeing with itself.
+        if count(entries(back)) ~= 1 then
+            return done("broken", " reason=runpath-not-set")
+        end
+    end
+
+    -- 6. Being on the path is worth nothing if the directory lacks a name the
+    --    driver opens: dlopen would fail, mesa would pick another driver and
+    --    say nothing. Checked here because this is the one moment the two
+    --    packages are looked at together.
+    local missing = {}
+    for _, name in ipairs(NEEDED) do
+        if not fs.is_file(path.join(libdir, name)) then table.insert(missing, name) end
+    end
+    if #missing > 0 then
+        return done("broken", " missing=" .. table.concat(missing, ","))
+    end
+
+    return done("wired")
+end
+
 return graphics

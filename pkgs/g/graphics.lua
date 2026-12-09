@@ -156,8 +156,16 @@ package = {
                     -- can reach no vendor at all.
                     "xim:libglvnd@>=1.7.0.1",
                 },
+                -- patchelf, because config() appends the WSL2 bridge's lib/ to
+                -- libgallium's RUNPATH (libs/graphics.lua wire_host_bridge) and
+                -- that edit is the tool. libxpkg resolves a build dependency
+                -- payload-first; declaring it means a home that has never
+                -- built an ELF does not depend on the HOST's patchelf, whose
+                -- version nobody here chose. Same declaration, same version,
+                -- as nvidia-gl-host-link: one patchelf in a home, not two.
+                build = { "xim:patchelf@0.18.0" },
             },
-            ["latest"] = { ref = "0.1.5" },
+            ["latest"] = { ref = "0.1.6" },
             -- No payload. This package is its dependency list and the report
             -- below; there is nothing to download.
             --
@@ -187,6 +195,12 @@ package = {
             -- without this key the read side would be permanently inert on
             -- every home that already has the stack: safe, and useless. The
             -- same reasoning as every key above it.
+            -- 0.1.6 re-runs config() so an already-assembled home appends the
+            -- WSL2 bridge's lib/ to libgallium's RUNPATH and records the
+            -- `bridge=` line. Before it, GL on WSL2 rendered on llvmpipe while
+            -- the banner said "the Windows GPU"; without this key the fix
+            -- would reach fresh installs only.
+            ["0.1.6"] = { },
             ["0.1.5"] = { },
             ["0.1.4"] = { },
             ["0.1.3"] = { },
@@ -221,11 +235,19 @@ import("xim.pkgindex.graphics")
 -- renders through mesa's d3d12 driver behind libGLX_mesa -- so it is not
 -- listed. A vendor whose library is absent (a sentinel on a host without that
 -- driver) is skipped, not an error.
+--
+-- The WSL2 bridge is a different kind of wiring (a RUNPATH entry on mesa's
+-- libgallium, not a vendor symlink) and is done in config(), by
+-- graphics.wire_host_bridge.
 local _GLX_VENDORS = {
     { dep = "xim:mesa",                soname = "libGLX_mesa.so.0",   vendor = "mesa" },
     { dep = "xim:nvidia-gl-host-link", soname = "libGLX_nvidia.so.0", vendor = "nvidia" },
 }
 
+-- Returns true, the dispatch directory and the vendor lines UNWRITTEN. The
+-- record has one writer and it is config(): the bridge line below belongs to
+-- the same file, and a second writer would be a second moment at which the
+-- file is half true.
 function __wire_glx_vendors()
     local dispatch = pkginfo.dep_install_dir("xim:libglvnd")
     if not dispatch or dispatch == "" then
@@ -368,8 +390,6 @@ function __wire_glx_vendors()
             end
         end
     end
-    graphics.record_wiring(dispatch, lines)
-
     if n == 0 then
         -- Not fatal: a stack with no GLX vendor still runs, on llvmpipe. It
         -- must not do that quietly -- llvmpipe and an RTX 4080 draw the same
@@ -377,7 +397,50 @@ function __wire_glx_vendors()
         log.warn("no GLX vendor library was registered; GL will render in "
                  .. "software. `xlings install xim:mesa` provides one.")
     end
-    return true
+    return true, dispatch, lines
+end
+
+-- Append the WSL2 bridge's lib/ to libgallium's RUNPATH and say what became of
+-- it. See libs/graphics.lua wire_host_bridge for why the entry goes there and
+-- nowhere else.
+--
+-- Always called, on every host: the sentinel's payload is installed on all of
+-- them and its `.wsl-host` says whether this is WSL2. Reading that answer IS
+-- the host check -- this never probes for /dev/dxg itself, so there is still
+-- one answerer for the host fact.
+--
+-- Returns { state, reason, missing }, or nil when a payload cannot be
+-- located: then there is no directory to record a path to, so no line is
+-- written -- the rule the vendor loop above already follows. The banner is
+-- derived from the very verdict the record carries, so the two cannot
+-- disagree. The line is appended to `lines` for the one writer.
+local function __wire_host_bridge(lines)
+    local mesa = pkginfo.dep_install_dir("xim:mesa")
+    local bridge = pkginfo.dep_install_dir("xim:wsl-gl-host-link")
+    if not mesa or mesa == "" or not bridge or bridge == "" then return nil end
+
+    local line, verdict = graphics.wire_host_bridge{ bridge = bridge, caller_dir = mesa }
+    table.insert(lines, line)
+
+    if verdict.state == "wired" then return verdict end
+
+    -- D12: NOT a failed config(). A bridge that cannot be wired costs the GPU,
+    -- not the stack -- GTK still renders with Cairo -- and returning false
+    -- here would leave the user with no stack at all. So: an error line that
+    -- names the state and the reason, and a banner that does not claim the
+    -- GPU. Only a failed vendor registration fails, above.
+    --
+    -- `absent` is not a failure and says nothing: it is every host that is
+    -- not WSL2.
+    if verdict.state ~= "absent" then
+        log.error("WSL2 D3D12 bridge not wired: state=%s%s%s. GL cannot reach "
+                  .. "the Windows GPU and GTK renders with Cairo; run "
+                  .. "`xlings install graphics` again after fixing it",
+                  verdict.state,
+                  verdict.reason and " reason=" .. verdict.reason or "",
+                  verdict.missing and " missing=" .. verdict.missing or "")
+    end
+    return verdict
 end
 
 function install()
@@ -392,7 +455,11 @@ function config()
 
     -- Before the report below, so the banner describes a stack that is
     -- actually wired rather than one that is only installed.
-    if not __wire_glx_vendors() then return false end
+    local wired, dispatch, lines = __wire_glx_vendors()
+    if not wired then return false end
+
+    local bridge = __wire_host_bridge(lines)
+    graphics.record_wiring(dispatch, lines)
 
     -- Say which path this host actually took.
     --
@@ -427,7 +494,23 @@ function config()
     if nv and nv ~= "" then
         log.info("  NVIDIA proprietary driver %s — GL renders on the GPU", nv)
     elseif wsl and wsl:find("^yes") then
-        log.info("  WSL2 D3D12 — GL renders on the Windows GPU")
+        -- Derived from the wiring's own verdict. This sentence used to be
+        -- printed unconditionally, and on WSL2 it was false: nothing had put
+        -- the bridge on libgallium's search path, GL rendered on llvmpipe,
+        -- and the banner said "the Windows GPU".
+        -- `bridge` nil: a payload the hook could not locate. That is not a
+        -- wired bridge either, and the sentence must not become a pass.
+        if bridge and bridge.state == "wired" then
+            log.info("  WSL2 D3D12 — GL renders on the Windows GPU")
+        else
+            log.info("  WSL2 D3D12 bridge not wired (state=%s%s%s) — the Windows "
+                     .. "GPU is NOT used for GL",
+                     bridge and bridge.state or "unverified",
+                     bridge and bridge.reason and ", " .. bridge.reason or "",
+                     bridge and bridge.missing and ", missing " .. bridge.missing or "")
+            log.info("  GTK renders with Cairo; other GL programs fall back to "
+                     .. "llvmpipe")
+        end
     else
         log.info("  no borrowed driver userspace — GL renders through mesa")
         log.info("  (radeonsi/iris/nouveau if a supported GPU is present, else")

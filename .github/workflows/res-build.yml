@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: "build only this resource, or one version of it (`what` or `what@version`; empty: all)"
+        description: "build only these resources, or one version of each (`what` or `what@version`, comma-separated; empty: all)"
         required: false
         default: ""
       publish_runs:
@@ -25,6 +25,10 @@ on:
         default: ""
       execute:
         description: "with publish_runs: publish (false: print what it would do)"
+        type: boolean
+        default: false
+      twice:
+        description: "build each resource twice in its job and compare the digests (tools/res/build.sh --twice; rebuild.json beside the asset)"
         type: boolean
         default: false
 
@@ -64,7 +68,7 @@ jobs:
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache || true
           df -h /
       - name: Build
-        run: bash tools/res/build.sh ${{ matrix.what }} ${{ matrix.version }} out
+        run: bash tools/res/build.sh ${{ matrix.what }} ${{ matrix.version }} out ${{ inputs.twice == true && '--twice' || '' }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: res-${{ matrix.what }}-${{ matrix.version }}-${{ matrix.arch }}
@@ -137,7 +141,7 @@ jobs:
           # the mirror repositories are seeded over git (tools/xpkg_ci.py)
           XLINGS_RES_TOKEN: ${{ secrets.XLINGS_RES_TOKEN }}
           GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
-        run: python3 tools/res/publish.py merged ${{ github.event.inputs.execute == 'true' && '--execute' || '' }}
+        run: python3 tools/res/publish.py merged --region global ${{ github.event.inputs.execute == 'true' && '--execute' || '' }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: published

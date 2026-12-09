@@ -26,14 +26,34 @@
 
 # The client that makes the SubOS, and what it installs there.
 gfx_client=2026.11.23.1
-gfx_tools="glibc@2.44.3 gcc@16.2.0 gcc-runtime@15.1.0 binutils@2.47 ninja@1.12.1 python@3.13.12 patchelf@0.18.0 make@4.3 zlib@1.3.1 libxml2@2.13.5-1"
+gfx_tools="glibc@2.44.3 gcc@16.2.0 gcc-runtime@15.1.0 binutils@2.47 ninja@1.12.1 python@3.13.12 patchelf@0.18.0 make@4.3 zlib@1.3.1 libxml2@2.13.5-1 perl@5.44.0"
+# mesa's build-only inputs are `status = "dev"` packages: they stage nothing
+# into the sysroot, so build-in-subos.sh reaches them through its explicit
+# pkgconfig hook instead of --deps (see the hook's comment). The payload
+# directories are the ones xlings just installed.
+gfx_extra_tools=""
+gfx_extra_pc_deps=""
+# ...on x86_64 only. aarch64's mesa has no d3d12, so no clc chain (design
+# §5.8); installing the group there is not harmless: the published
+# spirv-tools payload is x86_64, its SPIRV-Tools.pc is picked up by meson, and
+# libgallium links that archive -- measured on the aarch64 runner as
+# "Relocations in generic ELF (EM: 62) ... file in wrong format".
+gfx_switch_gcc=""
+if [[ "$what" == mesa && "$arch" == x86_64 ]]; then
+    # directx-headers builds two C++ archives that get linked into libgallium;
+    # with g++ 16 their libstdc++ floor rises above gcc-runtime@15.1.0 (the
+    # runtime a consumer gets), so that script refuses (measured: "subos g++
+    # is 16.2.0"). The T4b and mesa steps of this one job run on 15.1.0, the
+    # version gcc-runtime ships.
+    gfx_extra_tools="llvm-dev@20.1.7.1 spirv-tools@2025.1 wayland-protocols@1.45 gcc@15.1.0"
+    gfx_switch_gcc="&& /w/xh/bin/xlings use gcc 15.1.0 </dev/null >>/w/logs/tools.log 2>&1"
+    # build-in-subos.sh resolves each to its payload and adds lib/ and
+    # share/pkgconfig; a status=dev package stages nothing into the sysroot.
+    gfx_extra_pc_deps="llvm-dev spirv-tools wayland-protocols"
+fi
 # cmake: Kitware's release for this architecture (inputs.txt), until the
 # index's cmake entry for it is published.
 gfx_cmake=4.5.1
-# Built by tiers.sh but not in mesa's closure (the JDK's, the keyboard's,
-# cmake-gui's).
-gfx_skip="alsa-lib libXi libXcursor libXtst libxkbcommon"
-[[ "$what" == freetype || "$what" == fontconfig ]] || gfx_skip="$gfx_skip freetype fontconfig"
 
 # The upstream version tiers.sh builds, for the version the index publishes:
 # mesa 25.0.7.3 is the index's third build of 25.0.7; <version>-r<N> is the
@@ -41,7 +61,9 @@ gfx_skip="alsa-lib libXi libXcursor libXtst libxkbcommon"
 # replaced), under the same payload directory.
 src_version="${version%-r[0-9]*}"
 case "$what" in
-    mesa) src_version="${version%.*}" ;;
+    # 25.0.7.3 is the index's third build of 25.0.7; 26.2.8 is the source's own
+    # three-part version and stripping a part would name 26.2.
+    mesa) [[ "$src_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] && src_version="${src_version%.*}" ;;
 esac
 
 cp -r "$here/graphics" "$work/graphics"
@@ -56,17 +78,23 @@ source_of "cmake-linux-$arch" "$gfx_cmake" \
 if [[ "$what" == libllvm ]]; then
     gfx_step="XLINGS_GFX_STAGE=0 bash /w/graphics/build-libllvm.sh $src_version"
 else
-    gfx_step="bash /w/graphics/tiers.sh all --to $what --skip '$gfx_skip'"
+    # What the run skips is tiers.sh's answer, not this file's: only it knows
+    # which tier the target is in (a T6 target needs libXi, libXcursor and
+    # libxkbcommon; mesa does not, and needs no T6 at all).
+    gfx_step="bash /w/graphics/tiers.sh all --to $what"
 fi
 log "graphics: $what $src_version in a SubOS of xlings $gfx_client ($gfx_tools)"
-# The container's programs: they generate sources and run scripts, and leave nothing in a payload.
-gfx_prep="apt-get -qq update && apt-get -qq install -y --no-install-recommends ca-certificates curl xz-utils bzip2 file patch pkg-config bison flex gawk m4 gperf perl >/dev/null"  # host-dep-ok: the pinned build container's recipe
+# The container's programs: the bootstrap set. It fetches and unpacks the
+# client and cmake, and that is all it is for. What a build runs is tiers.sh
+# TH, built from upstream's release, so no version of it is Debian's to
+# change. build.sh records this set in README.provenance.
+gfx_prep="apt-get -qq update && apt-get install -y --no-install-recommends ca-certificates curl xz-utils >/dev/null"  # host-dep-ok: the pinned build container's recipe
 debian "$gfx_prep \
     && mkdir -p /w/xl /w/logs && tar -xzf /w/$xl -C /w/xl && export XLINGS_HOME=/w/xh XLINGS_NON_INTERACTIVE=1 \
     && (cd /w/xl/*/ && ./bin/xlings self install) </dev/null >/w/logs/xlings-install.log 2>&1 \
-    && /w/xh/bin/xlings install -y $gfx_tools </dev/null >/w/logs/tools.log 2>&1 \
+    && /w/xh/bin/xlings install -y $gfx_tools $gfx_extra_tools </dev/null >/w/logs/tools.log 2>&1 $gfx_switch_gcc \
     && mkdir -p /w/cmake && tar -xzf /w/cmake.tar.gz -C /w/cmake --strip-components=1 \
-    && export PATH=/w/xh/subos/default/bin:/w/cmake/bin:\$PATH XLINGS_GFX_SUBOS=default XLINGS_GFX_WORK=/w/gfx XLINGS_GFX_INPUTS=/w/inputs.txt \
+    && export PATH=/w/xh/subos/default/bin:/w/cmake/bin:\$PATH XLINGS_GFX_SUBOS=default XLINGS_GFX_WORK=/w/gfx XLINGS_GFX_INPUTS=/w/inputs.txt XLINGS_GFX_PKGCONFIG_DEPS='$gfx_extra_pc_deps' \
     && gcc --version | head -1 && cmake --version | head -1 \
     && $gfx_step" \
   || { for f in "$work"/logs/*.log $(ls -t "$work"/gfx/*.log 2>/dev/null | head -2); do
@@ -111,7 +139,16 @@ glibc_max="$(find "$work/pay/$d" -type f -exec sh -c 'head -c4 "$1" | grep -q EL
         | grep -oE 'GLIBC_2\.[0-9]+' | sort -t. -k2 -n -u | tail -1 || true)"
 log "runtime: every C++ and libgcc symbol version is gcc-runtime 15.1.0's; newest glibc one ${glibc_max:-none}"
 
-provenance "pay/$d" "$what $src_version for linux-$arch, built from upstream's source (sha256 in xim-pkgindex tools/res/inputs.txt) by tools/res/graphics (tiers.sh, build-in-subos.sh$([[ "$what" == libllvm || "$what" == mesa ]] && echo ", build-libllvm.sh")) in a SubOS that xlings $gfx_client made in Debian 12 with the index's $gfx_tools, and cmake $gfx_cmake (Kitware); checked: no input from outside the home, no host path in the payload, rule M on its surface ($n files), no symbol version beyond gcc-runtime 15.1.0 (newest glibc: ${glibc_max:-none})"
+if [[ "$what" == libjpeg-turbo ]]; then
+    provenance "pay/$d" "$what $src_version for linux-$arch, repacked from upstream's official signed .deb (sha256 in xim-pkgindex tools/res/inputs.txt) by tools/res/graphics/repack-upstream-deb.sh, which moves the tree and proves every shipped ELF byte-identical to the .deb's; checked: rule M on its surface ($n files), no symbol version beyond gcc-runtime 15.1.0 (newest glibc: ${glibc_max:-none})"
+else
+    provenance "pay/$d" "$what $src_version for linux-$arch, built from upstream's source (sha256 in xim-pkgindex tools/res/inputs.txt) by tools/res/graphics (tiers.sh, build-in-subos.sh$([[ "$what" == libllvm || "$what" == mesa ]] && echo ", build-libllvm.sh")) in a SubOS that xlings $gfx_client made in Debian 12 with the index's $gfx_tools, the helpers of tiers.sh TH built from upstream's release ahead of it, and cmake $gfx_cmake (Kitware); checked: no input from outside the home, no host path in the payload, rule M on its surface ($n files), no symbol version beyond gcc-runtime 15.1.0 (newest glibc: ${glibc_max:-none})"
+fi
+# The payload is complete, provenance included, and this is the last point
+# before it is sealed: a path of this machine in a shipped file is a build
+# record that fails on the next machine, and build-in-subos.sh's scrub ran on
+# its own payload only -- not on the README this step adds.
+check_factory_paths "$work/pay/$d"
 file="$out/$what-$version-linux-$arch.tar.gz"
 tar --sort=name --owner=0 --group=0 --numeric-owner --mtime=@0 --format=gnu --hard-dereference -cf - -C "$work/pay" "$d" | gzip -n -9 > "$file"
 python3 -c 'import sys, tarfile; sys.exit(any(m.islnk() for m in tarfile.open(sys.argv[1])))' "$file" || die "$file holds a hard link"

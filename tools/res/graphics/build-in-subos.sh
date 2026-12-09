@@ -52,14 +52,14 @@
 # Usage:
 #   build-in-subos.sh --name libXau --version 1.0.11 \
 #       --url https://.../libXau-1.0.11.tar.xz \
-#       [--system autotools|meson|cmake] [--deps 'xorgproto libX11'] \
-#       [-- <extra configure/meson args>]
+#       [--system autotools|meson|cmake|make] [--deps 'xorgproto libX11'] \
+#       [-- <extra configure/meson/make args>]
 #
 #   build-in-subos.sh --check-inputs <builddir>      # just the input check
 #   build-in-subos.sh --check-payload <payloaddir>   # just the payload check
 set -uo pipefail
 
-NAME= VERSION= URL= SYSTEM=auto DEPS= EXTRA=() CHECK_INPUTS= CHECK_PAYLOAD=
+NAME= VERSION= URL= SYSTEM=auto DEPS= EXTRA=() CHECK_INPUTS= CHECK_PAYLOAD= mf=()
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --name)    NAME="$2"; shift 2 ;;
@@ -307,6 +307,15 @@ check_build_inputs() {   # <builddir> → 0 clean, 1 host input, 2 no record rea
         used+=("$tmpd/config-log"); origin+=("$f"); mode+=(flags); break
     done
 
+    # A plain Makefile (the `make` system below) writes no configure record.
+    # The commands make is about to run are written down for it and read
+    # here: the compiler and linker flags are on those lines, which is what
+    # this check reads from every other record.
+    for f in "$bd/.gfx-make-commands.log"; do
+        [[ -s "$f" ]] || continue
+        used+=("$f"); origin+=("$f"); mode+=(flags); break
+    done
+
     if [[ ${#used[@]} -eq 0 ]]; then
         echo "[gfx-build:$NAME] INCONCLUSIVE: no configure record under $bd" >&2
         echo "    looked for: _b/meson-logs/meson-log.txt, _b/build.ninja," >&2
@@ -343,6 +352,10 @@ check_build_inputs() {   # <builddir> → 0 clean, 1 host input, 2 no record rea
             line="$(grep -nF -m1 -- "$p" "$src" 2>/dev/null | cut -d: -f1)"
             echo "    $p"
             echo "        ← ${src#"$bd"/}${line:+:$line}"
+            # The record line that carried it. Without it the message names a
+            # path and a line number of a log nobody can read after the fact,
+            # and the diagnosis is a guess.
+            echo "        recorded: $(grep -m1 -F -- "$p" "$stream" 2>/dev/null | cut -c1-200)"
             leaks=$((leaks + 1))
         done
     done
@@ -361,6 +374,11 @@ check_build_inputs() {   # <builddir> → 0 clean, 1 host input, 2 no record rea
         echo "    The build consumed something that will not exist on the user's" >&2
         echo "    machine. The payload can still come out clean — that is how" >&2
         echo "    mesa 25.0.7.1 shipped against the host's LLVM." >&2
+        # Which .pc file still spells it: the path alone names no file, and the
+        # file is what the fix is in.
+        while IFS= read -r f; do
+            echo "    .pc: ${f#"$XHOME"/}: $(grep -nF -m1 -- "$p" "$f" | cut -c1-160)" >&2
+        done < <(grep -rlF -- "$p" "$SUBOS/usr" 2>/dev/null | head -5)
         return 1
     fi
     log "  all $n resolved input path(s) are ours"
@@ -456,6 +474,32 @@ command -v patchelf >/dev/null || skip "no patchelf (xlings install patchelf)"
 rm -rf "$STAGE"
 mkdir -p "$SRC" "$STAGE"
 
+# ── the subos as the build environment ──────────────────────────────────
+#
+# Before the fetch, not after: a `.tar.bz2` source is unpacked with the
+# staged `bzip2` (elfutils, alsa-lib), and the image has none. Measured: tar
+# tried `lbzip2`, found nothing, and elfutils' build failed at extraction
+# with the tool sitting in the subos, one PATH entry away. The rest of the
+# comment is why the subos comes first at all.
+#
+# Enter the subos the way `xlings subos use` does: its bin/ first on PATH.
+#
+# This is not a workaround for the subos mechanism — it IS the mechanism. A
+# tool invoked by absolute path (as this script does for meson and gcc) never
+# enters the subos context, so anything those tools then look up by NAME
+# resolves against the ambient PATH instead. meson's find_program('python3')
+# picked the developer's global `subos/current` python, and mesa reported its
+# mako module missing from an interpreter nobody installed it into.
+#
+# Everything the build needs is installed INTO this subos with
+# `xlings install`; putting its bin first is what makes those installs the
+# ones that get found.
+# `usr/bin` as well as `bin`: `bin` holds the shims xlings installed, and
+# `usr/bin` is where a package THIS SCRIPT built puts its tools. mesa looks up
+# `glslangValidator` by name, and glslang is one of ours — without this it is
+# reported missing while sitting two directories away.
+export PATH="$SUBOS/bin:$SUBOS/usr/bin:$PATH"
+
 # ── fetch ───────────────────────────────────────────────────────────────
 # Cached under NAME-VERSION, not under the URL's basename.
 #
@@ -486,64 +530,17 @@ BUILDDIR="$SRC/$NAME-$VERSION"
 rm -rf "$BUILDDIR"; mkdir -p "$BUILDDIR"
 tar xf "$TARBALL" -C "$BUILDDIR" --strip-components=1 || fail "extract failed"
 
-# ── patches, by convention ──────────────────────────────────────────────
-#
-# `patches/<name>-<version>-*.patch` next to this script, applied in sorted
-# order with `patch -p1`. Nothing to declare at the call site: a patch exists
-# for a (package, version) pair or it does not.
-#
-# Needed because upstream releases go stale against a MOVING sysroot. mesa
-# 25.0.7 is the last of its series and cannot compile against glibc 2.44: ISO
-# C23 moved once_flag/call_once into <stdlib.h>, glibc >= 2.42 followed, and
-# mesa's own src/c11 shim redefines both --
-#
-#   error: conflicting types for 'once_flag'; have 'pthread_once_t' {aka 'int'}
-#
-# The shipped mesa 25.0.7.1 was built when this sysroot was glibc 2.39, so the
-# same source and the same command now fail where they once worked. That is a
-# recurring shape here, not a one-off, and it deserves a mechanism rather than a
-# hand-edit somebody has to remember.
-#
-# Applied with --forward and treated as fatal on failure. A patch that no longer
-# applies means the source moved under it, and continuing would build something
-# nobody described -- the silent-success shape this tree keeps finding.
-PATCHDIR="$HERE/patches"
-if [[ -d "$PATCHDIR" ]]; then
-    shopt -s nullglob
-    patches=("$PATCHDIR/$NAME-$VERSION"-*.patch)
-    shopt -u nullglob
-    if [[ ${#patches[@]} -gt 0 ]]; then
-        command -v patch >/dev/null || fail "${#patches[@]} patch(es) apply to $NAME $VERSION but \`patch\` is not available"
-        for p in "${patches[@]}"; do
-            log "patch: $(basename "$p")"
-            ( cd "$BUILDDIR" && patch -p1 --forward --silent < "$p" ) \
-                || fail "applying $(basename "$p") -- the source moved under it; re-generate the patch rather than skipping it"
-        done
-    fi
-fi
-
 # ── the subos as the build environment ──────────────────────────────────
 # PKG_CONFIG_PATH and the include/lib paths point ONLY at the subos, so a
 # dependency that is not packaged yet fails the configure step loudly instead
 # of being silently satisfied by the host copy.
 
-# Enter the subos the way `xlings subos use` does: its bin/ first on PATH.
-#
-# This is not a workaround for the subos mechanism — it IS the mechanism. A
-# tool invoked by absolute path (as this script does for meson and gcc) never
-# enters the subos context, so anything those tools then look up by NAME
-# resolves against the ambient PATH instead. meson's find_program('python3')
-# picked the developer's global `subos/current` python, and mesa reported its
-# mako module missing from an interpreter nobody installed it into.
-#
-# Everything the build needs is installed INTO this subos with
-# `xlings install`; putting its bin first is what makes those installs the
-# ones that get found.
-# `usr/bin` as well as `bin`: `bin` holds the shims xlings installed, and
-# `usr/bin` is where a package THIS SCRIPT built puts its tools. mesa looks up
-# `glslangValidator` by name, and glslang is one of ours — without this it is
-# reported missing while sitting two directories away.
-export PATH="$SUBOS/bin:$SUBOS/usr/bin:$PATH"
+
+# A tool of tiers.sh TH that reads data files finds the staged copy. bison
+# resolves its skeletons and m4sugar through PKGDATADIR, and the path
+# configure gave it is /usr/share/bison: a directory of a machine that
+# installs the package, not this one.
+[[ -d "$SUBOS/usr/share/bison" ]] && export BISON_PKGDATADIR="$SUBOS/usr/share/bison"
 
 PREFIX=/usr
 # Both spellings: a payload uses a flat lib/, but a package that ignores
@@ -856,7 +853,39 @@ if [[ -n "${XLINGS_GFX_PKGCONFIG_EXTRA:-}" ]]; then
     done
 fi
 
+# XLINGS_GFX_PKGCONFIG_DEPS: the same hook, by package NAME.
+#
+# `--deps` cannot reach a `status = "dev"` package (the comment above), and
+# naming its payload in EXTRA from the caller means the caller knows the home
+# layout. These names resolve the way --deps resolves them, and each payload's
+# .pc files are rewritten into the work tree the way a dependency's are -- the
+# payload keeps `prefix=/usr` for the client that installs it, so pointing
+# pkg-config at the payload directory would hand mesa `-L/usr/lib` again.
+for __dep in ${XLINGS_GFX_PKGCONFIG_DEPS:-}; do
+    depdir="$(ls -d "$XHOME"/data/xpkgs/xim-x-"$__dep"/*/ 2>/dev/null | sort -V | tail -1)"
+    [[ -n "$depdir" ]] || skip "pkgconfig dep $__dep: not installed in $XHOME"
+    pcdir="$WORK/pc/$__dep"
+    mkdir -p "$pcdir"
+    for pc in "$depdir"/lib/pkgconfig/*.pc "$depdir"/share/pkgconfig/*.pc; do
+        [[ -e "$pc" ]] || continue
+        sed -e "s#^prefix=.*#prefix=${depdir%/}#" \
+            -e "s#=/usr\$#=${depdir%/}#" \
+            -e "s#=/usr/#=${depdir%/}/#g" \
+            -e "s#\(-[IL]\)/usr/#\1${depdir%/}/#g" \
+            "$pc" > "$pcdir/$(basename "$pc")"
+    done
+    PKG_CONFIG_LIBDIR="$PKG_CONFIG_LIBDIR:$pcdir"
+    log "extra pkgconfig: $__dep -> $pcdir ($(ls "$pcdir"/*.pc 2>/dev/null | xargs -r -n1 basename | tr '\n' ' '))"
+done
+
 export PKG_CONFIG_LIBDIR PKG_CONFIG_PATH="$PKG_CONFIG_LIBDIR" CPPFLAGS LDFLAGS
+# find_package() is the same rule as pkg-config: the subos and nothing else.
+# Without it a cmake build resolves a dependency from the host when the
+# staged copy exists (vulkan-loader's find_package(VulkanHeaders CONFIG
+# QUIET) is the one this was measured on) -- and quietly links the host's
+# headers into a payload that then checks clean, because a header leaves no
+# trace in DT_NEEDED.
+export CMAKE_PREFIX_PATH="$SUBOS/usr"
 
 # Resolve a meson to drive the build with.
 #
@@ -1006,6 +1035,48 @@ fi
 log "building with $SYSTEM against subos '$SUBOS_NAME'"
 
 cd "$BUILDDIR" || fail "cd"
+# The blocks above are the environment; these are the source edits. Order
+# matters for the TOOL, not the files: `patch` is one of the helpers this
+# tier builds (patch is not in the bootstrap apt set), and it is on PATH
+# only after the export above -- applied earlier, pkgconf's build failed
+# with "1 patch(es) apply ... but `patch` is not available" while the
+# freshly built patch sat in the subos, two PATH entries away.
+# ── patches, by convention ──────────────────────────────────────────────
+#
+# `patches/<name>-<version>-*.patch` next to this script, applied in sorted
+# order with `patch -p1`. Nothing to declare at the call site: a patch exists
+# for a (package, version) pair or it does not.
+#
+# Needed because upstream releases go stale against a MOVING sysroot. mesa
+# 25.0.7 is the last of its series and cannot compile against glibc 2.44: ISO
+# C23 moved once_flag/call_once into <stdlib.h>, glibc >= 2.42 followed, and
+# mesa's own src/c11 shim redefines both --
+#
+#   error: conflicting types for 'once_flag'; have 'pthread_once_t' {aka 'int'}
+#
+# The shipped mesa 25.0.7.1 was built when this sysroot was glibc 2.39, so the
+# same source and the same command now fail where they once worked. That is a
+# recurring shape here, not a one-off, and it deserves a mechanism rather than a
+# hand-edit somebody has to remember.
+#
+# Applied with --forward and treated as fatal on failure. A patch that no longer
+# applies means the source moved under it, and continuing would build something
+# nobody described -- the silent-success shape this tree keeps finding.
+PATCHDIR="$HERE/patches"
+if [[ -d "$PATCHDIR" ]]; then
+    shopt -s nullglob
+    patches=("$PATCHDIR/$NAME-$VERSION"-*.patch)
+    shopt -u nullglob
+    if [[ ${#patches[@]} -gt 0 ]]; then
+        command -v patch >/dev/null || fail "${#patches[@]} patch(es) apply to $NAME $VERSION but \`patch\` is not available"
+        for p in "${patches[@]}"; do
+            log "patch: $(basename "$p")"
+            ( cd "$BUILDDIR" && patch -p1 --forward --silent < "$p" ) \
+                || fail "applying $(basename "$p") -- the source moved under it; re-generate the patch rather than skipping it"
+        done
+    fi
+fi
+
 case "$SYSTEM" in
   autotools)
     # --libdir=lib: the multiarch layout is a distro convention. A payload has
@@ -1067,7 +1138,118 @@ case "$SYSTEM" in
     DESTDIR="$STAGE" "$CMAKE" --install _b >> "$WORK/$NAME-build.log" 2>&1 \
         || { tail -30 "$WORK/$NAME-build.log"; fail "cmake install"; }
     ;;
+  make)
+    # A plain Makefile: no configure step, and `PREFIX=` on install. There is
+    # no --disable-static here and no CPPFLAGS convention, so the compiler
+    # flags go on the command line, where a Makefile's own CFLAGS= cannot
+    # override them, and CPPFLAGS ride on CFLAGS. -fPIC: one set of objects
+    # serves the program and the shared library built from them (bzip2).
+    #
+    # `make -n` first: the commands make is about to run are this build's
+    # input record, read by check_build_inputs like any config.log.
+    mf=("CC=$CC" "CFLAGS=-O2 -g -fPIC $CPPFLAGS" "LDFLAGS=$LDFLAGS")
+    make -n all "${mf[@]}" "${EXTRA[@]}" > "$BUILDDIR/.gfx-make-commands.log" 2>/dev/null \
+        || { tail -30 "$BUILDDIR/.gfx-make-commands.log"; fail "make -n"; }
+    "${BUILD_ENV[@]}" make -j"$(nproc)" "${mf[@]}" "${EXTRA[@]}" > "$WORK/$NAME-build.log" 2>&1 \
+        || { tail -30 "$WORK/$NAME-build.log"; fail "make"; }
+    "${BUILD_ENV[@]}" make install PREFIX="$STAGE$PREFIX" "${mf[@]}" "${EXTRA[@]}" >> "$WORK/$NAME-build.log" 2>&1 \
+        || { tail -30 "$WORK/$NAME-build.log"; fail "make install"; }
+    # What the other systems get from --disable-static.
+    find "$STAGE" -name '*.a' -type f -delete
+    ;;
+  selinux)
+    # libselinux's Makefile is its own build system: no configure step, and
+    # the shared library is what ships (the static one is dropped below).
+    #
+    # libsepol is a HEADER input, not a link: src/load_policy.c includes
+    # <sepol/sepol.h> and <sepol/policydb.h> and resolves the symbols with
+    # dlopen("libsepol.so.2") at run time. Measured on the published x86_64
+    # payload: DT_NEEDED is libpcre2-8 and libc alone, while its strings
+    # carry libsepol.so.2 and the sepol_* names it looks up. So the source is
+    # unpacked for its include/ and nothing of it is built; upstream's .pc
+    # still names libsepol in Requires.private from when it was linked, which
+    # is why the .pc is edited below.
+    #
+    # The staged subos provides pcre2 (built earlier in T6), the one
+    # dependency to link.
+    [[ -n "${XLINGS_GFX_INPUTS:-}" ]] || skip "the selinux system needs tools/res/inputs.txt (XLINGS_GFX_INPUTS)"
+    want="$(awk -v n=libsepol -v v="$VERSION" '$1 == n && $2 == v { print $3 }' "$XLINGS_GFX_INPUTS")"
+    [[ -n "$want" ]] || fail "no digest for libsepol $VERSION in $XLINGS_GFX_INPUTS"
+    sepol_url="https://github.com/SELinuxProject/selinux/releases/download/$VERSION/libsepol-$VERSION.tar.gz"
+    sepol_tar="$SRC/libsepol-$VERSION-$(basename "$sepol_url")"
+    if [[ ! -f "$sepol_tar" ]]; then
+        log "fetching $(basename "$sepol_url") (headers only)"
+        curl -fsSL --retry 3 -o "$sepol_tar" "$sepol_url" || fail "download failed"
+    fi
+    echo "$want  $sepol_tar" | sha256sum -c - >/dev/null 2>&1 \
+        || fail "libsepol is not the source $XLINGS_GFX_INPUTS records (sha256 $want)"
+    sepol="$SRC/libsepol-$VERSION"
+    rm -rf "$sepol"; mkdir -p "$sepol"
+    tar xf "$sepol_tar" -C "$sepol" --strip-components=1 || fail "extract failed (libsepol)"
+    sepol_cppflags="-I$sepol/include"
+    #
+    # PCRE_CFLAGS/PCRE_LDLIBS/PCRE_MODULE are computed and exported by the
+    # TOP Makefile, and src/Makefile only appends them to CFLAGS. Invoking
+    # `make -C src` directly therefore compiles without `-DUSE_PCRE2` --
+    # measured: src/regex.h falls through to `#include <pcre.h>` (PCRE 1) and
+    # label_file.o dies with `fatal error: pcre.h: No such file`. The three
+    # variables are passed here exactly as that top-level Makefile derives
+    # them, so only src/ (and include/) is built and installed.
+    pcre_cflags="-DUSE_PCRE2 -DPCRE2_CODE_UNIT_WIDTH=8 $(pkg-config --cflags libpcre2-8)"
+    pcre_ldlibs="$(pkg-config --libs libpcre2-8)"
+    make -C src -n all CPPFLAGS="$CPPFLAGS $sepol_cppflags" PCRE_MODULE=libpcre2-8 PCRE_CFLAGS="$pcre_cflags" PCRE_LDLIBS="$pcre_ldlibs" \
+        > "$BUILDDIR/.gfx-make-commands.log" 2>/dev/null \
+        || { tail -30 "$BUILDDIR/.gfx-make-commands.log"; fail "make -n"; }
+    make -C src -j"$(nproc)" CPPFLAGS="$CPPFLAGS $sepol_cppflags" PCRE_MODULE=libpcre2-8 PCRE_CFLAGS="$pcre_cflags" PCRE_LDLIBS="$pcre_ldlibs" \
+        > "$WORK/$NAME-build.log" 2>&1 \
+        || { tail -30 "$WORK/$NAME-build.log"; fail "make (libselinux)"; }
+    # The .so normally lands in /lib (SHLIBDIR); a payload has one libdir,
+    # and the headers are a subdirectory's install of their own.
+    make -C src install PREFIX="$PREFIX" LIBDIR="$PREFIX/lib" SHLIBDIR="$PREFIX/lib" \
+        INCLUDEDIR="$PREFIX/include" DESTDIR="$STAGE" \
+        CPPFLAGS="$CPPFLAGS $sepol_cppflags" PCRE_MODULE=libpcre2-8 PCRE_CFLAGS="$pcre_cflags" PCRE_LDLIBS="$pcre_ldlibs" \
+        >> "$WORK/$NAME-build.log" 2>&1 \
+        || { tail -30 "$WORK/$NAME-build.log"; fail "make install (libselinux)"; }
+    make -C include install PREFIX="$PREFIX" DESTDIR="$STAGE" >> "$WORK/$NAME-build.log" 2>&1 \
+        || { tail -30 "$WORK/$NAME-build.log"; fail "make install (libselinux headers)"; }
+    # The install rule ships the static library too; payloads here are
+    # shared-only.
+    find "$STAGE" -name '*.a' -type f -delete
+    # libsepol is not linked in, so its .pc does not exist -- and a
+    # Requires.private on it fails every `pkg-config --libs libselinux` after
+    # this one (glib's -Dselinux runs exactly that). The x86_64 payload's .pc
+    # carries the pcre2 requirement alone, for the same reason.
+    sed -i 's|^Requires.private: libsepol |Requires.private: |' \
+        "$STAGE$PREFIX/lib/pkgconfig/libselinux.pc"
+    ;;
   *) fail "unknown build system '$SYSTEM'" ;;
+esac
+
+# ── what a payload must not keep, by name ───────────────────────────────
+#
+# A payload must not name the machine it was built on (the scrub below
+# enforces it), and a generated file can carry that name in ways a source
+# tarball never does. Each entry here is a measurement, not a guess.
+case "$NAME" in
+  # gawk's manual is built during the build and its pwcat example is the
+  # BUILD MACHINE's passwd entry (`/root:/bin/bash` at share/info/gawk.info:
+  # measured). The info tree is documentation nothing in a subos reads, and
+  # the alternative -- editing generated docs -- would be a patch per
+  # machine. bin/gawkbug is the bug-reporting script with configure's $CC
+  # baked in; neither is a program the tier is for, gawk is.
+  gawk) rm -f "$STAGE$PREFIX/bin/gawkbug"; rm -rf "$STAGE$PREFIX/share/info" ;;
+  # pcre2 has no configure switch for its tools, docs or man pages (measured:
+  # 10.42's `configure --help` has neither --disable-pcre2grep nor
+  # --disable-pcre2test), and its x86_64 payload carries lib/, include/ and
+  # the .pc alone -- so the programs and the documentation are dropped here.
+  pcre2) rm -rf "$STAGE$PREFIX/bin" "$STAGE$PREFIX/share" ;;
+  # libtiff's ChangeLog quotes GDAL's CI work tree (`/home/runner/work/gdal/...`)
+  # in upstream release notes, so the whole-payload scan refuses the payload:
+  # measured on 4.7.2 aarch64, five such lines in share/doc/tiff-4.7.2/ChangeLog.
+  # The documentation is not what this resource provides -- headers, libraries
+  # and the .pc -- and a doc quoting someone else's build machine is no reason
+  # to weaken the scan.
+  libtiff) rm -rf "$STAGE$PREFIX/share/doc" ;;
 esac
 
 # Inputs before payload, and before anything is packaged.
@@ -1180,6 +1362,16 @@ check_payload "$PAYLOAD"
 # consumer links against. A shared library stripped with --strip-all still
 # loads and still fails to link.
 #
+# Static archives are stripped too, and that is not a size question: an
+# archive is not an ELF, so the loop below used to skip it, and an archive's
+# members keep the debug information that names the build machine. Measured
+# on the first TH run: bison's `lib/liby.a` carried
+# `/w/xh/subos/default/usr/include` -- a header path DWARF recorded -- in
+# every payload that builds the helpers, and scrub-builder-paths.py refused
+# all of them. `--strip-debug` for an archive, not `--strip-unneeded`: a
+# static library's global symbols are exactly what its consumers link
+# against.
+#
 # Worth the step rather than shipping fat: sqlite's own numbers here are
 # 7.7M -> 1.7M for the CLI and 5.2M -> 1.2M for libsqlite3, i.e. ~10M of the
 # 14M installed footprint was debug info nobody can use without the sources.
@@ -1187,8 +1379,11 @@ if [[ "${XLINGS_GFX_NO_STRIP:-0}" != "1" ]]; then
     log "stripping"
     before=$(du -sk "$PAYLOAD" | cut -f1)
     while IFS= read -r -d '' f; do
-        is_elf "$f" || continue
-        strip --strip-unneeded "$f" 2>/dev/null || true
+        if is_elf "$f"; then
+            strip --strip-unneeded "$f" 2>/dev/null || true
+        elif [[ "$f" == *.a ]]; then
+            strip --strip-debug "$f" 2>/dev/null || true
+        fi
     done < <(find "$PAYLOAD" -type f ! -type l -print0)
     after=$(du -sk "$PAYLOAD" | cut -f1)
     log "  ${before}K -> ${after}K"
@@ -1210,7 +1405,15 @@ fi
 SHIP="$WORK/ship"
 rm -rf "$SHIP"; mkdir -p "$SHIP"
 cp -a "$PAYLOAD" "$SHIP/$NAME-$VERSION"
-python3 -I "$HERE/scrub-builder-paths.py" "$SHIP/$NAME-$VERSION" "$XHOME" "$WORK" "${HOME:-}" \
+# The user's home is a needle too, because a build that reads it bakes it in
+# -- except when it is `/root`. That directory is the root user's home on
+# every machine, so it names no build machine; as a needle it matches inside
+# real strings instead. Measured: util-linux's libmount carries the kernel
+# device name `/dev/root`, and the substring search matched the tail of it
+# and refused a payload that names nobody.
+home_needle=()
+[[ -n "${HOME:-}" && "${HOME:-}" != "/root" ]] && home_needle=("$HOME")
+python3 -I "$HERE/scrub-builder-paths.py" "$SHIP/$NAME-$VERSION" "$XHOME" "$WORK" ${home_needle[@]+"${home_needle[@]}"} \
     || fail "the payload still names the machine it was built on"
 
 # ── package ─────────────────────────────────────────────────────────────
@@ -1237,6 +1440,30 @@ tar --sort=name \
   | gzip -n -9 > "$OUT"
 log "→ $OUT  ($(du -h "$OUT" | cut -f1))"
 sha256sum "$OUT" | sed 's/^/[gfx-build] sha256: /'
+
+# A staged .pc names the SubOS, in the four shapes upstream writes.
+#
+# `prefix=` alone is not enough. A payload this script built was configured
+# with --prefix=/usr --libdir=/usr/lib, and on aarch64 freetype wrote its
+# freetype2.pc out with all four of them absolute:
+#
+#     prefix=/usr
+#     exec_prefix=/usr
+#     libdir=/usr/lib
+#     includedir=/usr/include
+#
+# (the x86_64 build of the same version used `${prefix}`; both are upstream's).
+# Rewriting only `prefix` left `libdir=/usr/lib`, and meson sets
+# PKG_CONFIG_ALLOW_SYSTEM_LIBS=1 on purpose, so pkg-config printed
+# `-L/usr/lib -lfreetype` -- a path that exists in the build container and on
+# nobody's machine. The input check refused it. The four expressions are the
+# ones the --deps copy has used since mesa's elfutils leak.
+rewrite_staged_pc() {   # <pc-file> <subos-root>
+    sed -i -e "s#^prefix=.*#prefix=$2/usr#" \
+           -e "s#=/usr\$#=$2/usr#" \
+           -e "s#=/usr/#=$2/usr/#g" \
+           -e "s#\(-[IL]\)/usr/#\1$2/usr/#g" "$1"
+}
 
 # ── stage into the build subos ──────────────────────────────────────────
 # The tiers depend on each other: libXau needs xorgproto's headers, libxcb
@@ -1322,7 +1549,7 @@ if [[ "${XLINGS_GFX_STAGE:-1}" == "1" ]]; then
     # left pointing at /usr sends the next build to the host.
     while IFS= read -r -d '' pc; do
         [[ -f "$pc" ]] || continue
-        sed -i "s|^prefix=/usr$|prefix=$SUBOS/usr|; s|=/usr/|=$SUBOS/usr/|g" "$pc"
+        rewrite_staged_pc "$pc" "$SUBOS"
     done < <(find "$SUBOS/usr" -name '*.pc' -print0)
 
     log "  staged into $SUBOS_NAME's sysroot for the next tier"

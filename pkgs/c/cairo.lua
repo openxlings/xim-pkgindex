@@ -8,7 +8,7 @@ package = {
     repo = "https://gitlab.freedesktop.org/cairo/cairo",
     docs = "https://www.cairographics.org/documentation/",
     type = "package",
-    archs = {"x86_64"},
+    archs = {"x86_64", "aarch64"},
     status = "stable",
     categories = {"graphics", "rendering", "2d"},
     keywords = {"cairo", "graphics", "2d", "gtk", "lib"},
@@ -22,13 +22,19 @@ package = {
             resources = {
                 GLOBAL = {
                     url = {
-                        linux = "https://github.com/xlings-res/cairo/releases/download/${version}/cairo-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://github.com/xlings-res/cairo/releases/download/${version}/cairo-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/cairo/releases/download/${version}/cairo-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
                 CN = {
                     url = {
-                        linux = "https://gitcode.com/xlings-res/cairo/releases/download/${version}/cairo-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://gitcode.com/xlings-res/cairo/releases/download/${version}/cairo-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res/cairo/releases/download/${version}/cairo-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
@@ -86,11 +92,21 @@ package = {
             -- on its way into the sysroot.
             ["latest"] = { ref = "1.18.4" },
             ["1.18.4"] = {
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/cairo/releases/download/1.18.4/cairo-1.18.4-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/cairo/releases/download/1.18.4/cairo-1.18.4-linux-x86_64.tar.gz",
+
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/cairo/releases/download/1.18.4/cairo-1.18.4-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/cairo/releases/download/1.18.4/cairo-1.18.4-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "d72cf1d45c0812fa9e823058dec8b8c0e17d403d430e01631801fae29ed2ea30",
                 },
-                sha256 = { x86_64 = "d72cf1d45c0812fa9e823058dec8b8c0e17d403d430e01631801fae29ed2ea30" },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/cairo/releases/download/1.18.4/cairo-1.18.4-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/cairo/releases/download/1.18.4/cairo-1.18.4-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "8a6caf407e05540c256f7cffc4b336819e44e45330f604bee43cd72ff30de28b",
+                },
             },
             ["1.18.0"] = {
                 url = {

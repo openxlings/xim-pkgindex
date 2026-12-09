@@ -10,7 +10,7 @@ package = {
     repo = "https://github.com/SELinuxProject/selinux",
 
     type = "package",
-    archs = {"x86_64"},
+    archs = {"x86_64", "aarch64"},
     status = "stable",
     categories = {"lib", "system"},
     keywords = {"libselinux", "selinux", "lib"},
@@ -23,13 +23,19 @@ package = {
             resources = {
                 GLOBAL = {
                     url = {
-                        linux = "https://github.com/xlings-res/libselinux/releases/download/${version}/libselinux-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://github.com/xlings-res/libselinux/releases/download/${version}/libselinux-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/libselinux/releases/download/${version}/libselinux-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
                 CN = {
                     url = {
-                        linux = "https://gitcode.com/xlings-res/libselinux/releases/download/${version}/libselinux-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://gitcode.com/xlings-res/libselinux/releases/download/${version}/libselinux-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res/libselinux/releases/download/${version}/libselinux-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
@@ -51,11 +57,21 @@ package = {
             },
             ["latest"] = { ref = "3.11" },
             ["3.11"] = {
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/libselinux/releases/download/3.11/libselinux-3.11-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/libselinux/releases/download/3.11/libselinux-3.11-linux-x86_64.tar.gz",
+
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libselinux/releases/download/3.11/libselinux-3.11-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libselinux/releases/download/3.11/libselinux-3.11-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "7902c5d5c70df855d0b435382d322276911b8aa9c7ea78eb394af47ec201e975",
                 },
-                sha256 = { x86_64 = "7902c5d5c70df855d0b435382d322276911b8aa9c7ea78eb394af47ec201e975" },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libselinux/releases/download/3.11/libselinux-3.11-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libselinux/releases/download/3.11/libselinux-3.11-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "cea8b5a1971279c4669b7360e8913b32744e1bc79c2683c072d8dd99132e7a70",
+                },
             },
         },
     },

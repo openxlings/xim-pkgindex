@@ -1,0 +1,420 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "commit": "6fed8bf9d75a4458c855a6e5295863d5ee0ed985",
+  "run_id": "",
+  "source_commit": "",
+  "source_run_id": "",
+  "scope": "graphics-helpers: the res-build artifacts of this batch, both regions read back by API digest",
+  "archives": {
+    "bison-3.8.2-linux-aarch64.tar.gz": "b29246105b989ac25b990a43bcb537cb5892afebaf79660fa1712193852747b2",
+    "bison-3.8.2-linux-x86_64.tar.gz": "143a74d79ba77183929e18b86ce0b62f48527deb1d8a5d571d3911304cd5e7fc",
+    "bzip2-1.0.8-linux-aarch64.tar.gz": "eee8060879860800aa28d41c935fe1a987be65409e00147cb8b39b1c66bae932",
+    "bzip2-1.0.8-linux-x86_64.tar.gz": "9f92919487871dde9f368e591d44ce39080615032d778916015ca36de8b8881f",
+    "file-5.47-linux-aarch64.tar.gz": "ef144571b1b73a5738c23448f2ba5de6a1cf90fbbe0a89c2b1124565f3fcd029",
+    "file-5.47-linux-x86_64.tar.gz": "950b9ab338d948eca472f74b4f033b34dae4965869e3440f801566ca76984204",
+    "flex-2.7.18-linux-aarch64.tar.gz": "7f0f6613eeb18dbd5b6e67a3599c11cc4cd4ac7f723b7e6bbdd9145831ade9b7",
+    "flex-2.7.18-linux-x86_64.tar.gz": "1c5c82bc0733d14606d8bd0cd5f7febb651272027502f9e77450383cdc4fffe2",
+    "gawk-5.4.2-linux-aarch64.tar.gz": "f9d28a65a293831c2b5bcfc57beb6c4211fc996d3871ff12c69c67f4efe4736b",
+    "gawk-5.4.2-linux-x86_64.tar.gz": "924339a1794702a105b79661bc7dfa81f379b5c46095c88dba08d7a48da8434d",
+    "gperf-3.3-linux-aarch64.tar.gz": "8aad8766f280607ea4c7ffb736dbe8b69a7b8c157421e0a97836e850e58d52b0",
+    "gperf-3.3-linux-x86_64.tar.gz": "d4bb3ea8a1199989652b8c56c26744b4190361bc3e99d16f36d0e241a55e43c1",
+    "m4-1.4.21-linux-aarch64.tar.gz": "9a9e9b8be77fdf7d5606e529c885749245c8baa2dc835fc1f8ed2d7054dfda11",
+    "m4-1.4.21-linux-x86_64.tar.gz": "b5d7051008a089e8e7eb5a3560e21eb98b4e0de1f27e91486bc66a55ee62f223",
+    "patch-2.8.1-linux-aarch64.tar.gz": "f6ada64aeb884b97b7f56db400e6fcfd0472203bfd719c04a48d0fc41b983de0",
+    "patch-2.8.1-linux-x86_64.tar.gz": "7d233bdf1bd6451cfdf5799c12c06826c54f10ce0437532e79c20777eed9c6d1",
+    "pkgconf-3.0.11-linux-aarch64.tar.gz": "d881f5ea06429eecede04367b6a7fe4f0ce660b38cc7856784f781b4cb2cd7f2",
+    "pkgconf-3.0.11-linux-x86_64.tar.gz": "8f9da21623802eab2477d8bd02b81b53ecf7debbf3e4557d471e3397ab790821"
+  },
+  "gates": {
+    "rebuild": {
+      "bison-3.8.2-linux-aarch64.tar.gz": {
+        "same_host": true
+      },
+      "bison-3.8.2-linux-x86_64.tar.gz": {
+        "same_host": true
+      },
+      "bzip2-1.0.8-linux-aarch64.tar.gz": {
+        "same_host": true
+      },
+      "bzip2-1.0.8-linux-x86_64.tar.gz": {
+        "same_host": true
+      },
+      "file-5.47-linux-aarch64.tar.gz": {
+        "same_host": true
+      },
+      "file-5.47-linux-x86_64.tar.gz": {
+        "same_host": true
+      },
+      "flex-2.7.18-linux-aarch64.tar.gz": {
+        "same_host": true
+      },
+      "flex-2.7.18-linux-x86_64.tar.gz": {
+        "same_host": true
+      },
+      "gawk-5.4.2-linux-aarch64.tar.gz": {
+        "same_host": true
+      },
+      "gawk-5.4.2-linux-x86_64.tar.gz": {
+        "same_host": true
+      },
+      "gperf-3.3-linux-aarch64.tar.gz": {
+        "same_host": true
+      },
+      "gperf-3.3-linux-x86_64.tar.gz": {
+        "same_host": true
+      },
+      "m4-1.4.21-linux-aarch64.tar.gz": {
+        "same_host": true
+      },
+      "m4-1.4.21-linux-x86_64.tar.gz": {
+        "same_host": true
+      },
+      "patch-2.8.1-linux-aarch64.tar.gz": {
+        "same_host": true
+      },
+      "patch-2.8.1-linux-x86_64.tar.gz": {
+        "same_host": true
+      },
+      "pkgconf-3.0.11-linux-aarch64.tar.gz": {
+        "same_host": true
+      },
+      "pkgconf-3.0.11-linux-x86_64.tar.gz": {
+        "same_host": true
+      }
+    }
+  },
+  "index_activation": "the recipes of this batch name these digests",
+  "global_api_resources": [
+    {
+      "archive": "bison-3.8.2-linux-aarch64.tar.gz",
+      "sha256": "b29246105b989ac25b990a43bcb537cb5892afebaf79660fa1712193852747b2",
+      "size": 731952,
+      "url": "https://github.com/xlings-res/bison/releases/download/3.8.2/bison-3.8.2-linux-aarch64.tar.gz",
+      "api_digest": "b29246105b989ac25b990a43bcb537cb5892afebaf79660fa1712193852747b2",
+      "asset_id": "855179665"
+    },
+    {
+      "archive": "bison-3.8.2-linux-x86_64.tar.gz",
+      "sha256": "143a74d79ba77183929e18b86ce0b62f48527deb1d8a5d571d3911304cd5e7fc",
+      "size": 751999,
+      "url": "https://github.com/xlings-res/bison/releases/download/3.8.2/bison-3.8.2-linux-x86_64.tar.gz",
+      "api_digest": "143a74d79ba77183929e18b86ce0b62f48527deb1d8a5d571d3911304cd5e7fc",
+      "asset_id": "855180521"
+    },
+    {
+      "archive": "bzip2-1.0.8-linux-aarch64.tar.gz",
+      "sha256": "eee8060879860800aa28d41c935fe1a987be65409e00147cb8b39b1c66bae932",
+      "size": 94051,
+      "url": "https://github.com/xlings-res/bzip2/releases/download/1.0.8/bzip2-1.0.8-linux-aarch64.tar.gz",
+      "api_digest": "eee8060879860800aa28d41c935fe1a987be65409e00147cb8b39b1c66bae932",
+      "asset_id": "855182467"
+    },
+    {
+      "archive": "bzip2-1.0.8-linux-x86_64.tar.gz",
+      "sha256": "9f92919487871dde9f368e591d44ce39080615032d778916015ca36de8b8881f",
+      "size": 94955,
+      "url": "https://github.com/xlings-res/bzip2/releases/download/1.0.8/bzip2-1.0.8-linux-x86_64.tar.gz",
+      "api_digest": "9f92919487871dde9f368e591d44ce39080615032d778916015ca36de8b8881f",
+      "asset_id": "855183366"
+    },
+    {
+      "archive": "file-5.47-linux-aarch64.tar.gz",
+      "sha256": "ef144571b1b73a5738c23448f2ba5de6a1cf90fbbe0a89c2b1124565f3fcd029",
+      "size": 573251,
+      "url": "https://github.com/xlings-res/file/releases/download/5.47/file-5.47-linux-aarch64.tar.gz",
+      "api_digest": "ef144571b1b73a5738c23448f2ba5de6a1cf90fbbe0a89c2b1124565f3fcd029",
+      "asset_id": "855185232"
+    },
+    {
+      "archive": "file-5.47-linux-x86_64.tar.gz",
+      "sha256": "950b9ab338d948eca472f74b4f033b34dae4965869e3440f801566ca76984204",
+      "size": 581973,
+      "url": "https://github.com/xlings-res/file/releases/download/5.47/file-5.47-linux-x86_64.tar.gz",
+      "api_digest": "950b9ab338d948eca472f74b4f033b34dae4965869e3440f801566ca76984204",
+      "asset_id": "855186096"
+    },
+    {
+      "archive": "flex-2.7.18-linux-aarch64.tar.gz",
+      "sha256": "7f0f6613eeb18dbd5b6e67a3599c11cc4cd4ac7f723b7e6bbdd9145831ade9b7",
+      "size": 305996,
+      "url": "https://github.com/xlings-res/flex/releases/download/2.7.18/flex-2.7.18-linux-aarch64.tar.gz",
+      "api_digest": "7f0f6613eeb18dbd5b6e67a3599c11cc4cd4ac7f723b7e6bbdd9145831ade9b7",
+      "asset_id": "855188455"
+    },
+    {
+      "archive": "flex-2.7.18-linux-x86_64.tar.gz",
+      "sha256": "1c5c82bc0733d14606d8bd0cd5f7febb651272027502f9e77450383cdc4fffe2",
+      "size": 316984,
+      "url": "https://github.com/xlings-res/flex/releases/download/2.7.18/flex-2.7.18-linux-x86_64.tar.gz",
+      "api_digest": "1c5c82bc0733d14606d8bd0cd5f7febb651272027502f9e77450383cdc4fffe2",
+      "asset_id": "855189326"
+    },
+    {
+      "archive": "gawk-5.4.2-linux-aarch64.tar.gz",
+      "sha256": "f9d28a65a293831c2b5bcfc57beb6c4211fc996d3871ff12c69c67f4efe4736b",
+      "size": 891093,
+      "url": "https://github.com/xlings-res/gawk/releases/download/5.4.2/gawk-5.4.2-linux-aarch64.tar.gz",
+      "api_digest": "f9d28a65a293831c2b5bcfc57beb6c4211fc996d3871ff12c69c67f4efe4736b",
+      "asset_id": "855191101"
+    },
+    {
+      "archive": "gawk-5.4.2-linux-x86_64.tar.gz",
+      "sha256": "924339a1794702a105b79661bc7dfa81f379b5c46095c88dba08d7a48da8434d",
+      "size": 935005,
+      "url": "https://github.com/xlings-res/gawk/releases/download/5.4.2/gawk-5.4.2-linux-x86_64.tar.gz",
+      "api_digest": "924339a1794702a105b79661bc7dfa81f379b5c46095c88dba08d7a48da8434d",
+      "asset_id": "855192217"
+    },
+    {
+      "archive": "gperf-3.3-linux-aarch64.tar.gz",
+      "sha256": "8aad8766f280607ea4c7ffb736dbe8b69a7b8c157421e0a97836e850e58d52b0",
+      "size": 107849,
+      "url": "https://github.com/xlings-res/gperf/releases/download/3.3/gperf-3.3-linux-aarch64.tar.gz",
+      "api_digest": "8aad8766f280607ea4c7ffb736dbe8b69a7b8c157421e0a97836e850e58d52b0",
+      "asset_id": "855194059"
+    },
+    {
+      "archive": "gperf-3.3-linux-x86_64.tar.gz",
+      "sha256": "d4bb3ea8a1199989652b8c56c26744b4190361bc3e99d16f36d0e241a55e43c1",
+      "size": 110128,
+      "url": "https://github.com/xlings-res/gperf/releases/download/3.3/gperf-3.3-linux-x86_64.tar.gz",
+      "api_digest": "d4bb3ea8a1199989652b8c56c26744b4190361bc3e99d16f36d0e241a55e43c1",
+      "asset_id": "855194839"
+    },
+    {
+      "archive": "m4-1.4.21-linux-aarch64.tar.gz",
+      "sha256": "9a9e9b8be77fdf7d5606e529c885749245c8baa2dc835fc1f8ed2d7054dfda11",
+      "size": 195994,
+      "url": "https://github.com/xlings-res/m4/releases/download/1.4.21/m4-1.4.21-linux-aarch64.tar.gz",
+      "api_digest": "9a9e9b8be77fdf7d5606e529c885749245c8baa2dc835fc1f8ed2d7054dfda11",
+      "asset_id": "855196899"
+    },
+    {
+      "archive": "m4-1.4.21-linux-x86_64.tar.gz",
+      "sha256": "b5d7051008a089e8e7eb5a3560e21eb98b4e0de1f27e91486bc66a55ee62f223",
+      "size": 205276,
+      "url": "https://github.com/xlings-res/m4/releases/download/1.4.21/m4-1.4.21-linux-x86_64.tar.gz",
+      "api_digest": "b5d7051008a089e8e7eb5a3560e21eb98b4e0de1f27e91486bc66a55ee62f223",
+      "asset_id": "855197911"
+    },
+    {
+      "archive": "patch-2.8.1-linux-aarch64.tar.gz",
+      "sha256": "f6ada64aeb884b97b7f56db400e6fcfd0472203bfd719c04a48d0fc41b983de0",
+      "size": 88249,
+      "url": "https://github.com/xlings-res/patch/releases/download/2.8.1/patch-2.8.1-linux-aarch64.tar.gz",
+      "api_digest": "f6ada64aeb884b97b7f56db400e6fcfd0472203bfd719c04a48d0fc41b983de0",
+      "asset_id": "855199600"
+    },
+    {
+      "archive": "patch-2.8.1-linux-x86_64.tar.gz",
+      "sha256": "7d233bdf1bd6451cfdf5799c12c06826c54f10ce0437532e79c20777eed9c6d1",
+      "size": 93782,
+      "url": "https://github.com/xlings-res/patch/releases/download/2.8.1/patch-2.8.1-linux-x86_64.tar.gz",
+      "api_digest": "7d233bdf1bd6451cfdf5799c12c06826c54f10ce0437532e79c20777eed9c6d1",
+      "asset_id": "855200286"
+    },
+    {
+      "archive": "pkgconf-3.0.11-linux-aarch64.tar.gz",
+      "sha256": "d881f5ea06429eecede04367b6a7fe4f0ce660b38cc7856784f781b4cb2cd7f2",
+      "size": 146317,
+      "url": "https://github.com/xlings-res/pkgconf/releases/download/3.0.11/pkgconf-3.0.11-linux-aarch64.tar.gz",
+      "api_digest": "d881f5ea06429eecede04367b6a7fe4f0ce660b38cc7856784f781b4cb2cd7f2",
+      "asset_id": "855202432"
+    },
+    {
+      "archive": "pkgconf-3.0.11-linux-x86_64.tar.gz",
+      "sha256": "8f9da21623802eab2477d8bd02b81b53ecf7debbf3e4557d471e3397ab790821",
+      "size": 152324,
+      "url": "https://github.com/xlings-res/pkgconf/releases/download/3.0.11/pkgconf-3.0.11-linux-x86_64.tar.gz",
+      "api_digest": "8f9da21623802eab2477d8bd02b81b53ecf7debbf3e4557d471e3397ab790821",
+      "asset_id": "855203058"
+    }
+  ],
+  "mirror_verification": [
+    {
+      "name": "bison-3.8.2-linux-aarch64.tar.gz",
+      "tag": "3.8.2",
+      "sha256": "b29246105b989ac25b990a43bcb537cb5892afebaf79660fa1712193852747b2",
+      "size": 731952,
+      "repo": "xlings-res/bison",
+      "cn_repo": "xlings-res-1/bison",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "bison-3.8.2-linux-x86_64.tar.gz",
+      "tag": "3.8.2",
+      "sha256": "143a74d79ba77183929e18b86ce0b62f48527deb1d8a5d571d3911304cd5e7fc",
+      "size": 751999,
+      "repo": "xlings-res/bison",
+      "cn_repo": "xlings-res-1/bison",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "bzip2-1.0.8-linux-aarch64.tar.gz",
+      "tag": "1.0.8",
+      "sha256": "eee8060879860800aa28d41c935fe1a987be65409e00147cb8b39b1c66bae932",
+      "size": 94051,
+      "repo": "xlings-res/bzip2",
+      "cn_repo": "xlings-res-1/bzip2",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "bzip2-1.0.8-linux-x86_64.tar.gz",
+      "tag": "1.0.8",
+      "sha256": "9f92919487871dde9f368e591d44ce39080615032d778916015ca36de8b8881f",
+      "size": 94955,
+      "repo": "xlings-res/bzip2",
+      "cn_repo": "xlings-res-1/bzip2",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "file-5.47-linux-aarch64.tar.gz",
+      "tag": "5.47",
+      "sha256": "ef144571b1b73a5738c23448f2ba5de6a1cf90fbbe0a89c2b1124565f3fcd029",
+      "size": 573251,
+      "repo": "xlings-res/file",
+      "cn_repo": "xlings-res-1/file",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "file-5.47-linux-x86_64.tar.gz",
+      "tag": "5.47",
+      "sha256": "950b9ab338d948eca472f74b4f033b34dae4965869e3440f801566ca76984204",
+      "size": 581973,
+      "repo": "xlings-res/file",
+      "cn_repo": "xlings-res-1/file",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "flex-2.7.18-linux-aarch64.tar.gz",
+      "tag": "2.7.18",
+      "sha256": "7f0f6613eeb18dbd5b6e67a3599c11cc4cd4ac7f723b7e6bbdd9145831ade9b7",
+      "size": 305996,
+      "repo": "xlings-res/flex",
+      "cn_repo": "xlings-res-1/flex",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "flex-2.7.18-linux-x86_64.tar.gz",
+      "tag": "2.7.18",
+      "sha256": "1c5c82bc0733d14606d8bd0cd5f7febb651272027502f9e77450383cdc4fffe2",
+      "size": 316984,
+      "repo": "xlings-res/flex",
+      "cn_repo": "xlings-res-1/flex",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "gawk-5.4.2-linux-aarch64.tar.gz",
+      "tag": "5.4.2",
+      "sha256": "f9d28a65a293831c2b5bcfc57beb6c4211fc996d3871ff12c69c67f4efe4736b",
+      "size": 891093,
+      "repo": "xlings-res/gawk",
+      "cn_repo": "xlings-res-1/gawk",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "gawk-5.4.2-linux-x86_64.tar.gz",
+      "tag": "5.4.2",
+      "sha256": "924339a1794702a105b79661bc7dfa81f379b5c46095c88dba08d7a48da8434d",
+      "size": 935005,
+      "repo": "xlings-res/gawk",
+      "cn_repo": "xlings-res-1/gawk",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "gperf-3.3-linux-aarch64.tar.gz",
+      "tag": "3.3",
+      "sha256": "8aad8766f280607ea4c7ffb736dbe8b69a7b8c157421e0a97836e850e58d52b0",
+      "size": 107849,
+      "repo": "xlings-res/gperf",
+      "cn_repo": "xlings-res-1/gperf",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "gperf-3.3-linux-x86_64.tar.gz",
+      "tag": "3.3",
+      "sha256": "d4bb3ea8a1199989652b8c56c26744b4190361bc3e99d16f36d0e241a55e43c1",
+      "size": 110128,
+      "repo": "xlings-res/gperf",
+      "cn_repo": "xlings-res-1/gperf",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "m4-1.4.21-linux-aarch64.tar.gz",
+      "tag": "1.4.21",
+      "sha256": "9a9e9b8be77fdf7d5606e529c885749245c8baa2dc835fc1f8ed2d7054dfda11",
+      "size": 195994,
+      "repo": "xlings-res/m4",
+      "cn_repo": "xlings-res-1/m4",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "m4-1.4.21-linux-x86_64.tar.gz",
+      "tag": "1.4.21",
+      "sha256": "b5d7051008a089e8e7eb5a3560e21eb98b4e0de1f27e91486bc66a55ee62f223",
+      "size": 205276,
+      "repo": "xlings-res/m4",
+      "cn_repo": "xlings-res-1/m4",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "patch-2.8.1-linux-aarch64.tar.gz",
+      "tag": "2.8.1",
+      "sha256": "f6ada64aeb884b97b7f56db400e6fcfd0472203bfd719c04a48d0fc41b983de0",
+      "size": 88249,
+      "repo": "xlings-res/patch",
+      "cn_repo": "xlings-res-1/patch",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "patch-2.8.1-linux-x86_64.tar.gz",
+      "tag": "2.8.1",
+      "sha256": "7d233bdf1bd6451cfdf5799c12c06826c54f10ce0437532e79c20777eed9c6d1",
+      "size": 93782,
+      "repo": "xlings-res/patch",
+      "cn_repo": "xlings-res-1/patch",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "pkgconf-3.0.11-linux-aarch64.tar.gz",
+      "tag": "3.0.11",
+      "sha256": "d881f5ea06429eecede04367b6a7fe4f0ce660b38cc7856784f781b4cb2cd7f2",
+      "size": 146317,
+      "repo": "xlings-res/pkgconf",
+      "cn_repo": "xlings-res-1/pkgconf",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "pkgconf-3.0.11-linux-x86_64.tar.gz",
+      "tag": "3.0.11",
+      "sha256": "8f9da21623802eab2477d8bd02b81b53ecf7debbf3e4557d471e3397ab790821",
+      "size": 152324,
+      "repo": "xlings-res/pkgconf",
+      "cn_repo": "xlings-res-1/pkgconf",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    }
+  ],
+  "delivery": {
+    "global": "API digest against the artifact",
+    "cn": "API digest, or the asset's bytes where the API lists none, against the artifact"
+  }
+}

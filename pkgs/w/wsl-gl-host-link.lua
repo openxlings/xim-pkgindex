@@ -47,21 +47,34 @@ package = {
     --   the same shape as an Intel machine with no `iris`: it works, on the CPU,
     --   and nothing says the GPU was available.
     --
-    -- WHY THIS IS SIMPLER THAN `nvidia-gl-host-link`
-    --   The borrowed library is a LEAF, not the root of a load chain.
+    -- WHY THIS PACKAGE HAS NO INTERPOSER, AND WHY A SYMLINK IS NOT ENOUGH
     --   glvnd dlopens a vendor library BY NAME, so `libGLX_nvidia.so.0` is its
-    --   own load-chain root with no RPATH of ours anywhere above it -- hence the
-    --   interposer. `libd3d12core.so` is dlopened by `d3d12_dri.so`, which is
-    --   OUR file with OUR DT_RPATH, and DT_RPATH is searched along the load
-    --   chain. So a symlink in the subos lib directory is enough: no interposer,
-    --   no LD_LIBRARY_PATH.
+    --   own load-chain root with no search path of ours anywhere above it --
+    --   hence the interposer there. Nothing like that is needed here.
     --
-    --   The RPATH half is measured and holds: `d3d12_dri.so` is a symlink to
-    --   `libdril_dri.so`, whose RPATH ends in `<subos>/lib` -- checked on both
-    --   25.0.7.1 and 25.0.7.2. The FILE half did not hold until 25.0.7.2:
-    --   25.0.7.1 shipped no `d3d12_dri.so` at all, so "verified on the shipped
-    --   payload" was never true of the very driver this package exists to feed.
-    --   config() now checks for the file rather than assuming it
+    --   What opens the D3D12 userspace is `libgallium-25.0.7.so`: it embeds
+    --   the names `libd3d12.so` and `libdxcore.so` and imports `dlopen`.
+    --   `libdril_dri.so` contains neither name, so the earlier claim here --
+    --   that `d3d12_dri.so` (a symlink to `libdril_dri.so`) is the caller and
+    --   its search path serves the lookup -- was wrong.
+    --
+    --   A symlink in `<subos>/lib` does not reach the lookup either. mesa's
+    --   libraries carry `DT_RUNPATH` (`RUNPATH [$ORIGIN]` in the shipped
+    --   asset), not `DT_RPATH`, and DT_RUNPATH serves only the lookups of the
+    --   object that carries it. On top of that the bridge is a DEPENDENT of
+    --   mesa, so it is never on mesa's search path by construction. Measured
+    --   consequence: on WSL2 a GL program in a subos rendered on llvmpipe.
+    --
+    --   The fix lives in the assembler: `graphics.config()` appends this
+    --   package's `lib/` to libgallium's RUNPATH (design section 3,
+    --   libs/graphics.lua `wire_host_bridge`). DT_RUNPATH does serve the
+    --   carrier's OWN dlopen, which is exactly this lookup. No interposer, no
+    --   LD_LIBRARY_PATH.
+    --
+    --   The FILE half is still asserted here, and it did not hold until
+    --   25.0.7.2: 25.0.7.1 shipped no `d3d12_dri.so` at all, so "verified on
+    --   the shipped payload" was never true of the very driver this package
+    --   exists to feed. config() checks for the file rather than assuming it
     --   (mcpp-community/mcpp#382).
     --
     -- WHY THE LINKS MUST BE OURS AND NOT THE HOST'S ld.so.cache
@@ -259,10 +272,13 @@ function config()
     local state = io.readfile(path.join(dir, ".wsl-host")) or ""
     if not state:find("^yes") then return true end
 
-    -- Into `<subos>/lib`, which is what makes the borrowed libraries reachable
-    -- at all: `d3d12_dri.so` carries a DT_RPATH ending in the subos lib
-    -- directory (verified on the shipped payload), and DT_RPATH is searched
-    -- along the load chain -- so its dlopen of `libd3d12core.so` resolves here.
+    -- Into `<subos>/lib`, so the payload's `lib/` is a real, linkable name in
+    -- the subos. This alone did NOT make the libraries reachable by the dlopen
+    -- that matters: the caller is `libgallium-25.0.7.so`, whose DT_RUNPATH
+    -- (`$ORIGIN`) names neither this directory nor `<subos>/lib`.
+    -- `graphics.config()` puts this payload's `lib/` on that RUNPATH
+    -- (design section 3); this declaration is what the dlopen lands on once
+    -- it does, and the sentinel's re-link on a changed host keeps it current.
     sysroot.declare_libs(dir, "lib", tag, pkginfo.version())
 
     -- Tell mesa which gallium driver to use.

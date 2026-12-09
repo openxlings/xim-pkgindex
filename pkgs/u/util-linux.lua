@@ -10,7 +10,7 @@ package = {
     repo = "https://github.com/util-linux/util-linux",
 
     type = "package",
-    archs = {"x86_64"},
+    archs = {"x86_64", "aarch64"},
     status = "stable",
     categories = {"lib", "system"},
     keywords = {"libmount", "libblkid", "libuuid", "util-linux", "lib"},
@@ -23,13 +23,19 @@ package = {
             resources = {
                 GLOBAL = {
                     url = {
-                        linux = "https://github.com/xlings-res/util-linux/releases/download/${version}/util-linux-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://github.com/xlings-res/util-linux/releases/download/${version}/util-linux-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/util-linux/releases/download/${version}/util-linux-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
                 CN = {
                     url = {
-                        linux = "https://gitcode.com/xlings-res/util-linux/releases/download/${version}/util-linux-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://gitcode.com/xlings-res/util-linux/releases/download/${version}/util-linux-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res/util-linux/releases/download/${version}/util-linux-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
@@ -50,11 +56,21 @@ package = {
             },
             ["latest"] = { ref = "2.40.2" },
             ["2.40.2"] = {
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/util-linux/releases/download/2.40.2/util-linux-2.40.2-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/util-linux/releases/download/2.40.2/util-linux-2.40.2-linux-x86_64.tar.gz",
+
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/util-linux/releases/download/2.40.2/util-linux-2.40.2-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/util-linux/releases/download/2.40.2/util-linux-2.40.2-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "f449a2f3c518c94058bbbfff9d8230a1b82293b0586954a730bf988734c0e551",
                 },
-                sha256 = { x86_64 = "f449a2f3c518c94058bbbfff9d8230a1b82293b0586954a730bf988734c0e551" },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/util-linux/releases/download/2.40.2/util-linux-2.40.2-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/util-linux/releases/download/2.40.2/util-linux-2.40.2-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "d16ff873bbe2e56fcdc6dc60ebfdd0aad98eb424b38bd82ffc7f9e4d07c9dd5a",
+                },
             },
         },
     },

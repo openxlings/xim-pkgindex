@@ -98,7 +98,16 @@ def sandbox(tmp_path_factory):
         # self init seeds the released index; register this new recipe only in local.
         index = xhome / "data/xim-pkgindex"
         shutil.copytree(ROOT / "libs", index / "libs", dirs_exist_ok=True)
-        _run([executable, "config", "--add-xpkg", ROOT / PKG_FILE, "--agent"], env)
+        # The client refuses an overlay byte-identical to a recipe the synced
+        # index already ships (`xim.overlay_identical`, measured 2026-12-09:
+        # this recipe is in the released index, so the old call registered
+        # nothing and this test failed on a clean main too). An overlay exists
+        # to add something, so the copy does.
+        overlay = root / "tuios-local.lua"
+        overlay.write_text((ROOT / PKG_FILE).read_text(encoding="utf-8")
+                           + "\n-- local overlay: the same package plus nothing, for the index test.\n",
+                           encoding="utf-8")
+        _run([executable, "config", "--add-xpkg", overlay, "--agent"], env)
         shutil.copytree(ROOT / "libs", xhome / "data/xim-pkgindex-local/libs", dirs_exist_ok=True)
         if archives := os.environ.get("XLINGS_TEST_ARCHIVES"):
             runtime = xhome / "data/runtimedir"

@@ -33,8 +33,10 @@ xpkg 并不从这里开始。包指向上游自己的发布，或知名第三方
 | 在这里构建 | bwrap、pasta、e2fsprogs、limine、qemu-system、aarch64 的 gcc | 资源工厂 `tools/res/` |
 
 并非每个自建资源都已是 `res-build` 目标。`glibc` 由 `.github/workflows/glibc-build.yml` 在两种架构上
-原生构建（派发时给出 revision）；`glib` 与 `gtk4` 由 `tools/res/graphics/build-gtk4-stack.sh` 在
-xlings subos 里构建（`XLINGS_HOME` 隔离；与它们的条目一致，仅 x86_64）。三者都经过下面同一套门禁发布。
+原生构建（派发时给出 revision）。`glib`、`gtk4` 以及它们下面的 GTK 4 栈现在是 `res-build` 目标：
+图形工厂的 `T6` 层（`tools/res/graphics/tiers.sh`），在 SubOS 里从上游 release 在两种架构上构建，
+它前面的 `TH` 层辅助程序同样从上游 release 构建。`tools/res/graphics/build-gtk4-stack.sh` 已退役
+—— 层里保留了它的顺序与选项。它们都经过下面同一套门禁发布。
 
 ## 资源工厂
 
@@ -53,7 +55,16 @@ xlings subos 里构建（`XLINGS_HOME` 隔离；与它们的条目一致，仅 x
   digest）；图形栈与 `glibc` 的构建还把构建机留在发布物之外：去掉 DWARF、把解包目录从目标
   文件里映射掉、清理链接留下的痕迹（`tools/res/graphics/scrub-builder-paths.py`），并且
   任何文件仍然出现工作目录、xlings home 或用户目录就让构建失败；
-- 每个载荷带一份 `README.provenance`：输入、它们的 digest、容器，以及容器内安装的包。
+- 每个载荷带一份 `README.provenance`：输入、它们的 digest、容器，以及容器内安装的包；
+  工作树有未提交改动时记为 `+dirty`，这样的产物不会被发布；
+- `build.sh <what> <version> <out> --twice` 在全新的容器里把同一个资源构建两次并比较两个归档：
+  有差异就失败，指出第一个不同的文件，并把 `rebuild.json` 写在产物旁边——“可复现”是这次
+  构建的实测结果；
+- 容器导出 `SOURCE_DATE_EPOCH=0`（`debian()` 与 `alpine()`），所以 `__DATE__`、归档时间戳
+  之类的值在任何机器上都是 epoch；
+- 打包载荷里的每个文件（不只是 ELF）都扫描工厂路径（`/w/…`、`/home/runner/…`、
+  `scratchpad`、`.xlings_data`）；图形栈自己的载荷在写入 `README.provenance` 之后也会再扫
+  一遍；已发布的资源从不替换：新的构建意味着新的版本或修正修订。
 
 ```bash
 gh workflow run res-build.yml --ref <branch> -f only=qemu-system
@@ -61,7 +72,18 @@ gh workflow run res-build.yml --ref <branch> -f publish_runs="<run-id>" -f execu
 ```
 
 前者在一个分支上构建一个资源；后者在受保护的 `xlings-res-publish` 环境中发布已有运行的
-artifact。
+artifact。`only` 接受逗号分隔的列表（`-f only="bison,flex,pkgconf"`），因此一批是一次派发。
+
+同一个发布动词也可以在本地对着一批已构建的产物运行：
+
+```bash
+python3 tools/res/publish.py <dir> --region all --execute   # seed and mirror, GLOBAL and CN
+python3 tools/res/publish.py <dir> --admission <topic>      # write the batch record
+```
+
+`--region` 取 `global`、`cn` 或 `all`；GitHub release 是种子、GitCode release 是镜像，记录里的
+`mirror_verification` 保存每个区域读回的 digest。从分支发布是候选发布做的事 —— CI 的发布
+job 只在 `main` 上运行。
 
 改动只在归档本身的修正修订（目录改名、增加一个文件），由 `tools/res/revision.py` 从上一个
 修订已发布的归档派生：它未点名的每个文件都与那个归档逐字节相同，zip 每次生成相同的字节。

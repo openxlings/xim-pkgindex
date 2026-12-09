@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "commit": "480a726516a3f2f1c04f5ce6b0f96d68dc4604b7",
+  "run_id": "",
+  "source_commit": "",
+  "source_run_id": "",
+  "scope": "graphics-mesa: the res-build artifacts of this batch, both regions read back by API digest",
+  "archives": {
+    "mesa-26.2.8-linux-aarch64.tar.gz": "329336f828fc364daef4f2da2cd359f9a22f2898e0e4fbb9f05d210c8e50f356",
+    "mesa-26.2.8-linux-x86_64.tar.gz": "0a921a344e962144b594180d3499532716dfd5679f9ae2eb72dbb2ba16ae118d"
+  },
+  "gates": {
+    "rebuild": {}
+  },
+  "index_activation": "the recipes of this batch name these digests",
+  "global_api_resources": [
+    {
+      "archive": "mesa-26.2.8-linux-aarch64.tar.gz",
+      "sha256": "329336f828fc364daef4f2da2cd359f9a22f2898e0e4fbb9f05d210c8e50f356",
+      "size": 15886929,
+      "url": "https://github.com/xlings-res/mesa/releases/download/26.2.8/mesa-26.2.8-linux-aarch64.tar.gz",
+      "api_digest": "329336f828fc364daef4f2da2cd359f9a22f2898e0e4fbb9f05d210c8e50f356",
+      "asset_id": "856651063"
+    },
+    {
+      "archive": "mesa-26.2.8-linux-x86_64.tar.gz",
+      "sha256": "0a921a344e962144b594180d3499532716dfd5679f9ae2eb72dbb2ba16ae118d",
+      "size": 28010862,
+      "url": "https://github.com/xlings-res/mesa/releases/download/26.2.8/mesa-26.2.8-linux-x86_64.tar.gz",
+      "api_digest": "0a921a344e962144b594180d3499532716dfd5679f9ae2eb72dbb2ba16ae118d",
+      "asset_id": "856652486"
+    }
+  ],
+  "mirror_verification": [
+    {
+      "name": "mesa-26.2.8-linux-aarch64.tar.gz",
+      "tag": "26.2.8",
+      "sha256": "329336f828fc364daef4f2da2cd359f9a22f2898e0e4fbb9f05d210c8e50f356",
+      "size": 15886929,
+      "repo": "xlings-res/mesa",
+      "cn_repo": "xlings-res/mesa",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "mesa-26.2.8-linux-x86_64.tar.gz",
+      "tag": "26.2.8",
+      "sha256": "0a921a344e962144b594180d3499532716dfd5679f9ae2eb72dbb2ba16ae118d",
+      "size": 28010862,
+      "repo": "xlings-res/mesa",
+      "cn_repo": "xlings-res/mesa",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    }
+  ],
+  "delivery": {
+    "global": "API digest against the artifact",
+    "cn": "API digest, or the asset's bytes where the API lists none, against the artifact"
+  }
+}
