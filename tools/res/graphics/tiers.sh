@@ -68,8 +68,13 @@ TH=(
   "flex|2.7.18|https://github.com/westes/flex/releases/download/v2.7.18/flex-2.7.18.tar.gz|autotools|--disable-nls M4=m4"
   "gawk|5.4.2|https://ftp.gnu.org/gnu/gawk/gawk-5.4.2.tar.xz|autotools|--disable-nls --disable-mpfr"
   "gperf|3.3|https://ftp.gnu.org/gnu/gperf/gperf-3.3.tar.gz|autotools|"
-  "pkgconf|3.0.11|https://github.com/pkgconf/pkgconf/releases/download/pkgconf-3.0.11/pkgconf-3.0.11.tar.xz|meson|"
+  # patch BEFORE the two entries whose sources are patched: the build applies
+  # `patches/<name>-<version>-*.patch`, and the tool that applies them is
+  # built here, not in the image (`patch` is not in the bootstrap apt set).
+  # Measured: pkgconf failed with "1 patch(es) apply to pkgconf 3.0.11 but
+  # `patch` is not available" while patch was two entries below it.
   "patch|2.8.1|https://ftp.gnu.org/gnu/patch/patch-2.8.1.tar.xz|autotools|"
+  "pkgconf|3.0.11|https://github.com/pkgconf/pkgconf/releases/download/pkgconf-3.0.11/pkgconf-3.0.11.tar.xz|meson|"
   "bzip2|1.0.8|https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz|make|"
   "file|5.47|https://astron.com/pub/file/file-5.47.tar.gz|autotools|--disable-bzlib --disable-xzlib --disable-lzlib --disable-libseccomp|zlib"
 )

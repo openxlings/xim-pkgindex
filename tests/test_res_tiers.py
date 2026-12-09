@@ -92,6 +92,15 @@ def test_the_helpers_come_first_and_bison_has_its_m4():
     assert bison[5] == "m4" and "M4=m4" in bison[4], bison
 
 
+def test_patch_is_built_before_every_helper_it_patches():
+    """The tool that applies the tier's patches is built in the tier, above them."""
+    order = [name for name, *_ in tiers()["TH"]]
+    named = {p.name for p in (ROOT / "tools/res/graphics/patches").iterdir()}
+    for name, version, *_ in tiers()["TH"]:
+        if any(p.startswith(f"{name}-{version}-") for p in named):
+            assert order.index("patch") < order.index(name), f"patch is built after {name}"
+
+
 def test_build_sh_dispatches_every_tier_member_to_the_graphics_build():
     """A name tiers.sh can build is built by `tools/res/build.sh <name>`: the dispatch names it."""
     dispatch = next(line for line in (ROOT / "tools/res/build.sh").read_text(encoding="utf-8").splitlines()
