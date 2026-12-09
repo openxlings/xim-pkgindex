@@ -715,6 +715,18 @@ Lake without `INTEL_FORCE_PROBE`. The diagnosis and the patch are kept.
 | T5 x86_64 | mesa `25.0.7` → `26.2.8`, `-Dvulkan-drivers=amd,intel`, the relocatable-`.pc` patch under `patches/` |
 | T5 aarch64 | mesa `25.0.7` → `26.2.8`, the same source; parity, so one `latest` serves both |
 
+Two measured traps, both found by the first runs rather than by reading the sources:
+
+- T4b's script is not in the container's work tree. `res.sh` copies `tools/res/graphics` to
+  `/w/graphics` and the build outputs go to `/w/gfx`; the tier asked for
+  `/w/gfx/graphics/build-directx-headers.sh` and got "No such file or directory". It is
+  `$HERE/build-directx-headers.sh`.
+- aarch64's mesa must not see the x86_64 CLC chain. The published `spirv-tools` payload is
+  x86_64; with its `SPIRV-Tools.pc` on the path (res.sh installed the group for every mesa job,
+  not only the one whose line names d3d12), meson enabled it and `libgallium` linked the archive.
+  ld said `Relocations in generic ELF (EM: 62) ... file in wrong format`. The group is now
+  installed for x86_64 only, matching the driver line `tiers.sh` keeps per architecture.
+
 The matrix has mesa and libdrm for aarch64 only today: the 26.2.8 entries are added for both
 architectures. `mesa-25.0.7-glibc-2.42-c11-threads.patch` stays for a rebuild of 25.0.7; it is
 named for that version. In 26.2.8 the d3d12 driver still calls `util_dl_open` in the driver's own
