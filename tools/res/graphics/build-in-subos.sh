@@ -1214,6 +1214,16 @@ check_payload "$PAYLOAD"
 # consumer links against. A shared library stripped with --strip-all still
 # loads and still fails to link.
 #
+# Static archives are stripped too, and that is not a size question: an
+# archive is not an ELF, so the loop below used to skip it, and an archive's
+# members keep the debug information that names the build machine. Measured
+# on the first TH run: bison's `lib/liby.a` carried
+# `/w/xh/subos/default/usr/include` -- a header path DWARF recorded -- in
+# every payload that builds the helpers, and scrub-builder-paths.py refused
+# all of them. `--strip-debug` for an archive, not `--strip-unneeded`: a
+# static library's global symbols are exactly what its consumers link
+# against.
+#
 # Worth the step rather than shipping fat: sqlite's own numbers here are
 # 7.7M -> 1.7M for the CLI and 5.2M -> 1.2M for libsqlite3, i.e. ~10M of the
 # 14M installed footprint was debug info nobody can use without the sources.
@@ -1221,8 +1231,11 @@ if [[ "${XLINGS_GFX_NO_STRIP:-0}" != "1" ]]; then
     log "stripping"
     before=$(du -sk "$PAYLOAD" | cut -f1)
     while IFS= read -r -d '' f; do
-        is_elf "$f" || continue
-        strip --strip-unneeded "$f" 2>/dev/null || true
+        if is_elf "$f"; then
+            strip --strip-unneeded "$f" 2>/dev/null || true
+        elif [[ "$f" == *.a ]]; then
+            strip --strip-debug "$f" 2>/dev/null || true
+        fi
     done < <(find "$PAYLOAD" -type f ! -type l -print0)
     after=$(du -sk "$PAYLOAD" | cut -f1)
     log "  ${before}K -> ${after}K"
