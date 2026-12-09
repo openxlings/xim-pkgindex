@@ -1334,7 +1334,15 @@ fi
 SHIP="$WORK/ship"
 rm -rf "$SHIP"; mkdir -p "$SHIP"
 cp -a "$PAYLOAD" "$SHIP/$NAME-$VERSION"
-python3 -I "$HERE/scrub-builder-paths.py" "$SHIP/$NAME-$VERSION" "$XHOME" "$WORK" "${HOME:-}" \
+# The user's home is a needle too, because a build that reads it bakes it in
+# -- except when it is `/root`. That directory is the root user's home on
+# every machine, so it names no build machine; as a needle it matches inside
+# real strings instead. Measured: util-linux's libmount carries the kernel
+# device name `/dev/root`, and the substring search matched the tail of it
+# and refused a payload that names nobody.
+home_needle=()
+[[ -n "${HOME:-}" && "${HOME:-}" != "/root" ]] && home_needle=("$HOME")
+python3 -I "$HERE/scrub-builder-paths.py" "$SHIP/$NAME-$VERSION" "$XHOME" "$WORK" ${home_needle[@]+"${home_needle[@]}"} \
     || fail "the payload still names the machine it was built on"
 
 # ── package ─────────────────────────────────────────────────────────────
