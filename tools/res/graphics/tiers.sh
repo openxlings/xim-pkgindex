@@ -542,10 +542,12 @@ case "$WHICH" in
       # ARE in a T6 target's closure -- gtk4 links all three -- and are
       # skipped only when nothing needs them. elfutils and glslang are mesa's
       # shader toolchain, and a T6 target does not build mesa.
+      # `file` is skipped because no build RUNS it -- unless it is the target.
+      local nofile=file; [[ "$TO" == file ]] && nofile=""
       if [[ $IN_T6 -eq 1 ]]; then
-        SKIP="$SKIP alsa-lib libXtst file elfutils glslang"
+        SKIP="$SKIP alsa-lib libXtst $nofile elfutils glslang"
       else
-        SKIP="$SKIP alsa-lib libXi libXcursor libXtst libxkbcommon file"
+        SKIP="$SKIP alsa-lib libXi libXcursor libXtst libxkbcommon $nofile"
       fi
       run_tier TH "${TH[@]}" \
          && run_t0 \

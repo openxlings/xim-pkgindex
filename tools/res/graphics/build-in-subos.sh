@@ -465,6 +465,32 @@ command -v patchelf >/dev/null || skip "no patchelf (xlings install patchelf)"
 rm -rf "$STAGE"
 mkdir -p "$SRC" "$STAGE"
 
+# ── the subos as the build environment ──────────────────────────────────
+#
+# Before the fetch, not after: a `.tar.bz2` source is unpacked with the
+# staged `bzip2` (elfutils, alsa-lib), and the image has none. Measured: tar
+# tried `lbzip2`, found nothing, and elfutils' build failed at extraction
+# with the tool sitting in the subos, one PATH entry away. The rest of the
+# comment is why the subos comes first at all.
+#
+# Enter the subos the way `xlings subos use` does: its bin/ first on PATH.
+#
+# This is not a workaround for the subos mechanism — it IS the mechanism. A
+# tool invoked by absolute path (as this script does for meson and gcc) never
+# enters the subos context, so anything those tools then look up by NAME
+# resolves against the ambient PATH instead. meson's find_program('python3')
+# picked the developer's global `subos/current` python, and mesa reported its
+# mako module missing from an interpreter nobody installed it into.
+#
+# Everything the build needs is installed INTO this subos with
+# `xlings install`; putting its bin first is what makes those installs the
+# ones that get found.
+# `usr/bin` as well as `bin`: `bin` holds the shims xlings installed, and
+# `usr/bin` is where a package THIS SCRIPT built puts its tools. mesa looks up
+# `glslangValidator` by name, and glslang is one of ours — without this it is
+# reported missing while sitting two directories away.
+export PATH="$SUBOS/bin:$SUBOS/usr/bin:$PATH"
+
 # ── fetch ───────────────────────────────────────────────────────────────
 # Cached under NAME-VERSION, not under the URL's basename.
 #
@@ -500,23 +526,6 @@ tar xf "$TARBALL" -C "$BUILDDIR" --strip-components=1 || fail "extract failed"
 # dependency that is not packaged yet fails the configure step loudly instead
 # of being silently satisfied by the host copy.
 
-# Enter the subos the way `xlings subos use` does: its bin/ first on PATH.
-#
-# This is not a workaround for the subos mechanism — it IS the mechanism. A
-# tool invoked by absolute path (as this script does for meson and gcc) never
-# enters the subos context, so anything those tools then look up by NAME
-# resolves against the ambient PATH instead. meson's find_program('python3')
-# picked the developer's global `subos/current` python, and mesa reported its
-# mako module missing from an interpreter nobody installed it into.
-#
-# Everything the build needs is installed INTO this subos with
-# `xlings install`; putting its bin first is what makes those installs the
-# ones that get found.
-# `usr/bin` as well as `bin`: `bin` holds the shims xlings installed, and
-# `usr/bin` is where a package THIS SCRIPT built puts its tools. mesa looks up
-# `glslangValidator` by name, and glslang is one of ours — without this it is
-# reported missing while sitting two directories away.
-export PATH="$SUBOS/bin:$SUBOS/usr/bin:$PATH"
 
 # A tool of tiers.sh TH that reads data files finds the staged copy. bison
 # resolves its skeletons and m4sugar through PKGDATADIR, and the path
