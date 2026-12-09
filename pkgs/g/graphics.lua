@@ -1,3 +1,10 @@
+-- One coordinate, two uses: the declared build dependency below and the
+-- lookup in config(). They must agree on the VERSION -- config() runs without
+-- the installer's build-dep environment, so a name-only lookup scans the store
+-- and finds nothing there (measured; see graphics.wire_host_bridge).
+local PATCHELF = "xim:patchelf@0.18.0"
+local PATCHELF_NAME, PATCHELF_VERSION = PATCHELF:match("^(.+)@([^@]+)$")
+
 package = {
     spec = "3",
 
@@ -163,9 +170,9 @@ package = {
                 -- built an ELF does not depend on the HOST's patchelf, whose
                 -- version nobody here chose. Same declaration, same version,
                 -- as nvidia-gl-host-link: one patchelf in a home, not two.
-                build = { "xim:patchelf@0.18.0" },
+                build = { PATCHELF },
             },
-            ["latest"] = { ref = "0.1.6" },
+            ["latest"] = { ref = "0.1.7" },
             -- No payload. This package is its dependency list and the report
             -- below; there is nothing to download.
             --
@@ -200,6 +207,13 @@ package = {
             -- `bridge=` line. Before it, GL on WSL2 rendered on llvmpipe while
             -- the banner said "the Windows GPU"; without this key the fix
             -- would reach fresh installs only.
+            -- 0.1.7 re-runs config() so that fix actually reaches them: 0.1.6
+            -- ran the wiring, but in config() the build dependency was looked
+            -- up by name only, which a versioned declaration answers with nil
+            -- (`unverified reason=no-patchelf`), and its patchelf call used an
+            -- `os.exec` a released client's sandbox does not have. Measured
+            -- 2026-12-10 on a fresh home.
+            ["0.1.7"] = { },
             ["0.1.6"] = { },
             ["0.1.5"] = { },
             ["0.1.4"] = { },
@@ -419,7 +433,13 @@ local function __wire_host_bridge(lines)
     local bridge = pkginfo.dep_install_dir("xim:wsl-gl-host-link")
     if not mesa or mesa == "" or not bridge or bridge == "" then return nil end
 
-    local line, verdict = graphics.wire_host_bridge{ bridge = bridge, caller_dir = mesa }
+    local line, verdict = graphics.wire_host_bridge{
+        bridge = bridge,
+        caller_dir = mesa,
+        -- Resolved here, where the declaration lives: the declared version is
+        -- what makes it resolvable in config().
+        patchelf = pkginfo.build_dep(PATCHELF_NAME, PATCHELF_VERSION),
+    }
     table.insert(lines, line)
 
     if verdict.state == "wired" then return verdict end

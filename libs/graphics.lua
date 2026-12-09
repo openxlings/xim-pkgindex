@@ -966,15 +966,23 @@ function graphics.wire_host_bridge(opt)
     end
     if #callers == 0 then return done("unverified", " reason=no-caller") end
 
-    -- 3. patchelf, as a build dependency of the caller. `xim:` first, the bare
-    --    name for clients that resolve only that (as nvidia-gl-host-link does).
-    --    pcall, not `try`: the loader's sandbox fallback for `try` returns
-    --    nothing, and "not resolvable" is a state here, not an exception.
-    --    A missing build_dep function is the same state: the client is older
-    --    than the API, and an unpatched libgallium is exactly what `broken`
-    --    and `unverified` exist to describe rather than hide.
-    local bd
-    if type(pkginfo) == "table" and type(pkginfo.build_dep) == "function" then
+    -- 3. patchelf. The recipe passes the build dependency it declared, WITH
+    --    the declared version. config() runs without the installer's
+    --    XLINGS_BUILDDEP_* environment (that is exported around install hooks
+    --    only), so build_dep() here falls back to scanning
+    --    xpkgs/<store>/<version> -- and a versioned declaration
+    --    (`xim:patchelf@0.18.0`) answers no name-only call at all. Measured on
+    --    a fresh home, 2026-12-10: every name-only form returned nil while
+    --    build_dep("xim:patchelf", "0.18.0") resolved, which made this step
+    --    `unverified reason=no-patchelf` on the very host the wiring exists
+    --    for. The name-only probing stays for other callers. pcall, not `try`:
+    --    the loader's sandbox fallback for `try` returns nothing, and "not
+    --    resolvable" is a state here, not an exception. A missing build_dep
+    --    function is the same state: the client is older than the API, and an
+    --    unpatched libgallium is what `unverified` exists to describe.
+    local bd = opt.patchelf
+    if not (bd and bd.bin) and type(pkginfo) == "table"
+       and type(pkginfo.build_dep) == "function" then
         local ok, r = pcall(pkginfo.build_dep, "xim:patchelf")
         if not (ok and r and r.bin) then
             ok, r = pcall(pkginfo.build_dep, "patchelf")
@@ -1026,7 +1034,11 @@ function graphics.wire_host_bridge(opt)
             -- added only when it is absent. The exit status is not consulted;
             -- the read-back below is the gate, and it catches a patchelf that
             -- answers 0 without writing.
-            os.exec(string.format([["%s" --add-rpath "%s" "%s"]], pe, libdir, caller))
+            -- Through system.run, not os.exec: the sandbox a released client
+            -- gives a hook has no os.exec (measured 2026-12-10 on a fresh
+            -- home: "attempt to call a nil value (field 'exec')"), and the
+            -- read-back below is the gate either way.
+            system.run(string.format([["%s" --add-rpath "%s" "%s"]], pe, libdir, caller))
         end
 
         local back = system.run(string.format([[%s --print-rpath "%s"]], pe, caller)).out
