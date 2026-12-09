@@ -530,7 +530,10 @@ maybe_t4b() {
         echo "[tiers] T4b skipped: XLINGS_GFX_WORK is unset" >&2
         return 0
     fi
-    bash "$w/graphics/build-directx-headers.sh" 1.721.2 || return $?
+    # The script travels with this one: res.sh copies tools/res/graphics to
+    # /w/graphics, and the container's work tree is /w/gfx. Measured: the first
+    # attempt asked for /w/gfx/graphics/build-directx-headers.sh.
+    bash "$HERE/build-directx-headers.sh" 1.721.2 || return $?
     XLINGS_GFX_PKGCONFIG_EXTRA="$w/dist/directx-headers-1.721.2/share/pkgconfig"
     export XLINGS_GFX_PKGCONFIG_EXTRA
 }
