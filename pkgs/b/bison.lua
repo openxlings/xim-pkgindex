@@ -50,7 +50,7 @@ package = {
             -- (tools/res/graphics/tiers.sh TH), in a container pinned by digest.
             -- bison runs m4 on every grammar (configured with `M4=m4`, so it looks the name up on PATH), and needs libc.so.6 only.
             deps = {
-                runtime = { "xim:glibc", "m4" },
+                runtime = { "xim:glibc", "xim:m4" },
                 build = { "xim:patchelf@0.18.0" },
             },
             ["latest"] = { ref = "3.8.2" },

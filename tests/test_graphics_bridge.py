@@ -114,11 +114,16 @@ def test_installed_homes_run_the_wiring_again():
     home, and the fix reaches fresh installs only -- silently.
     """
     text = RECIPE.read_text(encoding="utf-8")
-    assert '["latest"] = { ref = "0.1.6" }' in text
-    assert '["0.1.6"] = { }' in text
-    assert 'build = { "xim:patchelf@0.18.0" }' in text, (
+    assert '["latest"] = { ref = "0.1.7" }' in text
+    assert '["0.1.7"] = { }' in text
+    assert 'local PATCHELF = "xim:patchelf@0.18.0"' in text
+    assert 'build = { PATCHELF }' in text, (
         "patchelf is the tool of this wiring and must be a declared build "
         "dependency of the package that runs it"
+    )
+    assert 'patchelf = pkginfo.build_dep(PATCHELF_NAME, PATCHELF_VERSION)' in text, (
+        "config() has no build-dep environment, so the lookup must name the "
+        "declared version (a name-only lookup returns nil there, measured)"
     )
 
 

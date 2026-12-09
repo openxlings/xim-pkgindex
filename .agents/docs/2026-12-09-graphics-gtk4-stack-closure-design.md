@@ -83,10 +83,15 @@ change xim-pkgindex? It is. No other repository changes for the design itself.
 Five facts, *from source* on xlings `main` unless marked:
 
 1. **The hook runtime already has what the wiring needs.** `system.run` and `os.iorun` run a tool
-   and return its output, `os.exec` runs one for its status, `fs.list` and `fs.is_file` read
-   directories, `pkginfo.build_dep("xim:patchelf").bin` finds the tool
-   (`libs/graphics.lua:800-811`, `pkgs/n/nvidia-gl-host-link.lua:552-560`). An empty output is
-   the one signal that a tool did not run (`nvidia-gl-host-link.lua:785-786`).
+   and return its output, `fs.list` and `fs.is_file` read directories, and
+   `pkginfo.build_dep(name, version).bin` finds a declared build dependency when it is asked for
+   the declared VERSION (`libs/graphics.lua:800-811`, `pkgs/n/nvidia-gl-host-link.lua:552-560`).
+   An empty output is the one signal that a tool did not run
+   (`nvidia-gl-host-link.lua:785-786`).
+   Two corrections, measured on a fresh home 2026-12-10 (§3.8): a released client's hook sandbox
+   has no `os.exec` (calling it fails the hook), and a name-only `build_dep` returns nil for a
+   versioned declaration, because `config()` runs without the installer's
+   `XLINGS_BUILDDEP_*` environment and the fallback scan needs the version.
 2. **A `config()` hook runs after the seal.** The seal is applied once, when a payload is
    installed (xlings `src/core/xim/installer.cpp:4187-4222`). An edit made in `install()` does not
    survive it; one made in `config()` does. Measured in xlings#525 and recorded at
@@ -445,8 +450,8 @@ step over directories, testable with fixtures):
 |---|---|---|
 | 1 | Read `<bridge>/.wsl-host`. First line `yes` or `no`. | not `yes`: return `state=absent`; no file is touched |
 | 2 | Find the callers: `<caller_dir>/lib/libgallium-*.so`, through `fs.list`. | none: `state=unverified reason=no-caller` |
-| 3 | Resolve patchelf from `pkginfo.build_dep("xim:patchelf")`; `graphics` declares `build = { "xim:patchelf@0.18.0" }` as `nvidia-gl-host-link.lua:117` does. | not resolvable: `state=unverified reason=no-patchelf` |
-| 4 | For each caller: `--print-rpath` through `system.run`; split on `:`. Append `<bridge>/lib` with `--add-rpath` through `os.exec` only if it is not already an entry (the measured duplication). | empty output: `state=unverified reason=tool-did-not-run` |
+| 3 | Resolve patchelf from `pkginfo.build_dep(name, version)` with the coordinate `graphics` declares (`build = { PATCHELF }`, `PATCHELF = "xim:patchelf@0.18.0"`); the recipe passes it in. A name-only call returns nil in `config()` (measured). | not resolvable: `state=unverified reason=no-patchelf` |
+| 4 | For each caller: `--print-rpath` through `system.run`; split on `:`. Append `<bridge>/lib` with `--add-rpath` through `system.run` only if it is not already an entry (the measured duplication). `os.exec` is not in a released client's sandbox (measured). | empty output: `state=unverified reason=tool-did-not-run` |
 | 5 | Read the path back. It must contain the directory exactly once. | otherwise `state=broken reason=runpath-not-set` |
 | 6 | Every name the driver opens must be in the directory: `libd3d12.so`, `libdxcore.so` (the two unversioned names measured in `libgallium` 25.0.7.3). | otherwise `state=broken missing=<names>` |
 | 7 | Return the record line. | |

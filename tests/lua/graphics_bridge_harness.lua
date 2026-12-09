@@ -62,7 +62,8 @@ for _, k in ipairs(OS_KEYS) do _G.os[k] = nil end
 
 -- ── the fake tools ──────────────────────────────────────────────────────
 -- Every command the module or the recipe runs, in order, as
--- "<system.run|os.exec> <command>".
+-- "<system.run|os.exec> <command>". (The module uses system.run only: a
+-- released client's hook sandbox has no os.exec -- measured 2026-12-10.)
 local calls = {}
 
 local TOOL_BIN = FIX .. "/tool bin/patchelf"     -- a space, on purpose
@@ -160,7 +161,11 @@ function pkginfo.dep_install_dir(name)
     if not d or d == "" or not os.isdir(d) then return nil end
     return d
 end
-function pkginfo.build_dep(name)
+function pkginfo.build_dep(name, version)
+    -- The real client in config(): no XLINGS_BUILDDEP_* environment, so the
+    -- fallback scan needs the declared version. Measured 2026-12-10:
+    -- ("xim:patchelf", "0.18.0") resolved; every name-only form returned nil.
+    if version ~= "0.18.0" then return nil end
     if name ~= "xim:patchelf" and name ~= "patchelf" then return nil end
     if not build_dep_answer then return nil end
     return { bin = path.directory(TOOL_BIN) }
@@ -252,7 +257,10 @@ local function build(home)
 end
 
 local function wire()
-    return graphics.wire_host_bridge{ bridge = BRIDGE, caller_dir = MESA }
+    -- What the recipe passes: the build dependency it declared, with the
+    -- declared version (see pkgs/g/graphics.lua).
+    return graphics.wire_host_bridge{ bridge = BRIDGE, caller_dir = MESA,
+        patchelf = pkginfo.build_dep("xim:patchelf", "0.18.0") }
 end
 
 -- ── the function ────────────────────────────────────────────────────────
@@ -299,7 +307,7 @@ line, v = wire()
 check("fresh -> state", v.state, "wired")
 check("fresh -> line", line, "bridge=wsl-gl-host-link state=wired payload=" .. MESA)
 check("fresh -> one --add-rpath", count_calls("--add-rpath"), 1)
-check("fresh -> add went through os.exec", count_calls("os.exec \"" .. TOOL_BIN .. "\" --add-rpath"), 1)
+check("fresh -> add went through system.run", count_calls("system.run \"" .. TOOL_BIN .. "\" --add-rpath"), 1)
 check("fresh -> no --force-rpath", count_calls("--force-rpath"), 0)
 check("fresh -> RUNPATH kept, entry appended", rpath_of(GALLIUM), "$ORIGIN:" .. LIBDIR)
 
