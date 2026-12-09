@@ -51,7 +51,23 @@ package = {
             exports = {
                 runtime = { libdirs = { "lib" } },
             },
-            ["latest"] = { ref = "2.4.123" },
+            ["latest"] = { ref = "2.4.134" },
+            ["2.4.134"] = {
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libdrm/releases/download/2.4.134/libdrm-2.4.134-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libdrm/releases/download/2.4.134/libdrm-2.4.134-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "deffeeb36e76afde007bf07dd95c9371b93bc4884d89519449294f5f1913276f",
+                },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libdrm/releases/download/2.4.134/libdrm-2.4.134-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libdrm/releases/download/2.4.134/libdrm-2.4.134-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "b57fe906f22630cefb41c96ae5b5f153c21226ce2da39f6212fd44e82fc8562e",
+                },
+            },
             ["2.4.123"] = {
                 x86_64 = {
                     url = {
