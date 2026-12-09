@@ -1218,6 +1218,13 @@ case "$NAME" in
   # --disable-pcre2test), and its x86_64 payload carries lib/, include/ and
   # the .pc alone -- so the programs and the documentation are dropped here.
   pcre2) rm -rf "$STAGE$PREFIX/bin" "$STAGE$PREFIX/share" ;;
+  # libtiff's ChangeLog quotes GDAL's CI work tree (`/home/runner/work/gdal/...`)
+  # in upstream release notes, so the whole-payload scan refuses the payload:
+  # measured on 4.7.2 aarch64, five such lines in share/doc/tiff-4.7.2/ChangeLog.
+  # The documentation is not what this resource provides -- headers, libraries
+  # and the .pc -- and a doc quoting someone else's build machine is no reason
+  # to weaken the scan.
+  libtiff) rm -rf "$STAGE$PREFIX/share/doc" ;;
 esac
 
 # Inputs before payload, and before anything is packaged.
