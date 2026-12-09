@@ -373,7 +373,7 @@ check_elf_hygiene() { # [--strict-tmp] <dir> -> reject RPATH/RUNPATH, DWARF .deb
 APK_STATIC="build-base linux-headers"
 
 case "$what" in
-expat|libffi|freetype|fontconfig|libpciaccess|libdrm|libxshmfence|libXau|libXdmcp|libxcb|libX11|libXext|libXfixes|libXxf86vm|wayland|elfutils|libglvnd|libllvm|mesa|m4|bison|flex|gawk|gperf|pkgconf|patch|bzip2|file|pcre2|pixman|libpng|libXinerama|libXdamage|libXft|fribidi|graphite2|libdatrie|libthai|nghttp2|libpsl|sqlite|libjpeg-turbo|util-linux|libselinux|glib|graphene|harfbuzz|cairo|libtiff|pango|gdk-pixbuf|libsoup|libepoxy|vulkan-headers|vulkan-loader|gtk4)
+expat|libffi|freetype|fontconfig|libpciaccess|libdrm|libxshmfence|libXau|libXdmcp|libxcb|libX11|libXext|libXfixes|libXxf86vm|wayland|elfutils|libglvnd|libllvm|mesa|m4|bison|flex|gawk|gperf|pkgconf|patch|bzip2|file|pcre2|pixman|libpng|libXi|libXcursor|libXrandr|libXrender|libxkbcommon|libXinerama|libXdamage|libXft|fribidi|graphite2|libdatrie|libthai|nghttp2|libpsl|sqlite|libjpeg-turbo|util-linux|libselinux|glib|graphene|harfbuzz|cairo|libtiff|pango|gdk-pixbuf|libsoup|libepoxy|vulkan-headers|vulkan-loader|gtk4)
     # shellcheck source=graphics/res.sh
     . "$here/graphics/res.sh" ;;
 limine)

@@ -763,5 +763,30 @@
     "what": "gtk4",
     "version": "4.16.13-r1",
     "arch": "aarch64"
+  },
+  {
+    "what": "libXcursor",
+    "version": "1.2.3",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libXi",
+    "version": "1.8.2",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libXrandr",
+    "version": "1.5.4",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libXrender",
+    "version": "0.9.11",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libxkbcommon",
+    "version": "1.7.0",
+    "arch": "aarch64"
   }
 ]

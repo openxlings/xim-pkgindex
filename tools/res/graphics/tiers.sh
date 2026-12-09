@@ -545,12 +545,17 @@ case "$WHICH" in
       # `file` is skipped because no build RUNS it -- unless it is the target.
       # No `local` here: this branch of the case is the top level of the
       # script, where `local` is an error that `bash -n` does not catch.
-      nofile=file; [[ "$TO" == file ]] && nofile=""
       if [[ $IN_T6 -eq 1 ]]; then
-        SKIP="$SKIP alsa-lib libXtst $nofile elfutils glslang"
+        skip_list="alsa-lib libXtst file elfutils glslang"
       else
-        SKIP="$SKIP alsa-lib libXi libXcursor libXtst libxkbcommon $nofile"
+        skip_list="alsa-lib libXi libXcursor libXtst libxkbcommon file"
       fi
+      # The target is never skipped: these five are T3 members and also the
+      # T6-only additions of gtk4's x11 closure, so `--to libXi` used to skip
+      # libXi itself and then exit "in no tier run".
+      for s in $skip_list; do
+        [[ "$s" == "$TO" ]] || SKIP="$SKIP $s"
+      done
       run_tier TH "${TH[@]}" \
          && run_t0 \
          && run_tier T1 "${T1[@]}" && run_tier T2 "${T2[@]}" \
