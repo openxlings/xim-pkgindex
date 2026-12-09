@@ -374,6 +374,11 @@ check_build_inputs() {   # <builddir> → 0 clean, 1 host input, 2 no record rea
         echo "    The build consumed something that will not exist on the user's" >&2
         echo "    machine. The payload can still come out clean — that is how" >&2
         echo "    mesa 25.0.7.1 shipped against the host's LLVM." >&2
+        # Which .pc file still spells it: the path alone names no file, and the
+        # file is what the fix is in.
+        while IFS= read -r f; do
+            echo "    .pc: ${f#"$XHOME"/}: $(grep -nF -m1 -- "$p" "$f" | cut -c1-160)" >&2
+        done < <(grep -rlF -- "$p" "$SUBOS/usr" 2>/dev/null | head -5)
         return 1
     fi
     log "  all $n resolved input path(s) are ours"
@@ -1488,7 +1493,18 @@ if [[ "${XLINGS_GFX_STAGE:-1}" == "1" ]]; then
     # left pointing at /usr sends the next build to the host.
     while IFS= read -r -d '' pc; do
         [[ -f "$pc" ]] || continue
-        sed -i "s|^prefix=/usr$|prefix=$SUBOS/usr|; s|=/usr/|=$SUBOS/usr/|g" "$pc"
+        # Four forms, the same four the --deps rewrite uses. A payload this
+        # script built was configured with --prefix=/usr --libdir=/usr/lib, so
+        # its .pc can read `libdir=/usr/lib` -- absolute, not `${prefix}/lib` --
+        # and rewriting only `prefix` and `=/usr/` leaves `libdir=/usr` (no
+        # trailing slash) and `-L/usr/...` alone. Measured: harfbuzz's configure
+        # asked pkg-config for freetype2 and got `-L/usr/lib -lfreetype`,
+        # because meson sets PKG_CONFIG_ALLOW_SYSTEM_LIBS=1 and so sees the -L
+        # that pkg-config hides from a bare command line.
+        sed -i -e "s#^prefix=.*#prefix=$SUBOS/usr#" \
+               -e "s#=/usr\$#=$SUBOS/usr#" \
+               -e "s#=/usr/#=$SUBOS/usr/#g" \
+               -e "s#\(-[IL]\)/usr/#\1$SUBOS/usr/#g" "$pc"
     done < <(find "$SUBOS/usr" -name '*.pc' -print0)
 
     log "  staged into $SUBOS_NAME's sysroot for the next tier"
