@@ -327,7 +327,7 @@ T6=(
   # graphite2: the test, doc and gr2fonttest subdirectories are dropped by
   # patches/graphite2-1.3.14-no-tests.patch -- they do not compile against
   # GCC 13+, and nothing here ships them.
-  "graphite2|1.3.14|https://github.com/silnrsi/graphite/releases/download/1.3.14/graphite2-1.3.14.tgz|cmake||"
+  "graphite2|1.3.14|https://github.com/silnrsi/graphite/releases/download/1.3.14/graphite2-1.3.14.tgz|cmake|-DCMAKE_POLICY_VERSION_MINIMUM=3.5|"
   "libdatrie|0.2.14|https://github.com/tlwg/libdatrie/releases/download/v0.2.14/libdatrie-0.2.14.tar.xz|autotools|--disable-static|"
   # libthai is not decoration: pango's libpango-1.0.so.0 has libthai.so.0 in
   # its DT_NEEDED and nothing in this index provides it.
