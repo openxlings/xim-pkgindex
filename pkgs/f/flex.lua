@@ -49,7 +49,7 @@ package = {
             -- (tools/res/graphics/tiers.sh TH), in a container pinned by digest.
             -- flex processes its skeletons with m4 (configured with `M4=m4`, looked up on PATH), and needs libc.so.6 only.
             deps = {
-                runtime = { "xim:glibc", "m4" },
+                runtime = { "xim:glibc", "xim:m4" },
                 build = { "xim:patchelf@0.18.0" },
             },
             ["latest"] = { ref = "2.7.18" },
