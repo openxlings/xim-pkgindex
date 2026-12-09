@@ -205,7 +205,12 @@ seal() {    # file -> file.sha256
 # out of this file whole by tests/test_res_hygiene.py and so cannot share them.
 check_factory_paths() {   # <dir> -> fail naming the first files that carry one
     local bad
-    bad="$(grep -rnE '/(w|home/runner|Users/runner)/|scratchpad|\.xlings_data|/tmp/(tmp\.|build|res-|cc|agent|runner|xlings)' "$1" 2>/dev/null | head -5 || true)"
+    # A needle must BEGIN a path: preceded by nothing, or by a character that
+    # cannot be the end of a path name. Without that, a header's URL matched
+    # `/w/` -- measured: glib's installed headers cite
+    # `https://en.cppreference.com/w/c/...`, and the scan refused a payload
+    # whose only sin was upstream's documentation.
+    bad="$(grep -rnE '(^|[^A-Za-z0-9._-]|-[A-Za-z])/(w|home/runner|Users/runner)/|(^|[^A-Za-z0-9._-]|-[A-Za-z])/tmp/(tmp\.|build|res-|cc|agent|runner|xlings)|(^|[^A-Za-z0-9_])scratchpad|(^|[^A-Za-z0-9_-])\.xlings_data' "$1" 2>/dev/null | head -5 || true)"
     [[ -z "$bad" ]] || die "$1 carries build-machine paths (check_factory_paths):
 $bad"
 }
