@@ -7,7 +7,7 @@ Date: 2026-12-09
 Base: xim-pkgindex `main` at `333bdd4c`; xlings `main` at `f2bc20d1`; libxpkg `main` at
 `700a72f`; gitany 2026.12.6.3.
 Scope: xim-pkgindex: `libs/graphics.lua`, `pkgs/g/graphics.lua`, `pkgs/w/wsl-gl-host-link.lua`,
-`tools/res/`, `.github/res-build-matrix.json`, `.github/workflows/res-build.yml`, the 32 recipes
+`tools/res/`, `.github/res-build-matrix.json`, `.github/workflows/res-build.yml`, the 33 recipes
 of Appendix A, `pkgs/m/mesa.lua`, `pkgs/l/libdrm.lua`, `pkgs/d/directx-headers.lua`; the
 prerequisite adds nine recipes (1.4). For the design, xlings, libxpkg, gitany and mcpp are used
 as released. The prerequisite proposes one name in xlings (1.4, D15); nothing in the factory
@@ -53,7 +53,7 @@ How the facts were established:
 7. **#2091 needs no asset.** The assembler appends the bridge's `lib/` to mesa's `libgallium`
    RUNPATH and records it (section 3). It works on every released client. The claim the bridge
    recipe rests on is false on three counts.
-8. **The GTK 4 stack moves into the factory** as tier `T6`, built after the prerequisite. 32
+8. **The GTK 4 stack moves into the factory** as tier `T6`, built after the prerequisite. 33
    recipes gain aarch64; their version keys and their published x86_64 bytes do not change
    (section 4).
 9. **mesa 26.2.8 goes through the same factory**, on both architectures, replacing three digests
@@ -556,16 +556,16 @@ retired; its entries move.
 
 ### 4.2 The gap
 
-32 recipes, by what builds them today:
+33 recipes, by what builds them today (the design added vulkan-headers as the 28th T6 entry):
 
 | Built today by | Count | Members |
 |---|---|---|
 | `tiers.sh` (T2, T3) | 5 | libXcursor, libXi, libXrandr, libXrender, libxkbcommon |
 | `build-gtk4-stack.sh` | 16 | cairo, gdk-pixbuf, glib, graphene, gtk4, harfbuzz, libXdamage, libXft, libdatrie, libepoxy, libpsl, libsoup, libthai, libtiff, nghttp2, sqlite |
 | `repack-upstream-deb.sh` | 1 | libjpeg-turbo (amd64 `.deb`; the script names its output `-linux-x86_64`) |
-| nothing in this repository | 10 | fribidi, graphite2, libXinerama, libpng, libselinux, pango, pcre2, pixman, util-linux, vulkan-loader |
+| nothing in this repository | 11 | fribidi, graphite2, libXinerama, libpng, libselinux, pango, pcre2, pixman, util-linux, vulkan-headers, vulkan-loader |
 
-All 32 recipes already point at `gitcode.com/xlings-res/<name>` for their x86_64 asset, and the
+All 33 recipes already point at `gitcode.com/xlings-res/<name>` for their x86_64 asset, and the
 three sampled for #2092 answer 200 there. An aarch64 asset is added to those releases. No
 repository is created; `ensure_mirror_repos` is idempotent if one is missing.
 
@@ -664,7 +664,7 @@ For each of the 33:
 
 | Kind | Proves |
 |---|---|
-| static | each of the 32 has an aarch64 resource with `GLOBAL`, `CN` and a digest, and the three equal the batch record. The check `tests/test_linux_aarch64_resources.py` makes for its eight routes, driven by the new record |
+| static | each of the 33 has an aarch64 resource with `GLOBAL`, `CN` and a digest, and the three equal the batch record. The check `tests/test_linux_aarch64_resources.py` makes for its eight routes, driven by the new record |
 | static | every `T6` entry's source has a digest in `inputs.txt`; every `T6` member is in `.github/res-build-matrix.json` for aarch64; no entry's `deps` names a package the index lacks for aarch64 |
 | static | `build-gtk4-stack.sh` is gone and `docs/11-official-resources.md` no longer names it |
 | build | each aarch64 asset is reproducible on its runner: `--twice` (2.3) |
@@ -796,7 +796,7 @@ revision. D10-D13 are taken as recommended by the third.
 | Usability: user | On WSL2 `xlings install graphics` is the whole action, and the banner is true in every state. On aarch64 `xlings install xim:huxerui` resolves. | D12: a broken bridge costs the GPU, not the stack |
 | Usability: maintainer | Three commands (2.1). A failed gate names its rule and the file. A non-reproducible build names the first differing file. | 2.3, 2.4 |
 | Safety | Only `DT_RUNPATH` is appended, and it is read back. The tool is the index's `patchelf`, digest-checked. No environment variable is set. The ELF's build id is not recomputed. | Nothing to change |
-| Cost | 32 aarch64 targets build twice: minutes to tens of minutes each. mesa builds once more: hours. The prerequisite is nine targets on two architectures, each minutes. | D10 names the price; the other-machine level for mesa is a second CI run, not a longer job |
+| Cost | 33 aarch64 targets build twice: minutes to tens of minutes each. mesa builds once more: hours. The prerequisite is nine targets on two architectures, each minutes. | D10 names the price; the other-machine level for mesa is a second CI run, not a longer job |
 | Honesty | The proof tier (TH) has run and its failures are recorded in 1.4; the T6 chain is being measured on x86_64, and the aarch64 assets this design is for do not exist yet. WSL2 and Panther Lake are acceptance legs, not results. | 1.4, section 9 |
 
 ---
