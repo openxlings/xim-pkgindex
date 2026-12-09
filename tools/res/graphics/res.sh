@@ -33,7 +33,12 @@ gfx_tools="glibc@2.44.3 gcc@16.2.0 gcc-runtime@15.1.0 binutils@2.47 ninja@1.12.1
 # directories are the ones xlings just installed.
 gfx_extra_tools=""
 gfx_extra_pc_deps=""
-if [[ "$what" == mesa ]]; then
+# ...on x86_64 only. aarch64's mesa has no d3d12, so no clc chain (design
+# §5.8); installing the group there is not harmless: the published
+# spirv-tools payload is x86_64, its SPIRV-Tools.pc is picked up by meson, and
+# libgallium links that archive -- measured on the aarch64 runner as
+# "Relocations in generic ELF (EM: 62) ... file in wrong format".
+if [[ "$what" == mesa && "$arch" == x86_64 ]]; then
     gfx_extra_tools="llvm-dev@20.1.7.1 spirv-tools@2025.1 wayland-protocols@1.45"
     # build-in-subos.sh resolves each to its payload and adds lib/ and
     # share/pkgconfig; a status=dev package stages nothing into the sysroot.
