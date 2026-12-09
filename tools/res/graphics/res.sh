@@ -38,8 +38,15 @@ gfx_extra_pc_deps=""
 # spirv-tools payload is x86_64, its SPIRV-Tools.pc is picked up by meson, and
 # libgallium links that archive -- measured on the aarch64 runner as
 # "Relocations in generic ELF (EM: 62) ... file in wrong format".
+gfx_switch_gcc=""
 if [[ "$what" == mesa && "$arch" == x86_64 ]]; then
-    gfx_extra_tools="llvm-dev@20.1.7.1 spirv-tools@2025.1 wayland-protocols@1.45"
+    # directx-headers builds two C++ archives that get linked into libgallium;
+    # with g++ 16 their libstdc++ floor rises above gcc-runtime@15.1.0 (the
+    # runtime a consumer gets), so that script refuses (measured: "subos g++
+    # is 16.2.0"). The T4b and mesa steps of this one job run on 15.1.0, the
+    # version gcc-runtime ships.
+    gfx_extra_tools="llvm-dev@20.1.7.1 spirv-tools@2025.1 wayland-protocols@1.45 gcc@15.1.0"
+    gfx_switch_gcc="&& /w/xh/bin/xlings use gcc 15.1.0 </dev/null >>/w/logs/tools.log 2>&1"
     # build-in-subos.sh resolves each to its payload and adds lib/ and
     # share/pkgconfig; a status=dev package stages nothing into the sysroot.
     gfx_extra_pc_deps="llvm-dev spirv-tools wayland-protocols"
@@ -85,7 +92,7 @@ gfx_prep="apt-get -qq update && apt-get install -y --no-install-recommends ca-ce
 debian "$gfx_prep \
     && mkdir -p /w/xl /w/logs && tar -xzf /w/$xl -C /w/xl && export XLINGS_HOME=/w/xh XLINGS_NON_INTERACTIVE=1 \
     && (cd /w/xl/*/ && ./bin/xlings self install) </dev/null >/w/logs/xlings-install.log 2>&1 \
-    && /w/xh/bin/xlings install -y $gfx_tools $gfx_extra_tools </dev/null >/w/logs/tools.log 2>&1 \
+    && /w/xh/bin/xlings install -y $gfx_tools $gfx_extra_tools </dev/null >/w/logs/tools.log 2>&1 $gfx_switch_gcc \
     && mkdir -p /w/cmake && tar -xzf /w/cmake.tar.gz -C /w/cmake --strip-components=1 \
     && export PATH=/w/xh/subos/default/bin:/w/cmake/bin:\$PATH XLINGS_GFX_SUBOS=default XLINGS_GFX_WORK=/w/gfx XLINGS_GFX_INPUTS=/w/inputs.txt XLINGS_GFX_PKGCONFIG_DEPS='$gfx_extra_pc_deps' \
     && gcc --version | head -1 && cmake --version | head -1 \
