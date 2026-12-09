@@ -97,7 +97,7 @@ import("xim.pkgindex.selfcontain")
 function install()
     local dir = pkginfo.install_dir()
     os.tryrm(dir)
-    os.mv("libdrm-2.4.123", dir)
+    os.mv("libdrm-" .. pkginfo.version(), dir)
 
     -- Stamp this payload's own dependency closure onto its libraries, so
     -- they resolve from our payloads and not from the host's ld.so.cache.
