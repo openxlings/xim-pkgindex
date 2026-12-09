@@ -1104,6 +1104,20 @@ case "$SYSTEM" in
   *) fail "unknown build system '$SYSTEM'" ;;
 esac
 
+# ── what a payload must not keep, by name ───────────────────────────────
+#
+# gawk installs bin/gawkbug, a bug-reporting shell script that configure
+# writes with the compiler it found baked in:
+#
+#     CC=/w/xh/subos/default/bin/gcc
+#
+# Measured: the scrub refuses it (a payload must not name the machine it was
+# built on), and rightly so -- on every other machine that path does not
+# exist. The script is not a program the tier is for; gawk is.
+case "$NAME" in
+  gawk) rm -f "$STAGE$PREFIX/bin/gawkbug" ;;
+esac
+
 # Inputs before payload, and before anything is packaged.
 #
 # Ordering, not taste: a host input is the cause and a host path in the payload
