@@ -275,6 +275,22 @@ id), and Debian's repository between point releases, for the bootstrap set only.
 installed from this index. This design moves the GTK 4 stack onto that path, the prerequisite
 takes the next step on it, and section 2.3 gives the list above a proof.
 
+**The same boundary at run time.** The ecosystem is host-independent by construction: a program
+that installs a package from this index gets its libraries, headers, tools and `.pc` files out
+of xlings payloads, and a build gets them out of the SubOS and its declared dependencies. The
+host is an input to exactly two things, and both forward it as a package rather than reading it
+directly: the closed-source GPU driver (`nvidia-gl-host-link`, and the `wsl-gl-host-link`
+bridge of section 3) and the kernel's device nodes and loader. Nothing else in this stack
+resolves a host path, a host library or a host program.
+
+That rule is why a resolved input outside the SubOS fails a build instead of being documented
+and tolerated: `-L/usr/lib` in a build record means the linker searched a directory that exists
+on this machine and not on the user's, whether or not it found anything there. A `.pc` file in
+the SubOS that names `/usr` sends the next build to the host root the same way: the payload
+installs with `prefix=/usr` because that is what makes it relocatable into any SubOS, while the
+copy staged into the build SubOS is rewritten to SubOS paths before the next package reads it.
+The payload scan of section 2.4 then proves the build left no such name behind.
+
 ### 2.3 Reproducible means measured
 
 **Definition.** Two builds of one `<name> <version> <arch>` from this repository at one commit,
