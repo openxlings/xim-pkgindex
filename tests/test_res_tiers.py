@@ -92,6 +92,20 @@ def test_the_helpers_come_first_and_bison_has_its_m4():
     assert bison[5] == "m4" and "M4=m4" in bison[4], bison
 
 
+def test_no_tier_entry_puts_a_build_flag_in_its_deps_field():
+    """Fields 5 and 6 are `extra`, then `deps`; tiers.sh passes the sixth to --deps.
+
+    The 16 entries that moved from build-gtk4-stack.sh were written in ITS
+    field order (deps, extra) and every T6 job failed at the first entry with
+    `SKIP: --deps --disable-pcre2grep: not installed` -- a flag handed to the
+    package resolver.
+    """
+    for tier, rows in tiers().items():
+        for name, version, url, system, extra, deps in rows:
+            for token in deps.split():
+                assert not token.startswith("-"), f"{tier}/{name}: `{token}` is a build flag in the deps field"
+
+
 def test_patch_is_built_before_every_helper_it_patches():
     """The tool that applies the tier's patches is built in the tier, above them."""
     order = [name for name, *_ in tiers()["TH"]]

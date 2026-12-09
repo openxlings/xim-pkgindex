@@ -311,43 +311,43 @@ T6=(
   # ── base: no index dependency beyond glibc ───────────────────────────
   # pcre2: glib's regexps. The 8-bit library alone, no pcre2grep/pcre2test
   # (the payload carries neither the tools nor pcre2-config).
-  "pcre2|10.42|https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.42/pcre2-10.42.tar.gz|autotools||--disable-pcre2grep --disable-pcre2test --disable-static"
+  "pcre2|10.42|https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.42/pcre2-10.42.tar.gz|autotools|--disable-pcre2grep --disable-pcre2test --disable-static|"
   # pixman: cairo's rasteriser. Tests, the GTK demo, gnuplot output and
   # OpenMP are all outside the payload.
-  "pixman|0.42.2|https://gitlab.freedesktop.org/pixman/pixman/-/archive/pixman-0.42.2/pixman-pixman-0.42.2.tar.gz|meson||-Dtests=disabled -Dgtk=disabled -Dgnuplot=disabled -Dopenmp=disabled"
+  "pixman|0.42.2|https://gitlab.freedesktop.org/pixman/pixman/-/archive/pixman-0.42.2/pixman-pixman-0.42.2.tar.gz|meson|-Dtests=disabled -Dgtk=disabled -Dgnuplot=disabled -Dopenmp=disabled|"
   # libpng: cairo and gdk-pixbuf take it through zlib alone.
-  "libpng|1.6.43|https://download.sourceforge.net/libpng/libpng-1.6.43.tar.xz|autotools|zlib|--disable-static"
-  "libXinerama|1.1.5|https://xorg.freedesktop.org/archive/individual/lib/libXinerama-1.1.5.tar.xz|autotools|xorgproto libX11 libXext libxcb libXau libXdmcp|--disable-static"
-  "libXdamage|1.1.7|https://www.x.org/releases/individual/lib/libXdamage-1.1.7.tar.xz|autotools|xorgproto libX11 libXfixes libxcb libXau libXdmcp|--disable-static"
+  "libpng|1.6.43|https://download.sourceforge.net/libpng/libpng-1.6.43.tar.xz|autotools|--disable-static|zlib"
+  "libXinerama|1.1.5|https://xorg.freedesktop.org/archive/individual/lib/libXinerama-1.1.5.tar.xz|autotools|--disable-static|xorgproto libX11 libXext libxcb libXau libXdmcp"
+  "libXdamage|1.1.7|https://www.x.org/releases/individual/lib/libXdamage-1.1.7.tar.xz|autotools|--disable-static|xorgproto libX11 libXfixes libxcb libXau libXdmcp"
   # libXft: pango's published .pc names `xft >= 2.0.0` in Requires.private
   # and nothing in this index provides it, so `pkg-config --cflags pango`
   # fails and gtk4 cannot configure.
-  "libXft|2.3.9|https://www.x.org/releases/individual/lib/libXft-2.3.9.tar.xz|autotools|xorgproto libX11 libXrender freetype fontconfig libxcb libXau libXdmcp expat|--disable-static"
-  "fribidi|1.0.13|https://github.com/fribidi/fribidi/releases/download/v1.0.13/fribidi-1.0.13.tar.xz|meson||-Ddocs=false -Dbin=false -Dtests=false"
+  "libXft|2.3.9|https://www.x.org/releases/individual/lib/libXft-2.3.9.tar.xz|autotools|--disable-static|xorgproto libX11 libXrender freetype fontconfig libxcb libXau libXdmcp expat"
+  "fribidi|1.0.13|https://github.com/fribidi/fribidi/releases/download/v1.0.13/fribidi-1.0.13.tar.xz|meson|-Ddocs=false -Dbin=false -Dtests=false|"
   # graphite2: the test, doc and gr2fonttest subdirectories are dropped by
   # patches/graphite2-1.3.14-no-tests.patch -- they do not compile against
   # GCC 13+, and nothing here ships them.
   "graphite2|1.3.14|https://github.com/silnrsi/graphite/releases/download/1.3.14/graphite2-1.3.14.tgz|cmake||"
-  "libdatrie|0.2.14|https://github.com/tlwg/libdatrie/releases/download/v0.2.14/libdatrie-0.2.14.tar.xz|autotools||--disable-static"
+  "libdatrie|0.2.14|https://github.com/tlwg/libdatrie/releases/download/v0.2.14/libdatrie-0.2.14.tar.xz|autotools|--disable-static|"
   # libthai is not decoration: pango's libpango-1.0.so.0 has libthai.so.0 in
   # its DT_NEEDED and nothing in this index provides it.
-  "libthai|0.1.30|https://github.com/tlwg/libthai/releases/download/v0.1.30/libthai-0.1.30.tar.xz|autotools||--disable-static"
+  "libthai|0.1.30|https://github.com/tlwg/libthai/releases/download/v0.1.30/libthai-0.1.30.tar.xz|autotools|--disable-static|"
   # lib-only: the h2load suite drags in libev/openssl/jansson for no
   # consumer in this index.
-  "nghttp2|1.70.0|https://github.com/nghttp2/nghttp2/releases/download/v1.70.0/nghttp2-1.70.0.tar.xz|autotools||--enable-lib-only --disable-static"
+  "nghttp2|1.70.0|https://github.com/nghttp2/nghttp2/releases/download/v1.70.0/nghttp2-1.70.0.tar.xz|autotools|--enable-lib-only --disable-static|"
   # runtime=no drops the libidn2/libunistring chain; the built-in PSL data
   # and every ASCII-domain query libsoup makes do not.
-  "libpsl|0.23.3|https://github.com/rockdaboot/libpsl/releases/download/0.23.3/libpsl-0.23.3.tar.gz|meson||-Druntime=no -Dbuiltin=true -Dtests=false"
+  "libpsl|0.23.3|https://github.com/rockdaboot/libpsl/releases/download/0.23.3/libpsl-0.23.3.tar.gz|meson|-Druntime=no -Dbuiltin=true -Dtests=false|"
   # Upstream's sqlite-tools-linux-x64 has four CLIs and no libsqlite3.so --
   # which is the half libsoup links.
-  "sqlite|3.53.4|https://sqlite.org/2026/sqlite-autoconf-3530400.tar.gz|autotools||--disable-static --disable-readline"
+  "sqlite|3.53.4|https://sqlite.org/2026/sqlite-autoconf-3530400.tar.gz|autotools|--disable-static --disable-readline|"
   # The repack (upstream's .deb): field 5 is the prefix inside it to strip.
   "libjpeg-turbo|3.2.0|https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.2.0/libjpeg-turbo-official_3.2.0_@DEB_ARCH@.deb|repack|opt/libjpeg-turbo"
 
   # ── system: glib's libmount and selinux halves ───────────────────────
   # Only the three libraries and their .pc files: bin/ and sbin/ stay empty
   # in the x86_64 payload, and no program here is a build input.
-  "util-linux|2.40.2|https://mirrors.edge.kernel.org/pub/linux/utils/util-linux/v2.40/util-linux-2.40.2.tar.xz|autotools||--disable-all-programs --enable-libblkid --enable-libmount --enable-libuuid --disable-static --disable-nls"
+  "util-linux|2.40.2|https://mirrors.edge.kernel.org/pub/linux/utils/util-linux/v2.40/util-linux-2.40.2.tar.xz|autotools|--disable-all-programs --enable-libblkid --enable-libmount --enable-libuuid --disable-static --disable-nls|"
   # libselinux's Makefile is its own build system (`selinux` below: no
   # configure). Its payload needs libpcre2-8 and libc, and nothing else:
   # libsepol is used only by audit2why.c, which the library's source list
@@ -364,30 +364,30 @@ T6=(
   # -Dgio_module_dir=/nonexistent/xlings-gio-modules: GIO otherwise compiles
   # /usr/lib/gio/modules into libgio-2.0.so.0, which scans 32-bit host
   # modules on Fedora/RHEL or host 64-bit modules on Arch.
-  "glib|2.88.3|https://download.gnome.org/sources/glib/2.88/glib-2.88.3.tar.xz|meson|libffi pcre2 zlib util-linux libselinux|-Dtests=false -Dintrospection=disabled -Dman-pages=disabled -Ddocumentation=false -Dnls=disabled -Dsysprof=disabled -Dlibmount=enabled -Dselinux=enabled -Dgio_module_dir=/nonexistent/xlings-gio-modules"
+  "glib|2.88.3|https://download.gnome.org/sources/glib/2.88/glib-2.88.3.tar.xz|meson|-Dtests=false -Dintrospection=disabled -Dman-pages=disabled -Ddocumentation=false -Dnls=disabled -Dsysprof=disabled -Dlibmount=enabled -Dselinux=enabled -Dgio_module_dir=/nonexistent/xlings-gio-modules|libffi pcre2 zlib util-linux libselinux"
 
   # ── after glib ───────────────────────────────────────────────────────
-  "graphene|1.10.8|https://github.com/ebassi/graphene/archive/refs/tags/1.10.8.tar.gz|meson||-Dtests=false -Dinstalled_tests=false -Dgtk_doc=false -Dintrospection=disabled"
+  "graphene|1.10.8|https://github.com/ebassi/graphene/archive/refs/tags/1.10.8.tar.gz|meson|-Dtests=false -Dinstalled_tests=false -Dgtk_doc=false -Dintrospection=disabled|"
   # GTK 4 takes harfbuzz-subset as a HARD dependency and pango's
   # pangoft2.pc names harfbuzz-gobject in Requires.private; the published
   # 8.3.0 payload has one library and one .pc where upstream ships four.
-  "harfbuzz|14.4.0|https://github.com/harfbuzz/harfbuzz/releases/download/14.4.0/harfbuzz-14.4.0.tar.xz|meson|pcre2 libffi zlib util-linux libselinux freetype|-Dglib=enabled -Dgobject=enabled -Dfreetype=enabled -Dcairo=disabled -Dicu=disabled -Dtests=disabled -Ddocs=disabled -Dintrospection=disabled -Dutilities=disabled"
+  "harfbuzz|14.4.0|https://github.com/harfbuzz/harfbuzz/releases/download/14.4.0/harfbuzz-14.4.0.tar.xz|meson|-Dglib=enabled -Dgobject=enabled -Dfreetype=enabled -Dcairo=disabled -Dicu=disabled -Dtests=disabled -Ddocs=disabled -Dintrospection=disabled -Dutilities=disabled|pcre2 libffi zlib util-linux libselinux freetype"
   # cairo is REBUILT because GTK 4 hard-requires `cairo-gobject` and the
   # published payload has libcairo.so alone -- no libcairo-gobject.so, no
   # cairo-gobject.pc. There is no way to configure gtk4 against it.
-  "cairo|1.18.4|https://gitlab.freedesktop.org/cairo/cairo/-/archive/1.18.4/cairo-1.18.4.tar.gz|meson|libpng zlib pixman freetype fontconfig expat libX11 libXext libXrender libxcb libXau libXdmcp xorgproto|-Dtests=disabled -Dgtk_doc=false -Dglib=enabled -Dxlib=enabled -Dxcb=enabled -Dfreetype=enabled -Dfontconfig=enabled -Dpng=enabled -Dzlib=enabled"
+  "cairo|1.18.4|https://gitlab.freedesktop.org/cairo/cairo/-/archive/1.18.4/cairo-1.18.4.tar.gz|meson|-Dtests=disabled -Dgtk_doc=false -Dglib=enabled -Dxlib=enabled -Dxcb=enabled -Dfreetype=enabled -Dfontconfig=enabled -Dpng=enabled -Dzlib=enabled|libpng zlib pixman freetype fontconfig expat libX11 libXext libXrender libxcb libXau libXdmcp xorgproto"
   # GTK 4 loads TIFF textures itself (`dependency('libtiff-4', 'tiff')`,
   # meson.build:418, no `required: false`). --disable-cxx drops libtiffxx
   # and with it libstdc++/libgcc_s, which the closure check would report as
   # unresolvable behind our loader.
-  "libtiff|4.7.2|https://download.osgeo.org/libtiff/tiff-4.7.2.tar.gz|autotools|zlib|--disable-static --disable-cxx --disable-webp --disable-lzma --disable-zstd --disable-jbig --disable-lerc --disable-libdeflate"
+  "libtiff|4.7.2|https://download.osgeo.org/libtiff/tiff-4.7.2.tar.gz|autotools|--disable-static --disable-cxx --disable-webp --disable-lzma --disable-zstd --disable-jbig --disable-lerc --disable-libdeflate|zlib"
 
   # ── pango ────────────────────────────────────────────────────────────
   # The features its recipe's deps declare: cairo, freetype, fontconfig,
   # harfbuzz (through pangoft2's Requires.private), fribidi, thai, xft.
   # pangoft2 is the one gtk4 requires whenever the x11 or wayland backend is
   # on (gtk4 meson.build:406).
-  "pango|1.52.1|https://download.gnome.org/sources/pango/1.52/pango-1.52.1.tar.xz|meson||-Dgtk_doc=false -Dintrospection=disabled -Dinstall-tests=false -Dxft=enabled -Dfontconfig=enabled -Dfreetype=enabled -Dlibthai=enabled"
+  "pango|1.52.1|https://download.gnome.org/sources/pango/1.52/pango-1.52.1.tar.xz|meson|-Dgtk_doc=false -Dintrospection=disabled -Dinstall-tests=false -Dxft=enabled -Dfontconfig=enabled -Dfreetype=enabled -Dlibthai=enabled|"
 
   # ── application ──────────────────────────────────────────────────────
   # builtin_loaders=all links every loader INTO libgdk_pixbuf: no loader
@@ -395,27 +395,27 @@ T6=(
   # glycin=disabled is not optional: 2.44 wraps it in
   # enable_auto_if(linux), so on Linux `auto` means REQUIRED, and it would
   # also disable the png/jpeg loaders (png_opt is disable_auto_if(glycin)).
-  "gdk-pixbuf|2.44.8|https://download.gnome.org/sources/gdk-pixbuf/2.44/gdk-pixbuf-2.44.8.tar.xz|meson|pcre2 libffi zlib util-linux libselinux libpng|-Dglycin=disabled -Dbuiltin_loaders=all -Dtiff=enabled -Dintrospection=disabled -Dman=false -Dtests=false -Dinstalled_tests=false -Ddocumentation=false -Dgio_sniffing=false"
+  "gdk-pixbuf|2.44.8|https://download.gnome.org/sources/gdk-pixbuf/2.44/gdk-pixbuf-2.44.8.tar.xz|meson|-Dglycin=disabled -Dbuiltin_loaders=all -Dtiff=enabled -Dintrospection=disabled -Dman=false -Dtests=false -Dinstalled_tests=false -Ddocumentation=false -Dgio_sniffing=false|pcre2 libffi zlib util-linux libselinux libpng"
   # tls_check=false is the build-time face of the HTTPS limitation recorded
   # in libsoup.lua: glib-networking is not in this index, and TLS in libsoup
   # is a RUNTIME GIO module either way, so HTTP works and HTTPS reports
   # "TLS support is not available" until that chain lands.
-  "libsoup|3.6.6|https://download.gnome.org/sources/libsoup/3.6/libsoup-3.6.6.tar.xz|meson|pcre2 libffi zlib util-linux libselinux|-Dtls_check=false -Dgssapi=disabled -Dntlm=disabled -Dbrotli=disabled -Dintrospection=disabled -Dvapi=disabled -Ddocs=disabled -Dtests=false -Dsysprof=disabled -Dpkcs11_tests=disabled -Dautobahn=disabled"
-  "libepoxy|1.5.10|https://github.com/anholt/libepoxy/archive/refs/tags/1.5.10.tar.gz|meson|libglvnd libX11 xorgproto|-Dtests=false -Ddocs=false -Dglx=yes -Degl=yes -Dx11=true"
+  "libsoup|3.6.6|https://download.gnome.org/sources/libsoup/3.6/libsoup-3.6.6.tar.xz|meson|-Dtls_check=false -Dgssapi=disabled -Dntlm=disabled -Dbrotli=disabled -Dintrospection=disabled -Dvapi=disabled -Ddocs=disabled -Dtests=false -Dsysprof=disabled -Dpkcs11_tests=disabled -Dautobahn=disabled|pcre2 libffi zlib util-linux libselinux"
+  "libepoxy|1.5.10|https://github.com/anholt/libepoxy/archive/refs/tags/1.5.10.tar.gz|meson|-Dtests=false -Ddocs=false -Dglx=yes -Degl=yes -Dx11=true|libglvnd libX11 xorgproto"
   # vulkan-headers first: vulkan-loader's configure is
   # find_package(VulkanHeaders CONFIG QUIET), and on aarch64 the index has no
   # vulkan-headers payload to install. Its CMake config lands in
   # share/cmake/VulkanHeaders, which CMAKE_PREFIX_PATH (the subos) finds.
-  "vulkan-headers|1.4.313|https://github.com/KhronosGroup/Vulkan-Headers/archive/refs/tags/v1.4.313.tar.gz|cmake||-DVULKAN_HEADERS_ENABLE_TESTS=OFF"
+  "vulkan-headers|1.4.313|https://github.com/KhronosGroup/Vulkan-Headers/archive/refs/tags/v1.4.313.tar.gz|cmake|-DVULKAN_HEADERS_ENABLE_TESTS=OFF|"
   # DirectFB is not in this index; the wayland/xcb/xlib WSI stays on.
-  "vulkan-loader|1.4.313|https://github.com/KhronosGroup/Vulkan-Loader/archive/refs/tags/v1.4.313.tar.gz|cmake|vulkan-headers wayland libX11 libxcb xorgproto|-DBUILD_TESTS=OFF -DBUILD_WERROR=OFF -DBUILD_WSI_DIRECTFB_SUPPORT=OFF"
+  "vulkan-loader|1.4.313|https://github.com/KhronosGroup/Vulkan-Loader/archive/refs/tags/v1.4.313.tar.gz|cmake|-DBUILD_TESTS=OFF -DBUILD_WERROR=OFF -DBUILD_WSI_DIRECTFB_SUPPORT=OFF|vulkan-headers wayland libX11 libxcb xorgproto"
 
   # ── gtk4 ─────────────────────────────────────────────────────────────
   # x11 and wayland backends both on; vulkan and the media/print backends
   # off (no gstreamer, no cups in the index). build-tests/demos off: they add
   # nothing to a payload and pull extra dependencies. The two patches under
   # patches/ apply by convention (gtk4-4.16.13-*).
-  "gtk4|4.16.13|https://download.gnome.org/sources/gtk/4.16/gtk-4.16.13.tar.xz|meson|pcre2 libffi zlib util-linux libselinux pango freetype fontconfig fribidi libpng libdrm libX11 libXext libXi libXcursor libXfixes libXrandr libXinerama libXrender libxcb libXau libXdmcp xorgproto libxkbcommon wayland wayland-protocols libglvnd|-Dx11-backend=true -Dwayland-backend=true -Dbroadway-backend=false -Dvulkan=disabled -Dmedia-gstreamer=disabled -Dprint-cups=disabled -Dbuild-tests=false -Dbuild-demos=false -Dbuild-examples=false -Dbuild-testsuite=false -Dintrospection=disabled -Ddocumentation=false -Dman-pages=false -Dcloudproviders=disabled -Dsysprof=disabled -Dtracker=disabled -Dcolord=disabled"
+  "gtk4|4.16.13|https://download.gnome.org/sources/gtk/4.16/gtk-4.16.13.tar.xz|meson|-Dx11-backend=true -Dwayland-backend=true -Dbroadway-backend=false -Dvulkan=disabled -Dmedia-gstreamer=disabled -Dprint-cups=disabled -Dbuild-tests=false -Dbuild-demos=false -Dbuild-examples=false -Dbuild-testsuite=false -Dintrospection=disabled -Ddocumentation=false -Dman-pages=false -Dcloudproviders=disabled -Dsysprof=disabled -Dtracker=disabled -Dcolord=disabled|pcre2 libffi zlib util-linux libselinux pango freetype fontconfig fribidi libpng libdrm libX11 libXext libXi libXcursor libXfixes libXrandr libXinerama libXrender libxcb libXau libXdmcp xorgproto libxkbcommon wayland wayland-protocols libglvnd"
 )
 
 TO="" SKIP="" BUILT=" " DONE=0
