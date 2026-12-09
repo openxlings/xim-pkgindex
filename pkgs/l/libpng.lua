@@ -7,7 +7,7 @@ package = {
     licenses = {"libpng-2.0"},
     repo = "https://github.com/glennrp/libpng",
     type = "package",
-    archs = {"x86_64"},
+    archs = {"x86_64", "aarch64"},
     status = "stable",
     categories = {"graphics", "image", "library"},
     keywords = {"libpng", "png", "image", "lib"},
@@ -20,13 +20,19 @@ package = {
             resources = {
                 GLOBAL = {
                     url = {
-                        linux = "https://github.com/xlings-res/libpng/releases/download/${version}/libpng-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://github.com/xlings-res/libpng/releases/download/${version}/libpng-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/libpng/releases/download/${version}/libpng-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
                 CN = {
                     url = {
-                        linux = "https://gitcode.com/xlings-res/libpng/releases/download/${version}/libpng-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://gitcode.com/xlings-res/libpng/releases/download/${version}/libpng-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res/libpng/releases/download/${version}/libpng-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
@@ -41,11 +47,21 @@ package = {
             deps = { "xim:zlib@1.3.1" },
             ["latest"] = { ref = "1.6.43" },
             ["1.6.43"] = {
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/libpng/releases/download/1.6.43/libpng-1.6.43-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/libpng/releases/download/1.6.43/libpng-1.6.43-linux-x86_64.tar.gz",
+
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libpng/releases/download/1.6.43/libpng-1.6.43-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libpng/releases/download/1.6.43/libpng-1.6.43-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "e8c23040da7966bb8e3c96ee2ddb70ee86e533503dd362a156ebc516278ae25e",
                 },
-                sha256 = { x86_64 = "e8c23040da7966bb8e3c96ee2ddb70ee86e533503dd362a156ebc516278ae25e" },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libpng/releases/download/1.6.43/libpng-1.6.43-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libpng/releases/download/1.6.43/libpng-1.6.43-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "2c8489edd82017bcce1ffc5120bfbed8dfb22ae1a1252aef682e3ee718f5c963",
+                },
             },
         },
     },

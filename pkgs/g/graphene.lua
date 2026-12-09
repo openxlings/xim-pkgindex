@@ -8,7 +8,7 @@ package = {
     repo = "https://github.com/ebassi/graphene",
     docs = "https://ebassi.github.io/graphene/docs/",
     type = "package",
-    archs = {"x86_64"},
+    archs = {"x86_64", "aarch64"},
     status = "stable",
     categories = {"library", "graphics"},
     keywords = {"graphene", "simd", "math", "gtk", "lib"},
@@ -21,13 +21,19 @@ package = {
             resources = {
                 GLOBAL = {
                     url = {
-                        linux = "https://github.com/xlings-res/graphene/releases/download/${version}/graphene-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://github.com/xlings-res/graphene/releases/download/${version}/graphene-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/graphene/releases/download/${version}/graphene-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
                 CN = {
                     url = {
-                        linux = "https://gitcode.com/xlings-res/graphene/releases/download/${version}/graphene-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://gitcode.com/xlings-res/graphene/releases/download/${version}/graphene-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res/graphene/releases/download/${version}/graphene-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
@@ -52,11 +58,21 @@ package = {
             },
             ["latest"] = { ref = "1.10.8" },
             ["1.10.8"] = {
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/graphene/releases/download/1.10.8/graphene-1.10.8-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/graphene/releases/download/1.10.8/graphene-1.10.8-linux-x86_64.tar.gz",
+
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/graphene/releases/download/1.10.8/graphene-1.10.8-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/graphene/releases/download/1.10.8/graphene-1.10.8-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "f57d7059b2bba93dfb2a7b77e974bdd1943f3d461d917430ee2734f1f85427cb",
                 },
-                sha256 = { x86_64 = "f57d7059b2bba93dfb2a7b77e974bdd1943f3d461d917430ee2734f1f85427cb" },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/graphene/releases/download/1.10.8/graphene-1.10.8-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/graphene/releases/download/1.10.8/graphene-1.10.8-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "7c22d4d258c0cbd6e5916ba0c8391fe9e8be521228c9e0d7d7b01ea495d5c55b",
+                },
             },
         },
     },

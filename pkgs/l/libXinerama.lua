@@ -10,7 +10,7 @@ package = {
     repo = "https://gitlab.freedesktop.org/xorg/lib/libXinerama",
 
     type = "package",
-    archs = {"x86_64"},
+    archs = {"x86_64", "aarch64"},
     status = "stable",
     categories = {"graphics", "lib"},
     keywords = {"libxinerama", "graphics", "x11", "multi-monitor"},
@@ -35,13 +35,19 @@ package = {
             resources = {
                 GLOBAL = {
                     url = {
-                        linux = "https://github.com/xlings-res/libXinerama/releases/download/${version}/libXinerama-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://github.com/xlings-res/libXinerama/releases/download/${version}/libXinerama-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/libXinerama/releases/download/${version}/libXinerama-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
                 CN = {
                     url = {
-                        linux = "https://gitcode.com/xlings-res/libXinerama/releases/download/${version}/libXinerama-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://gitcode.com/xlings-res/libXinerama/releases/download/${version}/libXinerama-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res/libXinerama/releases/download/${version}/libXinerama-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
@@ -62,11 +68,21 @@ package = {
             },
             ["latest"] = { ref = "1.1.5" },
             ["1.1.5"] = {
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/libXinerama/releases/download/1.1.5/libXinerama-1.1.5-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/libXinerama/releases/download/1.1.5/libXinerama-1.1.5-linux-x86_64.tar.gz",
+
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libXinerama/releases/download/1.1.5/libXinerama-1.1.5-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libXinerama/releases/download/1.1.5/libXinerama-1.1.5-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "8dfb7eb3459d920f6cc8209ee7db0a1b84cb3b4687f23f7a70442ee5c69802b3",
                 },
-                sha256 = { x86_64 = "8dfb7eb3459d920f6cc8209ee7db0a1b84cb3b4687f23f7a70442ee5c69802b3" },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libXinerama/releases/download/1.1.5/libXinerama-1.1.5-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libXinerama/releases/download/1.1.5/libXinerama-1.1.5-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "c9ebd69e408f8b65247ca384f8e0096af0b036f401bc13b2d6b00db5b0c408a3",
+                },
             },
         },
     },

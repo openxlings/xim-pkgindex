@@ -7,7 +7,7 @@ package = {
     licenses = {"MIT"},
     repo = "https://github.com/harfbuzz/harfbuzz",
     type = "package",
-    archs = {"x86_64"},
+    archs = {"x86_64", "aarch64"},
     status = "stable",
     categories = {"graphics", "text", "library"},
     keywords = {"harfbuzz", "text", "shaping", "lib"},
@@ -20,13 +20,19 @@ package = {
             resources = {
                 GLOBAL = {
                     url = {
-                        linux = "https://github.com/xlings-res/harfbuzz/releases/download/${version}/harfbuzz-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://github.com/xlings-res/harfbuzz/releases/download/${version}/harfbuzz-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/harfbuzz/releases/download/${version}/harfbuzz-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
                 CN = {
                     url = {
-                        linux = "https://gitcode.com/xlings-res/harfbuzz/releases/download/${version}/harfbuzz-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://gitcode.com/xlings-res/harfbuzz/releases/download/${version}/harfbuzz-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res/harfbuzz/releases/download/${version}/harfbuzz-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
@@ -85,11 +91,21 @@ package = {
             -- build); the dep above stays for 8.3.0, which does.
             ["latest"] = { ref = "14.4.0" },
             ["14.4.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/harfbuzz/releases/download/14.4.0/harfbuzz-14.4.0-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/harfbuzz/releases/download/14.4.0/harfbuzz-14.4.0-linux-x86_64.tar.gz",
+
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/harfbuzz/releases/download/14.4.0/harfbuzz-14.4.0-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/harfbuzz/releases/download/14.4.0/harfbuzz-14.4.0-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "303a1fb54ae787078e70132ac5883d62b9068a7362d8b412533d87bf0f700a7b",
                 },
-                sha256 = { x86_64 = "303a1fb54ae787078e70132ac5883d62b9068a7362d8b412533d87bf0f700a7b" },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/harfbuzz/releases/download/14.4.0/harfbuzz-14.4.0-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/harfbuzz/releases/download/14.4.0/harfbuzz-14.4.0-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "52ed36cc17e894d95b8a7e5dbf69415927add8095bda0b9c21d2b859a2d92a91",
+                },
             },
             ["8.3.0"] = {
                 url = {

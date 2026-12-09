@@ -8,7 +8,7 @@ package = {
     repo = "https://gitlab.gnome.org/GNOME/gdk-pixbuf",
     docs = "https://docs.gtk.org/gdk-pixbuf/",
     type = "package",
-    archs = {"x86_64"},
+    archs = {"x86_64", "aarch64"},
     status = "stable",
     categories = {"library", "graphics", "gnome"},
     keywords = {"gdk-pixbuf", "image", "pixbuf", "gtk", "lib"},
@@ -20,13 +20,19 @@ package = {
             resources = {
                 GLOBAL = {
                     url = {
-                        linux = "https://github.com/xlings-res/gdk-pixbuf/releases/download/${version}/gdk-pixbuf-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://github.com/xlings-res/gdk-pixbuf/releases/download/${version}/gdk-pixbuf-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/gdk-pixbuf/releases/download/${version}/gdk-pixbuf-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
                 CN = {
                     url = {
-                        linux = "https://gitcode.com/xlings-res/gdk-pixbuf/releases/download/${version}/gdk-pixbuf-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://gitcode.com/xlings-res/gdk-pixbuf/releases/download/${version}/gdk-pixbuf-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res/gdk-pixbuf/releases/download/${version}/gdk-pixbuf-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
@@ -75,11 +81,21 @@ package = {
             },
             ["latest"] = { ref = "2.44.8" },
             ["2.44.8"] = {
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/gdk-pixbuf/releases/download/2.44.8/gdk-pixbuf-2.44.8-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/gdk-pixbuf/releases/download/2.44.8/gdk-pixbuf-2.44.8-linux-x86_64.tar.gz",
+
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/gdk-pixbuf/releases/download/2.44.8/gdk-pixbuf-2.44.8-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/gdk-pixbuf/releases/download/2.44.8/gdk-pixbuf-2.44.8-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "6d67043d56f72400433d45926b410207223348e4e7b0c5dc41698b2c7392b70e",
                 },
-                sha256 = { x86_64 = "6d67043d56f72400433d45926b410207223348e4e7b0c5dc41698b2c7392b70e" },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/gdk-pixbuf/releases/download/2.44.8/gdk-pixbuf-2.44.8-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/gdk-pixbuf/releases/download/2.44.8/gdk-pixbuf-2.44.8-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "2fa09f7254fc48b2df60a65eb5496afbc7f18eb579546fb9a0221096cd09bf08",
+                },
             },
         },
     },
