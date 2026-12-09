@@ -1174,9 +1174,11 @@ case "$NAME" in
   # machine. bin/gawkbug is the bug-reporting script with configure's $CC
   # baked in; neither is a program the tier is for, gawk is.
   gawk) rm -f "$STAGE$PREFIX/bin/gawkbug"; rm -rf "$STAGE$PREFIX/share/info" ;;
-  # pcre2's pcre2-config is a second dev surface the x86_64 payload does not
-  # carry (it has lib/ and include/ alone); the .pc is what consumers read.
-  pcre2) rm -f "$STAGE$PREFIX/bin/pcre2-config" ;;
+  # pcre2 has no configure switch for its tools, docs or man pages (measured:
+  # 10.42's `configure --help` has neither --disable-pcre2grep nor
+  # --disable-pcre2test), and its x86_64 payload carries lib/, include/ and
+  # the .pc alone -- so the programs and the documentation are dropped here.
+  pcre2) rm -rf "$STAGE$PREFIX/bin" "$STAGE$PREFIX/share" ;;
 esac
 
 # Inputs before payload, and before anything is packaged.
