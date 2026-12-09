@@ -21,8 +21,8 @@ package = {
                 GLOBAL = {
                     url = {
                         linux = {
-                            aarch64 = "https://github.com/xlings-res/flex/releases/download/2.7.18/flex-2.7.18-linux-aarch64.tar.gz",
-                            x86_64 = "https://github.com/xlings-res/flex/releases/download/2.7.18/flex-2.7.18-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/flex/releases/download/${version}/flex-${version}-linux-aarch64.tar.gz",
+                            x86_64 = "https://github.com/xlings-res/flex/releases/download/${version}/flex-${version}-linux-x86_64.tar.gz",
                         },
                     },
                     required = true,
@@ -30,8 +30,8 @@ package = {
                 CN = {
                     url = {
                         linux = {
-                            aarch64 = "https://gitcode.com/xlings-res-1/flex/releases/download/2.7.18/flex-2.7.18-linux-aarch64.tar.gz",
-                            x86_64 = "https://gitcode.com/xlings-res-1/flex/releases/download/2.7.18/flex-2.7.18-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res-1/flex/releases/download/${version}/flex-${version}-linux-aarch64.tar.gz",
+                            x86_64 = "https://gitcode.com/xlings-res-1/flex/releases/download/${version}/flex-${version}-linux-x86_64.tar.gz",
                         },
                     },
                     required = true,

@@ -22,8 +22,8 @@ package = {
                 GLOBAL = {
                     url = {
                         linux = {
-                            aarch64 = "https://github.com/xlings-res/patch/releases/download/2.8.1/patch-2.8.1-linux-aarch64.tar.gz",
-                            x86_64 = "https://github.com/xlings-res/patch/releases/download/2.8.1/patch-2.8.1-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/patch/releases/download/${version}/patch-${version}-linux-aarch64.tar.gz",
+                            x86_64 = "https://github.com/xlings-res/patch/releases/download/${version}/patch-${version}-linux-x86_64.tar.gz",
                         },
                     },
                     required = true,
@@ -31,8 +31,8 @@ package = {
                 CN = {
                     url = {
                         linux = {
-                            aarch64 = "https://gitcode.com/xlings-res-1/patch/releases/download/2.8.1/patch-2.8.1-linux-aarch64.tar.gz",
-                            x86_64 = "https://gitcode.com/xlings-res-1/patch/releases/download/2.8.1/patch-2.8.1-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res-1/patch/releases/download/${version}/patch-${version}-linux-aarch64.tar.gz",
+                            x86_64 = "https://gitcode.com/xlings-res-1/patch/releases/download/${version}/patch-${version}-linux-x86_64.tar.gz",
                         },
                     },
                     required = true,

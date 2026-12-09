@@ -22,8 +22,8 @@ package = {
                 GLOBAL = {
                     url = {
                         linux = {
-                            aarch64 = "https://github.com/xlings-res/gperf/releases/download/3.3/gperf-3.3-linux-aarch64.tar.gz",
-                            x86_64 = "https://github.com/xlings-res/gperf/releases/download/3.3/gperf-3.3-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/gperf/releases/download/${version}/gperf-${version}-linux-aarch64.tar.gz",
+                            x86_64 = "https://github.com/xlings-res/gperf/releases/download/${version}/gperf-${version}-linux-x86_64.tar.gz",
                         },
                     },
                     required = true,
@@ -31,8 +31,8 @@ package = {
                 CN = {
                     url = {
                         linux = {
-                            aarch64 = "https://gitcode.com/xlings-res-1/gperf/releases/download/3.3/gperf-3.3-linux-aarch64.tar.gz",
-                            x86_64 = "https://gitcode.com/xlings-res-1/gperf/releases/download/3.3/gperf-3.3-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res-1/gperf/releases/download/${version}/gperf-${version}-linux-aarch64.tar.gz",
+                            x86_64 = "https://gitcode.com/xlings-res-1/gperf/releases/download/${version}/gperf-${version}-linux-x86_64.tar.gz",
                         },
                     },
                     required = true,

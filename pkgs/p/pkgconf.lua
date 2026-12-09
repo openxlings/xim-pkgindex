@@ -22,8 +22,8 @@ package = {
                 GLOBAL = {
                     url = {
                         linux = {
-                            aarch64 = "https://github.com/xlings-res/pkgconf/releases/download/3.0.11/pkgconf-3.0.11-linux-aarch64.tar.gz",
-                            x86_64 = "https://github.com/xlings-res/pkgconf/releases/download/3.0.11/pkgconf-3.0.11-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/pkgconf/releases/download/${version}/pkgconf-${version}-linux-aarch64.tar.gz",
+                            x86_64 = "https://github.com/xlings-res/pkgconf/releases/download/${version}/pkgconf-${version}-linux-x86_64.tar.gz",
                         },
                     },
                     required = true,
@@ -31,8 +31,8 @@ package = {
                 CN = {
                     url = {
                         linux = {
-                            aarch64 = "https://gitcode.com/xlings-res-1/pkgconf/releases/download/3.0.11/pkgconf-3.0.11-linux-aarch64.tar.gz",
-                            x86_64 = "https://gitcode.com/xlings-res-1/pkgconf/releases/download/3.0.11/pkgconf-3.0.11-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res-1/pkgconf/releases/download/${version}/pkgconf-${version}-linux-aarch64.tar.gz",
+                            x86_64 = "https://gitcode.com/xlings-res-1/pkgconf/releases/download/${version}/pkgconf-${version}-linux-x86_64.tar.gz",
                         },
                     },
                     required = true,

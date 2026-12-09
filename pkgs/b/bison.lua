@@ -22,8 +22,8 @@ package = {
                 GLOBAL = {
                     url = {
                         linux = {
-                            aarch64 = "https://github.com/xlings-res/bison/releases/download/3.8.2/bison-3.8.2-linux-aarch64.tar.gz",
-                            x86_64 = "https://github.com/xlings-res/bison/releases/download/3.8.2/bison-3.8.2-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/bison/releases/download/${version}/bison-${version}-linux-aarch64.tar.gz",
+                            x86_64 = "https://github.com/xlings-res/bison/releases/download/${version}/bison-${version}-linux-x86_64.tar.gz",
                         },
                     },
                     required = true,
@@ -31,8 +31,8 @@ package = {
                 CN = {
                     url = {
                         linux = {
-                            aarch64 = "https://gitcode.com/xlings-res-1/bison/releases/download/3.8.2/bison-3.8.2-linux-aarch64.tar.gz",
-                            x86_64 = "https://gitcode.com/xlings-res-1/bison/releases/download/3.8.2/bison-3.8.2-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res-1/bison/releases/download/${version}/bison-${version}-linux-aarch64.tar.gz",
+                            x86_64 = "https://gitcode.com/xlings-res-1/bison/releases/download/${version}/bison-${version}-linux-x86_64.tar.gz",
                         },
                     },
                     required = true,

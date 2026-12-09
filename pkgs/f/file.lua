@@ -22,8 +22,8 @@ package = {
                 GLOBAL = {
                     url = {
                         linux = {
-                            aarch64 = "https://github.com/xlings-res/file/releases/download/5.47/file-5.47-linux-aarch64.tar.gz",
-                            x86_64 = "https://github.com/xlings-res/file/releases/download/5.47/file-5.47-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/file/releases/download/${version}/file-${version}-linux-aarch64.tar.gz",
+                            x86_64 = "https://github.com/xlings-res/file/releases/download/${version}/file-${version}-linux-x86_64.tar.gz",
                         },
                     },
                     required = true,
@@ -31,8 +31,8 @@ package = {
                 CN = {
                     url = {
                         linux = {
-                            aarch64 = "https://gitcode.com/xlings-res-1/file/releases/download/5.47/file-5.47-linux-aarch64.tar.gz",
-                            x86_64 = "https://gitcode.com/xlings-res-1/file/releases/download/5.47/file-5.47-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res-1/file/releases/download/${version}/file-${version}-linux-aarch64.tar.gz",
+                            x86_64 = "https://gitcode.com/xlings-res-1/file/releases/download/${version}/file-${version}-linux-x86_64.tar.gz",
                         },
                     },
                     required = true,

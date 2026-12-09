@@ -22,8 +22,8 @@ package = {
                 GLOBAL = {
                     url = {
                         linux = {
-                            aarch64 = "https://github.com/xlings-res/m4/releases/download/1.4.21/m4-1.4.21-linux-aarch64.tar.gz",
-                            x86_64 = "https://github.com/xlings-res/m4/releases/download/1.4.21/m4-1.4.21-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/m4/releases/download/${version}/m4-${version}-linux-aarch64.tar.gz",
+                            x86_64 = "https://github.com/xlings-res/m4/releases/download/${version}/m4-${version}-linux-x86_64.tar.gz",
                         },
                     },
                     required = true,
@@ -31,8 +31,8 @@ package = {
                 CN = {
                     url = {
                         linux = {
-                            aarch64 = "https://gitcode.com/xlings-res-1/m4/releases/download/1.4.21/m4-1.4.21-linux-aarch64.tar.gz",
-                            x86_64 = "https://gitcode.com/xlings-res-1/m4/releases/download/1.4.21/m4-1.4.21-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res-1/m4/releases/download/${version}/m4-${version}-linux-aarch64.tar.gz",
+                            x86_64 = "https://gitcode.com/xlings-res-1/m4/releases/download/${version}/m4-${version}-linux-x86_64.tar.gz",
                         },
                     },
                     required = true,

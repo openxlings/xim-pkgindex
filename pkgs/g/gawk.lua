@@ -22,8 +22,8 @@ package = {
                 GLOBAL = {
                     url = {
                         linux = {
-                            aarch64 = "https://github.com/xlings-res/gawk/releases/download/5.4.2/gawk-5.4.2-linux-aarch64.tar.gz",
-                            x86_64 = "https://github.com/xlings-res/gawk/releases/download/5.4.2/gawk-5.4.2-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/gawk/releases/download/${version}/gawk-${version}-linux-aarch64.tar.gz",
+                            x86_64 = "https://github.com/xlings-res/gawk/releases/download/${version}/gawk-${version}-linux-x86_64.tar.gz",
                         },
                     },
                     required = true,
@@ -31,8 +31,8 @@ package = {
                 CN = {
                     url = {
                         linux = {
-                            aarch64 = "https://gitcode.com/xlings-res-1/gawk/releases/download/5.4.2/gawk-5.4.2-linux-aarch64.tar.gz",
-                            x86_64 = "https://gitcode.com/xlings-res-1/gawk/releases/download/5.4.2/gawk-5.4.2-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res-1/gawk/releases/download/${version}/gawk-${version}-linux-aarch64.tar.gz",
+                            x86_64 = "https://gitcode.com/xlings-res-1/gawk/releases/download/${version}/gawk-${version}-linux-x86_64.tar.gz",
                         },
                     },
                     required = true,

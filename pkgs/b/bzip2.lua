@@ -22,8 +22,8 @@ package = {
                 GLOBAL = {
                     url = {
                         linux = {
-                            aarch64 = "https://github.com/xlings-res/bzip2/releases/download/1.0.8/bzip2-1.0.8-linux-aarch64.tar.gz",
-                            x86_64 = "https://github.com/xlings-res/bzip2/releases/download/1.0.8/bzip2-1.0.8-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/bzip2/releases/download/${version}/bzip2-${version}-linux-aarch64.tar.gz",
+                            x86_64 = "https://github.com/xlings-res/bzip2/releases/download/${version}/bzip2-${version}-linux-x86_64.tar.gz",
                         },
                     },
                     required = true,
@@ -31,8 +31,8 @@ package = {
                 CN = {
                     url = {
                         linux = {
-                            aarch64 = "https://gitcode.com/xlings-res-1/bzip2/releases/download/1.0.8/bzip2-1.0.8-linux-aarch64.tar.gz",
-                            x86_64 = "https://gitcode.com/xlings-res-1/bzip2/releases/download/1.0.8/bzip2-1.0.8-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res-1/bzip2/releases/download/${version}/bzip2-${version}-linux-aarch64.tar.gz",
+                            x86_64 = "https://gitcode.com/xlings-res-1/bzip2/releases/download/${version}/bzip2-${version}-linux-x86_64.tar.gz",
                         },
                     },
                     required = true,
