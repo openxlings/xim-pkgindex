@@ -311,10 +311,10 @@ T6=(
   # ── base: no index dependency beyond glibc ───────────────────────────
   # pcre2: glib's regexps. The 8-bit library alone, no pcre2grep/pcre2test
   # (the payload carries neither the tools nor pcre2-config).
-  "pcre2|10.42|https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.42/pcre2-10.42.tar.gz|autotools|--disable-pcre2grep --disable-pcre2test --disable-static|"
+  "pcre2|10.42|https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.42/pcre2-10.42.tar.gz|autotools|--disable-static|"
   # pixman: cairo's rasteriser. Tests, the GTK demo, gnuplot output and
   # OpenMP are all outside the payload.
-  "pixman|0.42.2|https://gitlab.freedesktop.org/pixman/pixman/-/archive/pixman-0.42.2/pixman-pixman-0.42.2.tar.gz|meson|-Dtests=disabled -Dgtk=disabled -Dgnuplot=disabled -Dopenmp=disabled|"
+  "pixman|0.42.2|https://gitlab.freedesktop.org/pixman/pixman/-/archive/pixman-0.42.2/pixman-pixman-0.42.2.tar.gz|meson|-Dtests=disabled -Dgtk=disabled -Dgnuplot=false -Dopenmp=disabled -Dlibpng=disabled|"
   # libpng: cairo and gdk-pixbuf take it through zlib alone.
   "libpng|1.6.43|https://download.sourceforge.net/libpng/libpng-1.6.43.tar.xz|autotools|--disable-static|zlib"
   "libXinerama|1.1.5|https://xorg.freedesktop.org/archive/individual/lib/libXinerama-1.1.5.tar.xz|autotools|--disable-static|xorgproto libX11 libXext libxcb libXau libXdmcp"
