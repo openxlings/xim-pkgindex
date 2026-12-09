@@ -10,7 +10,7 @@ package = {
     repo = "https://github.com/xkbcommon/libxkbcommon",
 
     type = "package",
-    archs = {"x86_64"},
+    archs = {"x86_64", "aarch64"},
     status = "stable",
     categories = {"graphics", "lib"},
     keywords = {"libxkbcommon", "graphics", "x11"},
@@ -21,13 +21,19 @@ package = {
             resources = {
                 GLOBAL = {
                     url = {
-                        linux = "https://github.com/xlings-res/libxkbcommon/releases/download/${version}/libxkbcommon-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://github.com/xlings-res/libxkbcommon/releases/download/${version}/libxkbcommon-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/libxkbcommon/releases/download/${version}/libxkbcommon-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
                 CN = {
                     url = {
-                        linux = "https://gitcode.com/xlings-res/libxkbcommon/releases/download/${version}/libxkbcommon-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://gitcode.com/xlings-res/libxkbcommon/releases/download/${version}/libxkbcommon-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res/libxkbcommon/releases/download/${version}/libxkbcommon-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
@@ -47,11 +53,21 @@ package = {
             },
             ["latest"] = { ref = "1.7.0" },
             ["1.7.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/libxkbcommon/releases/download/1.7.0/libxkbcommon-1.7.0-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/libxkbcommon/releases/download/1.7.0/libxkbcommon-1.7.0-linux-x86_64.tar.gz",
+
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libxkbcommon/releases/download/1.7.0/libxkbcommon-1.7.0-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libxkbcommon/releases/download/1.7.0/libxkbcommon-1.7.0-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "d493b37955b7bd7c24c94d8481a44a933ac462accb2c699e80e312c3bb5a8425",
                 },
-                sha256 = { x86_64 = "d493b37955b7bd7c24c94d8481a44a933ac462accb2c699e80e312c3bb5a8425" },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libxkbcommon/releases/download/1.7.0/libxkbcommon-1.7.0-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libxkbcommon/releases/download/1.7.0/libxkbcommon-1.7.0-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "034f6cfb55db13fa9d9bf451115cfb8361ab37809693d1a5e5d49e3c95538dfa",
+                },
             },
         },
     },
