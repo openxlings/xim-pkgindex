@@ -1,0 +1,555 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "commit": "b2a3f6ac101b3680547d6a7cb6573bd5c63cc9c4",
+  "run_id": "",
+  "source_commit": "",
+  "source_run_id": "",
+  "scope": "graphics-t6: the res-build artifacts of this batch, both regions read back by API digest",
+  "archives": {
+    "cairo-1.18.4-linux-aarch64.tar.gz": "8a6caf407e05540c256f7cffc4b336819e44e45330f604bee43cd72ff30de28b",
+    "fribidi-1.0.13-linux-aarch64.tar.gz": "cc9043ee6be169f5877caf0e3ab1cfb8c8afa74c0970c252f6c2faddbf88e274",
+    "gdk-pixbuf-2.44.8-linux-aarch64.tar.gz": "2fa09f7254fc48b2df60a65eb5496afbc7f18eb579546fb9a0221096cd09bf08",
+    "glib-2.88.3-r1-linux-aarch64.tar.gz": "67aa99df4292af20e1c2a46c112c241d2fa5913772e6d028379ce350c86f6eae",
+    "graphene-1.10.8-linux-aarch64.tar.gz": "7c22d4d258c0cbd6e5916ba0c8391fe9e8be521228c9e0d7d7b01ea495d5c55b",
+    "graphite2-1.3.14-linux-aarch64.tar.gz": "e9a4213e6063cbcafb72785d103b6cf7818bc40c7bcd76920241377b0cf3b8d7",
+    "gtk4-4.16.13-r1-linux-aarch64.tar.gz": "23ca2388cb68581607e2ed474c8635cd9f8a4e3b531e9ab50c88743d07a03319",
+    "harfbuzz-14.4.0-linux-aarch64.tar.gz": "52ed36cc17e894d95b8a7e5dbf69415927add8095bda0b9c21d2b859a2d92a91",
+    "libXdamage-1.1.7-linux-aarch64.tar.gz": "f906a9d73ed9140a8801a35635ca6ff6b6bb3fa7918f1b606e2dbec3500749fe",
+    "libXft-2.3.9-linux-aarch64.tar.gz": "4e210c6fb2283d0de35c59b97983bb9d8a9a07001d3683b615f64ffd03a79cca",
+    "libXinerama-1.1.5-linux-aarch64.tar.gz": "c9ebd69e408f8b65247ca384f8e0096af0b036f401bc13b2d6b00db5b0c408a3",
+    "libdatrie-0.2.14-linux-aarch64.tar.gz": "afd7e8135d51b6dc9d2dac739652a2262ea44d9060b54363db59dcc1d6672c80",
+    "libepoxy-1.5.10-linux-aarch64.tar.gz": "c54bb081ae8081f5bfa485f0b244f1a4185682a274d0eb457ce17b259152a2c4",
+    "libjpeg-turbo-3.2.0-linux-aarch64.tar.gz": "522ca5c6c1c753c0d2183c5eb4024d1778734688f7315da647c80a773c6d67ca",
+    "libpng-1.6.43-linux-aarch64.tar.gz": "2c8489edd82017bcce1ffc5120bfbed8dfb22ae1a1252aef682e3ee718f5c963",
+    "libpsl-0.23.3-linux-aarch64.tar.gz": "ad2a7277202d9ef37a0f1afdcf763c1840ec28c702e56359eef5ab3312bbf171",
+    "libselinux-3.11-linux-aarch64.tar.gz": "cea8b5a1971279c4669b7360e8913b32744e1bc79c2683c072d8dd99132e7a70",
+    "libsoup-3.6.6-linux-aarch64.tar.gz": "d57dabc28dcac8e0a8c348b062e1929f27ba06b5f1d65405678cce9d7704d66f",
+    "libthai-0.1.30-linux-aarch64.tar.gz": "58858acbc800ae891f78b889331ac00e21e080fb774d1c4a4df6e73e82dd885c",
+    "libtiff-4.7.2-linux-aarch64.tar.gz": "426bb5a20f40396b2211dfddec00abfd883c32923e125f9f8c7825cfb53c9a2a",
+    "nghttp2-1.70.0-linux-aarch64.tar.gz": "e1c865919337abb78931056531ea6a379b249cab92462e5312b2c88e0fc84ad7",
+    "pango-1.52.1-linux-aarch64.tar.gz": "0b1ee81f8e3f85fb3827452ba8bc4e4dd3edf3f70b2d9bf71b8c801935e5ac7a",
+    "pcre2-10.42-linux-aarch64.tar.gz": "0a57dd3732defcd6e434c0580969ccff43a8124aa68e00e48f46ea5fe220b9c1",
+    "pixman-0.42.2-linux-aarch64.tar.gz": "eaac5d097ec72685d0aae0f57d12bb9834d4597e57ed090def9c5e599aa1f464",
+    "sqlite-3.53.4-linux-aarch64.tar.gz": "6d754b5cafad612de7af1961c832f1e58acf27e9af4759d6027308add40408e8",
+    "util-linux-2.40.2-linux-aarch64.tar.gz": "d16ff873bbe2e56fcdc6dc60ebfdd0aad98eb424b38bd82ffc7f9e4d07c9dd5a",
+    "vulkan-headers-1.4.313-linux-aarch64.tar.gz": "b56eda73f4f97e453b93b8371222d5708264e7887d64ae6667e0bb36ad03bf96",
+    "vulkan-loader-1.4.313-linux-aarch64.tar.gz": "8756dca551e13415fcea06055ad42cd71387cf4641fdc04bc5d031581fc887f7"
+  },
+  "gates": {
+    "rebuild": {}
+  },
+  "index_activation": "the recipes of this batch name these digests",
+  "global_api_resources": [
+    {
+      "archive": "cairo-1.18.4-linux-aarch64.tar.gz",
+      "sha256": "8a6caf407e05540c256f7cffc4b336819e44e45330f604bee43cd72ff30de28b",
+      "size": 869701,
+      "url": "https://github.com/xlings-res/cairo/releases/download/1.18.4/cairo-1.18.4-linux-aarch64.tar.gz",
+      "api_digest": "8a6caf407e05540c256f7cffc4b336819e44e45330f604bee43cd72ff30de28b",
+      "asset_id": "856138826"
+    },
+    {
+      "archive": "fribidi-1.0.13-linux-aarch64.tar.gz",
+      "sha256": "cc9043ee6be169f5877caf0e3ab1cfb8c8afa74c0970c252f6c2faddbf88e274",
+      "size": 44673,
+      "url": "https://github.com/xlings-res/fribidi/releases/download/1.0.13/fribidi-1.0.13-linux-aarch64.tar.gz",
+      "api_digest": "cc9043ee6be169f5877caf0e3ab1cfb8c8afa74c0970c252f6c2faddbf88e274",
+      "asset_id": "856140228"
+    },
+    {
+      "archive": "gdk-pixbuf-2.44.8-linux-aarch64.tar.gz",
+      "sha256": "2fa09f7254fc48b2df60a65eb5496afbc7f18eb579546fb9a0221096cd09bf08",
+      "size": 148993,
+      "url": "https://github.com/xlings-res/gdk-pixbuf/releases/download/2.44.8/gdk-pixbuf-2.44.8-linux-aarch64.tar.gz",
+      "api_digest": "2fa09f7254fc48b2df60a65eb5496afbc7f18eb579546fb9a0221096cd09bf08",
+      "asset_id": "856141437"
+    },
+    {
+      "archive": "glib-2.88.3-r1-linux-aarch64.tar.gz",
+      "sha256": "67aa99df4292af20e1c2a46c112c241d2fa5913772e6d028379ce350c86f6eae",
+      "size": 2448439,
+      "url": "https://github.com/xlings-res/glib/releases/download/2.88.3-r1/glib-2.88.3-r1-linux-aarch64.tar.gz",
+      "api_digest": "67aa99df4292af20e1c2a46c112c241d2fa5913772e6d028379ce350c86f6eae",
+      "asset_id": "856142641"
+    },
+    {
+      "archive": "graphene-1.10.8-linux-aarch64.tar.gz",
+      "sha256": "7c22d4d258c0cbd6e5916ba0c8391fe9e8be521228c9e0d7d7b01ea495d5c55b",
+      "size": 74766,
+      "url": "https://github.com/xlings-res/graphene/releases/download/1.10.8/graphene-1.10.8-linux-aarch64.tar.gz",
+      "api_digest": "7c22d4d258c0cbd6e5916ba0c8391fe9e8be521228c9e0d7d7b01ea495d5c55b",
+      "asset_id": "856144285"
+    },
+    {
+      "archive": "graphite2-1.3.14-linux-aarch64.tar.gz",
+      "sha256": "e9a4213e6063cbcafb72785d103b6cf7818bc40c7bcd76920241377b0cf3b8d7",
+      "size": 94855,
+      "url": "https://github.com/xlings-res/graphite2/releases/download/1.3.14/graphite2-1.3.14-linux-aarch64.tar.gz",
+      "api_digest": "e9a4213e6063cbcafb72785d103b6cf7818bc40c7bcd76920241377b0cf3b8d7",
+      "asset_id": "856145861"
+    },
+    {
+      "archive": "gtk4-4.16.13-r1-linux-aarch64.tar.gz",
+      "sha256": "23ca2388cb68581607e2ed474c8635cd9f8a4e3b531e9ab50c88743d07a03319",
+      "size": 10759286,
+      "url": "https://github.com/xlings-res/gtk4/releases/download/4.16.13-r1/gtk4-4.16.13-r1-linux-aarch64.tar.gz",
+      "api_digest": "23ca2388cb68581607e2ed474c8635cd9f8a4e3b531e9ab50c88743d07a03319",
+      "asset_id": "856147118"
+    },
+    {
+      "archive": "harfbuzz-14.4.0-linux-aarch64.tar.gz",
+      "sha256": "52ed36cc17e894d95b8a7e5dbf69415927add8095bda0b9c21d2b859a2d92a91",
+      "size": 2145921,
+      "url": "https://github.com/xlings-res/harfbuzz/releases/download/14.4.0/harfbuzz-14.4.0-linux-aarch64.tar.gz",
+      "api_digest": "52ed36cc17e894d95b8a7e5dbf69415927add8095bda0b9c21d2b859a2d92a91",
+      "asset_id": "856149541"
+    },
+    {
+      "archive": "libXdamage-1.1.7-linux-aarch64.tar.gz",
+      "sha256": "f906a9d73ed9140a8801a35635ca6ff6b6bb3fa7918f1b606e2dbec3500749fe",
+      "size": 6318,
+      "url": "https://github.com/xlings-res/libXdamage/releases/download/1.1.7/libXdamage-1.1.7-linux-aarch64.tar.gz",
+      "api_digest": "f906a9d73ed9140a8801a35635ca6ff6b6bb3fa7918f1b606e2dbec3500749fe",
+      "asset_id": "856150712"
+    },
+    {
+      "archive": "libXft-2.3.9-linux-aarch64.tar.gz",
+      "sha256": "4e210c6fb2283d0de35c59b97983bb9d8a9a07001d3683b615f64ffd03a79cca",
+      "size": 62840,
+      "url": "https://github.com/xlings-res/libXft/releases/download/2.3.9/libXft-2.3.9-linux-aarch64.tar.gz",
+      "api_digest": "4e210c6fb2283d0de35c59b97983bb9d8a9a07001d3683b615f64ffd03a79cca",
+      "asset_id": "856151814"
+    },
+    {
+      "archive": "libXinerama-1.1.5-linux-aarch64.tar.gz",
+      "sha256": "c9ebd69e408f8b65247ca384f8e0096af0b036f401bc13b2d6b00db5b0c408a3",
+      "size": 8667,
+      "url": "https://github.com/xlings-res/libXinerama/releases/download/1.1.5/libXinerama-1.1.5-linux-aarch64.tar.gz",
+      "api_digest": "c9ebd69e408f8b65247ca384f8e0096af0b036f401bc13b2d6b00db5b0c408a3",
+      "asset_id": "856153140"
+    },
+    {
+      "archive": "libdatrie-0.2.14-linux-aarch64.tar.gz",
+      "sha256": "afd7e8135d51b6dc9d2dac739652a2262ea44d9060b54363db59dcc1d6672c80",
+      "size": 27710,
+      "url": "https://github.com/xlings-res/libdatrie/releases/download/0.2.14/libdatrie-0.2.14-linux-aarch64.tar.gz",
+      "api_digest": "afd7e8135d51b6dc9d2dac739652a2262ea44d9060b54363db59dcc1d6672c80",
+      "asset_id": "856154336"
+    },
+    {
+      "archive": "libepoxy-1.5.10-linux-aarch64.tar.gz",
+      "sha256": "c54bb081ae8081f5bfa485f0b244f1a4185682a274d0eb457ce17b259152a2c4",
+      "size": 461658,
+      "url": "https://github.com/xlings-res/libepoxy/releases/download/1.5.10/libepoxy-1.5.10-linux-aarch64.tar.gz",
+      "api_digest": "c54bb081ae8081f5bfa485f0b244f1a4185682a274d0eb457ce17b259152a2c4",
+      "asset_id": "856155448"
+    },
+    {
+      "archive": "libjpeg-turbo-3.2.0-linux-aarch64.tar.gz",
+      "sha256": "522ca5c6c1c753c0d2183c5eb4024d1778734688f7315da647c80a773c6d67ca",
+      "size": 1098654,
+      "url": "https://github.com/xlings-res/libjpeg-turbo/releases/download/3.2.0/libjpeg-turbo-3.2.0-linux-aarch64.tar.gz",
+      "api_digest": "522ca5c6c1c753c0d2183c5eb4024d1778734688f7315da647c80a773c6d67ca",
+      "asset_id": "856156360"
+    },
+    {
+      "archive": "libpng-1.6.43-linux-aarch64.tar.gz",
+      "sha256": "2c8489edd82017bcce1ffc5120bfbed8dfb22ae1a1252aef682e3ee718f5c963",
+      "size": 258142,
+      "url": "https://github.com/xlings-res/libpng/releases/download/1.6.43/libpng-1.6.43-linux-aarch64.tar.gz",
+      "api_digest": "2c8489edd82017bcce1ffc5120bfbed8dfb22ae1a1252aef682e3ee718f5c963",
+      "asset_id": "856157404"
+    },
+    {
+      "archive": "libpsl-0.23.3-linux-aarch64.tar.gz",
+      "sha256": "ad2a7277202d9ef37a0f1afdcf763c1840ec28c702e56359eef5ab3312bbf171",
+      "size": 77018,
+      "url": "https://github.com/xlings-res/libpsl/releases/download/0.23.3/libpsl-0.23.3-linux-aarch64.tar.gz",
+      "api_digest": "ad2a7277202d9ef37a0f1afdcf763c1840ec28c702e56359eef5ab3312bbf171",
+      "asset_id": "856158612"
+    },
+    {
+      "archive": "libselinux-3.11-linux-aarch64.tar.gz",
+      "sha256": "cea8b5a1971279c4669b7360e8913b32744e1bc79c2683c072d8dd99132e7a70",
+      "size": 109411,
+      "url": "https://github.com/xlings-res/libselinux/releases/download/3.11/libselinux-3.11-linux-aarch64.tar.gz",
+      "api_digest": "cea8b5a1971279c4669b7360e8913b32744e1bc79c2683c072d8dd99132e7a70",
+      "asset_id": "856159782"
+    },
+    {
+      "archive": "libsoup-3.6.6-linux-aarch64.tar.gz",
+      "sha256": "d57dabc28dcac8e0a8c348b062e1929f27ba06b5f1d65405678cce9d7704d66f",
+      "size": 287905,
+      "url": "https://github.com/xlings-res/libsoup/releases/download/3.6.6/libsoup-3.6.6-linux-aarch64.tar.gz",
+      "api_digest": "d57dabc28dcac8e0a8c348b062e1929f27ba06b5f1d65405678cce9d7704d66f",
+      "asset_id": "856160725"
+    },
+    {
+      "archive": "libthai-0.1.30-linux-aarch64.tar.gz",
+      "sha256": "58858acbc800ae891f78b889331ac00e21e080fb774d1c4a4df6e73e82dd885c",
+      "size": 214919,
+      "url": "https://github.com/xlings-res/libthai/releases/download/0.1.30/libthai-0.1.30-linux-aarch64.tar.gz",
+      "api_digest": "58858acbc800ae891f78b889331ac00e21e080fb774d1c4a4df6e73e82dd885c",
+      "asset_id": "856161554"
+    },
+    {
+      "archive": "libtiff-4.7.2-linux-aarch64.tar.gz",
+      "sha256": "426bb5a20f40396b2211dfddec00abfd883c32923e125f9f8c7825cfb53c9a2a",
+      "size": 532354,
+      "url": "https://github.com/xlings-res/libtiff/releases/download/4.7.2/libtiff-4.7.2-linux-aarch64.tar.gz",
+      "api_digest": "426bb5a20f40396b2211dfddec00abfd883c32923e125f9f8c7825cfb53c9a2a",
+      "asset_id": "856162498"
+    },
+    {
+      "archive": "nghttp2-1.70.0-linux-aarch64.tar.gz",
+      "sha256": "e1c865919337abb78931056531ea6a379b249cab92462e5312b2c88e0fc84ad7",
+      "size": 167476,
+      "url": "https://github.com/xlings-res/nghttp2/releases/download/1.70.0/nghttp2-1.70.0-linux-aarch64.tar.gz",
+      "api_digest": "e1c865919337abb78931056531ea6a379b249cab92462e5312b2c88e0fc84ad7",
+      "asset_id": "856163449"
+    },
+    {
+      "archive": "pango-1.52.1-linux-aarch64.tar.gz",
+      "sha256": "0b1ee81f8e3f85fb3827452ba8bc4e4dd3edf3f70b2d9bf71b8c801935e5ac7a",
+      "size": 380913,
+      "url": "https://github.com/xlings-res/pango/releases/download/1.52.1/pango-1.52.1-linux-aarch64.tar.gz",
+      "api_digest": "0b1ee81f8e3f85fb3827452ba8bc4e4dd3edf3f70b2d9bf71b8c801935e5ac7a",
+      "asset_id": "856164338"
+    },
+    {
+      "archive": "pcre2-10.42-linux-aarch64.tar.gz",
+      "sha256": "0a57dd3732defcd6e434c0580969ccff43a8124aa68e00e48f46ea5fe220b9c1",
+      "size": 151927,
+      "url": "https://github.com/xlings-res/pcre2/releases/download/10.42/pcre2-10.42-linux-aarch64.tar.gz",
+      "api_digest": "0a57dd3732defcd6e434c0580969ccff43a8124aa68e00e48f46ea5fe220b9c1",
+      "asset_id": "856165228"
+    },
+    {
+      "archive": "pixman-0.42.2-linux-aarch64.tar.gz",
+      "sha256": "eaac5d097ec72685d0aae0f57d12bb9834d4597e57ed090def9c5e599aa1f464",
+      "size": 364690,
+      "url": "https://github.com/xlings-res/pixman/releases/download/0.42.2/pixman-0.42.2-linux-aarch64.tar.gz",
+      "api_digest": "eaac5d097ec72685d0aae0f57d12bb9834d4597e57ed090def9c5e599aa1f464",
+      "asset_id": "856166297"
+    },
+    {
+      "archive": "sqlite-3.53.4-linux-aarch64.tar.gz",
+      "sha256": "6d754b5cafad612de7af1961c832f1e58acf27e9af4759d6027308add40408e8",
+      "size": 1632930,
+      "url": "https://github.com/xlings-res/sqlite/releases/download/3.53.4/sqlite-3.53.4-linux-aarch64.tar.gz",
+      "api_digest": "6d754b5cafad612de7af1961c832f1e58acf27e9af4759d6027308add40408e8",
+      "asset_id": "856167334"
+    },
+    {
+      "archive": "util-linux-2.40.2-linux-aarch64.tar.gz",
+      "sha256": "d16ff873bbe2e56fcdc6dc60ebfdd0aad98eb424b38bd82ffc7f9e4d07c9dd5a",
+      "size": 403069,
+      "url": "https://github.com/xlings-res/util-linux/releases/download/2.40.2/util-linux-2.40.2-linux-aarch64.tar.gz",
+      "api_digest": "d16ff873bbe2e56fcdc6dc60ebfdd0aad98eb424b38bd82ffc7f9e4d07c9dd5a",
+      "asset_id": "856168348"
+    },
+    {
+      "archive": "vulkan-headers-1.4.313-linux-aarch64.tar.gz",
+      "sha256": "b56eda73f4f97e453b93b8371222d5708264e7887d64ae6667e0bb36ad03bf96",
+      "size": 2567916,
+      "url": "https://github.com/xlings-res/vulkan-headers/releases/download/1.4.313/vulkan-headers-1.4.313-linux-aarch64.tar.gz",
+      "api_digest": "b56eda73f4f97e453b93b8371222d5708264e7887d64ae6667e0bb36ad03bf96",
+      "asset_id": "856169406"
+    },
+    {
+      "archive": "vulkan-loader-1.4.313-linux-aarch64.tar.gz",
+      "sha256": "8756dca551e13415fcea06055ad42cd71387cf4641fdc04bc5d031581fc887f7",
+      "size": 176089,
+      "url": "https://github.com/xlings-res/vulkan-loader/releases/download/1.4.313/vulkan-loader-1.4.313-linux-aarch64.tar.gz",
+      "api_digest": "8756dca551e13415fcea06055ad42cd71387cf4641fdc04bc5d031581fc887f7",
+      "asset_id": "856170549"
+    }
+  ],
+  "mirror_verification": [
+    {
+      "name": "cairo-1.18.4-linux-aarch64.tar.gz",
+      "tag": "1.18.4",
+      "sha256": "8a6caf407e05540c256f7cffc4b336819e44e45330f604bee43cd72ff30de28b",
+      "size": 869701,
+      "repo": "xlings-res/cairo",
+      "cn_repo": "xlings-res/cairo",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "fribidi-1.0.13-linux-aarch64.tar.gz",
+      "tag": "1.0.13",
+      "sha256": "cc9043ee6be169f5877caf0e3ab1cfb8c8afa74c0970c252f6c2faddbf88e274",
+      "size": 44673,
+      "repo": "xlings-res/fribidi",
+      "cn_repo": "xlings-res/fribidi",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "gdk-pixbuf-2.44.8-linux-aarch64.tar.gz",
+      "tag": "2.44.8",
+      "sha256": "2fa09f7254fc48b2df60a65eb5496afbc7f18eb579546fb9a0221096cd09bf08",
+      "size": 148993,
+      "repo": "xlings-res/gdk-pixbuf",
+      "cn_repo": "xlings-res/gdk-pixbuf",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "glib-2.88.3-r1-linux-aarch64.tar.gz",
+      "tag": "2.88.3-r1",
+      "sha256": "67aa99df4292af20e1c2a46c112c241d2fa5913772e6d028379ce350c86f6eae",
+      "size": 2448439,
+      "repo": "xlings-res/glib",
+      "cn_repo": "xlings-res/glib",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "graphene-1.10.8-linux-aarch64.tar.gz",
+      "tag": "1.10.8",
+      "sha256": "7c22d4d258c0cbd6e5916ba0c8391fe9e8be521228c9e0d7d7b01ea495d5c55b",
+      "size": 74766,
+      "repo": "xlings-res/graphene",
+      "cn_repo": "xlings-res/graphene",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "graphite2-1.3.14-linux-aarch64.tar.gz",
+      "tag": "1.3.14",
+      "sha256": "e9a4213e6063cbcafb72785d103b6cf7818bc40c7bcd76920241377b0cf3b8d7",
+      "size": 94855,
+      "repo": "xlings-res/graphite2",
+      "cn_repo": "xlings-res/graphite2",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "gtk4-4.16.13-r1-linux-aarch64.tar.gz",
+      "tag": "4.16.13-r1",
+      "sha256": "23ca2388cb68581607e2ed474c8635cd9f8a4e3b531e9ab50c88743d07a03319",
+      "size": 10759286,
+      "repo": "xlings-res/gtk4",
+      "cn_repo": "xlings-res/gtk4",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "harfbuzz-14.4.0-linux-aarch64.tar.gz",
+      "tag": "14.4.0",
+      "sha256": "52ed36cc17e894d95b8a7e5dbf69415927add8095bda0b9c21d2b859a2d92a91",
+      "size": 2145921,
+      "repo": "xlings-res/harfbuzz",
+      "cn_repo": "xlings-res/harfbuzz",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "libXdamage-1.1.7-linux-aarch64.tar.gz",
+      "tag": "1.1.7",
+      "sha256": "f906a9d73ed9140a8801a35635ca6ff6b6bb3fa7918f1b606e2dbec3500749fe",
+      "size": 6318,
+      "repo": "xlings-res/libXdamage",
+      "cn_repo": "xlings-res/libXdamage",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "libXft-2.3.9-linux-aarch64.tar.gz",
+      "tag": "2.3.9",
+      "sha256": "4e210c6fb2283d0de35c59b97983bb9d8a9a07001d3683b615f64ffd03a79cca",
+      "size": 62840,
+      "repo": "xlings-res/libXft",
+      "cn_repo": "xlings-res/libXft",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "libXinerama-1.1.5-linux-aarch64.tar.gz",
+      "tag": "1.1.5",
+      "sha256": "c9ebd69e408f8b65247ca384f8e0096af0b036f401bc13b2d6b00db5b0c408a3",
+      "size": 8667,
+      "repo": "xlings-res/libXinerama",
+      "cn_repo": "xlings-res/libXinerama",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "libdatrie-0.2.14-linux-aarch64.tar.gz",
+      "tag": "0.2.14",
+      "sha256": "afd7e8135d51b6dc9d2dac739652a2262ea44d9060b54363db59dcc1d6672c80",
+      "size": 27710,
+      "repo": "xlings-res/libdatrie",
+      "cn_repo": "xlings-res/libdatrie",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "libepoxy-1.5.10-linux-aarch64.tar.gz",
+      "tag": "1.5.10",
+      "sha256": "c54bb081ae8081f5bfa485f0b244f1a4185682a274d0eb457ce17b259152a2c4",
+      "size": 461658,
+      "repo": "xlings-res/libepoxy",
+      "cn_repo": "xlings-res/libepoxy",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "libjpeg-turbo-3.2.0-linux-aarch64.tar.gz",
+      "tag": "3.2.0",
+      "sha256": "522ca5c6c1c753c0d2183c5eb4024d1778734688f7315da647c80a773c6d67ca",
+      "size": 1098654,
+      "repo": "xlings-res/libjpeg-turbo",
+      "cn_repo": "xlings-res/libjpeg-turbo",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "libpng-1.6.43-linux-aarch64.tar.gz",
+      "tag": "1.6.43",
+      "sha256": "2c8489edd82017bcce1ffc5120bfbed8dfb22ae1a1252aef682e3ee718f5c963",
+      "size": 258142,
+      "repo": "xlings-res/libpng",
+      "cn_repo": "xlings-res/libpng",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "libpsl-0.23.3-linux-aarch64.tar.gz",
+      "tag": "0.23.3",
+      "sha256": "ad2a7277202d9ef37a0f1afdcf763c1840ec28c702e56359eef5ab3312bbf171",
+      "size": 77018,
+      "repo": "xlings-res/libpsl",
+      "cn_repo": "xlings-res/libpsl",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "libselinux-3.11-linux-aarch64.tar.gz",
+      "tag": "3.11",
+      "sha256": "cea8b5a1971279c4669b7360e8913b32744e1bc79c2683c072d8dd99132e7a70",
+      "size": 109411,
+      "repo": "xlings-res/libselinux",
+      "cn_repo": "xlings-res/libselinux",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "libsoup-3.6.6-linux-aarch64.tar.gz",
+      "tag": "3.6.6",
+      "sha256": "d57dabc28dcac8e0a8c348b062e1929f27ba06b5f1d65405678cce9d7704d66f",
+      "size": 287905,
+      "repo": "xlings-res/libsoup",
+      "cn_repo": "xlings-res/libsoup",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "libthai-0.1.30-linux-aarch64.tar.gz",
+      "tag": "0.1.30",
+      "sha256": "58858acbc800ae891f78b889331ac00e21e080fb774d1c4a4df6e73e82dd885c",
+      "size": 214919,
+      "repo": "xlings-res/libthai",
+      "cn_repo": "xlings-res/libthai",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "libtiff-4.7.2-linux-aarch64.tar.gz",
+      "tag": "4.7.2",
+      "sha256": "426bb5a20f40396b2211dfddec00abfd883c32923e125f9f8c7825cfb53c9a2a",
+      "size": 532354,
+      "repo": "xlings-res/libtiff",
+      "cn_repo": "xlings-res/libtiff",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "nghttp2-1.70.0-linux-aarch64.tar.gz",
+      "tag": "1.70.0",
+      "sha256": "e1c865919337abb78931056531ea6a379b249cab92462e5312b2c88e0fc84ad7",
+      "size": 167476,
+      "repo": "xlings-res/nghttp2",
+      "cn_repo": "xlings-res/nghttp2",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "pango-1.52.1-linux-aarch64.tar.gz",
+      "tag": "1.52.1",
+      "sha256": "0b1ee81f8e3f85fb3827452ba8bc4e4dd3edf3f70b2d9bf71b8c801935e5ac7a",
+      "size": 380913,
+      "repo": "xlings-res/pango",
+      "cn_repo": "xlings-res/pango",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "pcre2-10.42-linux-aarch64.tar.gz",
+      "tag": "10.42",
+      "sha256": "0a57dd3732defcd6e434c0580969ccff43a8124aa68e00e48f46ea5fe220b9c1",
+      "size": 151927,
+      "repo": "xlings-res/pcre2",
+      "cn_repo": "xlings-res/pcre2",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "pixman-0.42.2-linux-aarch64.tar.gz",
+      "tag": "0.42.2",
+      "sha256": "eaac5d097ec72685d0aae0f57d12bb9834d4597e57ed090def9c5e599aa1f464",
+      "size": 364690,
+      "repo": "xlings-res/pixman",
+      "cn_repo": "xlings-res/pixman",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "sqlite-3.53.4-linux-aarch64.tar.gz",
+      "tag": "3.53.4",
+      "sha256": "6d754b5cafad612de7af1961c832f1e58acf27e9af4759d6027308add40408e8",
+      "size": 1632930,
+      "repo": "xlings-res/sqlite",
+      "cn_repo": "xlings-res/sqlite",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "util-linux-2.40.2-linux-aarch64.tar.gz",
+      "tag": "2.40.2",
+      "sha256": "d16ff873bbe2e56fcdc6dc60ebfdd0aad98eb424b38bd82ffc7f9e4d07c9dd5a",
+      "size": 403069,
+      "repo": "xlings-res/util-linux",
+      "cn_repo": "xlings-res/util-linux",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "vulkan-headers-1.4.313-linux-aarch64.tar.gz",
+      "tag": "1.4.313",
+      "sha256": "b56eda73f4f97e453b93b8371222d5708264e7887d64ae6667e0bb36ad03bf96",
+      "size": 2567916,
+      "repo": "xlings-res/vulkan-headers",
+      "cn_repo": "xlings-res/vulkan-headers",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "vulkan-loader-1.4.313-linux-aarch64.tar.gz",
+      "tag": "1.4.313",
+      "sha256": "8756dca551e13415fcea06055ad42cd71387cf4641fdc04bc5d031581fc887f7",
+      "size": 176089,
+      "repo": "xlings-res/vulkan-loader",
+      "cn_repo": "xlings-res/vulkan-loader",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    }
+  ],
+  "delivery": {
+    "global": "API digest against the artifact",
+    "cn": "API digest, or the asset's bytes where the API lists none, against the artifact"
+  }
+}
