@@ -39,6 +39,7 @@ import os
 import re
 import sys
 import tarfile
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -66,6 +67,24 @@ def api_digest(asset: dict[str, Any]) -> str:
     return str(asset.get("digest") or "").removeprefix("sha256:")
 
 
+
+
+def downloaded_digest(repo: str, tag: str, name: str) -> tuple[str, int | None]:
+    """A CN asset's digest, read by downloading it.
+
+    GitCode's release API lists no assets (measured 2026-12-09: the object carries body,
+    timestamps, tag and url, and no assets), so a region that cannot answer with a digest
+    is asked for the bytes. A download that fails is an attempt, not a verdict: the caller
+    records MISSING OR DIFFERENT.
+    """
+    with tempfile.TemporaryDirectory() as tmp:
+        out = Path(tmp) / name
+        try:
+            gitany.asset_download(gitany.GITCODE, repo, tag, name, out)
+            data = out.read_bytes()
+        except gitany.GitanyError:
+            return "", None
+        return hashlib.sha256(data).hexdigest(), len(data)
 def github_repo(package: str) -> str:
     return f"{xpkg_ci.GITHUB_ORG}/{package}"
 
@@ -226,7 +245,7 @@ def admission(root: Path, topic: str) -> int:
         "archives": {}, "gates": {"rebuild": {}},
         "index_activation": "the recipes of this batch name these digests",
         "global_api_resources": [], "mirror_verification": [],
-        "delivery": {"global": "API digest against the artifact", "cn": "API digest against the artifact"},
+        "delivery": {"global": "API digest against the artifact", "cn": "API digest, or the asset's bytes where the API lists none, against the artifact"},
     }
     ok = True
     for row in rows:
@@ -247,10 +266,15 @@ def admission(root: Path, topic: str) -> int:
             asset = next((a for a in gitany.asset_list(REGIONS[region], repo, row["tag"]) or []
                           if a["name"] == name), None)
             digest = api_digest(asset) if asset else ""
+            size = (asset or {}).get("size")
+            how = "verified API digest"
+            if not digest and region == "cn":
+                digest, size = downloaded_digest(repo, row["tag"], name)
+                how = "verified download digest"
             good = digest == row["sha256"]
             ok = ok and good
-            mirror[region] = "verified API digest" if good else "MISSING OR DIFFERENT"
-            mirror["size"] = mirror["size"] or (asset or {}).get("size")
+            mirror[region] = how if good else "MISSING OR DIFFERENT"
+            mirror["size"] = mirror["size"] or size
             if region == "global":
                 record["global_api_resources"].append({
                     "archive": name, "sha256": row["sha256"], "size": (asset or {}).get("size"),

@@ -72,6 +72,11 @@ local ROOT = "."
 -- which is why the list carries the PR that added it, and why it is expected
 -- to be empty most of the time.
 local EXEMPT = {
+    -- New in this PR (the nine build helpers of the graphics factory): their
+    -- sibling `m4` is published as a resource by this change, not yet as a
+    -- recipe of the index, so the bare name is correct until it lands.
+    ["pkgs/b/bison.lua"] = { ["m4"] = "#2094, remove once published" },
+    ["pkgs/f/flex.lua"] = { ["m4"] = "#2094, remove once published" },
     -- ["pkgs/g/godot.lua"] = { ["graphics"] = "#540, remove once published" },
 }
 

@@ -65,6 +65,8 @@ def platform(tmp_path, monkeypatch):
         state["done"].append(("release", host, repo, tag, body))
 
     def asset_download(host, repo, tag, name, out):
+        if name not in state["served"]:
+            raise gitany.GitanyError(f"{name}: not found", kind="http", http=404)
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_bytes(state["served"][name])
         state["done"].append(("download", host, name))
@@ -187,6 +189,26 @@ def test_a_step_that_fails_names_the_asset(tmp_path, platform):
     # The rule of the script this verb replaced: a package whose copy does not land fails by name.
     assert "::error::xlings-res/demo@1.0 demo-1.0-linux-x86_64.tar.gz" in out
     assert (tmp_path / "published.json").is_file() is False
+
+
+def test_a_cn_region_without_an_api_digest_is_verified_by_its_bytes(tmp_path, platform, monkeypatch):
+    """GitCode's release API lists no assets; the CN copy is then read back by downloading it."""
+    mod, state = platform
+    files = artifact(tmp_path)
+    digest = sha256(files[NAME])
+    state["held"][mod.gitany.GITHUB][("xlings-res/demo", "1.0")] = {NAME: digest}
+    # GitCode serves the bytes but lists nothing; GitHub still answers from `held`.
+    listed = mod.gitany.asset_list
+    monkeypatch.setattr(mod.gitany, "asset_list",
+                        lambda host, repo, tag: [] if host == mod.gitany.GITCODE else listed(host, repo, tag))
+    state["served"][NAME] = files[NAME]
+    out = io.StringIO()
+    with redirect_stdout(out):
+        assert mod.admission(tmp_path, "demo") == 0, out.getvalue()
+    record = json.loads((tmp_path / ".agents" / "docs" / f"{__import__('datetime').date.today().isoformat()}"
+                         "-demo-resource-admission.json").read_text())
+    assert record["status"] == "passed"
+    assert record["mirror_verification"][0]["cn"] == "verified download digest"
 
 
 def test_the_record_is_written_from_what_the_regions_hold(tmp_path, platform):
