@@ -27,6 +27,18 @@
 # The client that makes the SubOS, and what it installs there.
 gfx_client=2026.11.23.1
 gfx_tools="glibc@2.44.3 gcc@16.2.0 gcc-runtime@15.1.0 binutils@2.47 ninja@1.12.1 python@3.13.12 patchelf@0.18.0 make@4.3 zlib@1.3.1 libxml2@2.13.5-1 perl@5.44.0"
+# mesa's build-only inputs are `status = "dev"` packages: they stage nothing
+# into the sysroot, so build-in-subos.sh reaches them through its explicit
+# pkgconfig hook instead of --deps (see the hook's comment). The payload
+# directories are the ones xlings just installed.
+gfx_extra_tools=""
+gfx_extra_pc_deps=""
+if [[ "$what" == mesa ]]; then
+    gfx_extra_tools="llvm-dev@20.1.7.1 spirv-tools@2025.1 wayland-protocols@1.45"
+    # build-in-subos.sh resolves each to its payload and adds lib/ and
+    # share/pkgconfig; a status=dev package stages nothing into the sysroot.
+    gfx_extra_pc_deps="llvm-dev spirv-tools wayland-protocols"
+fi
 # cmake: Kitware's release for this architecture (inputs.txt), until the
 # index's cmake entry for it is published.
 gfx_cmake=4.5.1
@@ -37,7 +49,9 @@ gfx_cmake=4.5.1
 # replaced), under the same payload directory.
 src_version="${version%-r[0-9]*}"
 case "$what" in
-    mesa) src_version="${version%.*}" ;;
+    # 25.0.7.3 is the index's third build of 25.0.7; 26.2.8 is the source's own
+    # three-part version and stripping a part would name 26.2.
+    mesa) [[ "$src_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] && src_version="${src_version%.*}" ;;
 esac
 
 cp -r "$here/graphics" "$work/graphics"
@@ -66,9 +80,9 @@ gfx_prep="apt-get -qq update && apt-get install -y --no-install-recommends ca-ce
 debian "$gfx_prep \
     && mkdir -p /w/xl /w/logs && tar -xzf /w/$xl -C /w/xl && export XLINGS_HOME=/w/xh XLINGS_NON_INTERACTIVE=1 \
     && (cd /w/xl/*/ && ./bin/xlings self install) </dev/null >/w/logs/xlings-install.log 2>&1 \
-    && /w/xh/bin/xlings install -y $gfx_tools </dev/null >/w/logs/tools.log 2>&1 \
+    && /w/xh/bin/xlings install -y $gfx_tools $gfx_extra_tools </dev/null >/w/logs/tools.log 2>&1 \
     && mkdir -p /w/cmake && tar -xzf /w/cmake.tar.gz -C /w/cmake --strip-components=1 \
-    && export PATH=/w/xh/subos/default/bin:/w/cmake/bin:\$PATH XLINGS_GFX_SUBOS=default XLINGS_GFX_WORK=/w/gfx XLINGS_GFX_INPUTS=/w/inputs.txt \
+    && export PATH=/w/xh/subos/default/bin:/w/cmake/bin:\$PATH XLINGS_GFX_SUBOS=default XLINGS_GFX_WORK=/w/gfx XLINGS_GFX_INPUTS=/w/inputs.txt XLINGS_GFX_PKGCONFIG_DEPS='$gfx_extra_pc_deps' \
     && gcc --version | head -1 && cmake --version | head -1 \
     && $gfx_step" \
   || { for f in "$work"/logs/*.log $(ls -t "$work"/gfx/*.log 2>/dev/null | head -2); do

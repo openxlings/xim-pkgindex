@@ -788,5 +788,25 @@
     "what": "libxkbcommon",
     "version": "1.7.0",
     "arch": "aarch64"
+  },
+  {
+    "what": "libdrm",
+    "version": "2.4.134",
+    "arch": "x86_64"
+  },
+  {
+    "what": "libdrm",
+    "version": "2.4.134",
+    "arch": "aarch64"
+  },
+  {
+    "what": "mesa",
+    "version": "26.2.8",
+    "arch": "x86_64"
+  },
+  {
+    "what": "mesa",
+    "version": "26.2.8",
+    "arch": "aarch64"
   }
 ]

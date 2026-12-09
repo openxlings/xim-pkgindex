@@ -102,7 +102,7 @@ T1=(
   # runtime closure: nothing loads it, so `strace` never sees it.
   "xtrans|1.5.2|https://xorg.freedesktop.org/archive/individual/lib/xtrans-1.5.2.tar.xz|autotools|"
   "libpciaccess|0.18.1|https://xorg.freedesktop.org/archive/individual/lib/libpciaccess-0.18.1.tar.xz|meson|"
-  "libdrm|2.4.123|https://dri.freedesktop.org/libdrm/libdrm-2.4.123.tar.xz|meson|-Dintel=enabled -Dradeon=enabled -Damdgpu=enabled -Dnouveau=enabled -Dvalgrind=disabled -Dman-pages=disabled -Dtests=false"
+  "libdrm|2.4.134|https://dri.freedesktop.org/libdrm/libdrm-2.4.134.tar.xz|meson|-Dintel=enabled -Dradeon=enabled -Damdgpu=enabled -Dnouveau=enabled -Dvalgrind=disabled -Dman-pages=disabled -Dtests=false"
   "libxshmfence|1.3.2|https://xorg.freedesktop.org/archive/individual/lib/libxshmfence-1.3.2.tar.xz|autotools|"
 )
 
@@ -242,7 +242,7 @@ T4=(
 # why reading mesa's build files could not find it -- it surfaced 1957 targets in,
 # with an error naming neither wayland nor mesa.
 T5_x86_64=(
-  "mesa|25.0.7|https://archive.mesa3d.org/mesa-25.0.7.tar.xz|meson|-Dgallium-drivers=llvmpipe,softpipe,radeonsi,nouveau,zink,iris,d3d12,virgl -Dvulkan-drivers=amd -Dglvnd=enabled -Dplatforms=x11,wayland -Dllvm=enabled -Dshared-llvm=enabled -Dmesa-clc=enabled -Dgallium-d3d12-video=disabled -Dlmsensors=disabled -Dvalgrind=disabled -Dbuild-tests=false -Dgallium-extra-hud=false|llvm-dev spirv-tools directx-headers wayland-protocols glslang libglvnd libdrm libX11 libxcb libXext libXfixes libXxf86vm libxshmfence wayland zlib expat elfutils xorgproto libpciaccess libXrandr libXau libXdmcp libXrender"
+  "mesa|26.2.8|https://archive.mesa3d.org/mesa-26.2.8.tar.xz|meson|-Dgallium-drivers=llvmpipe,softpipe,radeonsi,nouveau,zink,iris,d3d12,virgl -Dvulkan-drivers=amd,intel -Dglvnd=enabled -Dplatforms=x11,wayland -Dllvm=enabled -Dshared-llvm=enabled -Dmesa-clc=enabled -Dgallium-d3d12-video=disabled -Dlmsensors=disabled -Dvalgrind=disabled -Dbuild-tests=false -Dgallium-extra-hud=false|llvm-dev spirv-tools wayland-protocols glslang libglvnd libdrm libX11 libxcb libXext libXfixes libXxf86vm libxshmfence wayland zlib expat elfutils xorgproto libpciaccess libXrandr libXau libXdmcp libXrender"
 )
 
 # 25.0.7.3 (virgl added) was built with the four build-only inputs in --deps as
@@ -269,7 +269,7 @@ T5_x86_64=(
 # SoC drivers (freedreno, panfrost, v3d, etnaviv, lima, asahi) wait for
 # hardware to verify them on.
 T5_aarch64=(
-  "mesa|25.0.7|https://archive.mesa3d.org/mesa-25.0.7.tar.xz|meson|-Dgallium-drivers=llvmpipe,softpipe,virgl,zink,radeonsi,nouveau -Dvulkan-drivers=amd -Dglvnd=enabled -Dplatforms=x11,wayland -Dllvm=enabled -Dshared-llvm=enabled -Dlmsensors=disabled -Dvalgrind=disabled -Dbuild-tests=false -Dgallium-extra-hud=false|zlib"
+  "mesa|26.2.8|https://archive.mesa3d.org/mesa-26.2.8.tar.xz|meson|-Dgallium-drivers=llvmpipe,softpipe,virgl,zink,radeonsi,nouveau -Dvulkan-drivers=amd -Dglvnd=enabled -Dplatforms=x11,wayland -Dllvm=enabled -Dshared-llvm=enabled -Dlmsensors=disabled -Dvalgrind=disabled -Dbuild-tests=false -Dgallium-extra-hud=false|zlib"
 )
 
 # ── T6 — the GTK 4 stack ────────────────────────────────────────────────
@@ -517,6 +517,24 @@ run_t0() {
 # libllvm: mesa's LLVM on aarch64, and nothing else's. A T6 target is not
 # built against it (libglvnd is not mesa), so the hours stay out of its job.
 maybe_llvm() { [[ "$ARCH" == x86_64 || $IN_T6 -eq 1 ]] || run_llvm; }
+# T4b for mesa x86_64: directx-headers is the d3d12 driver's build input, and
+# meson's wrap would fetch it mid-build -- the host-input class this factory
+# refuses. Built here so the dependency is named and versioned; its .pc goes in
+# through the pkgconfig hook, because --deps cannot reach a status=dev package.
+maybe_t4b() {
+    [[ "$TO" == mesa && "$ARCH" == x86_64 ]] || return 0
+    # res.sh exports the work tree; without it this is not a factory run (the
+    # order tests drive this file with fakes and no work tree).
+    local w="${XLINGS_GFX_WORK:-}"
+    if [[ -z "$w" ]]; then
+        echo "[tiers] T4b skipped: XLINGS_GFX_WORK is unset" >&2
+        return 0
+    fi
+    bash "$w/graphics/build-directx-headers.sh" 1.721.2 || return $?
+    XLINGS_GFX_PKGCONFIG_EXTRA="$w/dist/directx-headers-1.721.2/share/pkgconfig"
+    export XLINGS_GFX_PKGCONFIG_EXTRA
+}
+
 # mesa: only when the target is not a T6 member. With `all` and no --to both
 # run; with --to in T5 run_tier T5 sets DONE and T6 returns at its first entry.
 maybe_t5() { [[ $IN_T6 -eq 1 ]] || run_tier T5 "${T5[@]}"; }
@@ -560,7 +578,7 @@ case "$WHICH" in
          && run_t0 \
          && run_tier T1 "${T1[@]}" && run_tier T2 "${T2[@]}" \
          && run_tier T3 "${T3[@]}" && run_tier T4 "${T4[@]}" \
-         && maybe_llvm && maybe_t5 && maybe_t6 ;;
+         && maybe_llvm && maybe_t4b && maybe_t5 && maybe_t6 ;;
   *)   echo "usage: $0 [TH|T0|T1|T2|T3|T4|T5|T6|all] [--to <name>] [--skip '<names>']" >&2; exit 2 ;;
 esac
 status=$?

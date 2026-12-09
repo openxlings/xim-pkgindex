@@ -853,6 +853,31 @@ if [[ -n "${XLINGS_GFX_PKGCONFIG_EXTRA:-}" ]]; then
     done
 fi
 
+# XLINGS_GFX_PKGCONFIG_DEPS: the same hook, by package NAME.
+#
+# `--deps` cannot reach a `status = "dev"` package (the comment above), and
+# naming its payload in EXTRA from the caller means the caller knows the home
+# layout. These names resolve the way --deps resolves them, and each payload's
+# .pc files are rewritten into the work tree the way a dependency's are -- the
+# payload keeps `prefix=/usr` for the client that installs it, so pointing
+# pkg-config at the payload directory would hand mesa `-L/usr/lib` again.
+for __dep in ${XLINGS_GFX_PKGCONFIG_DEPS:-}; do
+    depdir="$(ls -d "$XHOME"/data/xpkgs/xim-x-"$__dep"/*/ 2>/dev/null | sort -V | tail -1)"
+    [[ -n "$depdir" ]] || skip "pkgconfig dep $__dep: not installed in $XHOME"
+    pcdir="$WORK/pc/$__dep"
+    mkdir -p "$pcdir"
+    for pc in "$depdir"/lib/pkgconfig/*.pc "$depdir"/share/pkgconfig/*.pc; do
+        [[ -e "$pc" ]] || continue
+        sed -e "s#^prefix=.*#prefix=${depdir%/}#" \
+            -e "s#=/usr\$#=${depdir%/}#" \
+            -e "s#=/usr/#=${depdir%/}/#g" \
+            -e "s#\(-[IL]\)/usr/#\1${depdir%/}/#g" \
+            "$pc" > "$pcdir/$(basename "$pc")"
+    done
+    PKG_CONFIG_LIBDIR="$PKG_CONFIG_LIBDIR:$pcdir"
+    log "extra pkgconfig: $__dep -> $pcdir ($(ls "$pcdir"/*.pc 2>/dev/null | xargs -r -n1 basename | tr '\n' ' '))"
+done
+
 export PKG_CONFIG_LIBDIR PKG_CONFIG_PATH="$PKG_CONFIG_LIBDIR" CPPFLAGS LDFLAGS
 # find_package() is the same rule as pkg-config: the subos and nothing else.
 # Without it a cmake build resolves a dependency from the host when the
