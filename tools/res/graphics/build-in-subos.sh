@@ -1136,14 +1136,27 @@ case "$SYSTEM" in
     #
     # The staged subos provides pcre2 (built earlier in T6), which is the one
     # dependency to link.
-    make -C src -n all > "$BUILDDIR/.gfx-make-commands.log" 2>/dev/null \
+    #
+    # PCRE_CFLAGS/PCRE_LDLIBS/PCRE_MODULE are computed and exported by the
+    # TOP Makefile, and src/Makefile only appends them to CFLAGS. Invoking
+    # `make -C src` directly therefore compiles without `-DUSE_PCRE2` --
+    # measured: src/regex.h falls through to `#include <pcre.h>` (PCRE 1) and
+    # label_file.o dies with `fatal error: pcre.h: No such file`. The three
+    # variables are passed here exactly as that top-level Makefile derives
+    # them, so only src/ (and include/) is built and installed.
+    pcre_cflags="-DUSE_PCRE2 -DPCRE2_CODE_UNIT_WIDTH=8 $(pkg-config --cflags libpcre2-8)"
+    pcre_ldlibs="$(pkg-config --libs libpcre2-8)"
+    make -C src -n all PCRE_MODULE=libpcre2-8 PCRE_CFLAGS="$pcre_cflags" PCRE_LDLIBS="$pcre_ldlibs" \
+        > "$BUILDDIR/.gfx-make-commands.log" 2>/dev/null \
         || { tail -30 "$BUILDDIR/.gfx-make-commands.log"; fail "make -n"; }
-    make -C src -j"$(nproc)" > "$WORK/$NAME-build.log" 2>&1 \
+    make -C src -j"$(nproc)" PCRE_MODULE=libpcre2-8 PCRE_CFLAGS="$pcre_cflags" PCRE_LDLIBS="$pcre_ldlibs" \
+        > "$WORK/$NAME-build.log" 2>&1 \
         || { tail -30 "$WORK/$NAME-build.log"; fail "make (libselinux)"; }
     # The .so normally lands in /lib (SHLIBDIR); a payload has one libdir,
     # and the headers are a subdirectory's install of their own.
-    make -C src install PREFIX="$PREFIX" LIBDIR="$PREFIX/lib" \
-        SHLIBDIR="$PREFIX/lib" INCLUDEDIR="$PREFIX/include" DESTDIR="$STAGE" \
+    make -C src install PREFIX="$PREFIX" LIBDIR="$PREFIX/lib" SHLIBDIR="$PREFIX/lib" \
+        INCLUDEDIR="$PREFIX/include" DESTDIR="$STAGE" \
+        PCRE_MODULE=libpcre2-8 PCRE_CFLAGS="$pcre_cflags" PCRE_LDLIBS="$pcre_ldlibs" \
         >> "$WORK/$NAME-build.log" 2>&1 \
         || { tail -30 "$WORK/$NAME-build.log"; fail "make install (libselinux)"; }
     make -C include install PREFIX="$PREFIX" DESTDIR="$STAGE" >> "$WORK/$NAME-build.log" 2>&1 \
