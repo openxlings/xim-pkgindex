@@ -352,6 +352,10 @@ check_build_inputs() {   # <builddir> → 0 clean, 1 host input, 2 no record rea
             line="$(grep -nF -m1 -- "$p" "$src" 2>/dev/null | cut -d: -f1)"
             echo "    $p"
             echo "        ← ${src#"$bd"/}${line:+:$line}"
+            # The record line that carried it. Without it the message names a
+            # path and a line number of a log nobody can read after the fact,
+            # and the diagnosis is a guess.
+            echo "        recorded: $(grep -m1 -F -- "$p" "$stream" 2>/dev/null | cut -c1-200)"
             leaks=$((leaks + 1))
         done
     done
