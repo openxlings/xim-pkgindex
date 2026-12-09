@@ -1409,6 +1409,30 @@ tar --sort=name \
 log "→ $OUT  ($(du -h "$OUT" | cut -f1))"
 sha256sum "$OUT" | sed 's/^/[gfx-build] sha256: /'
 
+# A staged .pc names the SubOS, in the four shapes upstream writes.
+#
+# `prefix=` alone is not enough. A payload this script built was configured
+# with --prefix=/usr --libdir=/usr/lib, and on aarch64 freetype wrote its
+# freetype2.pc out with all four of them absolute:
+#
+#     prefix=/usr
+#     exec_prefix=/usr
+#     libdir=/usr/lib
+#     includedir=/usr/include
+#
+# (the x86_64 build of the same version used `${prefix}`; both are upstream's).
+# Rewriting only `prefix` left `libdir=/usr/lib`, and meson sets
+# PKG_CONFIG_ALLOW_SYSTEM_LIBS=1 on purpose, so pkg-config printed
+# `-L/usr/lib -lfreetype` -- a path that exists in the build container and on
+# nobody's machine. The input check refused it. The four expressions are the
+# ones the --deps copy has used since mesa's elfutils leak.
+rewrite_staged_pc() {   # <pc-file> <subos-root>
+    sed -i -e "s#^prefix=.*#prefix=$2/usr#" \
+           -e "s#=/usr\$#=$2/usr#" \
+           -e "s#=/usr/#=$2/usr/#g" \
+           -e "s#\(-[IL]\)/usr/#\1$2/usr/#g" "$1"
+}
+
 # ── stage into the build subos ──────────────────────────────────────────
 # The tiers depend on each other: libXau needs xorgproto's headers, libxcb
 # needs libXau's .pc, mesa needs all of it. Until every recipe is published
@@ -1493,18 +1517,7 @@ if [[ "${XLINGS_GFX_STAGE:-1}" == "1" ]]; then
     # left pointing at /usr sends the next build to the host.
     while IFS= read -r -d '' pc; do
         [[ -f "$pc" ]] || continue
-        # Four forms, the same four the --deps rewrite uses. A payload this
-        # script built was configured with --prefix=/usr --libdir=/usr/lib, so
-        # its .pc can read `libdir=/usr/lib` -- absolute, not `${prefix}/lib` --
-        # and rewriting only `prefix` and `=/usr/` leaves `libdir=/usr` (no
-        # trailing slash) and `-L/usr/...` alone. Measured: harfbuzz's configure
-        # asked pkg-config for freetype2 and got `-L/usr/lib -lfreetype`,
-        # because meson sets PKG_CONFIG_ALLOW_SYSTEM_LIBS=1 and so sees the -L
-        # that pkg-config hides from a bare command line.
-        sed -i -e "s#^prefix=.*#prefix=$SUBOS/usr#" \
-               -e "s#=/usr\$#=$SUBOS/usr#" \
-               -e "s#=/usr/#=$SUBOS/usr/#g" \
-               -e "s#\(-[IL]\)/usr/#\1$SUBOS/usr/#g" "$pc"
+        rewrite_staged_pc "$pc" "$SUBOS"
     done < <(find "$SUBOS/usr" -name '*.pc' -print0)
 
     log "  staged into $SUBOS_NAME's sysroot for the next tier"
