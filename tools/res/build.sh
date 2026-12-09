@@ -95,6 +95,22 @@ set -euo pipefail
 
 what="$1"; version="$2"; out="$(mkdir -p "$3" && cd "$3" && pwd)"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# `--twice`: the resource is built twice, each time by this script in a fresh
+# container, and the two digests are compared. "Reproducible" is then a
+# measurement of this build and not a property asserted of the script. The
+# first build is what lands in <out>; beside it, rebuild.json says what the
+# second gave. A difference fails the build and names the first file that
+# differs (compare-builds.py).
+if [[ "${4:-}" == "--twice" && -z "${RES_REBUILD_CHILD:-}" ]]; then
+    twice="$(mktemp -d)"
+    export RES_REBUILD_CHILD=1
+    bash "$here/build.sh" "$what" "$version" "$twice/first" || { rm -rf "$twice"; exit 1; }
+    bash "$here/build.sh" "$what" "$version" "$twice/second" || { rm -rf "$twice"; exit 1; }
+    python3 "$here/compare-builds.py" "$twice/first" "$twice/second" "$out"; rc=$?
+    rm -rf "$twice"
+    exit "$rc"
+fi
 # Luban's resources, apart from the generic ones (xlings design 2026-10-20
 # WuXian §16.5): its desktop components, their bundling and the machine kernel.
 luban="$here/luban"
@@ -146,15 +162,52 @@ source_of() {   # name version url file
 # A command in a container, $work mounted at /w; what it makes is ours after.
 # The files go back to the runner's user however the build ends, and the
 # build's status is the container's: a failed `a && b` chain fails it.
-alpine() { docker run --rm -v "$work:/w" -w /w "${ALPINE_IMAGE:-$ALPINE}" sh -euc "trap 'chown -R $(id -u):$(id -g) /w' EXIT; $1"; }
+#
+# Two things every container now gives a build. The clock is the epoch
+# (SOURCE_DATE_EPOCH, reproducible-builds.org): a build that stamps the time
+# writes the same time on every machine. And what the container's package
+# manager installs during the run is written to $facts: it is the one input
+# no digest holds, so provenance() records it.
+#
+# The list of installed packages is taken before the command runs and again at
+# exit; what the run added is the difference. One pair of files per container:
+# a build may start several.
+facts="$(mktemp -d)"; facts_n=0
+alpine() {
+    local n="$((facts_n += 1))"
+    printf '%s\n' "${ALPINE_IMAGE:-$ALPINE}" >> "$facts/images"
+    printf '%s\n' 'apk info -v 2>/dev/null' > "$facts/lister.$n"
+    docker run --rm -v "$work:/w" -v "$facts:/facts" -w /w -e SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-0}" "${ALPINE_IMAGE:-$ALPINE}" \
+        sh -euc "sh /facts/lister.$n | sort > /facts/before.$n; trap 'sh /facts/lister.$n | sort | comm -13 /facts/before.$n - > /facts/installed.$n; chown -R $(id -u):$(id -g) /w /facts' EXIT; $1"
+}
 debian() {
-    docker run --rm -v "$work:/w" -w /w -e DEBIAN_FRONTEND=noninteractive "$DEBIAN" \
-        bash -euo pipefail -c "trap 'chown -R $(id -u):$(id -g) /w' EXIT; $1"
+    local n="$((facts_n += 1))"
+    printf '%s\n' "$DEBIAN" >> "$facts/images"
+    cat > "$facts/lister.$n" <<'LISTER'
+dpkg-query -W -f='${Package} ${Version}\n'
+LISTER
+    docker run --rm -v "$work:/w" -v "$facts:/facts" -w /w -e DEBIAN_FRONTEND=noninteractive -e SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-0}" "$DEBIAN" \
+        bash -euo pipefail -c "bash /facts/lister.$n | sort > /facts/before.$n; trap 'bash /facts/lister.$n | sort | comm -13 /facts/before.$n - > /facts/installed.$n; chown -R $(id -u):$(id -g) /w /facts' EXIT; $1"
 }
 
 seal() {    # file -> file.sha256
     (cd "$(dirname "$1")" && sha256sum "$(basename "$1")" > "$(basename "$1").sha256")
     log "$(cat "$1.sha256")"
+}
+
+# A payload names no path of the machine that built it. Three needles cover the
+# factory and CI: the work tree (/w/...), the runner's home, and the temporary
+# directories their tools make. A run-time home path is legitimate; these are
+# not: they exist on one machine, for the minutes of a build. Every file, not
+# the ELF files alone: the path sits as often in a .pc, a script or a data
+# file. Called by pack(), so a payload that names the factory is not an asset,
+# whoever built it. The needles are those of check_elf_hygiene, which is cut
+# out of this file whole by tests/test_res_hygiene.py and so cannot share them.
+check_factory_paths() {   # <dir> -> fail naming the first files that carry one
+    local bad
+    bad="$(grep -rnE '/(w|home/runner|Users/runner)/|scratchpad|\.xlings_data|/tmp/(tmp\.|build|res-|cc|agent|runner|xlings)' "$1" 2>/dev/null | head -5 || true)"
+    [[ -z "$bad" ]] || die "$1 carries build-machine paths (check_factory_paths):
+$bad"
 }
 
 # Never a hard link in a payload this index builds: Android's app sandbox and FAT
@@ -171,6 +224,7 @@ pack() {    # directory under $work [contents only] -> $out/<name>-<version>-lin
     else
         tar "${flags[@]}" -cf - -C "$work" "$1" | gzip -n -9 > "$file"
     fi
+    check_factory_paths "$work/$1"
     seal "$file"
     python3 -c 'import sys, tarfile; sys.exit(any(m.islnk() for m in tarfile.open(sys.argv[1])))' "$file" \
         || die "$file holds a hard link"
@@ -181,13 +235,36 @@ pack() {    # directory under $work [contents only] -> $out/<name>-<version>-lin
 pack_data() {   # directory under $work -> $out/<name>-<version>.tar.gz
     local file="$out/$what-$version.tar.gz"
     tar --owner=0 --group=0 --numeric-owner --hard-dereference --sort=name --mtime=@0 -czf "$file" -C "$work" "$1"
+    check_factory_paths "$work/$1"
     seal "$file"
     python3 -c 'import sys, tarfile; sys.exit(any(m.islnk() for m in tarfile.open(sys.argv[1])))' "$file" \
         || die "$file holds a hard link"
 }
 
+build_commit() {   # this repository's commit, and whether the tree differs from it
+    local sha
+    sha="$(git -C "$here" rev-parse HEAD 2>/dev/null)" || { echo unknown; return; }
+    if [[ -n "$(git -C "$here" status --porcelain --untracked-files=no 2>/dev/null)" ]]; then
+        echo "$sha+dirty"
+    else
+        echo "$sha"
+    fi
+}
+
 provenance() {  # directory, text
-    printf '%s\n' "$2" > "$work/$1/README.provenance"
+    {
+        printf '%s\n' "$2"
+        printf '\nbuilder (tools/res/build.sh):\n'
+        printf '  commit: %s\n' "$(build_commit)"
+        printf '  clock: SOURCE_DATE_EPOCH=%s\n' "${SOURCE_DATE_EPOCH:-0}"
+        if [[ -s "$facts/images" ]]; then
+            printf '  image: %s\n' "$(sort -u "$facts/images" | paste -sd' ' -)"
+        fi
+        if compgen -G "$facts/installed.*" >/dev/null; then
+            printf "  installed by the container's package manager during the build:\n"
+            cat "$facts"/installed.* | sort -u | sed 's/^/    /'
+        fi
+    } > "$work/$1/README.provenance"
 }
 
 # A Luban desktop component as one relocatable tree (xlings: 2026-10-18 Luban
@@ -276,7 +353,8 @@ check_elf_hygiene() { # [--strict-tmp] <dir> -> reject RPATH/RUNPATH, DWARF .deb
         elf_info="$(readelf -S "$f" 2>&1)" || die "$f: cannot inspect ELF sections: $elf_info"
         bad="$(grep -E '^readelf:|\.debug_' <<< "$elf_info" || true)"
         [[ -z "$bad" ]] || die "$f has invalid section metadata or DWARF debug sections: $bad"
-        # Runtime home paths are legitimate; only concrete factory/CI roots are forbidden.
+        # Runtime home paths are legitimate; only concrete factory/CI roots are
+        # forbidden. The same needles as check_factory_paths, which asks every file.
         bad="$(grep -aoE '/(w|home/runner|Users/runner)/[^[:cntrl:]"'\''[:space:]]+|scratchpad|\.xlings_data|/tmp/(tmp\.|build|res-|cc|agent|runner|xlings)[^[:cntrl:]"'\''[:space:]]*' "$f" || true)"
         [[ -z "$bad" ]] || die "$f carries build-machine paths: $bad"
     done < <(find "$dir" -type f -print0)
@@ -290,7 +368,7 @@ check_elf_hygiene() { # [--strict-tmp] <dir> -> reject RPATH/RUNPATH, DWARF .deb
 APK_STATIC="build-base linux-headers"
 
 case "$what" in
-expat|libffi|freetype|fontconfig|libpciaccess|libdrm|libxshmfence|libXau|libXdmcp|libxcb|libX11|libXext|libXfixes|libXxf86vm|wayland|elfutils|libglvnd|libllvm|mesa)
+expat|libffi|freetype|fontconfig|libpciaccess|libdrm|libxshmfence|libXau|libXdmcp|libxcb|libX11|libXext|libXfixes|libXxf86vm|wayland|elfutils|libglvnd|libllvm|mesa|m4|bison|flex|gawk|gperf|pkgconf|patch|bzip2|file)
     # shellcheck source=graphics/res.sh
     . "$here/graphics/res.sh" ;;
 limine)

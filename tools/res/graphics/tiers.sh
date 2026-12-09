@@ -9,7 +9,7 @@
 # the intended behaviour, since PKG_CONFIG_LIBDIR points only at the subos and
 # a missing dependency cannot be silently satisfied by the host.
 #
-# Usage:  tiers.sh [T0|T1|T2|T3|T4|T5|all] [--to <name>] [--skip '<names>']
+# Usage:  tiers.sh [TH|T0|T1|T2|T3|T4|T5|all] [--to <name>] [--skip '<names>']
 #
 #   --to    stop once <name> is built: res-build builds a package with
 #           everything before it, in one SubOS (tools/res/graphics/res.sh)
@@ -26,6 +26,48 @@ SUBOS="${XLINGS_HOME:-$HOME/.xlings}/subos/${XLINGS_GFX_SUBOS:-gfxbuild}"
 # shellcheck source=arch.sh
 . "$HERE/arch.sh"
 ARCH="$(subos_arch "$SUBOS")" || exit 3
+
+# TH -- the programs a build runs: the generators, the macro processor, the
+# .pc lookup, patch. Built first, in every run, from upstream's release.
+#
+# Until this tier existed each of them came from the container's package
+# manager, at whatever version that repository served on the day. The build
+# was then reproducible only by accident. Their payloads are the packages of
+# the same names (xim-pkgindex design
+# .agents/docs/2026-12-09-graphics-gtk4-stack-closure-design.md, 1.4).
+#
+# Order: bison runs m4, so m4 is first. Each of the others needs a compiler,
+# make and a POSIX shell only -- every one ships the sources its own generator
+# would write (bison: src/parse-gram.c, flex: src/parse.c and src/scan.c).
+#
+# `M4=m4` (bison, flex): the name, not the path. Left alone, configure bakes
+# the absolute path of the m4 it found into the program: under /w/xh here,
+# which the payload check refuses, and nobody's path on any other machine.
+# With a name, the program looks m4 up on PATH.
+#
+# --disable-nls: the translations want msgfmt, which is not here, and a build
+# that follows what happens to be installed is what this tier ends.
+# --disable-mpfr (gawk): same reason; the arbitrary-precision path is off.
+#
+# bzip2 is the one Makefile-only source in this tree, and its upstream
+# Makefile builds no shared library: patches/bzip2-1.0.8-shared-library.patch
+# adds one from the same objects. pkgconf installs one program; every build
+# system asks for `pkg-config`, so patches/pkgconf-3.0.11-pkg-config-name.patch
+# installs the second name beside it.
+#
+# `file` is a package and not a build input: no build here runs it, so
+# res.sh skips it unless it is the target.
+TH=(
+  "m4|1.4.21|https://ftp.gnu.org/gnu/m4/m4-1.4.21.tar.xz|autotools|--disable-nls"
+  "bison|3.8.2|https://ftp.gnu.org/gnu/bison/bison-3.8.2.tar.xz|autotools|--disable-nls M4=m4|m4"
+  "flex|2.7.18|https://github.com/westes/flex/releases/download/v2.7.18/flex-2.7.18.tar.gz|autotools|--disable-nls M4=m4"
+  "gawk|5.4.2|https://ftp.gnu.org/gnu/gawk/gawk-5.4.2.tar.xz|autotools|--disable-nls --disable-mpfr"
+  "gperf|3.3|https://ftp.gnu.org/gnu/gperf/gperf-3.3.tar.gz|autotools|"
+  "pkgconf|3.0.11|https://github.com/pkgconf/pkgconf/releases/download/pkgconf-3.0.11/pkgconf-3.0.11.tar.xz|meson|"
+  "patch|2.8.1|https://ftp.gnu.org/gnu/patch/patch-2.8.1.tar.xz|autotools|"
+  "bzip2|1.0.8|https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz|make|"
+  "file|5.47|https://astron.com/pub/file/file-5.47.tar.gz|autotools|--disable-bzlib --disable-xzlib --disable-lzlib --disable-libseccomp|zlib"
+)
 
 # T0 -- what x86_64 takes from the index (expat, libffi and fontconfig there
 # are repacks of a distribution's builds; freetype was built before this file
@@ -271,11 +313,12 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --to)   TO="$2"; shift 2 ;;
     --skip) SKIP="$2"; shift 2 ;;
-    *)      echo "usage: $0 [T0|T1|T2|T3|T4|T5|all] [--to <name>] [--skip '<names>']" >&2; exit 2 ;;
+    *)      echo "usage: $0 [TH|T0|T1|T2|T3|T4|T5|all] [--to <name>] [--skip '<names>']" >&2; exit 2 ;;
   esac
 done
 T5_name="T5_$ARCH[@]"; T5=("${!T5_name}")
 case "$WHICH" in
+  TH)  run_tier TH "${TH[@]}" ;;
   T0)  run_tier T0 "${T0[@]}" ;;
   T1)  run_tier T1 "${T1[@]}" ;;
   T2)  run_tier T2 "${T2[@]}" ;;
@@ -283,12 +326,13 @@ case "$WHICH" in
   T4)  run_tier T4 "${T4[@]}" ;;
   T5)  run_tier T5 "${T5[@]}" ;;
   # T3 too: mesa's wayland platform is built against it.
-  all) { [[ "$ARCH" == x86_64 ]] || run_tier T0 "${T0[@]}"; } \
+  all) run_tier TH "${TH[@]}" \
+         && { [[ "$ARCH" == x86_64 ]] || run_tier T0 "${T0[@]}"; } \
          && run_tier T1 "${T1[@]}" && run_tier T2 "${T2[@]}" \
          && run_tier T3 "${T3[@]}" && run_tier T4 "${T4[@]}" \
          && { [[ "$ARCH" == x86_64 ]] || run_llvm; } \
          && run_tier T5 "${T5[@]}" ;;
-  *)   echo "usage: $0 [T0|T1|T2|T3|T4|T5|all] [--to <name>] [--skip '<names>']" >&2; exit 2 ;;
+  *)   echo "usage: $0 [TH|T0|T1|T2|T3|T4|T5|all] [--to <name>] [--skip '<names>']" >&2; exit 2 ;;
 esac
 status=$?
 [[ $status -ne 0 || -z "$TO" || $DONE -eq 1 ]] || { echo "tiers.sh: $TO is in no tier run for $ARCH" >&2; exit 2; }

@@ -52,14 +52,14 @@
 # Usage:
 #   build-in-subos.sh --name libXau --version 1.0.11 \
 #       --url https://.../libXau-1.0.11.tar.xz \
-#       [--system autotools|meson|cmake] [--deps 'xorgproto libX11'] \
-#       [-- <extra configure/meson args>]
+#       [--system autotools|meson|cmake|make] [--deps 'xorgproto libX11'] \
+#       [-- <extra configure/meson/make args>]
 #
 #   build-in-subos.sh --check-inputs <builddir>      # just the input check
 #   build-in-subos.sh --check-payload <payloaddir>   # just the payload check
 set -uo pipefail
 
-NAME= VERSION= URL= SYSTEM=auto DEPS= EXTRA=() CHECK_INPUTS= CHECK_PAYLOAD=
+NAME= VERSION= URL= SYSTEM=auto DEPS= EXTRA=() CHECK_INPUTS= CHECK_PAYLOAD= mf=()
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --name)    NAME="$2"; shift 2 ;;
@@ -307,6 +307,15 @@ check_build_inputs() {   # <builddir> → 0 clean, 1 host input, 2 no record rea
         used+=("$tmpd/config-log"); origin+=("$f"); mode+=(flags); break
     done
 
+    # A plain Makefile (the `make` system below) writes no configure record.
+    # The commands make is about to run are written down for it and read
+    # here: the compiler and linker flags are on those lines, which is what
+    # this check reads from every other record.
+    for f in "$bd/.gfx-make-commands.log"; do
+        [[ -s "$f" ]] || continue
+        used+=("$f"); origin+=("$f"); mode+=(flags); break
+    done
+
     if [[ ${#used[@]} -eq 0 ]]; then
         echo "[gfx-build:$NAME] INCONCLUSIVE: no configure record under $bd" >&2
         echo "    looked for: _b/meson-logs/meson-log.txt, _b/build.ninja," >&2
@@ -544,6 +553,12 @@ fi
 # `glslangValidator` by name, and glslang is one of ours — without this it is
 # reported missing while sitting two directories away.
 export PATH="$SUBOS/bin:$SUBOS/usr/bin:$PATH"
+
+# A tool of tiers.sh TH that reads data files finds the staged copy. bison
+# resolves its skeletons and m4sugar through PKGDATADIR, and the path
+# configure gave it is /usr/share/bison: a directory of a machine that
+# installs the package, not this one.
+[[ -d "$SUBOS/usr/share/bison" ]] && export BISON_PKGDATADIR="$SUBOS/usr/share/bison"
 
 PREFIX=/usr
 # Both spellings: a payload uses a flat lib/, but a package that ignores
@@ -1066,6 +1081,25 @@ case "$SYSTEM" in
         || { tail -30 "$WORK/$NAME-build.log"; fail "ninja"; }
     DESTDIR="$STAGE" "$CMAKE" --install _b >> "$WORK/$NAME-build.log" 2>&1 \
         || { tail -30 "$WORK/$NAME-build.log"; fail "cmake install"; }
+    ;;
+  make)
+    # A plain Makefile: no configure step, and `PREFIX=` on install. There is
+    # no --disable-static here and no CPPFLAGS convention, so the compiler
+    # flags go on the command line, where a Makefile's own CFLAGS= cannot
+    # override them, and CPPFLAGS ride on CFLAGS. -fPIC: one set of objects
+    # serves the program and the shared library built from them (bzip2).
+    #
+    # `make -n` first: the commands make is about to run are this build's
+    # input record, read by check_build_inputs like any config.log.
+    mf=("CC=$CC" "CFLAGS=-O2 -g -fPIC $CPPFLAGS" "LDFLAGS=$LDFLAGS")
+    make -n all "${mf[@]}" "${EXTRA[@]}" > "$BUILDDIR/.gfx-make-commands.log" 2>/dev/null \
+        || { tail -30 "$BUILDDIR/.gfx-make-commands.log"; fail "make -n"; }
+    "${BUILD_ENV[@]}" make -j"$(nproc)" "${mf[@]}" "${EXTRA[@]}" > "$WORK/$NAME-build.log" 2>&1 \
+        || { tail -30 "$WORK/$NAME-build.log"; fail "make"; }
+    "${BUILD_ENV[@]}" make install PREFIX="$STAGE$PREFIX" "${mf[@]}" "${EXTRA[@]}" >> "$WORK/$NAME-build.log" 2>&1 \
+        || { tail -30 "$WORK/$NAME-build.log"; fail "make install"; }
+    # What the other systems get from --disable-static.
+    find "$STAGE" -name '*.a' -type f -delete
     ;;
   *) fail "unknown build system '$SYSTEM'" ;;
 esac

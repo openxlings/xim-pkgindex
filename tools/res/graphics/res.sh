@@ -26,13 +26,14 @@
 
 # The client that makes the SubOS, and what it installs there.
 gfx_client=2026.11.23.1
-gfx_tools="glibc@2.44.3 gcc@16.2.0 gcc-runtime@15.1.0 binutils@2.47 ninja@1.12.1 python@3.13.12 patchelf@0.18.0 make@4.3 zlib@1.3.1 libxml2@2.13.5-1"
+gfx_tools="glibc@2.44.3 gcc@16.2.0 gcc-runtime@15.1.0 binutils@2.47 ninja@1.12.1 python@3.13.12 patchelf@0.18.0 make@4.3 zlib@1.3.1 libxml2@2.13.5-1 perl@5.44.0"
 # cmake: Kitware's release for this architecture (inputs.txt), until the
 # index's cmake entry for it is published.
 gfx_cmake=4.5.1
 # Built by tiers.sh but not in mesa's closure (the JDK's, the keyboard's,
-# cmake-gui's).
+# cmake-gui's). And `file`: a package of TH that no build runs.
 gfx_skip="alsa-lib libXi libXcursor libXtst libxkbcommon"
+[[ "$what" == file ]] || gfx_skip="$gfx_skip file"
 [[ "$what" == freetype || "$what" == fontconfig ]] || gfx_skip="$gfx_skip freetype fontconfig"
 
 # The upstream version tiers.sh builds, for the version the index publishes:
@@ -59,8 +60,11 @@ else
     gfx_step="bash /w/graphics/tiers.sh all --to $what --skip '$gfx_skip'"
 fi
 log "graphics: $what $src_version in a SubOS of xlings $gfx_client ($gfx_tools)"
-# The container's programs: they generate sources and run scripts, and leave nothing in a payload.
-gfx_prep="apt-get -qq update && apt-get -qq install -y --no-install-recommends ca-certificates curl xz-utils bzip2 file patch pkg-config bison flex gawk m4 gperf perl >/dev/null"  # host-dep-ok: the pinned build container's recipe
+# The container's programs: the bootstrap set. It fetches and unpacks the
+# client and cmake, and that is all it is for. What a build runs is tiers.sh
+# TH, built from upstream's release, so no version of it is Debian's to
+# change. build.sh records this set in README.provenance.
+gfx_prep="apt-get -qq update && apt-get install -y --no-install-recommends ca-certificates curl xz-utils >/dev/null"  # host-dep-ok: the pinned build container's recipe
 debian "$gfx_prep \
     && mkdir -p /w/xl /w/logs && tar -xzf /w/$xl -C /w/xl && export XLINGS_HOME=/w/xh XLINGS_NON_INTERACTIVE=1 \
     && (cd /w/xl/*/ && ./bin/xlings self install) </dev/null >/w/logs/xlings-install.log 2>&1 \
@@ -111,7 +115,7 @@ glibc_max="$(find "$work/pay/$d" -type f -exec sh -c 'head -c4 "$1" | grep -q EL
         | grep -oE 'GLIBC_2\.[0-9]+' | sort -t. -k2 -n -u | tail -1 || true)"
 log "runtime: every C++ and libgcc symbol version is gcc-runtime 15.1.0's; newest glibc one ${glibc_max:-none}"
 
-provenance "pay/$d" "$what $src_version for linux-$arch, built from upstream's source (sha256 in xim-pkgindex tools/res/inputs.txt) by tools/res/graphics (tiers.sh, build-in-subos.sh$([[ "$what" == libllvm || "$what" == mesa ]] && echo ", build-libllvm.sh")) in a SubOS that xlings $gfx_client made in Debian 12 with the index's $gfx_tools, and cmake $gfx_cmake (Kitware); checked: no input from outside the home, no host path in the payload, rule M on its surface ($n files), no symbol version beyond gcc-runtime 15.1.0 (newest glibc: ${glibc_max:-none})"
+provenance "pay/$d" "$what $src_version for linux-$arch, built from upstream's source (sha256 in xim-pkgindex tools/res/inputs.txt) by tools/res/graphics (tiers.sh, build-in-subos.sh$([[ "$what" == libllvm || "$what" == mesa ]] && echo ", build-libllvm.sh")) in a SubOS that xlings $gfx_client made in Debian 12 with the index's $gfx_tools, the helpers of tiers.sh TH built from upstream's release ahead of it, and cmake $gfx_cmake (Kitware); checked: no input from outside the home, no host path in the payload, rule M on its surface ($n files), no symbol version beyond gcc-runtime 15.1.0 (newest glibc: ${glibc_max:-none})"
 file="$out/$what-$version-linux-$arch.tar.gz"
 tar --sort=name --owner=0 --group=0 --numeric-owner --mtime=@0 --format=gnu --hard-dereference -cf - -C "$work/pay" "$d" | gzip -n -9 > "$file"
 python3 -c 'import sys, tarfile; sys.exit(any(m.islnk() for m in tarfile.open(sys.argv[1])))' "$file" || die "$file holds a hard link"

@@ -410,6 +410,96 @@
     "arch": "aarch64"
   },
   {
+    "what": "bison",
+    "version": "3.8.2",
+    "arch": "x86_64"
+  },
+  {
+    "what": "bison",
+    "version": "3.8.2",
+    "arch": "aarch64"
+  },
+  {
+    "what": "bzip2",
+    "version": "1.0.8",
+    "arch": "x86_64"
+  },
+  {
+    "what": "bzip2",
+    "version": "1.0.8",
+    "arch": "aarch64"
+  },
+  {
+    "what": "file",
+    "version": "5.47",
+    "arch": "x86_64"
+  },
+  {
+    "what": "file",
+    "version": "5.47",
+    "arch": "aarch64"
+  },
+  {
+    "what": "flex",
+    "version": "2.7.18",
+    "arch": "x86_64"
+  },
+  {
+    "what": "flex",
+    "version": "2.7.18",
+    "arch": "aarch64"
+  },
+  {
+    "what": "gawk",
+    "version": "5.4.2",
+    "arch": "x86_64"
+  },
+  {
+    "what": "gawk",
+    "version": "5.4.2",
+    "arch": "aarch64"
+  },
+  {
+    "what": "gperf",
+    "version": "3.3",
+    "arch": "x86_64"
+  },
+  {
+    "what": "gperf",
+    "version": "3.3",
+    "arch": "aarch64"
+  },
+  {
+    "what": "m4",
+    "version": "1.4.21",
+    "arch": "x86_64"
+  },
+  {
+    "what": "m4",
+    "version": "1.4.21",
+    "arch": "aarch64"
+  },
+  {
+    "what": "patch",
+    "version": "2.8.1",
+    "arch": "x86_64"
+  },
+  {
+    "what": "patch",
+    "version": "2.8.1",
+    "arch": "aarch64"
+  },
+  {
+    "what": "pkgconf",
+    "version": "3.0.11",
+    "arch": "x86_64"
+  },
+  {
+    "what": "pkgconf",
+    "version": "3.0.11",
+    "arch": "aarch64"
+  },
+  {
     "what": "expat",
     "version": "2.6.2",
     "arch": "aarch64"

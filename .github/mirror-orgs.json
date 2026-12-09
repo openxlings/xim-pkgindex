@@ -1,5 +1,14 @@
 {
   "pinned": {
-    "gitany": "xlings-res-1"
+    "gitany": "xlings-res-1",
+    "bison": "xlings-res-1",
+    "bzip2": "xlings-res-1",
+    "file": "xlings-res-1",
+    "flex": "xlings-res-1",
+    "gawk": "xlings-res-1",
+    "gperf": "xlings-res-1",
+    "m4": "xlings-res-1",
+    "patch": "xlings-res-1",
+    "pkgconf": "xlings-res-1"
   }
 }
