@@ -1127,15 +1127,32 @@ case "$SYSTEM" in
     # libselinux's Makefile is its own build system: no configure step, and
     # the shared library is what ships (the static one is dropped below).
     #
-    # libsepol is NOT needed, and that is the measured fact worth keeping:
-    # the only file that uses sepol_* is src/audit2why.c, which the Makefile
-    # filters out of the library's sources; libselinux.so.1's whole DT_NEEDED
-    # is libpcre2-8 and libc. Upstream's .pc still names libsepol in
-    # Requires.private from the days when it was a loadable dependency, which
-    # is why the .pc is edited below and not just installed.
+    # libsepol is a HEADER input, not a link: src/load_policy.c includes
+    # <sepol/sepol.h> and <sepol/policydb.h> and resolves the symbols with
+    # dlopen("libsepol.so.2") at run time. Measured on the published x86_64
+    # payload: DT_NEEDED is libpcre2-8 and libc alone, while its strings
+    # carry libsepol.so.2 and the sepol_* names it looks up. So the source is
+    # unpacked for its include/ and nothing of it is built; upstream's .pc
+    # still names libsepol in Requires.private from when it was linked, which
+    # is why the .pc is edited below.
     #
-    # The staged subos provides pcre2 (built earlier in T6), which is the one
+    # The staged subos provides pcre2 (built earlier in T6), the one
     # dependency to link.
+    [[ -n "${XLINGS_GFX_INPUTS:-}" ]] || skip "the selinux system needs tools/res/inputs.txt (XLINGS_GFX_INPUTS)"
+    want="$(awk -v n=libsepol -v v="$VERSION" '$1 == n && $2 == v { print $3 }' "$XLINGS_GFX_INPUTS")"
+    [[ -n "$want" ]] || fail "no digest for libsepol $VERSION in $XLINGS_GFX_INPUTS"
+    sepol_url="https://github.com/SELinuxProject/selinux/releases/download/$VERSION/libsepol-$VERSION.tar.gz"
+    sepol_tar="$SRC/libsepol-$VERSION-$(basename "$sepol_url")"
+    if [[ ! -f "$sepol_tar" ]]; then
+        log "fetching $(basename "$sepol_url") (headers only)"
+        curl -fsSL --retry 3 -o "$sepol_tar" "$sepol_url" || fail "download failed"
+    fi
+    echo "$want  $sepol_tar" | sha256sum -c - >/dev/null 2>&1 \
+        || fail "libsepol is not the source $XLINGS_GFX_INPUTS records (sha256 $want)"
+    sepol="$SRC/libsepol-$VERSION"
+    rm -rf "$sepol"; mkdir -p "$sepol"
+    tar xf "$sepol_tar" -C "$sepol" --strip-components=1 || fail "extract failed (libsepol)"
+    sepol_cppflags="-I$sepol/include"
     #
     # PCRE_CFLAGS/PCRE_LDLIBS/PCRE_MODULE are computed and exported by the
     # TOP Makefile, and src/Makefile only appends them to CFLAGS. Invoking
@@ -1146,17 +1163,17 @@ case "$SYSTEM" in
     # them, so only src/ (and include/) is built and installed.
     pcre_cflags="-DUSE_PCRE2 -DPCRE2_CODE_UNIT_WIDTH=8 $(pkg-config --cflags libpcre2-8)"
     pcre_ldlibs="$(pkg-config --libs libpcre2-8)"
-    make -C src -n all PCRE_MODULE=libpcre2-8 PCRE_CFLAGS="$pcre_cflags" PCRE_LDLIBS="$pcre_ldlibs" \
+    make -C src -n all CPPFLAGS="$CPPFLAGS $sepol_cppflags" PCRE_MODULE=libpcre2-8 PCRE_CFLAGS="$pcre_cflags" PCRE_LDLIBS="$pcre_ldlibs" \
         > "$BUILDDIR/.gfx-make-commands.log" 2>/dev/null \
         || { tail -30 "$BUILDDIR/.gfx-make-commands.log"; fail "make -n"; }
-    make -C src -j"$(nproc)" PCRE_MODULE=libpcre2-8 PCRE_CFLAGS="$pcre_cflags" PCRE_LDLIBS="$pcre_ldlibs" \
+    make -C src -j"$(nproc)" CPPFLAGS="$CPPFLAGS $sepol_cppflags" PCRE_MODULE=libpcre2-8 PCRE_CFLAGS="$pcre_cflags" PCRE_LDLIBS="$pcre_ldlibs" \
         > "$WORK/$NAME-build.log" 2>&1 \
         || { tail -30 "$WORK/$NAME-build.log"; fail "make (libselinux)"; }
     # The .so normally lands in /lib (SHLIBDIR); a payload has one libdir,
     # and the headers are a subdirectory's install of their own.
     make -C src install PREFIX="$PREFIX" LIBDIR="$PREFIX/lib" SHLIBDIR="$PREFIX/lib" \
         INCLUDEDIR="$PREFIX/include" DESTDIR="$STAGE" \
-        PCRE_MODULE=libpcre2-8 PCRE_CFLAGS="$pcre_cflags" PCRE_LDLIBS="$pcre_ldlibs" \
+        CPPFLAGS="$CPPFLAGS $sepol_cppflags" PCRE_MODULE=libpcre2-8 PCRE_CFLAGS="$pcre_cflags" PCRE_LDLIBS="$pcre_ldlibs" \
         >> "$WORK/$NAME-build.log" 2>&1 \
         || { tail -30 "$WORK/$NAME-build.log"; fail "make install (libselinux)"; }
     make -C include install PREFIX="$PREFIX" DESTDIR="$STAGE" >> "$WORK/$NAME-build.log" 2>&1 \

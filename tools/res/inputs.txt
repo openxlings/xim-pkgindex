@@ -191,6 +191,9 @@ vulkan-loader 1.4.313 0c2436993597f5bd0ee420b6b27632758ed3ab439043d251795fd13d4e
 gtk4 4.16.13 ddf3d9e12b848139a945d191d5ca56b78d0647f53b55b8bca5f9902b61624498
 util-linux 2.40.2 d78b37a66f5922d70edf3bdfb01a6b33d34ed3c3cafd6628203b2a2b67c8e8b3
 libselinux 3.11 73d419c6e20e874adaa4019372cbd097eecf4d276e13f27ec5e67d35c0bd203c
+# libsepol is libselinux's headers-only input: load_policy.c includes
+# <sepol/sepol.h> and dlopens libsepol.so.2 at run time (no DT_NEEDED on it).
+libsepol 3.11 79f3d2c88f44b7eb5cf54d9792e03232297e17f97a179163f2750099a00f164d
 # libjpeg-turbo is repacked, not built: upstream's official .deb, per
 # architecture (repack-upstream-deb.sh verifies the digest before unpacking).
 libjpeg-turbo-deb-x86_64 3.2.0 21297da4a4eb34ebefc54afca5d8dd86c0fdd6a9dfe49b1b962c5d1eeeafd8ec
