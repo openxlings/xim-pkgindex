@@ -69,7 +69,7 @@ package = {
                 runtime = { "xim:glibc@>=2.39", "xim:gcc-runtime" },
             },
             source = "https://github.com/surrealdb/surrealdb/releases/download/v${version}/surreal-v${version}.linux-${arch_alias}.tgz",
-            ["latest"] = { ref = "4.0.1" },
+            ["latest"] = { ref = "4.0.2" },
             ["4.0.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
@@ -77,10 +77,20 @@ package = {
                     aarch64 = "52b385d8894a61f650679fea21036f0261c4676e3b8e5a84ecb7e4a46baf8f66",
                 },
             },
+            ["4.0.2"] = {
+                arch_alias = {
+                    x86_64 = "amd64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "e68d53a556a2ab6cfdba2a91caefc9914de9d4f851af969a234ecbd380c77f8c",
+                    aarch64 = "db08ccfd64f108f62403158ace90cbe779950c0b28a10c7fe54c6dcd46ecf675",
+                },
+            },
         },
         macosx = {
             source = "https://github.com/surrealdb/surrealdb/releases/download/v${version}/surreal-v${version}.darwin-${arch_alias}.tgz",
-            ["latest"] = { ref = "4.0.1" },
+            ["latest"] = { ref = "4.0.2" },
             ["4.0.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
@@ -88,15 +98,33 @@ package = {
                     aarch64 = "82ef9da958ccccbf13a7d8574208dbeec2ebf4f8732a510246c8d73ef6e3947d",
                 },
             },
+            ["4.0.2"] = {
+                arch_alias = {
+                    x86_64 = "amd64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "876280e22be7af2c87a9780c0116d01160655dd2158f7fa58cbbc2235de9f8f9",
+                    aarch64 = "8b86b796a1526b5601a685437b46dfaf2aaccf235c354f552704abfb666fca6c",
+                },
+            },
         },
         windows = {
             -- Upstream publishes only windows-amd64.exe (no windows-arm64 asset).
             source = "https://github.com/surrealdb/surrealdb/releases/download/v${version}/surreal-v${version}.windows-${arch_alias}.exe",
-            ["latest"] = { ref = "4.0.1" },
+            ["latest"] = { ref = "4.0.2" },
             ["4.0.1"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "150cf2138b0064dc85825b443e5a87d3bf9338a0e085d01fe09a00466576d595",
+                },
+            },
+            ["4.0.2"] = {
+                arch_alias = {
+                    x86_64 = "amd64",
+                },
+                sha256 = {
+                    x86_64 = "f99d36bc5e527f483ef010eb8a35ba9f663a3ffc27a7238225823cf03391941c",
                 },
             },
         },
