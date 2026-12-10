@@ -65,7 +65,7 @@ package = {
                 GLOBAL = "https://github.com/traefik/traefik/releases/download/v${version}/traefik_v${version}_linux_${arch_alias}.tar.gz",
                 CN = "https://gitcode.com/xlings-res/traefik/releases/download/${version}/traefik_v${version}_linux_${arch_alias}.tar.gz",
             },
-            ["latest"] = { ref = "3.8.0" },
+            ["latest"] = { ref = "3.8.1" },
             ["3.8.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
@@ -74,6 +74,16 @@ package = {
                 },
                 revision = 1,
             },
+            ["3.8.1"] = {
+                arch_alias = {
+                    x86_64 = "amd64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "555c207423f39f74acc204f5e791b64e953959c6b9394c62a144361a259fdc40",
+                    aarch64 = "5415b70fb74cccd1c4dbfbcd18645a4f4915b9e7d32faed47ceab54fa7383198",
+                },
+            },
         },
         macosx = {
             source = {
@@ -81,7 +91,7 @@ package = {
                 GLOBAL = "https://github.com/traefik/traefik/releases/download/v${version}/traefik_v${version}_darwin_${arch_alias}.tar.gz",
                 CN = "https://gitcode.com/xlings-res/traefik/releases/download/${version}/traefik_v${version}_darwin_${arch_alias}.tar.gz",
             },
-            ["latest"] = { ref = "3.8.0" },
+            ["latest"] = { ref = "3.8.1" },
             ["3.8.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
@@ -90,6 +100,16 @@ package = {
                 },
                 revision = 1,
             },
+            ["3.8.1"] = {
+                arch_alias = {
+                    x86_64 = "amd64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "2a4dcea1195d0a0e85702865a600bf8dd25518de1abb74a3c44b4fb18c86c343",
+                    aarch64 = "075183e64b5e03588fd20f526eac82a98b0be282260bfd06924ac4d45a475b6e",
+                },
+            },
         },
         windows = {
             source = {
@@ -97,7 +117,7 @@ package = {
                 GLOBAL = "https://github.com/traefik/traefik/releases/download/v${version}/traefik_v${version}_windows_${arch_alias}.zip",
                 CN = "https://gitcode.com/xlings-res/traefik/releases/download/${version}/traefik_v${version}_windows_${arch_alias}.zip",
             },
-            ["latest"] = { ref = "3.8.0" },
+            ["latest"] = { ref = "3.8.1" },
             ["3.8.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
@@ -105,6 +125,16 @@ package = {
                     aarch64 = "778375847ae9df5e6f876ae0f4c314f40a77b8cf795f006e806483e4c3781415",
                 },
                 revision = 1,
+            },
+            ["3.8.1"] = {
+                arch_alias = {
+                    x86_64 = "amd64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "1ea0741f51318b2848af5b83711d025342d180ac3f9400a1a3dcce44a750b818",
+                    aarch64 = "ba5b1dca8decc488234ae537b05632b1afe0450bbcd5a246c998b2a3ae991010",
+                },
             },
         },
     },
