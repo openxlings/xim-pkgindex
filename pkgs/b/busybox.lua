@@ -41,7 +41,9 @@ package = {
             ["1.35.0"] = {
                 -- 1: the payload's bin/ carries a relative link per applet
                 -- (see install()).
-                revision = 1,
+                -- 2: x86_64 is served from xlings-res. The bytes are upstream's,
+                -- unchanged, but a published url is immutable at its revision.
+                revision = 2,
                 -- Upstream's own x86_64 binary, the same bytes, served from
                 -- xlings-res: busybox.net does not answer every network (GitHub's
                 -- runners on AWS time out on it), and CN clients get GitCode.
