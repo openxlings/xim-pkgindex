@@ -45,7 +45,7 @@ package = {
     },
     xpm = {
         linux = {
-            ["latest"] = { ref = "1.55.20" },
+            ["latest"] = { ref = "1.56.0" },
             ["1.55.20"] = {
                 x86_64 = {
                     url = "https://github.com/stripe/stripe-cli/releases/download/v1.55.20/stripe_1.55.20_linux_x86_64.tar.gz",
@@ -56,9 +56,19 @@ package = {
                     sha256 = "52641505347d34c18aa0c08e3cf9166abe30d398a3dc9109ec4cfbc6f51ee38e",
                 },
             },
+            ["1.56.0"] = {
+                x86_64 = {
+                    url = "https://github.com/stripe/stripe-cli/releases/download/v1.56.0/stripe_1.56.0_linux_x86_64.tar.gz",
+                    sha256 = "85c1508970251f7d0e99938e3d76a05fb85c6cf7d81237c2e7eb4f13cf2cc367",
+                },
+                aarch64 = {
+                    url = "https://github.com/stripe/stripe-cli/releases/download/v1.56.0/stripe_1.56.0_linux_arm64.tar.gz",
+                    sha256 = "a79edc6544a4fc22cd67cd1934ef6c6dc1b17f661d40e7284fa4f18dbdfdeb43",
+                },
+            },
         },
         macosx = {
-            ["latest"] = { ref = "1.55.20" },
+            ["latest"] = { ref = "1.56.0" },
             ["1.55.20"] = {
                 x86_64 = {
                     url = "https://github.com/stripe/stripe-cli/releases/download/v1.55.20/stripe_1.55.20_mac-os_x86_64.tar.gz",
@@ -69,14 +79,30 @@ package = {
                     sha256 = "043aafaa2b4bdb346ecf0e1edba8af1e5f4b4de77ea5d4a4217a17e5cde05417",
                 },
             },
+            ["1.56.0"] = {
+                x86_64 = {
+                    url = "https://github.com/stripe/stripe-cli/releases/download/v1.56.0/stripe_1.56.0_mac-os_x86_64.tar.gz",
+                    sha256 = "f89fb33079f55775c4b36540cf487a6adc5726c463b3c84f7dfda88af61a99b7",
+                },
+                aarch64 = {
+                    url = "https://github.com/stripe/stripe-cli/releases/download/v1.56.0/stripe_1.56.0_mac-os_arm64.tar.gz",
+                    sha256 = "655c4cf90b99c4aa79175c3ee1a9b59f478b7b74cb57052a5b0c829db7c7e9e7",
+                },
+            },
         },
         -- Upstream does not publish a Windows arm64 archive.
         windows = {
-            ["latest"] = { ref = "1.55.20" },
+            ["latest"] = { ref = "1.56.0" },
             ["1.55.20"] = {
                 x86_64 = {
                     url = "https://github.com/stripe/stripe-cli/releases/download/v1.55.20/stripe_1.55.20_windows_x86_64.zip",
                     sha256 = "5bd611fcce804ee378b8d40ce259d518bbdef8907d52160ef7ec02895a8be116",
+                },
+            },
+            ["1.56.0"] = {
+                x86_64 = {
+                    url = "https://github.com/stripe/stripe-cli/releases/download/v1.56.0/stripe_1.56.0_windows_x86_64.zip",
+                    sha256 = "b38efb3d90eb4f2856092ee31e713e0496cc49425f0fc14f9a93c888e40d80bb",
                 },
             },
         },
