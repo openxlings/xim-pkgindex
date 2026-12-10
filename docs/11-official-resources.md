@@ -37,6 +37,15 @@ into a package's release.
 | mirrored | a third-party release with `ci.mirror = true` | the mirror workflow verifies and copies it ([CI](13-ci-mirror-and-update.md)) |
 | built here | bwrap, pasta, e2fsprogs, limine, qemu-system, gcc for aarch64 | the resource factory, `tools/res/` |
 
+Not every built resource is a `res-build` target yet. `glibc` is built natively on both
+architectures by `.github/workflows/glibc-build.yml` (dispatched with the revision it
+names). `glib`, `gtk4` and the GTK 4 stack under them are `res-build` targets now: tier
+`T6` of the graphics factory (`tools/res/graphics/tiers.sh`), built from upstream's
+release on both architectures in a SubOS, with the helper programs of tier `TH` built
+ahead of them from upstream's release too. `tools/res/graphics/build-gtk4-stack.sh` is
+retired -- the tier holds its order and its options. All publish through the same gates
+below.
+
 ## The resource factory
 
 `tools/res/build.sh <what> <version> <out>` builds one resource on the
@@ -49,8 +58,29 @@ architecture it is for. The `res-build` workflow runs it on `ubuntu-24.04` and
 - every build checks what it made — it runs, it is static where it says so, it
   needs only glibc where it links it, it holds no hard link — before it is an
   artifact;
+- `libaio`, `numactl` and `libcurl` also reject unreadable ELF metadata,
+  RPATH/RUNPATH, DWARF `.debug_*` sections and known factory/CI path prefixes.
+  Ordinary runtime home paths are allowed; `--strict-tmp` additionally scans
+  every payload file for temporary paths;
+- every archive is reproducible (members sorted, mtime fixed, no gzip timestamp: two
+  builds of one input give one digest), and the graphics builds and `glibc` keep the
+  build machine out of what they publish: DWARF stripped, the unpack directory mapped
+  out of the objects, what the link left behind cleared
+  (`tools/res/graphics/scrub-builder-paths.py`), and the build fails on any file that
+  still names the work tree, the xlings home or the user's directory;
 - each payload carries a `README.provenance`: its inputs, their digests, the
-  container, and the packages installed inside it.
+  container, and the packages installed inside it; a tree with uncommitted changes
+  says `+dirty` in it, and such an asset is not published;
+- `build.sh <what> <version> <out> --twice` builds the resource twice in fresh
+  containers and compares the two archives: it fails naming the first file that
+  differs and writes `<out>/rebuild.json` beside the asset, so "reproducible" is a
+  measurement of that build;
+- the containers export `SOURCE_DATE_EPOCH=0` (`debian()` and `alpine()`), so
+  `__DATE__`, archive stamps and the like are the epoch on every machine;
+- every file of a packaged payload -- not only the ELF files -- is scanned for
+  factory paths (`/w/…`, `/home/runner/…`, `scratchpad`, `.xlings_data`), and so is
+  the graphics family's own payload after its `README.provenance` is written;
+  nothing published is ever replaced: a new build means a new version or revision.
 
 ```bash
 gh workflow run res-build.yml --ref <branch> -f only=qemu-system
@@ -58,7 +88,20 @@ gh workflow run res-build.yml --ref <branch> -f publish_runs="<run-id>" -f execu
 ```
 
 The first builds one resource on a branch; the second publishes the artifacts of
-runs already made, in the protected `xlings-res-publish` environment.
+runs already made, in the protected `xlings-res-publish` environment. `only` takes a
+comma-separated list (`-f only="bison,flex,pkgconf"`), so a batch is one dispatch.
+
+The same verb is available locally, against a directory of built artifacts:
+
+```bash
+python3 tools/res/publish.py <dir> --region all --execute   # seed and mirror, GLOBAL and CN
+python3 tools/res/publish.py <dir> --admission <topic>      # write the batch record
+```
+
+`--region` is `global`, `cn` or `all`; the GitHub release is the seed and the
+GitCode release the mirror, and the record's `mirror_verification` holds the digest
+read back from each. Publishing from a branch is what a release candidate does --
+CI's publish job runs on `main` only.
 
 A corrective revision whose change is confined to the archive (its directory
 renamed, a file added) is derived from the published archive of the revision
@@ -78,11 +121,19 @@ things this ecosystem publishes; until then the container digest and
 
 A resource is named by an xpkg only after all of these hold:
 
-1. **Every platform and architecture** the xpkg claims has an asset, on GitHub
-   and on GitCode, with the same name.
+1. **Every platform and architecture** the xpkg claims has an asset on GitHub;
+   when the xpkg names a CN address, on GitCode too, with the same name (the CN
+   copy is optional, see 2).
 2. **One build is the authority**: the sha256 is computed from it, then each copy
    (upstream, GitHub, GitCode) is downloaded and compared byte for byte. GitCode
    is verified with GET, not HEAD (it answers HEAD with 401).
+   `tools/res/graphics/publish.sh` tries the GitCode half again with a pause
+   (GitCode answers 401 to uploads after a few in a row) and exits 3, naming the
+   package, when its copy does not read back. CI reads back the CN address of
+   every version and architecture a change adds on the mirror
+   (`check-revision.lua --cn-resources`, `.github/scripts/cn-mirror-check.py`):
+   a 404 or a slow mirror host is a warning that names the entry, not a failure.
+   The CN copy is optional: a client that does not find it falls back to `GLOBAL`.
 3. **The `.sha256` sidecar exists** for every asset; `xpkgindex-update apply --plan plan.json`
    fails, changing nothing, when a supported architecture's hash is missing.
 4. **`latest` moves only to a verified version**, and never backwards when an

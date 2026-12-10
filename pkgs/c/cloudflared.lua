@@ -27,7 +27,6 @@ package = {
     repo = "https://github.com/cloudflare/cloudflared",
     docs = "https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -65,7 +64,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/cloudflare/cloudflared/releases/download/${version}/cloudflared-linux-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/cloudflared
+                GLOBAL = "https://github.com/cloudflare/cloudflared/releases/download/${version}/cloudflared-linux-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/cloudflared/releases/download/${version}/cloudflared-linux-${arch_alias}",
+            },
             ["latest"] = { ref = "2026.11.2" },
             ["2026.11.2"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -73,10 +76,15 @@ package = {
                     x86_64 = "56f13335143ec0e22772963290683a84a04114a35ec64cbc794a4d39ff9bb8cf",
                     aarch64 = "04a7b7f08bce85d56b26ffe1fdbfbb21a074495a363d16f0783c40e25b5c5281",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/cloudflare/cloudflared/releases/download/${version}/cloudflared-${arch_alias}.pkg",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/cloudflared
+                GLOBAL = "https://github.com/cloudflare/cloudflared/releases/download/${version}/cloudflared-${arch_alias}.pkg",
+                CN = "https://gitcode.com/xlings-res/cloudflared/releases/download/${version}/cloudflared-${arch_alias}.pkg",
+            },
             ["latest"] = { ref = "2026.11.2" },
             ["2026.11.2"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -84,17 +92,23 @@ package = {
                     x86_64 = "ff0b005a556b5d3f8c247677bb5486bb5689888a2dd8da71815654462716df4a",
                     aarch64 = "111085fc547a158401376582c342da9f1abd80e7e9eebe76770e1b9ed1f69a03",
                 },
+                revision = 1,
             },
         },
         windows = {
             -- Upstream publishes only windows-amd64.exe (no windows-arm64 asset).
-            source = "https://github.com/cloudflare/cloudflared/releases/download/${version}/cloudflared-windows-${arch_alias}.exe",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/cloudflared
+                GLOBAL = "https://github.com/cloudflare/cloudflared/releases/download/${version}/cloudflared-windows-${arch_alias}.exe",
+                CN = "https://gitcode.com/xlings-res/cloudflared/releases/download/${version}/cloudflared-windows-${arch_alias}.exe",
+            },
             ["latest"] = { ref = "2026.11.2" },
             ["2026.11.2"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "555b46c85582461d189cac30d14ad05480d612613801be9f110b8ce08c5b2113",
                 },
+                revision = 1,
             },
         },
     },

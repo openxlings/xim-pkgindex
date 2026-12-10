@@ -26,7 +26,6 @@ package = {
     repo = "https://github.com/charmbracelet/glow",
     docs = "https://github.com/charmbracelet/glow#readme",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -65,34 +64,77 @@ package = {
     -- Windows PE32+ imports only kernel32.dll, so no runtime deps are needed.
     xpm = {
         linux = {
-            source = "https://github.com/charmbracelet/glow/releases/download/v${version}/glow_${version}_Linux_${arch_alias}.tar.gz",
-            ["latest"] = { ref = "3.0.0" },
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/glow
+                GLOBAL = "https://github.com/charmbracelet/glow/releases/download/v${version}/glow_${version}_Linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/glow/releases/download/${version}/glow_${version}_Linux_${arch_alias}.tar.gz",
+            },
+            ["latest"] = { ref = "3.1.0" },
             ["3.0.0"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
                 sha256 = {
                     x86_64 = "13e05e4b2acc18d2aee44291aefe6325b077ec321b631a0cfa780e8e3bc33f78",
                     aarch64 = "810c39f4691feb75e675a5f5f54b9fa091354e7599d9cf9c9fc9b97e47a99759",
                 },
+                revision = 1,
+            },
+            ["3.1.0"] = {
+                arch_alias = {
+                    x86_64 = "x86_64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "cd7d25a9dda31e658b543b22628838f84fb4752d531ddbef882c3ef8133096d7",
+                    aarch64 = "909b02376eafd60480e19b2549aded0ee7e5533c438aa0bdabafcb144bc16991",
+                },
             },
         },
         macosx = {
-            source = "https://github.com/charmbracelet/glow/releases/download/v${version}/glow_${version}_Darwin_${arch_alias}.tar.gz",
-            ["latest"] = { ref = "3.0.0" },
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/glow
+                GLOBAL = "https://github.com/charmbracelet/glow/releases/download/v${version}/glow_${version}_Darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/glow/releases/download/${version}/glow_${version}_Darwin_${arch_alias}.tar.gz",
+            },
+            ["latest"] = { ref = "3.1.0" },
             ["3.0.0"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
                 sha256 = {
                     x86_64 = "b911b90622e686d44bc072112898584a601ed8353276b735835d8cdbcc27f660",
                     aarch64 = "4b8a9a32412c0525e4c239e65171706fc5beb6d423608d99fe16788d47b345d3",
                 },
+                revision = 1,
+            },
+            ["3.1.0"] = {
+                arch_alias = {
+                    x86_64 = "x86_64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "a4e47dc3b017558d9da5b6c74908e6ccb535c13d979feaca1bfc93a1cccdde78",
+                    aarch64 = "83b9436168493e5bf11b544f17282c1dee7ae68a0048e0d684813395145c9080",
+                },
             },
         },
         windows = {
-            source = "https://github.com/charmbracelet/glow/releases/download/v${version}/glow_${version}_Windows_${arch_alias}.zip",
-            ["latest"] = { ref = "3.0.0" },
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/glow
+                GLOBAL = "https://github.com/charmbracelet/glow/releases/download/v${version}/glow_${version}_Windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/glow/releases/download/${version}/glow_${version}_Windows_${arch_alias}.zip",
+            },
+            ["latest"] = { ref = "3.1.0" },
             ["3.0.0"] = {
                 arch_alias = { x86_64 = "x86_64" },
                 sha256 = {
                     x86_64 = "d8907e07436ecbb6738bc0e3bbf8aa6159e351f95082e9db3c3fc4200086f809",
+                },
+                revision = 1,
+            },
+            ["3.1.0"] = {
+                arch_alias = {
+                    x86_64 = "x86_64",
+                },
+                sha256 = {
+                    x86_64 = "343b25c1d1942b42713822a5fcfdfe39fba2eb9059e190729c5d45e0307990ff",
                 },
             },
         },

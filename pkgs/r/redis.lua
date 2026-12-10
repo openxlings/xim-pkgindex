@@ -11,7 +11,7 @@
 -- binaries from official redis/redis sources: upstream distributes source
 -- tarballs only for POSIX, and install-time source compilation is disallowed.
 package = {
-    spec = "2",
+    spec = "3",
 
     name = "redis",
     description = "Redis - in-memory key-value data structure store, cache and message broker (self-contained Windows MSYS2 build with TLS enabled)",
@@ -58,11 +58,18 @@ package = {
 
     xpm = {
         windows = {
-            ["latest"] = { ref = "8.10.3" },
+            strip = 1,
+            ["latest"] = { ref = "8.12.0" },
             ["8.10.3"] = {
                 x86_64 = {
                     url = "https://github.com/redis-windows/redis-windows/releases/download/8.10.3/Redis-8.10.3-Windows-x64-msys2.zip",
                     sha256 = "af16df340525b431e9ec8dabfd625d5e7a233f82805b5418819904ea909c447f",
+                },
+            },
+            ["8.12.0"] = {
+                x86_64 = {
+                    url = "https://github.com/redis-windows/redis-windows/releases/download/8.12.0/Redis-8.12.0-Windows-x64-msys2.zip",
+                    sha256 = "867e67057399f016ca836379cfffba4f7ba6aeb410227f85c465071235f83140",
                 },
             },
         },
@@ -98,8 +105,6 @@ function installed()
 end
 
 function install()
-    local ver = pkginfo.version()
-    payload.unpack{ extracted = "Redis-" .. ver .. "-Windows-x64-msys2", strip = 1 }
     payload.require(WIN_REQUIRED)
     return true
 end

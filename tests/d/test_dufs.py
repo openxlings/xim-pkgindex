@@ -92,7 +92,10 @@ import = function() end
 dofile(arg[1])
 assert(package.spec == "2")
 assert(package.name == "dufs")
-assert(package.ci and package.ci.mirror == true)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true)
 assert(package.programs and #package.programs == 1 and package.programs[1] == "dufs")
 
@@ -126,7 +129,7 @@ for plat, arches in pairs(expected) do
         seen_hashes[h] = true
         local tmpl = assert(global_url[plat] and global_url[plat][arch])
         local resolved_au = tmpl:gsub("%${tag}", "v''' + VERSION + '''"):gsub("%${version}", "''' + VERSION + '''")
-        local resolved_xpm = section.source:gsub("%${version}", "''' + VERSION + '''"):gsub("%${arch}", arch)
+        local resolved_xpm = section.source.GLOBAL:gsub("%${version}", "''' + VERSION + '''"):gsub("%${arch}", arch)
         assert(resolved_au == resolved_xpm, "autoupdate/xpm URL mismatch for " .. plat .. "/" .. arch)
         count = count + 1
     end

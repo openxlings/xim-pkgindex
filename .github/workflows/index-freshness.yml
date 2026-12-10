@@ -1,0 +1,33 @@
+name: Index freshness
+
+# The alarm for a published index that falls behind (design 5.6): GitCode's
+# pointer more than six hours behind GitHub's, or main's newest commit in the
+# index's scope not published after thirty minutes. It reads the public
+# pointers and the repository's history; it holds no secret. A failed run is
+# the alarm.
+
+on:
+  schedule:
+    - cron: '17 */2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The pointers against main
+        env:
+          INDEX_GITCODE_ENABLED: ${{ vars.INDEX_GITCODE_ENABLED || 'false' }}
+        run: |
+          set -euo pipefail
+          # While the GitCode leg is frozen its lag is known and not an alarm.
+          gitcode=(); [ "$INDEX_GITCODE_ENABLED" = true ] || gitcode=(--skip-gitcode)
+          python3 tools/index_freshness.py "${gitcode[@]}"

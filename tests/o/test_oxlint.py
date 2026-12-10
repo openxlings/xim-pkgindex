@@ -33,7 +33,7 @@ from tests.lib.xpkg_parser import parse_xpkg
 PKG = "oxlint"
 PKG_FILE = "pkgs/o/oxlint.lua"
 REPO = Path(__file__).resolve().parents[2]
-VERSION = "1.95.0"
+VERSION = "1.96.0"
 
 
 def _run_lua(script, *args):
@@ -90,7 +90,10 @@ import = function() end
 assert(loadfile(arg[1]))()
 local ver = arg[2]
 assert(package.spec == "2", "spec must be 2")
-assert(package.ci and package.ci.mirror == true, "ci.mirror must be true")
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true, "xvm_enable must be true")
 assert(package.programs and #package.programs == 1 and package.programs[1] == "oxlint")
 
@@ -108,20 +111,21 @@ for _, plat in ipairs({"linux", "macosx", "windows"}) do
     assert(p.latest and p.latest.ref == ver, "latest mismatch on " .. plat)
     local entry = assert(p[ver], "missing version entry on " .. plat)
     for arch in pairs(expected_arches) do
-        local sha = assert(entry.sha256[arch], "missing sha256: " .. plat .. "/" .. arch)
+        -- the template form keeps a digest table; the updater's explicit form a url and a digest per architecture
+        local sha = assert(entry.sha256 and entry.sha256[arch] or entry[arch] and entry[arch].sha256, "missing sha256: " .. plat .. "/" .. arch)
         assert(type(sha) == "string" and #sha == 64 and sha:match("^%x+$"), plat .. "/" .. arch)
         local auto_tmpl = assert(auto.resources.GLOBAL.url[plat][arch])
         assert(auto_tmpl:find("${tag}", 1, true), "autoupdate URL must contain ${tag}")
         local tag = auto.tag:gsub("%${version}", ver)
         local auto_resolved = auto_tmpl:gsub("%${tag}", tag):gsub("%${version}", ver)
-        local xpm_resolved = p.source:gsub("%${version}", ver):gsub("%${arch}", arch)
+        local xpm_resolved = p.source.GLOBAL:gsub("%${version}", ver):gsub("%${arch}", arch)
         assert(auto_resolved == xpm_resolved, "installer/updater URLs disagree for " .. plat .. "/" .. arch)
         local base = xpm_resolved:match("([^/]+)$")
         assert(not basenames[base], "duplicate asset basename: " .. tostring(base))
         basenames[base] = true
         count = count + 1
     end
-    for arch in pairs(entry.sha256) do
+    for arch in pairs(entry.sha256 or entry) do
         assert(expected_arches[arch], "unexpected arch: " .. arch)
     end
 end

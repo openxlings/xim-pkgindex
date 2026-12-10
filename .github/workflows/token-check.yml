@@ -1,0 +1,47 @@
+name: Token readiness
+
+# Manual, no-write verification that the rotated release tokens still work.
+# This cannot prove the old token was revoked (its value is intentionally gone);
+# that is asserted by the maintainer and by the provider's token list. It does
+# prove the new token authenticates and can see the two release repositories.
+on:
+  workflow_dispatch: null
+
+permissions:
+  contents: read
+
+concurrency:
+  group: token-check
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: xlings-res-publish
+    env:
+      INDEX_GITCODE_ENABLED: ${{ vars.INDEX_GITCODE_ENABLED || 'false' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: ./.github/actions/setup-xlings
+        with:
+          version: v2026.12.5.2
+      - uses: ./.github/actions/setup-gitany
+      - name: Verify both tokens are accepted
+        env:
+          GITANY_TOKEN_GITHUB: ${{ secrets.XLINGS_RES_TOKEN }}
+          GITANY_TOKEN_GITCODE: ${{ secrets.GITCODE_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "${GITANY_TOKEN_GITHUB:-}" || { echo "::error::XLINGS_RES_TOKEN is empty"; exit 1; }
+          test -n "${GITANY_TOKEN_GITCODE:-}" || { echo "::error::GITCODE_TOKEN is empty"; exit 1; }
+          gitany auth test env:github
+          gitany auth test env:gitcode
+          gitany repo get -R github.com/xlings-res/xim-index --json >/dev/null
+          gitany repo get -R gitcode.com/xlings-res/xim-index --json >/dev/null
+          echo "both tokens authenticate and can read the index repositories"
+          echo "INDEX_GITCODE_ENABLED=${INDEX_GITCODE_ENABLED} (writes remain gated)"
+          echo "old-token revocation is not testable without the old value; confirmed by the maintainer"

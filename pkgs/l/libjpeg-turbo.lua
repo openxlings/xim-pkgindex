@@ -1,5 +1,5 @@
 package = {
-    spec = "2",
+    spec = "3",
     homepage = "https://libjpeg-turbo.org",
     name = "libjpeg-turbo",
     description = "High-speed JPEG codec (libjpeg API/ABI compatible, SIMD-accelerated)",
@@ -8,7 +8,7 @@ package = {
     repo = "https://github.com/libjpeg-turbo/libjpeg-turbo",
     docs = "https://libjpeg-turbo.org/Documentation",
     type = "package",
-    archs = {"x86_64"},
+    archs = {"x86_64", "aarch64"},
     status = "stable",
     categories = {"library", "graphics"},
     keywords = {"jpeg", "image", "codec", "lib"},
@@ -22,13 +22,19 @@ package = {
             resources = {
                 GLOBAL = {
                     url = {
-                        linux = "https://github.com/xlings-res/libjpeg-turbo/releases/download/${version}/libjpeg-turbo-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://github.com/xlings-res/libjpeg-turbo/releases/download/${version}/libjpeg-turbo-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/libjpeg-turbo/releases/download/${version}/libjpeg-turbo-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
                 CN = {
                     url = {
-                        linux = "https://gitcode.com/xlings-res/libjpeg-turbo/releases/download/${version}/libjpeg-turbo-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://gitcode.com/xlings-res/libjpeg-turbo/releases/download/${version}/libjpeg-turbo-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res/libjpeg-turbo/releases/download/${version}/libjpeg-turbo-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
@@ -39,6 +45,7 @@ package = {
 
     xpm = {
         linux = {
+            strip = 1,
             -- UPSTREAM'S OWN BINARY, not a rebuild. libjpeg-turbo publishes a
             -- signed `libjpeg-turbo-official_<version>_amd64.deb` on its
             -- release page carrying libjpeg.so.62 and libturbojpeg.so.0 --
@@ -73,11 +80,21 @@ package = {
             },
             ["latest"] = { ref = "3.2.0" },
             ["3.2.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/libjpeg-turbo/releases/download/3.2.0/libjpeg-turbo-3.2.0-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/libjpeg-turbo/releases/download/3.2.0/libjpeg-turbo-3.2.0-linux-x86_64.tar.gz",
+
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libjpeg-turbo/releases/download/3.2.0/libjpeg-turbo-3.2.0-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libjpeg-turbo/releases/download/3.2.0/libjpeg-turbo-3.2.0-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "5588469c53ddc2eaafdbf6e2c889ebbd4fa22111901103162e754a936718eb83",
                 },
-                sha256 = "5588469c53ddc2eaafdbf6e2c889ebbd4fa22111901103162e754a936718eb83",
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libjpeg-turbo/releases/download/3.2.0/libjpeg-turbo-3.2.0-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libjpeg-turbo/releases/download/3.2.0/libjpeg-turbo-3.2.0-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "522ca5c6c1c753c0d2183c5eb4024d1778734688f7315da647c80a773c6d67ca",
+                },
             },
         },
     },
@@ -86,11 +103,11 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.path")
 import("xim.pkgindex.sysroot")
 import("xim.pkgindex.selfcontain")
 
 function install()
-    sysroot.adopt_payload()
 
     selfcontain.seal(pkginfo.install_dir())
     sysroot.relocate_pkgconfig(pkginfo.install_dir(), "lib/pkgconfig")

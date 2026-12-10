@@ -1,5 +1,5 @@
 package = {
-    spec = "2",
+    spec = "3",
 
     homepage = "https://www.x.org",
     name = "libXrender",
@@ -10,7 +10,7 @@ package = {
     repo = "https://gitlab.freedesktop.org/xorg/lib/libXrender",
 
     type = "package",
-    archs = {"x86_64"},
+    archs = {"x86_64", "aarch64"},
     status = "stable",
     categories = {"graphics", "lib"},
     keywords = {"libxrender", "graphics", "x11"},
@@ -21,13 +21,19 @@ package = {
             resources = {
                 GLOBAL = {
                     url = {
-                        linux = "https://github.com/xlings-res/libXrender/releases/download/${version}/libXrender-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://github.com/xlings-res/libXrender/releases/download/${version}/libXrender-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/libXrender/releases/download/${version}/libXrender-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
                 CN = {
                     url = {
-                        linux = "https://gitcode.com/xlings-res/libXrender/releases/download/${version}/libXrender-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://gitcode.com/xlings-res/libXrender/releases/download/${version}/libXrender-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res/libXrender/releases/download/${version}/libXrender-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
@@ -38,6 +44,7 @@ package = {
 
     xpm = {
         linux = {
+            strip = 1,
             deps = { "xim:libX11@>=1.8", "xim:glibc" },
             -- elfpatch reads this from each dependency and writes the consumer's
             -- RPATH, which is what makes the stack resolve without anyone
@@ -47,11 +54,21 @@ package = {
             },
             ["latest"] = { ref = "0.9.11" },
             ["0.9.11"] = {
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/libXrender/releases/download/0.9.11/libXrender-0.9.11-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/libXrender/releases/download/0.9.11/libXrender-0.9.11-linux-x86_64.tar.gz",
+
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libXrender/releases/download/0.9.11/libXrender-0.9.11-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libXrender/releases/download/0.9.11/libXrender-0.9.11-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "964a668be7f41b0e906032bbf2cb1c2ecfc21f26693e48a79a8248f9db02e7d7",
                 },
-                sha256 = "964a668be7f41b0e906032bbf2cb1c2ecfc21f26693e48a79a8248f9db02e7d7",
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libXrender/releases/download/0.9.11/libXrender-0.9.11-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libXrender/releases/download/0.9.11/libXrender-0.9.11-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "7ffa237cdfcb094ee786415deeba370f2b7676a5a04547dd6204fff67e1823ee",
+                },
             },
         },
     },
@@ -60,13 +77,12 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.path")
 import("xim.pkgindex.sysroot")
 import("xim.pkgindex.selfcontain")
 
 function install()
     local dir = pkginfo.install_dir()
-    os.tryrm(dir)
-    os.mv("libXrender-0.9.11", dir)
 
     -- Stamp this payload's own dependency closure onto its libraries, so
     -- they resolve from our payloads and not from the host's ld.so.cache.

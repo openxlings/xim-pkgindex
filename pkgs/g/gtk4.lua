@@ -1,5 +1,5 @@
 package = {
-    spec = "2",
+    spec = "3",
     homepage = "https://www.gtk.org",
     name = "gtk4",
     description = "GTK 4 — cross-platform widget toolkit for graphical user interfaces",
@@ -8,7 +8,7 @@ package = {
     repo = "https://gitlab.gnome.org/GNOME/gtk",
     docs = "https://docs.gtk.org/gtk4/",
     type = "package",
-    archs = {"x86_64"},
+    archs = {"x86_64", "aarch64"},
     status = "stable",
     categories = {"library", "gui", "gnome"},
     keywords = {"gtk", "gtk4", "gui", "widget", "toolkit", "gnome"},
@@ -22,13 +22,19 @@ package = {
             resources = {
                 GLOBAL = {
                     url = {
-                        linux = "https://github.com/xlings-res/gtk4/releases/download/${version}/gtk4-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://github.com/xlings-res/gtk4/releases/download/${version}/gtk4-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/gtk4/releases/download/${version}/gtk4-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
                 CN = {
                     url = {
-                        linux = "https://gitcode.com/xlings-res/gtk4/releases/download/${version}/gtk4-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://gitcode.com/xlings-res/gtk4/releases/download/${version}/gtk4-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res/gtk4/releases/download/${version}/gtk4-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
@@ -39,6 +45,7 @@ package = {
 
     xpm = {
         linux = {
+            strip = 1,
             -- The third and last of the libraries #749 recorded as missing
             -- under huxerui, and the reason the other twelve packages in this
             -- change exist.
@@ -107,12 +114,29 @@ package = {
                 runtime = { libdirs = { "lib" } },
             },
             ["latest"] = { ref = "4.16.13" },
+            -- Revision 1 rebuilds the stack without the build machine's paths
+            -- and adds two patches under tools/res/graphics/patches/:
+            -- the Wayland dmabuf feedback version is clamped to the v5 the
+            -- code implements (a compositor offering v6+ aborted GTK), and
+            -- the X11 data prefix is /usr rather than the builder's. Revision
+            -- 0 stays published unchanged; `floor = 1` reinstalls it.
             ["4.16.13"] = {
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/gtk4/releases/download/4.16.13/gtk4-4.16.13-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/gtk4/releases/download/4.16.13/gtk4-4.16.13-linux-x86_64.tar.gz",
+                revision = 1,
+                floor = 1,
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/gtk4/releases/download/4.16.13-r1/gtk4-4.16.13-r1-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/gtk4/releases/download/4.16.13-r1/gtk4-4.16.13-r1-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "c8d1a63dc73f95772d1ffaa0e23e5b9ec93e34679d9a166ffd96f7e2df878018",
                 },
-                sha256 = "d0231c393bdec7a4df5fde2b4657a9e666051f4e17ceb5d41360a3e2099c73f2",
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/gtk4/releases/download/4.16.13-r1/gtk4-4.16.13-r1-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/gtk4/releases/download/4.16.13-r1/gtk4-4.16.13-r1-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "23ca2388cb68581607e2ed474c8635cd9f8a4e3b531e9ab50c88743d07a03319",
+                },
             },
         },
     },
@@ -121,11 +145,11 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.path")
 import("xim.pkgindex.sysroot")
 import("xim.pkgindex.selfcontain")
 
 function install()
-    sysroot.adopt_payload()
 
     selfcontain.seal(pkginfo.install_dir())
     sysroot.relocate_pkgconfig(pkginfo.install_dir(), "lib/pkgconfig")

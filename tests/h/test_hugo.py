@@ -31,6 +31,12 @@ PKG_FILE = "pkgs/h/hugo.lua"
 REPO = Path(__file__).resolve().parents[2]
 
 
+def _latest_ref():
+    """The version `latest` points at in the xpkg, so a bump needs no edit here."""
+    text = (REPO / PKG_FILE).read_text(encoding="utf-8")
+    return re.search(r'\["latest"\]\s*=\s*\{\s*ref\s*=\s*"([^"]+)"', text).group(1)
+
+
 def _run_lua(script, *args):
     lua = shutil.which("lua5.4") or shutil.which("lua")
     if not lua:
@@ -81,7 +87,10 @@ class TestStatic:
         _run_lua('''
 import = function() end
 assert(loadfile(arg[1]))()
-assert(package.ci and package.ci.mirror == true)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true)
 assert(package.programs and #package.programs == 1 and package.programs[1] == "hugo")
 
@@ -94,7 +103,6 @@ local count = 0
 for platform, arches in pairs(expected) do
     local p = assert(package.xpm[platform], "missing platform: " .. platform)
     local version = assert(p.latest and p.latest.ref, "missing latest ref: " .. platform)
-    assert(version == "0.170.1", platform .. " latest should be 0.170.1")
     local entry = assert(p[version], "missing version entry: " .. platform)
     for arch, alias in pairs(arches) do
         if alias ~= "" then
@@ -103,7 +111,7 @@ for platform, arches in pairs(expected) do
         local sha = assert(entry.sha256[arch], "missing sha256: " .. platform .. "/" .. arch)
         assert(type(sha) == "string" and #sha == 64 and sha:match("^%x+$"), platform .. "/" .. arch)
         local auto = package.extensions.autoupdate.resources.GLOBAL.url[platform][arch]
-        local resolved = p.source:gsub("%${version}", version):gsub("%${arch_alias}", alias)
+        local resolved = p.source.GLOBAL:gsub("%${version}", version):gsub("%${arch_alias}", alias)
         local expanded_auto = auto:gsub("%${tag}", "v" .. version):gsub("%${version}", version)
         assert(expanded_auto == resolved, "installer/updater URLs disagree: " .. platform .. "/" .. arch)
         count = count + 1
@@ -113,7 +121,8 @@ for platform, arches in pairs(expected) do
     end
 end
 assert(count == 6)
-assert(package.xpm.macosx["0.170.1"].sha256.x86_64 == package.xpm.macosx["0.170.1"].sha256.aarch64)
+local macosx_latest = package.xpm.macosx[package.xpm.macosx.latest.ref]
+assert(macosx_latest.sha256.x86_64 == macosx_latest.sha256.aarch64)
 ''', PKG_FILE)
 
     @pytest.mark.static
@@ -287,7 +296,7 @@ class TestVerify:
     @pytest.mark.verify
     @skip_if_not("linux")
     def test_hugo_version(self):
-        assert_command_output("hugo version", contains="v0.170.1")
+        assert_command_output("hugo version", contains=f"v{_latest_ref()}")
 
     @pytest.mark.verify
     @skip_if_not("linux")

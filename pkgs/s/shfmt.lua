@@ -17,7 +17,7 @@
 -- Upstream v3.14.1 publishes no windows/arm64 binary, so windows covers x86_64 only.
 
 package = {
-    spec = "2",
+    spec = "3",
 
     name = "shfmt",
     description = "A shell formatter, parser, and interpreter with bash, POSIX, and zsh support",
@@ -27,7 +27,6 @@ package = {
     repo = "https://github.com/mvdan/sh",
     docs = "https://pkg.go.dev/mvdan.cc/sh/v3",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -65,7 +64,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/mvdan/sh/releases/download/v${version}/shfmt_v${version}_linux_${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/shfmt
+                GLOBAL = "https://github.com/mvdan/sh/releases/download/v${version}/shfmt_v${version}_linux_${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/shfmt/releases/download/${version}/shfmt_v${version}_linux_${arch_alias}",
+            },
             ["latest"] = { ref = "3.14.1" },
             ["3.14.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -73,10 +76,15 @@ package = {
                     x86_64 = "76e77641faa025814b77f153b29796b8e6fa2fca03e0c76a691608b86c7ea7bf",
                     aarch64 = "5f2db09dae91fca848f7adbdd014632e921a383863a2ad7e0450ad3aba0c6489",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/mvdan/sh/releases/download/v${version}/shfmt_v${version}_darwin_${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/shfmt
+                GLOBAL = "https://github.com/mvdan/sh/releases/download/v${version}/shfmt_v${version}_darwin_${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/shfmt/releases/download/${version}/shfmt_v${version}_darwin_${arch_alias}",
+            },
             ["latest"] = { ref = "3.14.1" },
             ["3.14.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -84,58 +92,52 @@ package = {
                     x86_64 = "d33eee0da0f92835b3562e9767a05cee7e4eaeef47daa03bfd09da17b4b590a6",
                     aarch64 = "b7c872db63553ccffc7253aba3ed7d4885a27d83f1ba567b1138c6315a5847e5",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/mvdan/sh/releases/download/v${version}/shfmt_v${version}_windows_${arch_alias}.exe",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/shfmt
+                GLOBAL = "https://github.com/mvdan/sh/releases/download/v${version}/shfmt_v${version}_windows_${arch_alias}.exe",
+                CN = "https://gitcode.com/xlings-res/shfmt/releases/download/${version}/shfmt_v${version}_windows_${arch_alias}.exe",
+            },
             ["latest"] = { ref = "3.14.1" },
             ["3.14.1"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "13629ce28442ca80b6b5a819f7574ab39e1c28c6e26734ca816c9714e04851df",
                 },
+                revision = 1,
             },
         },
     },
 }
 
+import("xim.libxpkg.fs")
+import("xim.libxpkg.path")
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
-import("xim.libxpkg.system")
 
-local function _is_windows_payload(file)
-    return tostring(file):lower():match("%.exe$") ~= nil
+-- The download is the program, placed in install_dir under the upstream's
+-- name (shfmt_v<version>_<os>_<arch>[.exe]); install() names it shfmt.
+local function _exe()
+    return path.join(pkginfo.install_dir(), pkginfo.platform() == "windows" and "shfmt.exe" or "shfmt")
 end
 
 function installed()
-    local dir = pkginfo.install_dir()
-    return os.isfile(dir .. "/shfmt") or os.isfile(dir .. "/shfmt.exe")
+    return fs.is_file(_exe())
 end
 
 function install()
-    local src = pkginfo.install_file()
-    local dir = pkginfo.install_dir()
-    local is_win = _is_windows_payload(src)
-    local target = dir .. (is_win and "/shfmt.exe" or "/shfmt")
-
-    os.tryrm(dir)
-    os.mkdir(dir)
-    os.mv(src, target)
-    if not is_win then
-        system.exec(string.format([[chmod +x "%s"]], target))
-    end
-    if not os.isfile(target) then
-        error("shfmt: executable missing after install at " .. target)
-    end
-    return true
+    local landed = path.join(pkginfo.install_dir(), path.filename(pkginfo.install_file()))
+    fs.move(landed, _exe())
+    fs.chmod(_exe(), "+x")
 end
 
 function config()
     xvm.add("shfmt", { bindir = pkginfo.install_dir() })
-    return true
 end
 
 function uninstall()
     xvm.remove("shfmt")
-    return true
 end

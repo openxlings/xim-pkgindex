@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Lint workflow and action expressions
         env:
@@ -34,10 +34,19 @@ jobs:
           # Shell policy checks below have their own explicit scope.
           "$TOOLROOT/actionlint" -color -shellcheck= -pyflakes=
 
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: openxlings/xpkgindex-update
+          ref: 7de05b9fa1eb24993b9fb734c21f1be2a80d55f0
+          path: .updater
+          persist-credentials: false
+
       - name: CI architecture regression tests
+        env:
+          PYTHONPATH: .updater/src
         run: |
           python3 -m pip install pytest pyyaml # host-dep-ok: CI test harness
-          python3 -m pytest tests/test_ci_architecture.py tests/test_autoupdate_dispatch.py tests/test_autoupdate_state.py tests/test_autoupdate_workflow.py -q
+          python3 -m pytest tests/test_ci_architecture.py tests/test_autoupdate_dispatch.py tests/test_autoupdate_state.py tests/test_autoupdate_workflow.py tests/scripts/test_redaction.py tests/scripts/test_gitcode_freeze.py tests/scripts/test_gitany_client.py tests/scripts/test_mirror_orgs.py tests/scripts/test_select_index_tests.py tests/scripts/test_check_repo_security.py tests/scripts/test_mirror_backlog.py tests/scripts/test_build_xim_index_artifact.py tests/scripts/test_publish_index.py tests/scripts/test_one_platform_client.py tests/scripts/test_index_freshness.py -q
 
       - name: Shell scripts parse
         run: |

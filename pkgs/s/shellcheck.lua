@@ -59,23 +59,33 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/koalaman/shellcheck/releases/download/v${version}/shellcheck-v${version}.linux.${arch}.tar.xz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/shellcheck
+                GLOBAL = "https://github.com/koalaman/shellcheck/releases/download/v${version}/shellcheck-v${version}.linux.${arch}.tar.xz",
+                CN = "https://gitcode.com/xlings-res/shellcheck/releases/download/${version}/shellcheck-v${version}.linux.${arch}.tar.xz",
+            },
             ["latest"] = { ref = "0.11.0" },
             ["0.11.0"] = {
                 sha256 = {
                     x86_64 = "8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198",
                     aarch64 = "12b331c1d2db6b9eb13cfca64306b1b157a86eb69db83023e261eaa7e7c14588",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/koalaman/shellcheck/releases/download/v${version}/shellcheck-v${version}.darwin.${arch}.tar.xz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/shellcheck
+                GLOBAL = "https://github.com/koalaman/shellcheck/releases/download/v${version}/shellcheck-v${version}.darwin.${arch}.tar.xz",
+                CN = "https://gitcode.com/xlings-res/shellcheck/releases/download/${version}/shellcheck-v${version}.darwin.${arch}.tar.xz",
+            },
             ["latest"] = { ref = "0.11.0" },
             ["0.11.0"] = {
                 sha256 = {
                     x86_64 = "3c89db4edcab7cf1c27bff178882e0f6f27f7afdf54e859fa041fca10febe4c6",
                     aarch64 = "56affdd8de5527894dca6dc3d7e0a99a873b0f004d7aabc30ae407d3f48b0a79",
                 },
+                revision = 1,
             },
         },
         windows = {
@@ -85,6 +95,7 @@ package = {
                     url = "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.zip",
                     sha256 = "8a4e35ab0b331c85d73567b12f2a444df187f483e5079ceffa6bda1faa2e740e",
                 },
+                revision = 1,
             },
         },
     },

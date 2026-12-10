@@ -20,7 +20,6 @@ package = {
     keywords = {"cheat", "cheatsheets", "documentation", "terminal"},
     programs = {"cheat"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     extensions = {
         autoupdate = {
@@ -48,7 +47,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/cheat/cheat/releases/download/${version}/cheat-linux-${arch_alias}.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/cheat
+                GLOBAL = "https://github.com/cheat/cheat/releases/download/${version}/cheat-linux-${arch_alias}.gz",
+                CN = "https://gitcode.com/xlings-res/cheat/releases/download/${version}/cheat-linux-${arch_alias}.gz",
+            },
             ["latest"] = { ref = "5.1.0" },
             ["5.1.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -56,10 +59,15 @@ package = {
                     x86_64 = "8c8405574d51d63ee89594bfed241f478d507d96af78e5c370dcbe65633d7b34",
                     aarch64 = "78fd70fedd7c2cd297af827c29c495c8f6d2b9a880739450ac13e18eefa2f17b",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/cheat/cheat/releases/download/${version}/cheat-darwin-${arch_alias}.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/cheat
+                GLOBAL = "https://github.com/cheat/cheat/releases/download/${version}/cheat-darwin-${arch_alias}.gz",
+                CN = "https://gitcode.com/xlings-res/cheat/releases/download/${version}/cheat-darwin-${arch_alias}.gz",
+            },
             ["latest"] = { ref = "5.1.0" },
             ["5.1.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -67,15 +75,21 @@ package = {
                     x86_64 = "d99884c698d10f0b191deac969190c2b5311a8202f4f8c394130969f9adb8309",
                     aarch64 = "4fcc9ef5b2b3ae31d3f9c77dc6492a4336592c34c60d8a20814fb6155642b37c",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/cheat/cheat/releases/download/${version}/cheat-windows-amd64.exe.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/cheat
+                GLOBAL = "https://github.com/cheat/cheat/releases/download/${version}/cheat-windows-amd64.exe.zip",
+                CN = "https://gitcode.com/xlings-res/cheat/releases/download/${version}/cheat-windows-amd64.exe.zip",
+            },
             ["latest"] = { ref = "5.1.0" },
             ["5.1.0"] = {
                 sha256 = {
                     x86_64 = "a7fbdb2c02d575c2d75aa350ac25006699586edccbfce2304a01b5f518e06b80",
                 },
+                revision = 1,
             },
         },
     },

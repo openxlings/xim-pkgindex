@@ -7,7 +7,11 @@ import fnmatch
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.ci_targets import native_runner
 
 PLATFORMS = {'linux': 'ubuntu-latest', 'windows': 'windows-latest', 'macosx': 'macos-latest'}
 # Recipes per install job. A change to glibc plans its reverse closure, about
@@ -63,6 +67,46 @@ def supported_platforms(source):
     except (ImportError, ValueError, KeyError, AttributeError):
         pass
     return set(PLATFORMS)
+
+
+def installation_runner(source, platform):
+    """Keep opaque recipes conservative; literal targets use the shared native policy."""
+    default = PLATFORMS[platform]
+    aliases = {'arm64': 'aarch64', 'amd64': 'x86_64', 'x64': 'x86_64'}
+    normalize = lambda arches: {aliases.get(arch, arch) for arch in arches}
+    try:
+        from xpkgindex_update.adapters.xim_pkgindex import entry_arches
+        from xpkgindex_update.lua_edit import parse
+        package = parse(source).table()
+        declared = package.get('archs')
+        arches = normalize(node.string() for node in declared.table().values()) if declared else None
+        xpm = package['xpm'].table()
+        node, seen = xpm[platform], set()
+        while 'ref' in node.table():
+            target = node.fields['ref'].string()
+            if target in seen:
+                return default
+            seen.add(target)
+            node = xpm[target]
+        entries = node.table()
+        entry = entries.get('latest')
+        seen = set()
+        while entry and entry.kind == 'table' and 'ref' in entry.fields:
+            version = entry.fields['ref'].string()
+            if version in seen:
+                return default
+            seen.add(version)
+            entry = entries[version]
+        resources = entry_arches(entry) if entry else None
+        if resources:
+            resources = normalize(resources)
+            arches = resources if arches is None else arches & resources
+    except (ImportError, ValueError, KeyError, AttributeError):
+        return default
+    if arches is None:
+        return default
+    runners = {native_runner(platform, arch) for arch in arches} - {None}
+    return default if default in runners else next(iter(sorted(runners)), None)
 
 
 # A dependency is named by its coordinate, `<namespace>:<name>[@<version or range>]`, anywhere in a
@@ -190,7 +234,7 @@ def plan(changed, before, after, profiles, *, force=False):
         '.github/scripts/ci-plan.py', '.github/scripts/ci-required.py', '.github/actions/setup-xlings/*',
         '.github/scripts/posix-test.sh', '.github/scripts/windows-test.ps1',
         '.github/scripts/dep-closure-check.sh', '.github/scripts/parse-xpkg-meta.py',
-        'tests/lib/*', 'tests/test_ci_architecture.py'])
+        'tests/lib/*', 'tests/test_ci_architecture.py', 'tools/ci_targets.py'])
     if framework:
         # Small real payloads exercise desktop layouts and data/group cleanup
         # on every host. This does not replace affected-package expansion.
@@ -198,23 +242,32 @@ def plan(changed, before, after, profiles, *, force=False):
     if force:
         packages = sorted(p for p in after if p.startswith('pkgs/'))
     matrix = []
-    for platform, runner in PLATFORMS.items():
-        files = [p for p in packages if platform in supported_platforms(after[p])]
-        # The recipes this change edits itself, as opposed to the ones it reaches: each runs its
-        # own lifecycle and verify tests after the install (recipe-tests.py). The reverse closure
-        # is installed and removed, which is what a consumer of the change does.
-        edited = [p for p in files if p in runtime]
-        shards = -(-len(files) // INSTALL_SHARD_SIZE)
-        for i in range(shards):
-            # Each shard installs its own files, and places all of the platform's first: a
-            # dependency the PR changes or adds may sit in another shard.
-            entry = {'platform': platform, 'os': runner, 'files': ' '.join(files[i::shards]),
-                     'overlay': ' '.join(files),
-                     'edited': ' '.join(p for p in files[i::shards] if p in edited)}
-            if shards > 1:
-                entry['shard'] = f'{i + 1}/{shards}'
-            matrix.append(entry)
+    for platform in PLATFORMS:
+        platform_files = [p for p in packages if platform in supported_platforms(after[p])]
+        groups = {}
+        for path in platform_files:
+            runner = installation_runner(after[path], platform)
+            if runner:
+                groups.setdefault(runner, []).append(path)
+        for runner, files in groups.items():
+            # Each edited recipe runs its own tests on a compatible native host.
+            edited = [p for p in files if p in runtime]
+            shards = -(-len(files) // INSTALL_SHARD_SIZE)
+            for i in range(shards):
+                # Overlay every changed provider on this platform, including
+                # providers served by a different native runner.
+                entry = {'platform': platform, 'os': runner, 'files': ' '.join(files[i::shards]),
+                         'overlay': ' '.join(platform_files),
+                         'edited': ' '.join(p for p in files[i::shards] if p in edited)}
+                if shards > 1:
+                    entry['shard'] = f'{i + 1}/{shards}'
+                matrix.append(entry)
     flags = {}
+    # A workflow file is validated by ci_tools (actionlint); it is not a
+    # package-acceptance trigger. Pinning actions across many workflows must not
+    # fan out into every package suite (2026-12-03: one pin-only PR queued
+    # node/apple/luban/toolchain for an hour). CI self-tests keep their paths.
+    ci_self = {'ci_xpkg_test', 'ci_tools', 'ci_candidates'}
     for name, config in profiles.items():
         # direct_only: the profile fires on directly edited files only. Its
         # path set names heavyweight acceptance suites (luban: 40min workspace
@@ -223,19 +276,42 @@ def plan(changed, before, after, profiles, *, force=False):
         # the suite for nearly every package PR (#1144: one claude version
         # bump). Deliberate publication stays possible via workflow_dispatch.
         subjects = changed if config.get('direct_only') else changed + packages
+        if name not in ci_self:
+            subjects = [p for p in subjects if not p.startswith('.github/workflows/')]
         flags[name] = force or matches(subjects, config['paths'])
     if framework:
         flags.update(ci_xpkg_test=True, ci_tools=True, eden_smoke=True)
     if '.github/ci-profiles.json' in changed:
         flags = {name: True for name in profiles}
     flags['ci_candidates'] = force or matches(changed, ['pkgs/*', 'tests/test_autoupdate*',
-        '.github/scripts/autoupdate*', 'tools/autoupdate_policy.py', '.github/xpkgindex-update.yml',
+        '.github/scripts/autoupdate*', 'tools/autoupdate_policy.py', 'tools/ci_targets.py', '.github/xpkgindex-update.yml',
         '.github/workflows/ci-candidates.yml', '.github/workflows/xpkgindex-update.yml'])
     closure = force or bool(set(packages) & {'pkgs/n/ncurses.lua', 'pkgs/g/glibc.lua', 'pkgs/g/gcc-runtime.lua'}) or framework
     # Only resource declarations require a remote archive probe. Script changes
     # still select the profile and its unit tests through the route registry.
+    index_full = framework or any(p.startswith('tests/') for p in changed)
     return {'changed': changed, 'packages': packages, 'install_matrix': {'include': matrix},
-            'flags': flags, 'closure': closure, 'framework': framework}
+            'flags': flags, 'closure': closure, 'framework': framework,
+            'index_full': index_full}
+
+
+def job_matrix(install_matrix):
+    """The install matrix as the jobs receive it: each platform's overlay once.
+
+    Every entry of a platform carries the same overlay (all the platform's
+    changed providers). Repeated per shard it is the bulk of the plan's job
+    outputs, which GitHub caps at 1 MiB: a migration PR touching most recipes
+    passed the cap and failed the plan job with every step green. ci-test.yml
+    reads `overlays[matrix.platform]`.
+    """
+    overlays, include = {}, []
+    for entry in install_matrix['include']:
+        entry = dict(entry)
+        overlay = entry.pop('overlay', None)
+        if overlay is not None:
+            assert overlays.setdefault(entry['platform'], overlay) == overlay, entry['platform']
+        include.append(entry)
+    return {'include': include}, overlays
 
 
 def main():
@@ -256,10 +332,14 @@ def main():
     Path(args.output).write_text(json.dumps(result, indent=2) + '\n')
     print(json.dumps(result, indent=2))
     if args.github_output:
+        matrix, overlays = job_matrix(result['install_matrix'])
         values = {k: str(v).lower() for k,v in result['flags'].items()}
         values.update(base_sha=base, head_sha=head, install=str(bool(result['install_matrix']['include'])).lower(),
-                      matrix=json.dumps(result['install_matrix'], separators=(',', ':')), closure=str(result['closure']).lower(),
-                      files=' '.join(sorted(set(result['changed'] + result['packages']))))
+                      matrix=json.dumps(matrix, separators=(',', ':')),
+                      overlays=json.dumps(overlays, separators=(',', ':')), closure=str(result['closure']).lower(),
+                      files=' '.join(sorted(set(result['changed'] + result['packages']))),
+                      index_packages=' '.join(result['packages']),
+                      index_full=str(result['index_full']).lower())
         with args.github_output.open('a') as f:
             for key, value in values.items(): f.write(f'{key}={value}\n')
     summary = os.environ.get('GITHUB_STEP_SUMMARY')

@@ -18,7 +18,6 @@ package = {
     repo = "https://github.com/hashicorp/vault",
     docs = "https://developer.hashicorp.com/vault/docs",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -31,7 +30,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://releases.hashicorp.com/vault/${version}/vault_${version}_linux_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/vault
+                GLOBAL = "https://releases.hashicorp.com/vault/${version}/vault_${version}_linux_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/vault/releases/download/${version}/vault_${version}_linux_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "2.2.2" },
             ["2.2.2"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -39,10 +42,15 @@ package = {
                     x86_64 = "5700edf139113609962fe371af7d2a53de8ecb720d545dc39b43de204515d3c4",
                     aarch64 = "78634c8672601ad1ca9b27f24e76c54224d12521c59ece957ab8d23976ddca12",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://releases.hashicorp.com/vault/${version}/vault_${version}_darwin_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/vault
+                GLOBAL = "https://releases.hashicorp.com/vault/${version}/vault_${version}_darwin_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/vault/releases/download/${version}/vault_${version}_darwin_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "2.2.2" },
             ["2.2.2"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -50,16 +58,22 @@ package = {
                     x86_64 = "57ce53e10b266d2c1c2c3646813e434777e9bddb4e5377e7e1250e85ca98a2f9",
                     aarch64 = "75843ff0559dfa4d69bfde073f98caaa22674c27fd80446d092ad2069d7f25f8",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://releases.hashicorp.com/vault/${version}/vault_${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/vault
+                GLOBAL = "https://releases.hashicorp.com/vault/${version}/vault_${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/vault/releases/download/${version}/vault_${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "2.2.2" },
             ["2.2.2"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "23dc7f8928d755c5b885a82bcc69323616bb856a28973c0dad7aaa24ce0a7d6d",
                 },
+                revision = 1,
             },
         },
     },

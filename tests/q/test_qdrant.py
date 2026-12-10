@@ -34,7 +34,7 @@ from tests.lib.platform_utils import skip_if_not, under_test, xlings_home
 
 PKG = "qdrant"
 PKG_FILE = "pkgs/q/qdrant.lua"
-VERSION = "1.20.2"
+VERSION = "1.20.3"
 REPO = Path(__file__).resolve().parents[2]
 
 
@@ -94,7 +94,10 @@ import = function() end
 dofile(arg[1])
 local ver = arg[2]
 assert(package.spec == "2")
-assert(package.ci and package.ci.mirror == true)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true)
 assert(package.programs and #package.programs == 1 and package.programs[1] == "qdrant")
 
@@ -116,9 +119,10 @@ for plat, arches in pairs(expected) do
     assert(section.latest and section.latest.ref == ver, "latest mismatch in " .. plat)
     local entry = assert(section[ver], "missing " .. ver .. " in " .. plat)
     for arch in pairs(arches) do
-        local h = assert(entry.sha256[arch], "missing sha256 for " .. plat .. "/" .. arch)
+        -- the template form keeps a digest table; the updater's explicit form a url and a digest per architecture
+        local h = assert(entry.sha256 and entry.sha256[arch] or entry[arch] and entry[arch].sha256, "missing sha256 for " .. plat .. "/" .. arch)
         assert(#h == 64 and h:match("^[0-9a-f]+$"), "invalid sha256 for " .. plat .. "/" .. arch)
-        local resolved_xpm = section.source:gsub("%${version}", ver):gsub("%${arch}", arch)
+        local resolved_xpm = section.source.GLOBAL:gsub("%${version}", ver):gsub("%${arch}", arch)
         local tmpl = assert(global_url[plat] and global_url[plat][arch])
         local resolved_au = tmpl:gsub("%${tag}", "v" .. ver):gsub("%${version}", ver)
         assert(resolved_au == resolved_xpm, "autoupdate/xpm URL mismatch for " .. plat .. "/" .. arch)
@@ -127,7 +131,7 @@ for plat, arches in pairs(expected) do
         seen_filenames[filename] = true
         count = count + 1
     end
-    for arch in pairs(entry.sha256) do
+    for arch in pairs(entry.sha256 or entry) do
         assert(arches[arch], "unexpected arch " .. arch .. " in " .. plat)
     end
 end

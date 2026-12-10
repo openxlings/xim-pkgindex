@@ -408,5 +408,395 @@
     "what": "gdb",
     "version": "18.1",
     "arch": "aarch64"
+  },
+  {
+    "what": "bison",
+    "version": "3.8.2",
+    "arch": "x86_64"
+  },
+  {
+    "what": "bison",
+    "version": "3.8.2",
+    "arch": "aarch64"
+  },
+  {
+    "what": "bzip2",
+    "version": "1.0.8",
+    "arch": "x86_64"
+  },
+  {
+    "what": "bzip2",
+    "version": "1.0.8",
+    "arch": "aarch64"
+  },
+  {
+    "what": "file",
+    "version": "5.47",
+    "arch": "x86_64"
+  },
+  {
+    "what": "file",
+    "version": "5.47",
+    "arch": "aarch64"
+  },
+  {
+    "what": "flex",
+    "version": "2.7.18",
+    "arch": "x86_64"
+  },
+  {
+    "what": "flex",
+    "version": "2.7.18",
+    "arch": "aarch64"
+  },
+  {
+    "what": "gawk",
+    "version": "5.4.2",
+    "arch": "x86_64"
+  },
+  {
+    "what": "gawk",
+    "version": "5.4.2",
+    "arch": "aarch64"
+  },
+  {
+    "what": "gperf",
+    "version": "3.3",
+    "arch": "x86_64"
+  },
+  {
+    "what": "gperf",
+    "version": "3.3",
+    "arch": "aarch64"
+  },
+  {
+    "what": "m4",
+    "version": "1.4.21",
+    "arch": "x86_64"
+  },
+  {
+    "what": "m4",
+    "version": "1.4.21",
+    "arch": "aarch64"
+  },
+  {
+    "what": "patch",
+    "version": "2.8.1",
+    "arch": "x86_64"
+  },
+  {
+    "what": "patch",
+    "version": "2.8.1",
+    "arch": "aarch64"
+  },
+  {
+    "what": "pkgconf",
+    "version": "3.0.11",
+    "arch": "x86_64"
+  },
+  {
+    "what": "pkgconf",
+    "version": "3.0.11",
+    "arch": "aarch64"
+  },
+  {
+    "what": "expat",
+    "version": "2.6.2",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libffi",
+    "version": "3.4.4",
+    "arch": "aarch64"
+  },
+  {
+    "what": "freetype",
+    "version": "2.13.2",
+    "arch": "aarch64"
+  },
+  {
+    "what": "fontconfig",
+    "version": "2.15.0",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libpciaccess",
+    "version": "0.18.1",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libxshmfence",
+    "version": "1.3.2-r1",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libXau",
+    "version": "1.0.11",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libXdmcp",
+    "version": "1.1.5",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libxcb",
+    "version": "1.17.0",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libX11",
+    "version": "1.8.10",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libXext",
+    "version": "1.3.6",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libXfixes",
+    "version": "6.0.1",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libXxf86vm",
+    "version": "1.1.6",
+    "arch": "aarch64"
+  },
+  {
+    "what": "wayland",
+    "version": "1.23.1",
+    "arch": "aarch64"
+  },
+  {
+    "what": "elfutils",
+    "version": "0.191",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libglvnd",
+    "version": "1.7.0",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libllvm",
+    "version": "20.1.7",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libaio",
+    "version": "0.3.113",
+    "arch": "x86_64"
+  },
+  {
+    "what": "libaio",
+    "version": "0.3.113",
+    "arch": "aarch64"
+  },
+  {
+    "what": "numactl",
+    "version": "2.0.19",
+    "arch": "x86_64"
+  },
+  {
+    "what": "numactl",
+    "version": "2.0.19",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libcurl",
+    "version": "8.23.0",
+    "arch": "x86_64"
+  },
+  {
+    "what": "libcurl",
+    "version": "8.23.0",
+    "arch": "aarch64"
+  },
+  {
+    "what": "pcre2",
+    "version": "10.42",
+    "arch": "aarch64"
+  },
+  {
+    "what": "pixman",
+    "version": "0.42.2",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libpng",
+    "version": "1.6.43",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libXinerama",
+    "version": "1.1.5",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libXdamage",
+    "version": "1.1.7",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libXft",
+    "version": "2.3.9",
+    "arch": "aarch64"
+  },
+  {
+    "what": "fribidi",
+    "version": "1.0.13",
+    "arch": "aarch64"
+  },
+  {
+    "what": "graphite2",
+    "version": "1.3.14",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libdatrie",
+    "version": "0.2.14",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libthai",
+    "version": "0.1.30",
+    "arch": "aarch64"
+  },
+  {
+    "what": "nghttp2",
+    "version": "1.70.0",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libpsl",
+    "version": "0.23.3",
+    "arch": "aarch64"
+  },
+  {
+    "what": "sqlite",
+    "version": "3.53.4",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libjpeg-turbo",
+    "version": "3.2.0",
+    "arch": "aarch64"
+  },
+  {
+    "what": "util-linux",
+    "version": "2.40.2",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libselinux",
+    "version": "3.11",
+    "arch": "aarch64"
+  },
+  {
+    "what": "glib",
+    "version": "2.88.3-r1",
+    "arch": "aarch64"
+  },
+  {
+    "what": "graphene",
+    "version": "1.10.8",
+    "arch": "aarch64"
+  },
+  {
+    "what": "harfbuzz",
+    "version": "14.4.0",
+    "arch": "aarch64"
+  },
+  {
+    "what": "cairo",
+    "version": "1.18.4",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libtiff",
+    "version": "4.7.2",
+    "arch": "aarch64"
+  },
+  {
+    "what": "pango",
+    "version": "1.52.1",
+    "arch": "aarch64"
+  },
+  {
+    "what": "gdk-pixbuf",
+    "version": "2.44.8",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libsoup",
+    "version": "3.6.6",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libepoxy",
+    "version": "1.5.10",
+    "arch": "aarch64"
+  },
+  {
+    "what": "vulkan-headers",
+    "version": "1.4.313",
+    "arch": "aarch64"
+  },
+  {
+    "what": "vulkan-loader",
+    "version": "1.4.313",
+    "arch": "aarch64"
+  },
+  {
+    "what": "gtk4",
+    "version": "4.16.13-r1",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libXcursor",
+    "version": "1.2.3",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libXi",
+    "version": "1.8.2",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libXrandr",
+    "version": "1.5.4",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libXrender",
+    "version": "0.9.11",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libxkbcommon",
+    "version": "1.7.0",
+    "arch": "aarch64"
+  },
+  {
+    "what": "libdrm",
+    "version": "2.4.134",
+    "arch": "x86_64"
+  },
+  {
+    "what": "libdrm",
+    "version": "2.4.134",
+    "arch": "aarch64"
+  },
+  {
+    "what": "mesa",
+    "version": "26.2.8",
+    "arch": "x86_64"
+  },
+  {
+    "what": "mesa",
+    "version": "26.2.8",
+    "arch": "aarch64"
   }
 ]

@@ -10,7 +10,7 @@ package = {
     repo = "https://github.com/KhronosGroup/Vulkan-Loader",
 
     type = "package",
-    archs = {"x86_64"},
+    archs = {"x86_64", "aarch64"},
     status = "stable",
 
     -- PLATFORMS CARRY DIFFERENT VERSIONS, ON PURPOSE. windows has 1.4.357 as
@@ -53,11 +53,21 @@ package = {
             },
             ["latest"] = { ref = "1.4.313" },
             ["1.4.313"] = {
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/vulkan-loader/releases/download/1.4.313/vulkan-loader-1.4.313-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/vulkan-loader/releases/download/1.4.313/vulkan-loader-1.4.313-linux-x86_64.tar.gz",
+
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/vulkan-loader/releases/download/1.4.313/vulkan-loader-1.4.313-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/vulkan-loader/releases/download/1.4.313/vulkan-loader-1.4.313-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "4870e17d573117378132db72d338723c849bef5aa4ae3f01eb0aabbdfabd3c2b",
                 },
-                sha256 = "4870e17d573117378132db72d338723c849bef5aa4ae3f01eb0aabbdfabd3c2b",
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/vulkan-loader/releases/download/1.4.313/vulkan-loader-1.4.313-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/vulkan-loader/releases/download/1.4.313/vulkan-loader-1.4.313-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "8756dca551e13415fcea06055ad42cd71387cf4641fdc04bc5d031581fc887f7",
+                },
             },
         },
 

@@ -70,11 +70,15 @@ xpkgs exist and are not to be imitated.
   `extensions.autoupdate` from `docs/13-ci-mirror-and-update.md`, GLOBAL first; add `CN` only when a
   mirror's real path and bytes are verified. Run `xpkgindex-update inspect` and a `check` on your
   package before the PR. Do not commit generated plans.
-- **Mirror and CN**: declare `ci = { mirror = true }` (the default): after merge CI copies your GLOBAL
-  resources to `xlings-res`. Add a CN leg only for a well-known institutional mirror you verified
+- **Mirror and CN** are optional: a package with `GLOBAL` only is complete, and CI never fails for a
+  missing CN copy. `ci = { mirror = true }` only marks the package eligible for a maintainer's copy to
+  `xlings-res`. Add a CN leg only for a well-known institutional mirror you verified
   (`references/source-selection.md`); if you do, leave `ci.mirror` out, since the lint rejects both.
   Never set `xpm.source = "xlings-res"`: a maintainer writes that resource
   (`references/maintainer-publishing.md`).
+- **Not installable on a hosted runner** (an administrator's step and a reboot, a machine feature):
+  `ci = { install = false, why = "..." }`. CI registers it and does not install it; the reason is
+  required (`docs/20-testing.md`). Not a way around a failing install.
 
 Minimal skeleton:
 

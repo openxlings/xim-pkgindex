@@ -31,7 +31,6 @@ package = {
     repo = "https://github.com/charmbracelet/gum",
     docs = "https://github.com/charmbracelet/gum#readme",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -68,7 +67,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/charmbracelet/gum/releases/download/v${version}/gum_${version}_Linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/gum
+                GLOBAL = "https://github.com/charmbracelet/gum/releases/download/v${version}/gum_${version}_Linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/gum/releases/download/${version}/gum_${version}_Linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "2.0.2" },
             ["2.0.2"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -76,10 +79,15 @@ package = {
                     x86_64 = "d842e06d93dbed90af48cb8dd10698db6f22e331fc40346bb37bbc753109edc2",
                     aarch64 = "8ebf8b54ec1e8c81f2bb58b59ff9b70998186a4d11375f0cf357b80e0ccfa1d5",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/charmbracelet/gum/releases/download/v${version}/gum_${version}_Darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/gum
+                GLOBAL = "https://github.com/charmbracelet/gum/releases/download/v${version}/gum_${version}_Darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/gum/releases/download/${version}/gum_${version}_Darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "2.0.2" },
             ["2.0.2"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -87,16 +95,22 @@ package = {
                     x86_64 = "5374966c7c7199ea879fcaa525ddc6d447a098d3d35496e430a9a1ef38d30485",
                     aarch64 = "4777a69b1170b8db23c95d5889fb32186cfda1a3ac950d339aa17e3513633890",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/charmbracelet/gum/releases/download/v${version}/gum_${version}_Windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/gum
+                GLOBAL = "https://github.com/charmbracelet/gum/releases/download/v${version}/gum_${version}_Windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/gum/releases/download/${version}/gum_${version}_Windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "2.0.2" },
             ["2.0.2"] = {
                 arch_alias = { x86_64 = "x86_64" },
                 sha256 = {
                     x86_64 = "0397091dec9b4e8f00e02b90fd3eb07bf45acabbdb61d67437950f18e03a8b79",
                 },
+                revision = 1,
             },
         },
     },

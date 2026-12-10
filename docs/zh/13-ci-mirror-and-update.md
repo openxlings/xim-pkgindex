@@ -37,6 +37,12 @@ CI 直接校验当前 xpkg，自动生成 `coverage.json` 并上传 Actions arti
 平台、架构、必需区域和 SHA256 规则不变，并安排原生安装。updater 提议（`auto/bump-*` 分支）
 不得修改依赖、其他元数据和钩子；其余 PR 经人工评审，可以修正它们。两者都保护已发布版本和 latest 策略。
 
+历史补录要写出自动更新声明里的全部架构，除非上游在该版本时还没有发布其中某个架构。
+在 `resources` 旁写 `since = { windows = { aarch64 = "19.9.0" } }` 表示上游从哪个版本开始发布该格子：
+历史补录于是只可省略下限高于自身版本的格子，写出的部分照常校验。PR 里附上证据（该格子的 URL 在下限之前返回 404、
+在下限处返回 200）。更新候选仍须覆盖整个矩阵。`divergence = "platform"` 是另一个声明，用于各平台版本集合不同的包，
+node 即是如此。
+
 默认 `latest = "advance"`，每个目标默认 `required = true`；`latest = "keep"` 保留既有指针。
 复杂目标可写 `{ required = true, url = { linux = { x86_64 = "..." } } }`。
 版本来源识别 GitHub releases/tags 和以 `.xml` 结尾的公开 HTTPS Sparkle RSS appcast，下载模板可使用任意公开 HTTPS。
@@ -76,9 +82,12 @@ PR 检查和人工触发不受该门禁限制。到期运行连续扫描多个�
 游标和队列保存在独立的运行状态分支 `auto/update-state`。首次接入可以迁移旧 Actions 缓存，
 之后以持久状态为准。最终持久化任务通过版本比较保存提案后的状态；提案失败时保留最新可用检查点。
 并发写入会被拒绝，不能覆盖更新的进度。状态分支不发布包变更，也不会自动合入。
+状态存储和 CI 分发经 gitany（`tools/gitany_client.py`）访问 GitHub：状态分支用 `file get` 和
+`file put --expect-sha`，候选 CI 用 `run list`、`run cancel` 和 `workflow start`。
 
 每个候选工作流最多并发 4 个平台任务，每轮最多分发 20 次新工作流。
-相同 head 已成功或仍在运行的 CI（包括普通 PR 触发）不会重复分发；刷新 head 后重新验证，
+相同 head 已成功或仍在运行的 CI（包括普通 PR 触发）不会重复分发；GitHub 待批准（`action_required`）
+的 PR 触发运行从未执行，不计入。刷新 head 后重新验证，
 重新确认 PR head 未变化后才取消旧任务。显式使用 `autoupdate-dispatch.py --retry-failed`
 可重试未变化的失败 head，仍保留 bot、仓库和 base 校验。部分提案失败时，成功项仍会分发 CI，
 最终门禁仍保留失败状态。
@@ -89,7 +98,8 @@ PR 检查和人工触发不受该门禁限制。到期运行连续扫描多个�
 例如，发布前验证接入分支：
 
 ```sh
-gh workflow run xpkgindex-update.yml --ref fix/autoupdate-batching-ci -f dry_run=true -f max_batches=20
+gitany -R github.com/openxlings/xim-pkgindex workflow start xpkgindex-update.yml \
+  --ref fix/autoupdate-batching-ci --yes dry_run=true max_batches=20
 ```
 
 项目发布时以类型为 `xpkgindex-update`、`client_payload.package = "xim:<name>"` 的 `repository_dispatch`
@@ -97,8 +107,8 @@ gh workflow run xpkgindex-update.yml --ref fix/autoupdate-batching-ci -f dry_run
 把它转为上面的单包 `workflow_dispatch`（默认分支），项目的令牌在此不需要 Actions 权限。
 
 ```sh
-gh api -X POST repos/openxlings/xim-pkgindex/dispatches \
-  -f event_type=xpkgindex-update -f 'client_payload[package]=xim:mcpp'
+gitany -R github.com/openxlings/xim-pkgindex api -X POST 'repos/{owner}/{repo}/dispatches' \
+  -f event_type=xpkgindex-update -F 'client_payload={"package":"xim:mcpp"}'
 ```
 
 候选安装脚本从固定的 xlings release tag 获取。原生安装任务仅覆盖 Linux x86_64/ARM64、
@@ -123,28 +133,38 @@ xpkgindex-update apply --plan plan.json --package xim:foo
 
 ## 镜像发布
 
-`ci = { mirror = true }` 要求 CI 把包声明的 GLOBAL 资源复制到 `xlings-res` 组织（GitHub 与 GitCode）。
-`tools/xpkg_ci.py` 提供 `inspect`、`materialize`、`verify`、`ensure-repo`、`mirror`；
-`tools/xpkg_mirror_queue.py` 负责把它们组成批次。
+镜像是**可选**的。只有 `GLOBAL` 的包就是完整的：客户端找不到 CN 副本时回退到 `GLOBAL`
+（用 xlings 2026.12.5.2 验证：镜像设为 CN 时先请求 `gitcode.com`，再请求 `github.com`，安装成功），
+xpkg 里的 sha256 决定接受什么。CI 不会因为缺少 CN 副本而让改动失败：`cn-mirror-check.py`
+读取改动新增条目的 CN 地址，404 只作为警告。
 
-批次的行为（`.github/workflows/xpkg-mirror.yml`）：
+`ci = { mirror = true }` 只表示该包**允许**进入 `xlings-res` 镜像，本身不发布任何内容，
+声明它也是可选的。发布是维护者在需要 CN 副本时发起的人工审核批次，合并或版本更新之后不会自动发布：
 
-- 在 `main` 上 CI 成功后运行，处理自上一次成功运行以来变更的包，以及仍在失败列表中的包。
-  被更新的运行替换的运行不会丢失内容：最新运行覆盖上一次成功以来的全部变更。
-- 一个 job 处理整批，同时最多两个包。每次 GitCode 上传超时 600 秒，重试 1 次；不按包的体积放宽超时。
-- 失败的包不会让运行失败，而是列入唯一的跟踪 issue（标签 `mirror-failed`，标题
-  "xlings-res mirror: packages that did not publish"）。该 issue 会被查找并更新，不会重复创建。
-  失败的包在之后每次运行中自动重试，直到发布成功；持续失败的包每次都会被尝试，应修复或移除 `ci = { mirror = true }`。
-- 修改了声明 `ci = { mirror = true }` 的包的 PR，在合并前会被 materialize 和 verify
-  （`.github/workflows/mirror-precheck.yml`）；PR 中不发布任何内容。
-- 默认声明 `ci = { mirror = true }`。如果在 `url` 中声明了知名 CN 镜像，则由它代替：同时声明两者的 PR 会被预检拒绝。
-  已知 CN 域名列在 `tools/xpkg_mirror_queue.py` 的 `KNOWN_CN_MIRRORS` 中。你显式写的 `url`、`ci` 或 `CN` 不会被覆盖。
-- 手动重试单个包：在 `main` 上运行 `xpkg-mirror.yml` 并填写 `package`；该包仍需声明 `ci = { mirror = true }`。
-- 发布不可变：已存在且资产不同的 release 会被拒绝，不会覆盖。
+- `mirror-publish.yml`（`workflow_dispatch`）接收包列表和 `execute` 开关（默认 false），
+  总是 checkout `main`，绝不 checkout PR（该 job 持有发布 token）；`xlings-res-publish`
+  环境是审批门。
+- `mirror-provision.yml` 是唯一拥有建仓权限的 workflow。新包的 GitHub/GitCode 镜像仓
+  不存在时先运行它；`mirror-publish` 在仓库或 `main` 缺失时会直接失败。
+- 发布端是 `gitany`：用一份同时包含 GitHub/GitCode 的 plan 建 release、上传资产并校验 sha256。
+- GitCode 项目位置：`xlings-res` 已到 500 上限，已有包保留 URL；新包由
+  `tools/mirror_orgs.py` 确定性分配到 `xlings-res-1` … `-4`，并受 480 上限保护。
+  `gitany` 固定在 `xlings-res-1`，是唯一的 pinned 例外。
+- PR 不会发布任何内容。`ci-xpkg-test.yml` 里的 `mirror-precheck` job（materialize/verify，
+  不发布）只在 planner 设置 `mirror_precheck` 时运行，目前不会设置：它不是合并门禁。
+  维护者用 `mirror-publish.yml` 的 `execute=false` 手动验证。
+- 发布不可变：同名 release 资产不同会被拒绝，不会覆盖。tag 就是包版本。
 
-合并 PR 即是审批。镜像不会改写包的 `url`：指向镜像的 `CN` 区域需要之后经过审核的改动来添加。
-维护者流程见 `.agents/skills/xlings-res-maintainer/SKILL.md`。
+镜像不会改写包的 `url`：指向镜像的 `CN` 区域是另一条经过审核的改动。对已发布的版本，
+它保留条目原有的每个 URL 与 sha256，只新增 https 地址，并提高 `revision`；revision 检查把
+这样的条目标为 `mirrored`（在配方沙箱里读条目，所以配方计算出的 URL 也能比较），已发布版本的
+保护只在经过审核的改动里接受它。客户端会在
+`GLOBAL`/`CN` 之间回退，所以索引之后才发布镜像（或一直不发布）只是慢路径，不是装不上。
+updater 追加的版本其 `CN` 地址还没发布时，PR 照常通过，检查只给出警告。若 `url` 已声明
+知名 CN 镜像，则不能再声明 `ci = { mirror = true }`，lint 会拒绝同时声明。
 
-自建/重打包载荷由独立工作流生产，updater 只消费已就绪资源；已发布资源变更仍走人工 revision 流程。
+自建/重打包载荷由独立工作流生产，updater 只消费已就绪资源；已发布资源变更仍走人工
+revision 流程。
 
-旧自动更新字段和工作流已移除，不提供旧协议回退。CI 每次从 xpkg 生成全量包清单，不读取提交到仓库的审计快照。
+旧自动更新字段和工作流已移除，不提供旧协议回退。CI 每次从 xpkg 生成全量包清单，不读取
+提交到仓库的审计快照。

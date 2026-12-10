@@ -7,6 +7,9 @@ name: Luban agent workspace acceptance
 on:
   workflow_call:
     inputs:
+      xlings_sha:
+        type: string
+        default: ""
       base_sha:
         type: string
         default: ""
@@ -15,6 +18,10 @@ on:
         default: ""
   workflow_dispatch:
     inputs:
+      xlings_sha:
+        description: 'an openxlings/xlings commit whose CI build is the client under test (setup-xlings); default: the pinned release'
+        type: string
+        default: ''
       xlings_run:
         description: 'an openxlings/xlings CI run whose xlings-linux-x86_64 artifact
           is the build under test (default: the published release)'
@@ -26,8 +33,17 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The client under test, an xlings commit's CI build
+        if: inputs.xlings_sha != ''
+        uses: ./.github/actions/setup-xlings
+        with:
+          xlings_sha: ${{ inputs.xlings_sha }}
+      # gh, not gitany, on purpose: this job tests the xlings it installs into the
+      # runner's home, and gitany is installed through xlings — installing it first
+      # would change the system under test. github.token, read-only, this step only.
       - name: Install xlings (and luban) -- a given build, or the published one
+        if: inputs.xlings_sha == ''
         env:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ inputs.xlings_run }}
@@ -50,7 +66,7 @@ jobs:
         run: python3 scripts/test-luban-agent-workspace.py --home "$RUNNER_TEMP/luban-agent-acceptance"
       - name: Preserve acceptance evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: luban-agent-acceptance
           path: |
@@ -66,8 +82,17 @@ jobs:
       matrix:
         runner: [ubuntu-24.04, ubuntu-24.04-arm]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The client under test, an xlings commit's CI build
+        if: inputs.xlings_sha != ''
+        uses: ./.github/actions/setup-xlings
+        with:
+          xlings_sha: ${{ inputs.xlings_sha }}
+      # gh, not gitany, on purpose: this job tests the xlings it installs into the
+      # runner's home, and gitany is installed through xlings — installing it first
+      # would change the system under test. github.token, read-only, this step only.
       - name: Install xlings (and luban) -- a given build, or the published one
+        if: inputs.xlings_sha == ''
         env:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ inputs.xlings_run }}
@@ -91,7 +116,7 @@ jobs:
         run: bash scripts/test-luban-editions.sh "$RUNNER_TEMP/luban-editions"
       - name: Preserve evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: luban-editions-${{ matrix.runner }}
           path: |

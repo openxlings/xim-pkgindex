@@ -11,7 +11,7 @@ package = {
     docs = "https://docs.mesa3d.org",
 
     type = "package",
-    archs = {"x86_64"},
+    archs = {"x86_64", "aarch64"},
     status = "stable",
     categories = {"graphics", "opengl", "lib"},
     keywords = {"mesa", "opengl", "vulkan", "gl", "egl", "llvmpipe", "radeonsi", "graphics"},
@@ -54,13 +54,19 @@ package = {
             resources = {
                 GLOBAL = {
                     url = {
-                        linux = "https://github.com/xlings-res/mesa/releases/download/${version}/mesa-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            aarch64 = "https://github.com/xlings-res/mesa/releases/download/${version}/mesa-${version}-linux-aarch64.tar.gz",
+                            x86_64 = "https://github.com/xlings-res/mesa/releases/download/${version}/mesa-${version}-linux-x86_64.tar.gz",
+                        },
                     },
                     required = true,
                 },
                 CN = {
                     url = {
-                        linux = "https://gitcode.com/xlings-res/mesa/releases/download/${version}/mesa-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            aarch64 = "https://gitcode.com/xlings-res/mesa/releases/download/${version}/mesa-${version}-linux-aarch64.tar.gz",
+                            x86_64 = "https://gitcode.com/xlings-res/mesa/releases/download/${version}/mesa-${version}-linux-x86_64.tar.gz",
+                        },
                     },
                     required = true,
                 },
@@ -106,33 +112,74 @@ package = {
                 -- vendor fail, which EGL reports as having no vendor at all.
                 "xim:wayland@>=1.23",
                 "xim:gcc-runtime@>=15",
-                -- A floor, and 2.38 is measured: libgallium's highest
-                -- required symbol version. It was pinned for one release
-                -- because clients before 2026.8.5.2 compared a dep's version
-                -- half by string equality and silently dropped glibc's
-                -- exports; that is fixed, and this package shipped with the
-                -- fix. A floor is also what lets a newer glibc satisfy this —
-                -- glibc is backward compatible, so a 2.44 runtime runs this
-                -- 2.39-built payload, and a pin would refuse it.
-                "xim:glibc@>=2.38",
+                -- A floor, and 2.43 is measured on 26.2.8 (25.0.7 measured
+                -- 2.38): libgallium's highest required symbol version, both
+                -- architectures. It was pinned for one release because
+                -- clients before 2026.8.5.2 compared a dep's version half by
+                -- string equality and silently dropped glibc's exports; that
+                -- is fixed. A floor is also what lets a newer glibc satisfy
+                -- this — glibc is backward compatible, so the index's 2.44
+                -- runtime runs it, and a pin would refuse that.
+                "xim:glibc@>=2.43",
             },
             exports = {
                 runtime = { libdirs = { "lib" } },
             },
-            ["latest"] = { ref = "25.0.7.3" },
+            ["latest"] = { ref = "26.2.8" },
+            -- 26.2.8: upstream's release, through the same T5 line on both
+            -- architectures. x86_64 keeps d3d12 (and so the CLC chain:
+            -- llvm-dev, spirv-tools, directx-headers); aarch64 has neither
+            -- d3d12 nor iris, because the published spirv-tools payload is
+            -- x86_64 and would be linked into libgallium (measured: a link
+            -- error on EM 62). Measured on the payload: libgallium needs
+            -- GLIBC_2.43 (the floor below), @LLVM_20.1 symbols (the pin
+            -- stays), and 29 libdrm symbols that 2.4.123 already exports --
+            -- so `xim:libdrm@>=2.4` still describes the real requirement.
+            ["26.2.8"] = {
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/mesa/releases/download/26.2.8/mesa-26.2.8-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/mesa/releases/download/26.2.8/mesa-26.2.8-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "0a921a344e962144b594180d3499532716dfd5679f9ae2eb72dbb2ba16ae118d",
+                },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/mesa/releases/download/26.2.8/mesa-26.2.8-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/mesa/releases/download/26.2.8/mesa-26.2.8-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "329336f828fc364daef4f2da2cd359f9a22f2898e0e4fbb9f05d210c8e50f356",
+                },
+            },
             -- 25.0.7.3: adds virgl to gallium-drivers -- OpenGL inside a Luban
             -- machine, on the host's GPU through virtio-gpu (xlings design
             -- 2026-10-20 WuXian §7.5; the host side is xim:qemu-system-gl).
             -- One file more (lib/dri/virtio_gpu_dri.so, the megadriver
             -- carrying it); the DT_NEEDED closure and the glibc and libstdc++
             -- symbol versions measured the same as 25.0.7.2's. Built with
-            -- .agents/tools/graphics/build-in-subos.sh as tiers.sh's T5 line.
+            -- tools/res/graphics/build-in-subos.sh as tiers.sh's T5 line.
+            --
+            -- aarch64 (res-build, tools/res/graphics/res.sh): the same
+            -- version, another driver set -- llvmpipe, softpipe, virgl, zink,
+            -- radeonsi, nouveau and RADV. No iris (Intel's GPUs are x86's)
+            -- and no d3d12, so no clc chain; LLVM is xim:libllvm's build for
+            -- aarch64 (AArch64;AMDGPU). The ARM SoC drivers wait for hardware
+            -- to verify them on (xlings design 2026-11-27 §5.8).
             ["25.0.7.3"] = {
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/mesa/releases/download/25.0.7.3/mesa-25.0.7.3-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/mesa/releases/download/25.0.7.3/mesa-25.0.7.3-linux-x86_64.tar.gz",
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/mesa/releases/download/25.0.7.3/mesa-25.0.7.3-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/mesa/releases/download/25.0.7.3/mesa-25.0.7.3-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "ddfa3819df2ad4f34a77d0b2562809554030c3ce3deddc768d47d913c8af1f31",
                 },
-                sha256 = "ddfa3819df2ad4f34a77d0b2562809554030c3ce3deddc768d47d913c8af1f31",
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/mesa/releases/download/25.0.7.3/mesa-25.0.7.3-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/mesa/releases/download/25.0.7.3/mesa-25.0.7.3-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "093f2e58ecb0ab0c7f47ec005cba7a518cbe6264c9c104fcd8f75ee578dbe4a8",
+                },
             },
             -- 25.0.7.2: upstream is 25.0.7, the fourth component is ours. Adds
             -- iris and d3d12 to gallium-drivers; nothing else about the build
@@ -140,7 +187,7 @@ package = {
             -- same set as 25.0.7.1.
             --
             -- The source needed ONE patch to build at all:
-            -- `.agents/tools/graphics/patches/mesa-25.0.7-glibc-2.42-c11-threads.patch`.
+            -- `tools/res/graphics/patches/mesa-25.0.7-glibc-2.42-c11-threads.patch`.
             -- ISO C23 moved once_flag/call_once into <stdlib.h>, glibc >= 2.42
             -- followed, and mesa's own src/c11 shim redefines both -- so 25.0.7
             -- cannot compile against the glibc 2.44 in this index, and 25.0.7 is
@@ -152,7 +199,7 @@ package = {
                     GLOBAL = "https://github.com/xlings-res/mesa/releases/download/25.0.7.2/mesa-25.0.7.2-linux-x86_64.tar.gz",
                     CN     = "https://gitcode.com/xlings-res/mesa/releases/download/25.0.7.2/mesa-25.0.7.2-linux-x86_64.tar.gz",
                 },
-                sha256 = "b589513ea1834ba995456680ad57a117428ba38299d8cc37d8fe301e5f6e6c9b",
+                sha256 = { x86_64 = "b589513ea1834ba995456680ad57a117428ba38299d8cc37d8fe301e5f6e6c9b" },
             },
             -- 25.0.7.1: upstream is 25.0.7, the fourth component is ours.
             -- The payload was rebuilt with the full driver set, and a payload
@@ -164,7 +211,7 @@ package = {
                     GLOBAL = "https://github.com/xlings-res/mesa/releases/download/25.0.7.1/mesa-25.0.7.1-linux-x86_64.tar.gz",
                     CN     = "https://gitcode.com/xlings-res/mesa/releases/download/25.0.7.1/mesa-25.0.7.1-linux-x86_64.tar.gz",
                 },
-                sha256 = "84789c203ead56343b64d9edb76c1ff4fe7e886ba4194e6bc79e332e66e8867b",
+                sha256 = { x86_64 = "84789c203ead56343b64d9edb76c1ff4fe7e886ba4194e6bc79e332e66e8867b" },
             },
         },
     },
@@ -185,7 +232,10 @@ function install()
     -- ASSET is named 25.0.7.1. Moving the wrong name leaves the download cache
     -- as the payload and install() still returns true, which is how this was
     -- found: a package that installed cleanly and had no `lib/` at all.
-    os.mv("mesa-25.0.7", dir)
+    -- The source's own version: our revisions add a component to the ASSET
+    -- name (25.0.7.3), while upstream's directory is its release (25.0.7).
+    local src = pkginfo.version():match("^(%d+%.%d+%.%d+)") or pkginfo.version()
+    os.mv("mesa-" .. src, dir)
 
     -- The glvnd vendor JSON ships a bare SONAME, which is how it is shipped
     -- upstream: the host's ld.so cache resolves it. There is no such cache in

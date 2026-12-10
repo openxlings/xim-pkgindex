@@ -28,7 +28,7 @@ from tests.lib.platform_utils import skip_if_not, under_test, xlings_home
 
 PKG = "dolt"
 PKG_FILE = "pkgs/d/dolt.lua"
-VERSION = "2.7.7"
+VERSION = "2.7.8"
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -84,7 +84,10 @@ dofile(arg[1])
 local ver = arg[2]
 assert(package.spec == "2")
 assert(package.name == "dolt")
-assert(package.ci and package.ci.mirror == true)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true)
 
 local auto = assert(package.extensions and package.extensions.autoupdate)
@@ -102,7 +105,8 @@ local expected = {
 }
 for plat, arches in pairs(expected) do
     local section = assert(package.xpm[plat], "missing xpm." .. plat)
-    assert(type(section.source) == "string" and section.source:find("${version}", 1, true))
+    assert(type(section.source) == "table" and type(section.source.GLOBAL) == "string"
+           and section.source.GLOBAL:find("${version}", 1, true))
     assert(section.latest and section.latest.ref == ver)
     local entry = assert(section[ver], "missing " .. ver .. " in " .. plat)
     assert(entry.arch_alias, "missing arch_alias in " .. plat)
@@ -114,7 +118,7 @@ for plat, arches in pairs(expected) do
         local tpl = assert(global_url[plat] and global_url[plat][arch], "missing autoupdate url for " .. plat .. "/" .. arch)
         assert(tpl:find("${tag}", 1, true), "missing ${tag} in " .. tpl)
         local auto_resolved = tpl:gsub("%${tag}", "v" .. ver)
-        local src_resolved = section.source:gsub("%${version}", ver):gsub("%${arch_alias}", alias)
+        local src_resolved = section.source.GLOBAL:gsub("%${version}", ver):gsub("%${arch_alias}", alias)
         assert(auto_resolved == src_resolved, "autoupdate/xpm URL mismatch for " .. plat .. "/" .. arch)
     end
     for arch in pairs(entry.sha256) do
@@ -130,7 +134,10 @@ assert(global_url.windows.aarch64 == nil)
 
     @pytest.mark.static
     def test_all_five_sha256_unique(self, meta):
-        sha_matches = re.findall(r'(?:x86_64|aarch64)\s*=\s*"([0-9a-f]{64})"', meta.raw_content)
+        blocks = re.findall(
+            r'\["' + re.escape(VERSION) + r'"\] = \{(.*?)\n            \},', meta.raw_content, re.S,
+        )
+        sha_matches = re.findall(r'(?:x86_64|aarch64)\s*=\s*"([0-9a-f]{64})"', "".join(blocks))
         assert len(sha_matches) == 5
         assert len(set(sha_matches)) == 5
 
@@ -250,7 +257,7 @@ system = {
 assert(not installed())
 assert(install())
 assert(#execs == 1)
-assert(execs[1]:match('^C:\\\\Windows\\\\System32\\\\tar%.exe %-xf "C:\\\\cache\\\\dolt%-windows%-amd64%.zip" %-%-strip%-components=1 %-C "C:\\\\xpkgs\\\\xim%-x%-dolt\\\\2%.7%.7"$'))
+assert(execs[1]:match('^C:\\\\Windows\\\\System32\\\\tar%.exe %-xf "C:\\\\cache\\\\dolt%-windows%-amd64%.zip" %-%-strip%-components=1 %-C "C:\\\\xpkgs\\\\xim%-x%-dolt\\\\' .. ver:gsub("%.", "%%.") .. '"$'))
 assert(installed())
 
 assert(config())

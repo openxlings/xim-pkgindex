@@ -5,6 +5,14 @@ on:
       matrix:
         type: string
         required: true
+      # Each platform's overlay, once (ci-plan.py job_matrix); an entry's own
+      # files when absent.
+      overlays:
+        type: string
+        default: '{}'
+      xlings_sha:
+        type: string
+        default: ''
 jobs:
   install:
     name: install (${{ matrix.platform }}${{ matrix.shard && format(' {0}', matrix.shard) || '' }})
@@ -14,13 +22,15 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - uses: ./.github/actions/setup-xlings
+        with:
+          xlings_sha: ${{ inputs.xlings_sha }}
       - name: ELF and Lua tooling
         if: runner.os == 'Linux'
         timeout-minutes: 12
@@ -33,17 +43,25 @@ jobs:
         shell: bash
         env:
           FILES: ${{ matrix.files }}
-          OVERLAY: ${{ matrix.overlay || matrix.files }}
+          OVERLAY: ${{ fromJSON(inputs.overlays)[matrix.platform] || matrix.files }}
           PLATFORM: ${{ matrix.platform }}
         run: |
           chmod +x .github/scripts/posix-test.sh .github/scripts/dep-closure-check.sh
           .github/scripts/posix-test.sh "$FILES" "$GITHUB_WORKSPACE" "$PLATFORM" "$OVERLAY"
+      - name: Test bounded Windows program probes
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          python -m pip install -q pytest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest tests/test_windows_program_probe.py -q
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Install and remove planned packages (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         env:
           FILES: ${{ matrix.files }}
-          OVERLAY: ${{ matrix.overlay || matrix.files }}
+          OVERLAY: ${{ fromJSON(inputs.overlays)[matrix.platform] || matrix.files }}
         run: |
           & .github/scripts/windows-test.ps1 -ChangedFiles $env:FILES -WorkspaceRoot $env:GITHUB_WORKSPACE -OverlayFiles $env:OVERLAY
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

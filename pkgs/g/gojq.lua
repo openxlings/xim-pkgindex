@@ -31,7 +31,6 @@ package = {
     repo = "https://github.com/itchyny/gojq",
     docs = "https://github.com/itchyny/gojq#readme",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -70,7 +69,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/itchyny/gojq/releases/download/v${version}/gojq_v${version}_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/gojq
+                GLOBAL = "https://github.com/itchyny/gojq/releases/download/v${version}/gojq_v${version}_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/gojq/releases/download/${version}/gojq_v${version}_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.12.20" },
             ["0.12.20"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -78,10 +81,15 @@ package = {
                     x86_64 = "92ce2328ce3099532d2b23abfa25a348ecdc48caa584d821feab563f7df4a856",
                     aarch64 = "14384db99511f57f0dcb35c7b825f8afd5407f9c203631aad4dd163af1856c35",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/itchyny/gojq/releases/download/v${version}/gojq_v${version}_darwin_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/gojq
+                GLOBAL = "https://github.com/itchyny/gojq/releases/download/v${version}/gojq_v${version}_darwin_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/gojq/releases/download/${version}/gojq_v${version}_darwin_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.12.20" },
             ["0.12.20"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -89,10 +97,15 @@ package = {
                     x86_64 = "142a0c2f17802ca9a290ca8498adfcf5ec19d8c14b13303c9329511e70dae5bc",
                     aarch64 = "54be17aae49787bb92759bb8662b80f66b9655d42fe3b9e4c39a0c3587962afd",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/itchyny/gojq/releases/download/v${version}/gojq_v${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/gojq
+                GLOBAL = "https://github.com/itchyny/gojq/releases/download/v${version}/gojq_v${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/gojq/releases/download/${version}/gojq_v${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.12.20" },
             ["0.12.20"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -100,6 +113,7 @@ package = {
                     x86_64 = "fa418a4a97422d10e4f65f093ea4c35eab239f9c0957810d4f4fc1c4253fbf7c",
                     aarch64 = "823e1ae11ba4638be8c2c21a60440cafec640e4d028c4ad4eeed06def5556769",
                 },
+                revision = 1,
             },
         },
     },

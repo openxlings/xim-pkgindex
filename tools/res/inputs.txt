@@ -107,3 +107,96 @@ patchelf-aarch64 0.19.3 2281dd071995b449b9ce7c53c71d6d56ec3a280ae1cc66b779442abf
 # winlibs' MinGW-w64 GCC 16.2.0 for Windows x86_64 (POSIX, SEH, UCRT, without LLVM), release
 # 16.2.0posix-23.1.3-14.0.0-ucrt-r3 (the digest GitHub records for the asset).
 winlibs-x86_64-posix-seh-ucrt 16.2.0 3c69305081e4a647144339a936244fcf7d3d9e558319e1ad7be2cd2886d4b6a1
+# The graphics stack (tools/res/graphics, XLINGS_GFX_INPUTS): upstream release tarballs, digests
+# measured when added (llvm-project's is GitHub's asset digest); wayland 1.23.1 is above.
+alsa-lib 1.2.11 9f3f2f69b995f9ad37359072fbc69a3a88bfba081fc83e9be30e14662795bb4d
+bison 3.8.2 9bba0214ccf7f1079c5d59210045227bcf619519840ebfa80cd3849cff5a5bf2
+bzip2 1.0.8 ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269
+elfutils 0.191 df76db71366d1d708365fc7a6c60ca48398f14367eb2b8954efc8897147ad871
+expat 2.6.2 ee14b4c5d8908b1bec37ad937607eab183d4d9806a08adee472c3c3121d27364
+# file: the tarball astron.com publishes; measured on a distribution's pristine copy of it.
+file 5.47 45672fec165cb4cc1358a2d76b5d57d22876dcb97ab169427ac385cbe1d5597a
+flex 2.7.18 c4c3c44ba8b8688b5004224a4667ba86a5a896b513ed67559bc63f474e58f261
+glslang 15.1.0 4bdcd8cdb330313f0d4deed7be527b0ac1c115ff272e492853a6e98add61b4bc
+gawk 5.4.2 b95e4909533b5f988c6b5e5539b3b3ddf76e7d7df02ca2e5b5b7d6f62db78e6a
+gperf 3.3 fd87e0aba7e43ae054837afd6cd4db03a3f2693deb3619085e6ed9d8d9604ad8
+libdrm 2.4.123 a2b98567a149a74b0f50e91e825f9c0315d86e7be9b74394dae8b298caadb79e
+libdrm 2.4.134 ac5e74d157830eb8bee44c6a6bf3ad49774ef0dd2a72bdad74a8f20308b52a95
+libffi 3.4.4 d66c56ad259a82cf2a9dfc408b32bf5da52371500b84745f7fb8b645712df676
+libglvnd 1.7.0 2b6e15b06aafb4c0b6e2348124808cbd9b291c647299eaaba2e3202f51ff2f3d
+libpciaccess 0.18.1 4af43444b38adb5545d0ed1c2ce46d9608cc47b31c2387fc5181656765a6fa76
+libX11 1.8.10 2b3b3dad9347db41dca56beb7db5878f283bde1142f04d9f8e478af435dfdc53
+libXau 1.0.11 f3fa3282f5570c3f6bd620244438dbfbdd580fc80f02f549587a0f8ab329bbeb
+libxcb 1.17.0 599ebf9996710fea71622e6e184f3a8ad5b43d0e5fa8c4e407123c88a59a6d55
+libXcursor 1.2.3 fde9402dd4cfe79da71e2d96bb980afc5e6ff4f8a7d74c159e1966afb2b2c2c0
+libXdmcp 1.1.5 d8a5222828c3adab70adf69a5583f1d32eb5ece04304f7f8392b6a353aa2228c
+libXext 1.3.6 edb59fa23994e405fdc5b400afdf5820ae6160b94f35e3dc3da4457a16e89753
+libXfixes 6.0.1 b695f93cd2499421ab02d22744458e650ccc88c1d4c8130d60200213abc02d58
+libXi 1.8.2 d0e0555e53d6e2114eabfa44226ba162d2708501a25e18d99cfb35c094c6c104
+libxkbcommon 1.7.0 65782f0a10a4b455af9c6baab7040e2f537520caa2ec2092805cdfd36863b247
+libXrandr 1.5.4 1ad5b065375f4a85915aa60611cc6407c060492a214d7f9daf214be752c3b4d3
+libXrender 0.9.11 bc53759a3a83d1ff702fb59641b3d2f7c56e05051fa0cfa93501166fa782dc24
+libxshmfence 1.3.2 870df257bc40b126d91b5a8f1da6ca8a524555268c50b59c0acd1a27f361606f
+libXtst 1.2.5 b50d4c25b97009a744706c1039c598f4d8e64910c9fde381994e1cae235d9242
+libXxf86vm 1.1.6 96af414c73ce1d5449ad04be7f9f27fa8330f844b6dda843ef22e3e1befb3ee3
+m4 1.4.21 f25c6ab51548a73a75558742fb031e0625d6485fe5f9155949d6486a2408ab66
+mesa 25.0.7 592272df3cf01e85e7db300c449df5061092574d099da275d19e97ef0510f8a6
+patch 2.8.1 3240c7959c5347c8ed347e3c4201c0337bf4240d5cf09d68889e58eeaba30e17
+pkgconf 3.0.11 d0cd841bc8e55b9da888106c00dc256d05b7d1d8e5a46f4be4eb4c5125bd2dc4
+wayland-protocols 1.45 4d2b2a9e3e099d017dc8107bf1c334d27bb87d9e4aff19a0c8d856d17cd41ef0
+xcb-proto 1.17.0 2c1bacd2110f4799f74de6ebb714b94cf6f80fb112316b1219480fd22562148c
+xorgproto 2024.1 372225fd40815b8423547f5d890c5debc72e88b91088fbfb13158c20495ccb59
+xtrans 1.5.2 5c5cbfe34764a9131d048f03c31c19e57fb4c682d67713eab6a65541b4dff86c
+llvm-project 20.1.7 cd8fd55d97ad3e360b1d5aaf98388d1f70dfffb7df36beee478be3b839ff9008
+meson 1.8.2 c105816d8158c76b72adcb9ff60297719096da7d07f6b1f000fd8c013cd387af
+cmake-linux-aarch64 4.5.1 3bec208f11ed96c173032eeaf97937c54dd246acefee22acd7794a6b4e70d536
+cmake-linux-x86_64 4.5.1 83b71181fb62b4fe8f26067a9321448572e7a43bd04ff6c7f54a24c33698f16d
+freetype 2.13.2 12991c4e55c506dd7f9b765933e62fd2be2e06d421505d7950a132e4f1bb484d
+fontconfig 2.15.0 63a0658d0e06e0fa886106452b58ef04f21f58202ea02a94c39de0d3335d7c0e
+# Shared glibc libraries (built in Debian 12 for Linux x86_64 and aarch64).
+# libaio: Debian archive snapshot of upstream 0.3.113 tarball (pagure.io/libaio).
+libaio 0.3.113 2c44d1c5fd0d43752287c9ae1eb9c023f04ef848ea8d4aafa46e9aedb678200b
+numactl 2.0.19 f2672a0381cb59196e9c246bf8bcc43d5568bc457700a697f1a1df762b9af884
+libcurl 8.23.0 8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5
+# T6 -- the GTK 4 stack, built by tools/res/graphics/tiers.sh (§4 of
+# .agents/docs/2026-12-09-graphics-gtk4-stack-closure-design.md). Every
+# source is upstream's release tarball; the digest is the one measured when
+# the entry was added, and build-in-subos.sh refuses a tarball that does not
+# match. pixman has no release tarball for 0.42.2 any more (xorg's archive
+# answers 404 for it), so its source is gitlab's tag archive -- the same
+# source, a different wrapper.
+pcre2 10.42 c33b418e3b936ee3153de2c61cc638e7e4fe3156022a5c77d0711bcbb9d64f1f
+pixman 0.42.2 4191a5084bae000a61e3513b06027b6f8f559d17d61769ed9de27dfb0cec8699
+libpng 1.6.43 6a5ca0652392a2d7c9db2ae5b40210843c0bbc081cbd410825ab00cc59f14a6c
+libXinerama 1.1.5 5094d1f0fcc1828cb1696d0d39d9e866ae32520c54d01f618f1a3c1e30c2085c
+libXdamage 1.1.7 127067f521d3ee467b97bcb145aeba1078e2454d448e8748eb984d5b397bde24
+libXft 2.3.9 60a25b78945ed6932635b3bb1899a517d31df7456e69867ffba27f89ff3976f5
+fribidi 1.0.13 7fa16c80c81bd622f7b198d31356da139cc318a63fc7761217af4130903f54a2
+graphite2 1.3.14 f99d1c13aa5fa296898a181dff9b82fb25f6cc0933dbaa7a475d8109bd54209d
+libdatrie 0.2.14 f04095010518635b51c2313efa4f290b7db828d6273e39b2b8858f859dfe81d5
+libthai 0.1.30 ddba8b53dfe584c3253766030218a88825488a51a7deef041d096e715af64bdd
+nghttp2 1.70.0 e05cb1388eaca3830aded4ccf20044b6e1ac1a61411dcca11b0437c4285c8bc2
+libpsl 0.23.3 93941f85a1e7bd593fa94f299233cb5dfc91cd144fd9a78a6ceb75001c5b03be
+sqlite 3.53.4 0e9483900e92cd5de8fd48d16bf9200145a61f7fd5be542a5ac81d8a9516eb9c
+glib 2.88.3 ab24d24e698dfa1e408b7bcdb508f4aafc906185a8b8ce72fdf79bbbdc9b383b
+graphene 1.10.8 922dc109d2dc5dc56617a29bd716c79dd84db31721a8493a13a5f79109a4a4ed
+harfbuzz 14.4.0 2357ed966c6ced7bfa720b0640c0231065af01158fbea215093ffa15aed44371
+cairo 1.18.4 2f3e6e665dbbb420809102b71ad7d0f7ce870a0b1bf8b34c073f06aefb511fc6
+libtiff 4.7.2 672bd7d10aee4606171afb864f3570b83340f6a33e2c186dc0512f7145ffdf6a
+pango 1.52.1 58728a0a2d86f60761208df9493033d18ecb2497abac80ee1a274ad0c6e55f0f
+gdk-pixbuf 2.44.8 919f529512961a12e81cd4b4b466a48c3933469e7f9a310c6513cd4fb252ba3c
+libsoup 3.6.6 51ed0ae06f9d5a40f401ff459e2e5f652f9a510b7730e1359ee66d14d4872740
+libepoxy 1.5.10 a7ced37f4102b745ac86d6a70a9da399cc139ff168ba6b8002b4d8d43c900c15
+vulkan-headers 1.4.313 f3298b8dc620530493296759858a69b622f98ececa0e8c75488ad2000778148f
+vulkan-loader 1.4.313 0c2436993597f5bd0ee420b6b27632758ed3ab439043d251795fd13d4e70a2f3
+gtk4 4.16.13 ddf3d9e12b848139a945d191d5ca56b78d0647f53b55b8bca5f9902b61624498
+util-linux 2.40.2 d78b37a66f5922d70edf3bdfb01a6b33d34ed3c3cafd6628203b2a2b67c8e8b3
+libselinux 3.11 73d419c6e20e874adaa4019372cbd097eecf4d276e13f27ec5e67d35c0bd203c
+# libsepol is libselinux's headers-only input: load_policy.c includes
+# <sepol/sepol.h> and dlopens libsepol.so.2 at run time (no DT_NEEDED on it).
+libsepol 3.11 79f3d2c88f44b7eb5cf54d9792e03232297e17f97a179163f2750099a00f164d
+# libjpeg-turbo is repacked, not built: upstream's official .deb, per
+# architecture (repack-upstream-deb.sh verifies the digest before unpacking).
+libjpeg-turbo-deb-x86_64 3.2.0 21297da4a4eb34ebefc54afca5d8dd86c0fdd6a9dfe49b1b962c5d1eeeafd8ec
+libjpeg-turbo-deb-aarch64 3.2.0 4bf51ee5dc130052ee19ac47cc2b7b613961dcd9519398fce976bead58be36eb
+mesa 26.2.8 58878dbad3a4bf7ec29639f5db8e2905631a52169729282a2f2614adf3cecbcf

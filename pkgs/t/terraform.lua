@@ -18,7 +18,6 @@ package = {
     repo = "https://github.com/hashicorp/terraform",
     docs = "https://developer.hashicorp.com/terraform/docs",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -31,7 +30,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://releases.hashicorp.com/terraform/${version}/terraform_${version}_linux_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/terraform
+                GLOBAL = "https://releases.hashicorp.com/terraform/${version}/terraform_${version}_linux_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/terraform/releases/download/${version}/terraform_${version}_linux_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "1.17.2" },
             ["1.17.2"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -39,10 +42,15 @@ package = {
                     x86_64 = "e6f16b2f0b137ee5729caa8c4e79a3bae4ee261acd198a1fcfa8584a6296605b",
                     aarch64 = "858e08c181a76b6b223e8c767a8e983922eebe2d062db949a2de66ce040c368c",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://releases.hashicorp.com/terraform/${version}/terraform_${version}_darwin_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/terraform
+                GLOBAL = "https://releases.hashicorp.com/terraform/${version}/terraform_${version}_darwin_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/terraform/releases/download/${version}/terraform_${version}_darwin_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "1.17.2" },
             ["1.17.2"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -50,10 +58,15 @@ package = {
                     x86_64 = "66b472dcc36cf770d83757ed4d002c476174842c05c68637b40a7e99519cf3e1",
                     aarch64 = "da0c7ef278a911347862758e7573a5907365e66485c2637cf5c217c5e227992e",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://releases.hashicorp.com/terraform/${version}/terraform_${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/terraform
+                GLOBAL = "https://releases.hashicorp.com/terraform/${version}/terraform_${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/terraform/releases/download/${version}/terraform_${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "1.17.2" },
             ["1.17.2"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -61,6 +74,7 @@ package = {
                     x86_64 = "2244b7a379ea8c4b224a2eab411b7288f41ef36316fca27ae4b51b1cf2a53024",
                     aarch64 = "4b614fe5aacfe76f6b167c9caad19358a505a601ade0ed25c664fb8ab6f1df19",
                 },
+                revision = 1,
             },
         },
     },

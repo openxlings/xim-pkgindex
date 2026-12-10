@@ -91,7 +91,10 @@ class TestStatic:
 function import() end
 assert(loadfile(arg[1]))()
 local p = package
-assert(p.xvm_enable and p.ci.mirror)
+assert(p.xvm_enable and p.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(#p.archs == 2 and p.archs[1] == "x86_64" and p.archs[2] == "aarch64")
 assert(#p.programs == 1 and p.programs[1] == "git-cliff")
 assert(p.licenses[1] == "MIT" and p.licenses[2] == "Apache-2.0")
@@ -118,7 +121,7 @@ for platform, arches in pairs(expected) do
     local entry = matrix["2.14.2"]
     for arch, digest in pairs(arches) do
         assert(entry.sha256[arch] == digest, platform .. "/" .. arch)
-        local url = matrix.source:gsub("%${version}", "2.14.2"):gsub("%${arch}", arch)
+        local url = matrix.source.GLOBAL:gsub("%${version}", "2.14.2"):gsub("%${arch}", arch)
         local updater = auto.resources.GLOBAL.url[platform][arch]
         assert(updater:gsub("%${tag}", "v2.14.2"):gsub("%${version}", "2.14.2") == url)
         assert(url:match("^https://github.com/orhun/git%-cliff/releases/download/v2%.14%.2/"))

@@ -105,6 +105,27 @@ def _sha_table(content: str) -> dict:
     return table
 
 
+def _version_key(version: str) -> tuple:
+    return tuple(int(part) for part in version.split("."))
+
+
+def _windows_arm64_floor(content: str):
+    """`since = { windows = { aarch64 = "19.9.0" } }` of the autoupdate block: the first
+    version upstream published win-arm64 for, or None when none is declared"""
+    found = re.search(r'since\s*=\s*\{\s*windows\s*=\s*\{\s*aarch64\s*=\s*"([0-9][^"]*)"',
+                      _code(content))
+    return _version_key(found.group(1)) if found else None
+
+
+def _arches(content: str, platform: str, version: str) -> set:
+    """The architectures a listed version is expected to name: both, except Windows below the
+    win-arm64 floor, which names x86_64 alone"""
+    floor = _windows_arm64_floor(content)
+    if platform == "windows" and floor and _version_key(version) < floor:
+        return {"x86_64"}
+    return {"x86_64", "aarch64"}
+
+
 @pytest.fixture(scope='module')
 def meta():
     return parse_xpkg(PKG_FILE)
@@ -143,12 +164,17 @@ class TestStatic:
         code_without_builder = code.replace(builder.group(0), "")
         global_lines = [line for line in code_without_builder.splitlines() if GLOBAL_HOST in line]
         cn_lines = [line for line in code_without_builder.splitlines() if CN_HOST in line]
-        # 每个字面候选版本: 3 个平台 x 2 个 arch = 6 条 GLOBAL、6 条 CN
+        # 每个字面候选版本: 3 个平台 x 2 个 arch = 6 条 GLOBAL、6 条 CN。
+        # win-arm64 下限 (`since`) 之前的版本只在 windows 以字面块出现 (其余平台由
+        # builder 列出), 且只有 x86_64: 各 1 条。
         literal = _literal_candidates(meta.raw_content)
         assert literal, "找不到字面候选版本块"
-        assert len(global_lines) == 6 * len(literal), \
+        floor = _windows_arm64_floor(meta.raw_content)
+        single = {v for v in literal if floor and _version_key(v) < floor}
+        expected = 6 * (len(literal) - len(single)) + len(single)
+        assert len(global_lines) == expected, \
             f"GLOBAL URL 只能来自字面候选 {sorted(literal)}"
-        assert len(cn_lines) == 6 * len(literal), \
+        assert len(cn_lines) == expected, \
             f"CN URL 只能来自字面候选 {sorted(literal)}"
         for line in global_lines + cn_lines:
             assert any(f"v{v}/node-v{v}-" in line for v in literal), \
@@ -168,10 +194,26 @@ class TestStatic:
             f"{plat}/{ver}/{key}"
             for builder, (plat, keys) in BUILDERS.items()
             for ver in _listed_versions(meta.raw_content)[plat]
-            for key in keys
-            if key not in shas.get(ver, {})
+            for key, arch in zip(keys, ("x86_64", "aarch64"))
+            if arch in _arches(meta.raw_content, plat, ver) and key not in shas.get(ver, {})
         ]
         assert not missing, f"缺少 sha256: {missing}"
+
+    @pytest.mark.static
+    def test_windows_arm64_floor_matches_the_listed_versions(self, meta):
+        """`since` 声明上游从哪个版本起发布 win-arm64; 低于它的 windows 版本只写 x86_64 的
+        hash, 不低于它的两个都写 (平台版本集合有意不同, 由 `divergence` 声明)"""
+        code = _code(meta.raw_content)
+        floor = _windows_arm64_floor(meta.raw_content)
+        assert floor, "autoupdate 里没有 since = { windows = { aarch64 = ... } }"
+        assert 'divergence = "platform"' in code, "since 的回填需要 divergence"
+        shas = _sha_table(meta.raw_content)
+        for ver in _listed_versions(meta.raw_content)["windows"]:
+            if "win_x64" not in shas.get(ver, {}):
+                continue  # a literal block carries its own hash
+            has_arm64 = "win_arm64" in shas[ver]
+            assert has_arm64 == (_version_key(ver) >= floor), \
+                f"windows/{ver}: win_arm64 hash {'present' if has_arm64 else 'absent'}, floor {floor}"
 
     @pytest.mark.static
     def test_latest_agrees_across_platforms(self, meta):
@@ -182,6 +224,15 @@ class TestStatic:
         ref = refs.pop()
         for plat, versions in _listed_versions(meta.raw_content).items():
             assert ref in versions, f"{plat} 的 latest -> {ref} 在该平台没有版本块"
+
+
+    @pytest.mark.static
+    def test_lts_names_one_listed_version_on_every_platform(self, meta):
+        """`node@lts` 是别名 (带 ref 的非版本键): 三个平台指向同一个已列出的版本"""
+        refs = re.findall(r'\["lts"\]\s*=\s*\{\s*ref\s*=\s*"([^"]+)"\s*\}', _code(meta.raw_content))
+        assert len(refs) == 3 and len(set(refs)) == 1, f"lts: {refs}"
+        for plat, versions in _listed_versions(meta.raw_content).items():
+            assert refs[0] in versions, f"{plat} 的 lts -> {refs[0]} 在该平台没有版本块"
 
 
 @pytest.mark.skipif(
@@ -197,7 +248,9 @@ def test_every_resolved_asset_is_a_complete_mirror_pair():
 
     assets = [line.split("\t")[1:] for line in out.splitlines() if line.startswith("ASSET")]
     listed = _listed_versions((REPO / PKG_FILE).read_text(encoding="utf-8"))
-    expected = sum(len(v) for v in listed.values()) * 2  # 每个版本两个 arch
+    content = (REPO / PKG_FILE).read_text(encoding="utf-8")
+    expected = sum(len(_arches(content, plat, ver))
+                   for plat, versions in listed.items() for ver in versions)
     assert len(assets) == expected, f"解析出 {len(assets)} 个资产, 期望 {expected}"
 
     for platform, version, arch, global_url, cn_url, sha in assets:
@@ -210,12 +263,14 @@ def test_every_resolved_asset_is_a_complete_mirror_pair():
             f"{where}: CN 和 GLOBAL 指向不同文件名"
         assert re.fullmatch(r"[0-9a-f]{64}", sha), f"{where}: sha256 缺失或不合法 ({sha})"
 
-    # 每个版本必须两个 arch 都在 —— archs 声明了 x86_64 + aarch64
+    # 每个版本必须两个 arch 都在 —— archs 声明了 x86_64 + aarch64; 只有 win-arm64 下限
+    # 之前的 windows 版本是 x86_64 (上游没有 arm64 构建)
     per_version = {}
     for platform, version, arch, *_ in assets:
         per_version.setdefault((platform, version), set()).add(arch)
-    for key, arches in sorted(per_version.items()):
-        assert arches == {"x86_64", "aarch64"}, f"{key} 只解析出 {sorted(arches)}"
+    for (platform, version), arches in sorted(per_version.items()):
+        assert arches == _arches(content, platform, version), \
+            f"{(platform, version)} 只解析出 {sorted(arches)}"
 
 
 # ── xlings#605: glibc compat sonames preloaded into node ────────────────────
@@ -407,6 +462,11 @@ class TestLifecycle:
     @skip_if_not('linux')
     def test_install(self):
         assert_install_succeeds(PKG)
+
+    @pytest.mark.lifecycle
+    @skip_if_not('linux')
+    def test_install_lts(self):
+        assert_install_succeeds(PKG + "@lts")
 
 
 class TestVerify:

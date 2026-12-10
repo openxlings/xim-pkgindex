@@ -29,7 +29,7 @@ from tests.lib.platform_utils import skip_if_not, under_test, xlings_home
 
 PKG = "dprint"
 PKG_FILE = "pkgs/d/dprint.lua"
-VERSION = "0.65.0"
+VERSION = "0.66.1"
 REPO = Path(__file__).resolve().parents[2]
 
 
@@ -88,7 +88,10 @@ import = function() end
 dofile(arg[1])
 assert(package.spec == "2")
 assert(package.name == "dprint")
-assert(package.ci and package.ci.mirror == true)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true)
 assert(package.programs and #package.programs == 1 and package.programs[1] == "dprint")
 
@@ -101,17 +104,19 @@ local count = 0
 for _, plat in ipairs({"linux", "macosx", "windows"}) do
     local section = assert(package.xpm[plat], "missing xpm." .. plat)
     assert(not section.deps, plat .. " should not declare runtime deps for static binaries")
-    assert(type(section.source) == "string" and section.source:find("${version}", 1, true))
+    assert(type(section.source) == "table" and type(section.source.GLOBAL) == "string"
+           and section.source.GLOBAL:find("${version}", 1, true))
     assert(section.latest and section.latest.ref == "''' + VERSION + '''")
     local ver = assert(section["''' + VERSION + '''"], "missing version in " .. plat)
-    assert(ver.sha256, "missing sha256 table in " .. plat)
+    -- the template form keeps a digest table; the updater's explicit form a url and a digest per architecture
+    assert(ver.sha256 or ver.x86_64, "missing digests in " .. plat)
     for _, arch in ipairs({"x86_64", "aarch64"}) do
-        local h = assert(ver.sha256[arch], "missing sha256 for " .. plat .. "/" .. arch)
+        local h = assert(ver.sha256 and ver.sha256[arch] or ver[arch] and ver[arch].sha256, "missing sha256 for " .. plat .. "/" .. arch)
         assert(#h == 64 and h:match("^%x+$"), "invalid sha256 for " .. plat .. "/" .. arch)
         local tpl = assert(global_url[plat] and global_url[plat][arch], "missing autoupdate url for " .. plat .. "/" .. arch)
         assert(tpl:find("${tag}", 1, true), "missing ${tag} in " .. tpl)
         local auto_resolved = tpl:gsub("%${tag}", "''' + VERSION + '''")
-        local xpm_resolved = section.source:gsub("%${version}", "''' + VERSION + '''"):gsub("%${arch}", arch)
+        local xpm_resolved = section.source.GLOBAL:gsub("%${version}", "''' + VERSION + '''"):gsub("%${arch}", arch)
         assert(auto_resolved == xpm_resolved, "xpm and autoupdate URLs disagree for " .. plat .. "/" .. arch)
         count = count + 1
     end
@@ -123,7 +128,10 @@ assert(count == 6)
 
     @pytest.mark.static
     def test_all_six_sha256_unique(self, meta):
-        sha_matches = re.findall(r'(?:x86_64|aarch64)\s*=\s*"([0-9a-f]{64})"', meta.raw_content)
+        blocks = re.findall(
+            r'\["' + re.escape(VERSION) + r'"\] = \{(.*?)\n            \},', meta.raw_content, re.S,
+        )
+        sha_matches = re.findall(r'(?:x86_64|aarch64|sha256)\s*=\s*"([0-9a-f]{64})"', "".join(blocks))
         assert len(sha_matches) == 6
         assert len(set(sha_matches)) == 6
 

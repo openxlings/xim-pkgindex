@@ -36,10 +36,14 @@ jobs:
       base_sha: ${{ steps.plan.outputs.base_sha }}
       head_sha: ${{ steps.plan.outputs.head_sha }}
       matrix: ${{ steps.plan.outputs.matrix }}
+      overlays: ${{ steps.plan.outputs.overlays }}
       files: ${{ steps.plan.outputs.files }}
+      index_packages: ${{ steps.plan.outputs.index_packages }}
+      index_full: ${{ steps.plan.outputs.index_full }}
       install: ${{ steps.plan.outputs.install }}
       closure: ${{ steps.plan.outputs.closure }}
       ci_xpkg_test: ${{ steps.plan.outputs.ci_xpkg_test }}
+      mirror_precheck: ${{ steps.plan.outputs.mirror_precheck }}
       ci_tools: ${{ steps.plan.outputs.ci_tools }}
       site_check: ${{ steps.plan.outputs.site_check }}
       consumer_through_index_override: ${{ steps.plan.outputs.consumer_through_index_override }}
@@ -58,16 +62,16 @@ jobs:
       release_owned: ${{ steps.plan.outputs.release_owned }}
       ci_candidates: ${{ steps.plan.outputs.ci_candidates }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: openxlings/xpkgindex-update
-          ref: c60835a1f00f902dd02f85739d5be9680cd52754
+          ref: 7de05b9fa1eb24993b9fb734c21f1be2a80d55f0
           path: .updater
           persist-credentials: false
       - name: Plan validations from the complete comparison
@@ -86,7 +90,7 @@ jobs:
           args=()
           if [ "$FULL" = true ]; then args+=(--force); fi
           python .github/scripts/ci-plan.py --base "$BASE" --head "$HEAD" --github-output "$GITHUB_OUTPUT" "${args[@]}"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ci-plan
           path: ci-plan.json
@@ -97,6 +101,7 @@ jobs:
     uses: ./.github/workflows/ci-test.yml
     with:
       matrix: ${{ needs.plan.outputs.matrix }}
+      overlays: ${{ needs.plan.outputs.overlays }}
   ci_xpkg_test:
     needs: plan
     if: needs.plan.outputs.ci_xpkg_test == 'true'
@@ -105,6 +110,9 @@ jobs:
       base_sha: ${{ needs.plan.outputs.base_sha }}
       head_sha: ${{ needs.plan.outputs.head_sha }}
       closure: ${{ needs.plan.outputs.closure == 'true' }}
+      mirror_precheck: ${{ needs.plan.outputs.mirror_precheck == 'true' }}
+      index_packages: ${{ needs.plan.outputs.index_packages }}
+      index_full: ${{ needs.plan.outputs.index_full == 'true' }}
   ci_tools:
     needs: plan
     if: needs.plan.outputs.ci_tools == 'true'
@@ -262,8 +270,41 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - name: Every planned validation must succeed
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The job details only exempt a job cancelled before its first step; without
+      # them the gate classifies from needs alone (conservative). So a failed set-up
+      # degrades the classification and never fails the gate by itself.
+      - uses: ./.github/actions/setup-xlings
+        continue-on-error: true
+      - uses: ./.github/actions/setup-gitany
+        continue-on-error: true
+      - name: Collect job results for infrastructure classification
         env:
-          RESULTS: ${{ toJSON(needs) }}
-        run: printf '%s' "$RESULTS" | python3 .github/scripts/ci-required.py
+          GITANY_TOKEN_GITHUB: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          jobs="$RUNNER_TEMP/jobs.json"
+          tmp="$jobs.tmp"
+          command -v gitany >/dev/null || { echo "::warning::gitany unavailable; required gate will classify from needs only"; exit 0; }
+          for attempt in 1 2 3; do
+            # the platform's own answer: a job's steps are what the gate reads
+            if gitany -R "github.com/$GITHUB_REPOSITORY" --timeout 30 --output-format raw \
+                 api "repos/{owner}/{repo}/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" > "$tmp"; then
+              mv "$tmp" "$jobs"
+              exit 0
+            fi
+            echo "::warning::jobs API attempt ${attempt} failed"
+            sleep $((attempt * 5))
+          done
+          rm -f "$tmp"
+          echo "::warning::jobs API unavailable; required gate will classify from needs only"
+      # The needs are written to a file, not given as a variable: with a large plan
+      # (matrix, overlays, files) they are over the 128 KiB one variable may hold,
+      # and bash did not start ("Argument list too long"). A JSON line is never the
+      # quoted delimiter alone (its strings keep their newlines escaped).
+      - name: Every planned validation must succeed
+        run: |
+          cat > "$RUNNER_TEMP/needs.json" <<'NEEDS_JSON'
+          ${{ toJSON(needs) }}
+          NEEDS_JSON
+          python3 .github/scripts/ci-required.py --jobs "$RUNNER_TEMP/jobs.json" < "$RUNNER_TEMP/needs.json"

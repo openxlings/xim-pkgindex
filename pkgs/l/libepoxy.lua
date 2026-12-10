@@ -1,5 +1,5 @@
 package = {
-    spec = "2",
+    spec = "3",
     homepage = "https://github.com/anholt/libepoxy",
     name = "libepoxy",
     description = "Library for handling OpenGL function pointer management",
@@ -7,7 +7,7 @@ package = {
     licenses = {"MIT"},
     repo = "https://github.com/anholt/libepoxy",
     type = "package",
-    archs = {"x86_64"},
+    archs = {"x86_64", "aarch64"},
     status = "stable",
     categories = {"library", "graphics", "opengl"},
     keywords = {"epoxy", "opengl", "gl", "egl", "glx", "lib"},
@@ -20,13 +20,19 @@ package = {
             resources = {
                 GLOBAL = {
                     url = {
-                        linux = "https://github.com/xlings-res/libepoxy/releases/download/${version}/libepoxy-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://github.com/xlings-res/libepoxy/releases/download/${version}/libepoxy-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/libepoxy/releases/download/${version}/libepoxy-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
                 CN = {
                     url = {
-                        linux = "https://gitcode.com/xlings-res/libepoxy/releases/download/${version}/libepoxy-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://gitcode.com/xlings-res/libepoxy/releases/download/${version}/libepoxy-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res/libepoxy/releases/download/${version}/libepoxy-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
@@ -37,6 +43,7 @@ package = {
 
     xpm = {
         linux = {
+            strip = 1,
             -- GTK 4's GL renderer talks to the driver through epoxy rather
             -- than dlopen-ing libGL itself. Built with glx and egl on, against
             -- the index's libglvnd -- epoxy dispatches at runtime, so the
@@ -52,11 +59,21 @@ package = {
             },
             ["latest"] = { ref = "1.5.10" },
             ["1.5.10"] = {
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/libepoxy/releases/download/1.5.10/libepoxy-1.5.10-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/libepoxy/releases/download/1.5.10/libepoxy-1.5.10-linux-x86_64.tar.gz",
+
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libepoxy/releases/download/1.5.10/libepoxy-1.5.10-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libepoxy/releases/download/1.5.10/libepoxy-1.5.10-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "238b011baa5ed7b2f7118c0b04c22c20872a41c480a566a882bc4c4b115f6fdb",
                 },
-                sha256 = "238b011baa5ed7b2f7118c0b04c22c20872a41c480a566a882bc4c4b115f6fdb",
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libepoxy/releases/download/1.5.10/libepoxy-1.5.10-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libepoxy/releases/download/1.5.10/libepoxy-1.5.10-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "c54bb081ae8081f5bfa485f0b244f1a4185682a274d0eb457ce17b259152a2c4",
+                },
             },
         },
     },
@@ -65,11 +82,11 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.path")
 import("xim.pkgindex.sysroot")
 import("xim.pkgindex.selfcontain")
 
 function install()
-    sysroot.adopt_payload()
 
     selfcontain.seal(pkginfo.install_dir())
     sysroot.relocate_pkgconfig(pkginfo.install_dir(), "lib/pkgconfig")

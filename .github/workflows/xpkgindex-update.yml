@@ -27,15 +27,15 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 env:
   PYTHONUTF8: '1'
-  UPDATER_COMMIT: c60835a1f00f902dd02f85739d5be9680cd52754
-  XLINGS_VERSION: v2026.11.23.1
+  UPDATER_COMMIT: 7de05b9fa1eb24993b9fb734c21f1be2a80d55f0
+  XLINGS_VERSION: v2026.12.5.2
 jobs:
   cadence:
     runs-on: ubuntu-latest
     outputs:
       due: ${{ steps.cadence.outputs.due }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Enforce a three-day update interval across month boundaries
@@ -54,14 +54,14 @@ jobs:
       state_ready: ${{ steps.progress.outputs.ready }}
       plan_ready: ${{ steps.progress.outputs.plan_ready }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: openxlings/xpkgindex-update
           ref: ${{ env.UPDATER_COMMIT }}
@@ -82,16 +82,22 @@ jobs:
         run: |
           resolved=$(git rev-parse --verify "$BASE^{commit}" 2>/dev/null || git rev-parse --verify "origin/$BASE^{commit}")
           python -m xpkgindex_update guard --base "$resolved" --output preservation.json
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: github.ref_name == github.event.repository.default_branch && !inputs.dry_run && inputs.package == '' && inputs.validation_base == ''
         with:
           path: .update-state.json
           key: unified-update-state-${{ github.run_id }}
           restore-keys: unified-update-state-
+      # The state store and the CI dispatch reach GitHub through gitany; the
+      # updater's own steps keep GH_TOKEN.
+      - uses: ./.github/actions/setup-xlings
+        if: github.ref_name == github.event.repository.default_branch && !inputs.dry_run && inputs.package == '' && inputs.validation_base == ''
+      - uses: ./.github/actions/setup-gitany
+        if: github.ref_name == github.event.repository.default_branch && !inputs.dry_run && inputs.package == '' && inputs.validation_base == ''
       - name: Load durable progress and candidate queue
         if: github.ref_name == github.event.repository.default_branch && !inputs.dry_run && inputs.package == '' && inputs.validation_base == ''
         env:
-          GH_TOKEN: ${{ github.token }}
+          GITANY_TOKEN_GITHUB: ${{ github.token }}
         run: python .github/scripts/autoupdate-state.py load
       - name: Check real upstream resources once
         id: check
@@ -135,7 +141,7 @@ jobs:
         run: |
           resolved=$(git rev-parse --verify "$BASE^{commit}" 2>/dev/null || git rev-parse --verify "origin/$BASE^{commit}")
           python -m xpkgindex_update verify --base "$resolved" --output candidate-resources.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: unified-update-plan
@@ -160,22 +166,24 @@ jobs:
       pull-requests: write
       actions: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: openxlings/xpkgindex-update
           ref: ${{ env.UPDATER_COMMIT }}
           path: .updater
           persist-credentials: false
       - run: echo "PYTHONPATH=$PWD/.updater/src" >> "$GITHUB_ENV"
-      - uses: actions/download-artifact@v4
+      - uses: ./.github/actions/setup-xlings
+      - uses: ./.github/actions/setup-gitany
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: unified-update-plan
           path: .update-plan
@@ -193,7 +201,7 @@ jobs:
       - name: Dispatch successfully created or refreshed PR heads
         if: always() && steps.proposal.outcome != 'skipped'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GITANY_TOKEN_GITHUB: ${{ github.token }}
           BASE: ${{ github.ref_name }}
         run: |
           if [[ -f proposals.json ]]; then
@@ -204,7 +212,7 @@ jobs:
         env:
           PROPOSAL: ${{ steps.proposal.outcome }}
         run: '[[ "$PROPOSAL" == success ]]'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: unified-update-proposals
@@ -225,14 +233,16 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v4
+      - uses: ./.github/actions/setup-xlings
+      - uses: ./.github/actions/setup-gitany
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: unified-update-plan
           path: .scan-progress
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: needs.propose.result != 'skipped'
         continue-on-error: true # A failed/cancelled proposal can fall back to the scan checkpoint.
         with:
@@ -240,7 +250,7 @@ jobs:
           path: .proposal-progress
       - name: Save the newest checkpoint with compare-and-swap
         env:
-          GH_TOKEN: ${{ github.token }}
+          GITANY_TOKEN_GITHUB: ${{ github.token }}
         run: |
           checkpoint=.scan-progress
           if [[ -f .proposal-progress/.update-state.json && -f .proposal-progress/.update-state-store.json ]]; then checkpoint=.proposal-progress; fi

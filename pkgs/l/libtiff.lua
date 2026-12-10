@@ -1,5 +1,5 @@
 package = {
-    spec = "2",
+    spec = "3",
     homepage = "http://www.simplesystems.org/libtiff/",
     name = "libtiff",
     description = "TIFF library and utilities (libtiff, libtiffxx and the tiff* tools)",
@@ -8,7 +8,7 @@ package = {
     repo = "https://gitlab.com/libtiff/libtiff",
     docs = "https://libtiff.gitlab.io/libtiff/",
     type = "package",
-    archs = {"x86_64"},
+    archs = {"x86_64", "aarch64"},
     status = "stable",
     categories = {"library", "graphics", "image"},
     keywords = {"tiff", "image", "codec", "lib"},
@@ -22,13 +22,19 @@ package = {
             resources = {
                 GLOBAL = {
                     url = {
-                        linux = "https://github.com/xlings-res/libtiff/releases/download/${version}/libtiff-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://github.com/xlings-res/libtiff/releases/download/${version}/libtiff-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/libtiff/releases/download/${version}/libtiff-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
                 CN = {
                     url = {
-                        linux = "https://gitcode.com/xlings-res/libtiff/releases/download/${version}/libtiff-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://gitcode.com/xlings-res/libtiff/releases/download/${version}/libtiff-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res/libtiff/releases/download/${version}/libtiff-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
@@ -39,6 +45,7 @@ package = {
 
     xpm = {
         linux = {
+            strip = 1,
             -- Measured DT_NEEDED of libtiff.so.6: libjpeg.so.62, libz.so.1,
             -- libm, libc. Nothing else, because every optional codec is off.
             deps = {
@@ -67,11 +74,21 @@ package = {
             -- and both are already here.
             ["latest"] = { ref = "4.7.2" },
             ["4.7.2"] = {
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/libtiff/releases/download/4.7.2/libtiff-4.7.2-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/libtiff/releases/download/4.7.2/libtiff-4.7.2-linux-x86_64.tar.gz",
+
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libtiff/releases/download/4.7.2/libtiff-4.7.2-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libtiff/releases/download/4.7.2/libtiff-4.7.2-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "bd5baf88fbb2fb0da9087478bc31b1d7ef12b0512944cd2c7430c2aa44ece940",
                 },
-                sha256 = "bd5baf88fbb2fb0da9087478bc31b1d7ef12b0512944cd2c7430c2aa44ece940",
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libtiff/releases/download/4.7.2/libtiff-4.7.2-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libtiff/releases/download/4.7.2/libtiff-4.7.2-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "426bb5a20f40396b2211dfddec00abfd883c32923e125f9f8c7825cfb53c9a2a",
+                },
             },
         },
     },
@@ -80,11 +97,11 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.path")
 import("xim.pkgindex.sysroot")
 import("xim.pkgindex.selfcontain")
 
 function install()
-    sysroot.adopt_payload()
 
     selfcontain.seal(pkginfo.install_dir())
     sysroot.relocate_pkgconfig(pkginfo.install_dir(), "lib/pkgconfig")

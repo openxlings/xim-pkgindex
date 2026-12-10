@@ -64,9 +64,10 @@ package = {
 | 维护者托管在 xlings-res 上的资源 | `xpm.source = "xlings-res"`，加每个架构的 `sha256`；由有权限的维护者添加，请在 issue 中申请 |
 | 旧 xpkg | `"XLINGS_RES"`、`res = true`、单个 URL、单个 hash —— 仍然兼容 |
 
-**镜像。** 默认声明 `ci = { mirror = true }`：合并后 CI 把 GLOBAL 资源复制到 xlings-res，索引保留自己的副本。
-用户只有在 `CN` 区域指向它之后才会下载这份副本，由维护者以后补充。如果你在 `url` 中声明了知名 CN 镜像，则不要声明
-`ci.mirror`。镜像不会覆盖你写的 `url`、`ci` 或 `CN`。PR 预检在改动的包同时声明两者时会失败。详见
+**镜像。** 镜像是可选的：只有 `GLOBAL` 的包就是完整的，客户端找不到 CN 副本时回退到 `GLOBAL`。
+只有希望该包可以由维护者把 GLOBAL 资源复制到 xlings-res 时才声明 `ci = { mirror = true }`；合并本身不会
+自动复制，用户只有在 `CN` 区域指向这份副本之后才会下载它。如果你在 `url` 中声明了知名 CN 镜像，则不要声明
+`ci.mirror`：改动的包同时声明两者时 lint 会拒绝。镜像不会覆盖你写的 `url`、`ci` 或 `CN`。详见
 [CI：镜像与自动更新](13-ci-mirror-and-update.md)。
 
 重新打包、打补丁的构建，或任何你自己维护的打包，要在 `package` 里设置
@@ -112,6 +113,9 @@ end
 - `install()` 放置文件；没有它时，安装目录恰好是归档中的条目。
 - `config()` 注册命令、链接进 sysroot、声明环境变量 —— 每个 scope 运行一次，按
   revision 记录。
+- `installed()` 是可选的。客户端只在 payload 缺失或记录显示上次安装未完成时调用，且只把
+  非空版本字符串当作“已安装”（boolean 不算）。同一版本只改布局应提升 `revision`，
+  不是写 `installed()` 的理由。
 - 钩子只使用标准 Lua 和 `xim.libxpkg.*`：不调用宿主的包管理器，不改 `.bashrc`，不直接
   改 `PATH`（隔离测试会让这些失败）。
 - `libs/` 下的共享模块替多个 xpkg 回答同一类问题：`xim.pkgindex.winpath`
@@ -156,6 +160,8 @@ deps = {
   标记（`ninja` 1.13.2-mcpp.1）。
 - 已发布的键不改名、不删除。此规则之前的键保持原样（`binutils` 2.42.1，即 2.42 的载荷）；
   此后的版本遵循此规则。
+- 包只由维护者移出索引：变更删除其配方，并在 `.github/removed-packages.txt` 中写明它和原因。
+  包 CI 拒绝其他任何删除，更新器分支从不删除配方。
 
 ## 保证包正确的规则
 
@@ -177,6 +183,11 @@ deps = {
   上游归档按原样镜像；本索引自建的载荷仍用 `tar --hard-dereference` 打包（`tools/res/build.sh`）。
 - **钩子不从环境猜测架构**：2026.10.8.1 之前的客户端在钩子中没有 `os.arch()`，要从载荷
   内容判断（对它带的 loader 用 `os.isfile`）。
+- **shell 补全用声明，不写进 profile。**
+  `xvm.add("tool", { bindir = ..., completion = { bash = "share/completion/tool.bash", zsh = "share/completion/_tool", fish = "share/completion/tool.fish", pwsh = "share/completion/tool.ps1" } })`
+  （libxpkg 0.0.68）：每个文件链接到对应 shell 查找的位置，随 `xlings use` 切换、随版本卸载，由 xlings 的 profile 加载。
+  xlings 在每次升级时重写自己的 profile（`config/shell/xlings-profile.*`），`tests/test_no_recipe_profile_write.py`
+  拒绝提到它的 recipe。
 
 ## 在本地测试
 

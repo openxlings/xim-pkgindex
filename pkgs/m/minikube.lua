@@ -21,7 +21,6 @@ package = {
     keywords = {"minikube", "kubernetes", "k8s", "cluster"},
     programs = {"minikube"},
     xvm_enable = true,
-    ci = { mirror = true },
 
     -- Only official upstream resources; no CN mirror has been verified.
     extensions = {
@@ -50,7 +49,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/kubernetes/minikube/releases/download/v${version}/minikube-linux-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/minikube
+                GLOBAL = "https://github.com/kubernetes/minikube/releases/download/v${version}/minikube-linux-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/minikube/releases/download/${version}/minikube-linux-${arch_alias}",
+            },
             ["latest"] = { ref = "1.39.0" },
             ["1.39.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -58,10 +61,15 @@ package = {
                     x86_64 = "b738496da01be06bbaf80c688f57ce25acd3849fbb518155f3a88e03ef555aa4",
                     aarch64 = "202f331cb677761c5aec81c58472d16d65707358b9f66226210be3fe3275b1c3",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/kubernetes/minikube/releases/download/v${version}/minikube-darwin-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/minikube
+                GLOBAL = "https://github.com/kubernetes/minikube/releases/download/v${version}/minikube-darwin-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/minikube/releases/download/${version}/minikube-darwin-${arch_alias}",
+            },
             ["latest"] = { ref = "1.39.0" },
             ["1.39.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -69,16 +77,22 @@ package = {
                     x86_64 = "12247c653b6f1b58ac7bb634f6d1e31a1d33f7c63a6f99cbdaef160de15d2175",
                     aarch64 = "78ad8f2f3b35a81e9c2501b1a65961c1521aa4c76fbbe1b5409053db49e29bcd",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/kubernetes/minikube/releases/download/v${version}/minikube-windows-${arch_alias}.exe",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/minikube
+                GLOBAL = "https://github.com/kubernetes/minikube/releases/download/v${version}/minikube-windows-${arch_alias}.exe",
+                CN = "https://gitcode.com/xlings-res/minikube/releases/download/${version}/minikube-windows-${arch_alias}.exe",
+            },
             ["latest"] = { ref = "1.39.0" },
             ["1.39.0"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "776386465ded2cf610ae397fe302de32c44d12134b5ce7ce98ab05bd7713b360",
                 },
+                revision = 1,
             },
         },
     },

@@ -45,6 +45,9 @@
 #   coreutils     coreutils on glibc
 #   openssl       openssl on glibc, lib64
 #   binutils      binutils on glibc
+#   libaio        libaio.so.1 and headers on glibc
+#   numactl       libnuma.so.1, headers and numa.pc on glibc
+#   libcurl       libcurl.so.4 (OpenSSL, zlib), headers and libcurl.pc on glibc
 #   gcc           gcc on glibc, configured as x86_64's (fromsource:gcc),
 #                 against a sysroot xlings makes (glibc) with the declared
 #                 linux-headers, the declared binutils first on PATH
@@ -65,6 +68,10 @@
 # Carved from an upstream release (no build):
 #   llvm          a release (23.1.6): the slim toolchain for Linux of this
 #                 architecture and, on x86_64, Windows x86_64
+#
+# From source in a SubOS (graphics/res.sh): mesa's closure -- expat libffi
+#   libpciaccess libdrm libxshmfence libXau libXdmcp libxcb libX11 libXext libXfixes
+#   libXxf86vm wayland elfutils libglvnd libllvm mesa -- and cmake's freetype fontconfig
 #
 # Corrective revisions of a published archive, derived from the archive of the
 # revision before (revision.py; no build):
@@ -88,6 +95,22 @@ set -euo pipefail
 
 what="$1"; version="$2"; out="$(mkdir -p "$3" && cd "$3" && pwd)"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# `--twice`: the resource is built twice, each time by this script in a fresh
+# container, and the two digests are compared. "Reproducible" is then a
+# measurement of this build and not a property asserted of the script. The
+# first build is what lands in <out>; beside it, rebuild.json says what the
+# second gave. A difference fails the build and names the first file that
+# differs (compare-builds.py).
+if [[ "${4:-}" == "--twice" && -z "${RES_REBUILD_CHILD:-}" ]]; then
+    twice="$(mktemp -d)"
+    export RES_REBUILD_CHILD=1
+    bash "$here/build.sh" "$what" "$version" "$twice/first" || { rm -rf "$twice"; exit 1; }
+    bash "$here/build.sh" "$what" "$version" "$twice/second" || { rm -rf "$twice"; exit 1; }
+    python3 "$here/compare-builds.py" "$twice/first" "$twice/second" "$out"; rc=$?
+    rm -rf "$twice"
+    exit "$rc"
+fi
 # Luban's resources, apart from the generic ones (xlings design 2026-10-20
 # WuXian §16.5): its desktop components, their bundling and the machine kernel.
 luban="$here/luban"
@@ -139,10 +162,32 @@ source_of() {   # name version url file
 # A command in a container, $work mounted at /w; what it makes is ours after.
 # The files go back to the runner's user however the build ends, and the
 # build's status is the container's: a failed `a && b` chain fails it.
-alpine() { docker run --rm -v "$work:/w" -w /w "${ALPINE_IMAGE:-$ALPINE}" sh -euc "trap 'chown -R $(id -u):$(id -g) /w' EXIT; $1"; }
+#
+# Two things every container now gives a build. The clock is the epoch
+# (SOURCE_DATE_EPOCH, reproducible-builds.org): a build that stamps the time
+# writes the same time on every machine. And what the container's package
+# manager installs during the run is written to $facts: it is the one input
+# no digest holds, so provenance() records it.
+#
+# The list of installed packages is taken before the command runs and again at
+# exit; what the run added is the difference. One pair of files per container:
+# a build may start several.
+facts="$(mktemp -d)"; facts_n=0
+alpine() {
+    local n="$((facts_n += 1))"
+    printf '%s\n' "${ALPINE_IMAGE:-$ALPINE}" >> "$facts/images"
+    printf '%s\n' 'apk info -v 2>/dev/null' > "$facts/lister.$n"
+    docker run --rm -v "$work:/w" -v "$facts:/facts" -w /w -e SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-0}" "${ALPINE_IMAGE:-$ALPINE}" \
+        sh -euc "sh /facts/lister.$n | sort > /facts/before.$n; trap 'sh /facts/lister.$n | sort | comm -13 /facts/before.$n - > /facts/installed.$n; chown -R $(id -u):$(id -g) /w /facts' EXIT; $1"
+}
 debian() {
-    docker run --rm -v "$work:/w" -w /w -e DEBIAN_FRONTEND=noninteractive "$DEBIAN" \
-        bash -euo pipefail -c "trap 'chown -R $(id -u):$(id -g) /w' EXIT; $1"
+    local n="$((facts_n += 1))"
+    printf '%s\n' "$DEBIAN" >> "$facts/images"
+    cat > "$facts/lister.$n" <<'LISTER'
+dpkg-query -W -f='${Package} ${Version}\n'
+LISTER
+    docker run --rm -v "$work:/w" -v "$facts:/facts" -w /w -e DEBIAN_FRONTEND=noninteractive -e SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-0}" "$DEBIAN" \
+        bash -euo pipefail -c "bash /facts/lister.$n | sort > /facts/before.$n; trap 'bash /facts/lister.$n | sort | comm -13 /facts/before.$n - > /facts/installed.$n; chown -R $(id -u):$(id -g) /w /facts' EXIT; $1"
 }
 
 seal() {    # file -> file.sha256
@@ -150,16 +195,41 @@ seal() {    # file -> file.sha256
     log "$(cat "$1.sha256")"
 }
 
+# A payload names no path of the machine that built it. Three needles cover the
+# factory and CI: the work tree (/w/...), the runner's home, and the temporary
+# directories their tools make. A run-time home path is legitimate; these are
+# not: they exist on one machine, for the minutes of a build. Every file, not
+# the ELF files alone: the path sits as often in a .pc, a script or a data
+# file. Called by pack(), so a payload that names the factory is not an asset,
+# whoever built it. The needles are those of check_elf_hygiene, which is cut
+# out of this file whole by tests/test_res_hygiene.py and so cannot share them.
+check_factory_paths() {   # <dir> -> fail naming the first files that carry one
+    local bad
+    # A needle must BEGIN a path: preceded by nothing, or by a character that
+    # cannot be the end of a path name. Without that, a header's URL matched
+    # `/w/` -- measured: glib's installed headers cite
+    # `https://en.cppreference.com/w/c/...`, and the scan refused a payload
+    # whose only sin was upstream's documentation.
+    bad="$(grep -rnE '(^|[^A-Za-z0-9._-]|-[A-Za-z])/(w|home/runner|Users/runner)/|(^|[^A-Za-z0-9._-]|-[A-Za-z])/tmp/(tmp\.|build|res-|cc|agent|runner|xlings)|(^|[^A-Za-z0-9_])scratchpad|(^|[^A-Za-z0-9_-])\.xlings_data' "$1" 2>/dev/null | head -5 || true)"
+    [[ -z "$bad" ]] || die "$1 carries build-machine paths (check_factory_paths):
+$bad"
+}
+
 # Never a hard link in a payload this index builds: Android's app sandbox and FAT
 # refuse link(2). The client copies a refused one from 2026.10.10.2 (the index
 # floor); a payload that needs no copy installs the same everywhere.
 pack() {    # directory under $work [contents only] -> $out/<name>-<version>-linux-<arch>.tar.gz
     local file="$out/$what-$version-linux-$arch.tar.gz"
+    # Reproducible: member order, owner and mtime fixed and no gzip timestamp, so
+    # the same payload is the same archive on every run (the digest is the
+    # asset's identity: two builds of one input must agree on it).
+    local flags=(--sort=name --owner=0 --group=0 --numeric-owner --mtime="@${SOURCE_DATE_EPOCH:-0}" --format=gnu --hard-dereference)
     if [[ "${2:-}" == contents ]]; then
-        tar --owner=0 --group=0 --numeric-owner --hard-dereference -czf "$file" -C "$work/$1" .
+        tar "${flags[@]}" -cf - -C "$work/$1" . | gzip -n -9 > "$file"
     else
-        tar --owner=0 --group=0 --numeric-owner --hard-dereference -czf "$file" -C "$work" "$1"
+        tar "${flags[@]}" -cf - -C "$work" "$1" | gzip -n -9 > "$file"
     fi
+    check_factory_paths "$work/$1"
     seal "$file"
     python3 -c 'import sys, tarfile; sys.exit(any(m.islnk() for m in tarfile.open(sys.argv[1])))' "$file" \
         || die "$file holds a hard link"
@@ -170,13 +240,36 @@ pack() {    # directory under $work [contents only] -> $out/<name>-<version>-lin
 pack_data() {   # directory under $work -> $out/<name>-<version>.tar.gz
     local file="$out/$what-$version.tar.gz"
     tar --owner=0 --group=0 --numeric-owner --hard-dereference --sort=name --mtime=@0 -czf "$file" -C "$work" "$1"
+    check_factory_paths "$work/$1"
     seal "$file"
     python3 -c 'import sys, tarfile; sys.exit(any(m.islnk() for m in tarfile.open(sys.argv[1])))' "$file" \
         || die "$file holds a hard link"
 }
 
+build_commit() {   # this repository's commit, and whether the tree differs from it
+    local sha
+    sha="$(git -C "$here" rev-parse HEAD 2>/dev/null)" || { echo unknown; return; }
+    if [[ -n "$(git -C "$here" status --porcelain --untracked-files=no 2>/dev/null)" ]]; then
+        echo "$sha+dirty"
+    else
+        echo "$sha"
+    fi
+}
+
 provenance() {  # directory, text
-    printf '%s\n' "$2" > "$work/$1/README.provenance"
+    {
+        printf '%s\n' "$2"
+        printf '\nbuilder (tools/res/build.sh):\n'
+        printf '  commit: %s\n' "$(build_commit)"
+        printf '  clock: SOURCE_DATE_EPOCH=%s\n' "${SOURCE_DATE_EPOCH:-0}"
+        if [[ -s "$facts/images" ]]; then
+            printf '  image: %s\n' "$(sort -u "$facts/images" | paste -sd' ' -)"
+        fi
+        if compgen -G "$facts/installed.*" >/dev/null; then
+            printf "  installed by the container's package manager during the build:\n"
+            cat "$facts"/installed.* | sort -u | sed 's/^/    /'
+        fi
+    } > "$work/$1/README.provenance"
 }
 
 # A Luban desktop component as one relocatable tree (xlings: 2026-10-18 Luban
@@ -251,9 +344,38 @@ glibc_only() {    # every ELF given needs nothing but glibc's libraries (and its
     done
 }
 
+check_elf_hygiene() { # [--strict-tmp] <dir> -> reject RPATH/RUNPATH, DWARF .debug_* sections, and known build/CI paths
+    local strict_tmp=0 dir f found=0 bad elf_info
+    if [[ "${1:-}" == --strict-tmp ]]; then strict_tmp=1; shift; fi
+    dir="$1"
+    while IFS= read -r -d '' f; do
+        file -b "$f" | grep -q '^ELF' || continue
+        found=1
+        # readelf can report errors with status 0; diagnostics must fail the gate too.
+        elf_info="$(readelf -d "$f" 2>&1)" || die "$f: cannot inspect ELF dynamic table: $elf_info"
+        bad="$(grep -E '^readelf:|RPATH|RUNPATH' <<< "$elf_info" || true)"
+        [[ -z "$bad" ]] || die "$f has invalid dynamic metadata or RPATH/RUNPATH: $bad"
+        elf_info="$(readelf -S "$f" 2>&1)" || die "$f: cannot inspect ELF sections: $elf_info"
+        bad="$(grep -E '^readelf:|\.debug_' <<< "$elf_info" || true)"
+        [[ -z "$bad" ]] || die "$f has invalid section metadata or DWARF debug sections: $bad"
+        # Runtime home paths are legitimate; only concrete factory/CI roots are
+        # forbidden. The same needles as check_factory_paths, which asks every file.
+        bad="$(grep -aoE '/(w|home/runner|Users/runner)/[^[:cntrl:]"'\''[:space:]]+|scratchpad|\.xlings_data|/tmp/(tmp\.|build|res-|cc|agent|runner|xlings)[^[:cntrl:]"'\''[:space:]]*' "$f" || true)"
+        [[ -z "$bad" ]] || die "$f carries build-machine paths: $bad"
+    done < <(find "$dir" -type f -print0)
+    [[ "$found" -eq 1 ]] || die "check_elf_hygiene: no ELF found in $dir"
+    if [[ "$strict_tmp" -eq 1 ]]; then
+        bad="$(grep -rnE '/(w|tmp|home/runner|Users/runner)/' "$dir" || true)"
+        [[ -z "$bad" ]] || die "$dir carries build-machine/tmp paths: $bad"
+    fi
+}
+
 APK_STATIC="build-base linux-headers"
 
 case "$what" in
+expat|libffi|freetype|fontconfig|libpciaccess|libdrm|libxshmfence|libXau|libXdmcp|libxcb|libX11|libXext|libXfixes|libXxf86vm|wayland|elfutils|libglvnd|libllvm|mesa|m4|bison|flex|gawk|gperf|pkgconf|patch|bzip2|file|pcre2|pixman|libpng|libXi|libXcursor|libXrandr|libXrender|libxkbcommon|libXinerama|libXdamage|libXft|fribidi|graphite2|libdatrie|libthai|nghttp2|libpsl|sqlite|libjpeg-turbo|util-linux|libselinux|glib|graphene|harfbuzz|cairo|libtiff|pango|gdk-pixbuf|libsoup|libepoxy|vulkan-headers|vulkan-loader|gtk4)
+    # shellcheck source=graphics/res.sh
+    . "$here/graphics/res.sh" ;;
 limine)
     sha="$(input limine-binary "$version")"
     fetch "https://github.com/limine-bootloader/limine/releases/download/v$version/limine-binary.tar.gz" "$sha" "$work/src.tar.gz"
@@ -1097,6 +1219,82 @@ bash|coreutils|openssl|binutils)
         binutils)  "$work/$d/bin/ld" --version | grep -q "$v" || die "ld does not report $version" ;;
     esac
     provenance "$d" "$what $version (sha256 $(input "$what" "$v")); built in Debian 12 against its glibc (an xlings install patches it onto the index's glibc)"
+    pack "$d" ;;
+libaio)
+    v="${version%%-r[0-9]*}"
+    d="libaio-$version-linux-$arch"
+    source_of libaio "$v" "https://snapshot.debian.org/archive/debian/20240101T000000Z/pool/main/liba/libaio/libaio_${v}.orig.tar.gz" "$work/src.tar.gz"
+    debian "apt-get -qq update && apt-get -qq install -y --no-install-recommends build-essential file >/dev/null \
+        && dpkg-query -W -f '\${Package} \${Version}\n' > /w/installed \
+        && tar -xzf src.tar.gz && cd libaio-$v/src \
+        && make -s clean >/dev/null \
+        && SOURCE_DATE_EPOCH=0 CFLAGS='-O2 -g0 -fomit-frame-pointer -ffile-prefix-map=/w=.' make -s -j\$(nproc) >/dev/null \
+        && make -s prefix=/w/$d install >/dev/null \
+        && rm -f /w/$d/lib/libaio.a \
+        && find /w/$d/lib -type f -name '*.so*' -exec strip --strip-unneeded {} + \
+        && printf '%s\n' '#include <libaio.h>' 'int main(void){ io_context_t ctx = 0; int rc = io_setup(1, &ctx); if (rc == 0) io_destroy(ctx); return 0; }' > /w/t.c \
+        && gcc /w/t.c -I/w/$d/include -L/w/$d/lib -Wl,-rpath,/w/$d/lib -laio -o /w/t && /w/t"
+    [[ -f "$work/$d/include/libaio.h" && -e "$work/$d/lib/libaio.so.1" ]] || die "libaio: missing expected files"
+    GLIBC_ELFS="$(find "$work/$d" -type f -exec sh -c 'file -b "$1" | grep -q "^ELF.*dynamically linked" && echo "$1"' _ {} \;)"
+    [[ -n "$GLIBC_ELFS" ]] || die "libaio: no dynamically linked ELF in the payload"
+    glibc_only
+    check_elf_hygiene --strict-tmp "$work/$d"
+    provenance "$d" "libaio $version (Debian archive snapshot of pagure.io/libaio, sha256 $(input libaio "$v")); libaio.so.1 and libaio.h; built in Debian 12 against $(grep -E '^libc6 ' "$work/installed" | tr '\n' ' ')(an xlings install patches it onto the index's glibc)"
+    pack "$d" ;;
+numactl)
+    v="${version%%-r[0-9]*}"
+    d="numactl-$version-linux-$arch"
+    source_of numactl "$v" "https://github.com/numactl/numactl/releases/download/v$v/numactl-$v.tar.gz" "$work/src.tar.gz"
+    debian "apt-get -qq update && apt-get -qq install -y --no-install-recommends build-essential file >/dev/null \
+        && dpkg-query -W -f '\${Package} \${Version}\n' > /w/installed \
+        && tar -xzf src.tar.gz && mkdir build stage \
+        && (cd build && SOURCE_DATE_EPOCH=0 ../numactl-$v/configure -q --prefix=/usr --libdir=/usr/lib --disable-static CFLAGS='-O2 -g0 -ffile-prefix-map=/w=.' \
+            && SOURCE_DATE_EPOCH=0 make -s -j\$(nproc) libnuma.la numa.pc >/dev/null \
+            && make -s install-libLTLIBRARIES install-includeHEADERS install-pkgconfigDATA DESTDIR=/w/stage >/dev/null) \
+        && mv /w/stage/usr /w/$d && rm -f /w/$d/lib/libnuma.la \
+        && find /w/$d/lib -type f -name '*.so*' -exec strip --strip-unneeded {} + \
+        && printf '%s\n' '#include <numa.h>' 'int main(void){ (void)numa_available(); return 0; }' > /w/t.c \
+        && gcc /w/t.c -I/w/$d/include -L/w/$d/lib -Wl,-rpath,/w/$d/lib -lnuma -o /w/t && /w/t"
+    [[ -f "$work/$d/include/numa.h" && -e "$work/$d/lib/libnuma.so.1" && -f "$work/$d/lib/pkgconfig/numa.pc" ]] || die "numactl: missing expected files"
+    GLIBC_ELFS="$(find "$work/$d" -type f -exec sh -c 'file -b "$1" | grep -q "^ELF.*dynamically linked" && echo "$1"' _ {} \;)"
+    [[ -n "$GLIBC_ELFS" ]] || die "numactl: no dynamically linked ELF in the payload"
+    glibc_only
+    check_elf_hygiene --strict-tmp "$work/$d"
+    provenance "$d" "numactl $version (github.com/numactl/numactl tag v$v, sha256 $(input numactl "$v")); libnuma.so.1, headers and numa.pc; built in Debian 12 against $(grep -E '^libc6 ' "$work/installed" | tr '\n' ' ')(an xlings install patches it onto the index's glibc)"
+    pack "$d" ;;
+libcurl)
+    v="${version%%-r[0-9]*}"
+    d="libcurl-$version-linux-$arch"
+    source_of libcurl "$v" "https://github.com/curl/curl/releases/download/curl-${v//./_}/curl-$v.tar.xz" "$work/src.tar.xz"
+    debian "apt-get -qq update && apt-get -qq install -y --no-install-recommends build-essential pkg-config libssl-dev zlib1g-dev xz-utils file >/dev/null \
+        && dpkg-query -W -f '\${Package} \${Version}\n' > /w/installed \
+        && tar -xJf src.tar.xz && mkdir build stage \
+        && (cd build && SOURCE_DATE_EPOCH=0 ../curl-$v/configure -q --prefix=/usr --libdir=/usr/lib --disable-static --enable-shared \
+                --with-openssl --with-zlib \
+                --without-nghttp2 --without-nghttp3 --without-ngtcp2 --without-quiche \
+                --without-libpsl --without-libidn2 --without-brotli --without-zstd \
+                --without-libssh --without-libssh2 --without-libgsasl --without-gssapi --without-libuv \
+                --disable-ares --disable-ldap --disable-ldaps --disable-manual --disable-docs \
+                --with-ca-bundle=/etc/ssl/certs/ca-certificates.crt --with-ca-fallback \
+                CFLAGS='-O2 -g0 -ffile-prefix-map=/w=.' \
+            && SOURCE_DATE_EPOCH=0 make -s -j\$(nproc) -C lib libcurl.la >/dev/null \
+            && SOURCE_DATE_EPOCH=0 make -s -j\$(nproc) -C include >/dev/null \
+            && make -s libcurl.pc >/dev/null \
+            && make -s -C lib install-libLTLIBRARIES DESTDIR=/w/stage >/dev/null \
+            && make -s -C include install DESTDIR=/w/stage >/dev/null \
+            && make -s install-pkgconfigDATA DESTDIR=/w/stage >/dev/null) \
+        && mv /w/stage/usr /w/$d && rm -f /w/$d/lib/libcurl.la \
+        && sed -i -E '/^Libs\.private:/s/[[:space:]]-L[^[:space:]]+//g' /w/$d/lib/pkgconfig/libcurl.pc \
+        && find /w/$d/lib -type f -name '*.so*' -exec strip --strip-unneeded {} + \
+        && printf '%s\n' '#include <curl/curl.h>' '#include <stdio.h>' 'int main(void){ const curl_version_info_data *v = curl_version_info(CURLVERSION_NOW); if (!v) return 1; printf(\"%s %s\n\", v->version, v->ssl_version ? v->ssl_version : \"none\"); return ((v->features & CURL_VERSION_SSL) && (v->features & CURL_VERSION_LIBZ)) ? 0 : 1; }' > /w/t.c \
+        && gcc /w/t.c -I/w/$d/include -L/w/$d/lib -Wl,-rpath,/w/$d/lib -lcurl -o /w/t && /w/t > /w/curl.version"
+    grep -q "^$v OpenSSL/" "$work/curl.version" || die "libcurl does not report $v with OpenSSL: $(cat "$work/curl.version")"
+    [[ -f "$work/$d/include/curl/curl.h" && -e "$work/$d/lib/libcurl.so.4" && -f "$work/$d/lib/pkgconfig/libcurl.pc" ]] || die "libcurl: missing expected files"
+    GLIBC_ELFS="$(find "$work/$d" -type f -exec sh -c 'file -b "$1" | grep -q "^ELF.*dynamically linked" && echo "$1"' _ {} \;)"
+    [[ -n "$GLIBC_ELFS" ]] || die "libcurl: no dynamically linked ELF in the payload"
+    glibc_only libssl.so.3 libcrypto.so.3 libz.so.1
+    check_elf_hygiene --strict-tmp "$work/$d"
+    provenance "$d" "curl $v (github.com/curl/curl tag curl-${v//./_}, sha256 $(input libcurl "$v")); libcurl.so.4 (OpenSSL, zlib; $(cat "$work/curl.version")), headers and libcurl.pc; built in Debian 12 against $(grep -E '^(libc6|libssl-dev|zlib1g-dev) ' "$work/installed" | tr '\n' ' ')(an xlings install patches it onto the index's glibc)"
     pack "$d" ;;
 gcc)
     # As x86_64's (fromsource:gcc): a prebuilt compiler builds the new one

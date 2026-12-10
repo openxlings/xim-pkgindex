@@ -25,7 +25,6 @@ package = {
     repo = "https://github.com/fatedier/frp",
     docs = "https://gofrp.org/en/docs/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -63,7 +62,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/fatedier/frp/releases/download/v${version}/frp_${version}_linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/frp
+                GLOBAL = "https://github.com/fatedier/frp/releases/download/v${version}/frp_${version}_linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/frp/releases/download/${version}/frp_${version}_linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.72.0" },
             ["0.72.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -71,10 +74,15 @@ package = {
                     x86_64 = "daf719b32ca2778770bb92955e231a07414d754378b9af328aa2642862479804",
                     aarch64 = "02180b857480302fd934e9ddbd50fe2f73229f99062f88756abc6de9df5e95cf",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/fatedier/frp/releases/download/v${version}/frp_${version}_darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/frp
+                GLOBAL = "https://github.com/fatedier/frp/releases/download/v${version}/frp_${version}_darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/frp/releases/download/${version}/frp_${version}_darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.72.0" },
             ["0.72.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -82,10 +90,15 @@ package = {
                     x86_64 = "60439dc6bf794c4182a1a4cac147d642f839d55201607208979eb23aecd09be9",
                     aarch64 = "6e8576c5b6b9914a86850f6ff4fb81c5a09e706f91f70f64d5f398558bdc9db8",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/fatedier/frp/releases/download/v${version}/frp_${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/frp
+                GLOBAL = "https://github.com/fatedier/frp/releases/download/v${version}/frp_${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/frp/releases/download/${version}/frp_${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "0.72.0" },
             ["0.72.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -93,6 +106,7 @@ package = {
                     x86_64 = "5197c1b69564089cdc229fc1260a0e25db1e722b1b7db45fe1542c3c43edf9ae",
                     aarch64 = "e4b83b66c4045971dd9a47cdef16dd02af471aaa6667dd303e63b1a669162927",
                 },
+                revision = 1,
             },
         },
     },

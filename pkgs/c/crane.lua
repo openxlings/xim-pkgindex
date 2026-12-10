@@ -25,7 +25,6 @@ package = {
     repo = "https://github.com/google/go-containerregistry",
     docs = "https://github.com/google/go-containerregistry/blob/main/cmd/crane/README.md",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -63,7 +62,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/google/go-containerregistry/releases/download/v${version}/go-containerregistry_Linux_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/crane
+                GLOBAL = "https://github.com/google/go-containerregistry/releases/download/v${version}/go-containerregistry_Linux_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/crane/releases/download/${version}/go-containerregistry_Linux_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.22.1" },
             ["0.22.1"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -71,10 +74,15 @@ package = {
                     x86_64 = "0ab7a1d6932a213aed964ce97666c3077fe691c8606413674a8b3e0b9ec4cda0",
                     aarch64 = "898c0cff975f898a33e8c4580bdafb0e7c02c7faa33374e946762f97c4ab7110",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/google/go-containerregistry/releases/download/v${version}/go-containerregistry_Darwin_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/crane
+                GLOBAL = "https://github.com/google/go-containerregistry/releases/download/v${version}/go-containerregistry_Darwin_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/crane/releases/download/${version}/go-containerregistry_Darwin_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.22.1" },
             ["0.22.1"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -82,10 +90,15 @@ package = {
                     x86_64 = "6fedd06a648c11335f0e8b9547e4783002c30e9336047fec292942cd518bb799",
                     aarch64 = "2231fc8df8806d20d680ff1225db44e095a55dd6ac1ae8eced4faf4b278b78fb",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/google/go-containerregistry/releases/download/v${version}/go-containerregistry_Windows_${arch_alias}.tar.gz",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/crane
+                GLOBAL = "https://github.com/google/go-containerregistry/releases/download/v${version}/go-containerregistry_Windows_${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/crane/releases/download/${version}/go-containerregistry_Windows_${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "0.22.1" },
             ["0.22.1"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
@@ -93,6 +106,7 @@ package = {
                     x86_64 = "0e073ea8192c3b8442ec8aaf44d53c1050a09084669fae3a6ceb0f2026cf8b21",
                     aarch64 = "bec68b29b18d3f0fb1938739e241006960168c748166d0370111bdc730979584",
                 },
+                revision = 1,
             },
         },
     },

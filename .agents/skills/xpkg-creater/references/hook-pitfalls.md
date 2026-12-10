@@ -114,18 +114,34 @@ For `type = "config"` packages that write a user's tool configuration (Claude, a
 - A Linux prebuilt ELF may need relocation (patchelf, elfpatch): declare `build` deps for it.
 - Never compile (AGENTS.md).
 
-## 5. `installed()` means "works", not "a directory exists" (§2.2.1)
+## 5. `installed()` is optional; a version string is its only positive answer (§2.2.1)
 
-`installed()` says whether the payload is in the state **this xpkg produces**. Package
-versions do not change when an xpkg does, so on a machine that installed an older layout it is
-the only thing that can pull the machine back. In the MSVC ecosystem, four of nine defects were
-this, with every windows test green and the package unusable.
+`installed()` is **optional**, and most packages do not need one. The client asks it only when
+this version has no usable store payload -- the directory is absent or empty, or the records
+say the previous install did not finish -- not when a payload directory has content and its
+records agree. A payload whose
+files changed under an unchanged directory is therefore **not** what this hook can catch: that
+repair belongs to the version entry's `revision` (raise it when a hook change alters the
+installed files; the client sets the old payload aside and re-runs the hook even if
+`installed()` says yes).
 
-**(a) Check files, never directories.**
+The return value has one positive form: a **non-empty version string**
+(`return pkginfo.version()`). The client reads "installed" only from `success && version ~= ""`,
+so a boolean `true` is not an answer, and a string is trusted even when the payload is gone --
+return it only after the checks below pass. `false` or `nil` means "not installed", and the
+install hook runs. In practice a string is for a payload that lives outside the store (a host
+probe such as `gh --version`); a store-based package should simply omit the hook.
+
+The checks below are how to decide the answer when the hook is written. They matter because a
+string answer can suppress an install.
+
+**(a) Check files, never directories.** Decide on the file only this payload provides, not on a
+directory other payloads also fill.
 
 ```lua
--- WRONG: the directory exists although the file that matters does not
-if os.isdir(path.join(d, "Lib", VER, "um", "x64")) then return true end
+-- WRONG: the directory exists although the file that matters does not,
+-- and this claims installed
+if os.isdir(path.join(d, "Lib", VER, "um", "x64")) then return pkginfo.version() end
 
 -- RIGHT: the one file only this payload provides
 if not os.isfile(path.join(d, "Lib", VER, "um", "x64", "kernel32.lib")) then return false end
@@ -159,7 +175,7 @@ end
 log.error("not where they should be:\n    " .. table.concat(missing, "\n    "))
 ```
 
-`tests/test_installed_is_a_cover.py` enforces this rule.
+`tests/test_installed_is_a_cover.py` enforces the multi-payload half of this rule.
 
 ## 6. `config()` and shared xvm names (§2.3)
 

@@ -26,7 +26,6 @@ package = {
     repo = "https://github.com/GoogleContainerTools/skaffold",
     docs = "https://skaffold.dev/docs/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -64,7 +63,11 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/GoogleContainerTools/skaffold/releases/download/v${version}/skaffold-linux-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/skaffold
+                GLOBAL = "https://github.com/GoogleContainerTools/skaffold/releases/download/v${version}/skaffold-linux-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/skaffold/releases/download/${version}/skaffold-linux-${arch_alias}",
+            },
             ["latest"] = { ref = "2.25.0" },
             ["2.25.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -72,10 +75,15 @@ package = {
                     x86_64 = "42b9e2e3246c19b78fcc53dd60cc7ded1da8704293886b909a2a02b9bef34d20",
                     aarch64 = "416f5fed2009c2b4adc62ae887ee5fc19ff08cc8a0250b81d8682d55626a75fd",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/GoogleContainerTools/skaffold/releases/download/v${version}/skaffold-darwin-${arch_alias}",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/skaffold
+                GLOBAL = "https://github.com/GoogleContainerTools/skaffold/releases/download/v${version}/skaffold-darwin-${arch_alias}",
+                CN = "https://gitcode.com/xlings-res/skaffold/releases/download/${version}/skaffold-darwin-${arch_alias}",
+            },
             ["latest"] = { ref = "2.25.0" },
             ["2.25.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -83,17 +91,23 @@ package = {
                     x86_64 = "91facde91ba713328adb408be1949f538a5a5dcaee6a3b93725a2c5703bbbb5d",
                     aarch64 = "9adda767c94806827bcb22f2f7a9077bbde6b481331e891f9a7191e2f225dd27",
                 },
+                revision = 1,
             },
         },
         windows = {
             -- Upstream publishes only skaffold-windows-amd64.exe (no windows-arm64 asset).
-            source = "https://github.com/GoogleContainerTools/skaffold/releases/download/v${version}/skaffold-windows-${arch_alias}.exe",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/skaffold
+                GLOBAL = "https://github.com/GoogleContainerTools/skaffold/releases/download/v${version}/skaffold-windows-${arch_alias}.exe",
+                CN = "https://gitcode.com/xlings-res/skaffold/releases/download/${version}/skaffold-windows-${arch_alias}.exe",
+            },
             ["latest"] = { ref = "2.25.0" },
             ["2.25.0"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "4ca20b716f4756b0f5e2a06b13bf9cb189ebc8e6978665f274f8fd23fbcf47d6",
                 },
+                revision = 1,
             },
         },
     },

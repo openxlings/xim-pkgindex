@@ -29,8 +29,10 @@ the skills (see "Read next"), the reasons in `docs/`.
   many are older.
 - **Source**: the upstream's own release (or its official repository's), then a well-known third
   party; within it prefer a static/musl artifact. CN only through a well-known mirror you
-  verified, otherwise skip CN. Declare `ci = { mirror = true }` by default, unless you declare a
-  well-known CN mirror (the pull-request lint rejects both). **`xlings-res` as `xpm.source` is
+  verified, otherwise skip CN: a package with `GLOBAL` only is complete, clients fall back to it.
+  `ci = { mirror = true }` is optional (it only marks the package eligible for a maintainer's
+  `xlings-res` copy); never declare it next to a well-known CN mirror (the pull-request lint rejects
+  both). **`xlings-res` as `xpm.source` is
   written by maintainers**: do not use it; ask in an issue if a package needs it.
 - **Install means unpack and place**: never compile, never use a host package manager, `sudo`, a
   shell profile or `PATH`.

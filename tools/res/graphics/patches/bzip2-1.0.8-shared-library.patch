@@ -1,0 +1,33 @@
+--- a/Makefile	2026-12-09 18:07:09.981391881 +0900
++++ b/Makefile	2026-12-09 18:07:09.993392154 +0900
+@@ -35,9 +35,17 @@
+       decompress.o \
+       bzlib.o
+ 
+-all: libbz2.a bzip2 bzip2recover test
++# One set of objects serves the archive and the shared library: the build
++# passes -fPIC. The library carries the same soname Makefile-libbz2_so gives
++# it, and the link name beside it is what makes `-lbz2` resolve to it.
++all: libbz2.a libbz2.so bzip2 bzip2recover
+ 
+-bzip2: libbz2.a bzip2.o
++libbz2.so: $(OBJS)
++	$(CC) -shared -Wl,-soname,libbz2.so.1.0 -o libbz2.so.1.0.8 $(OBJS)
++	ln -sf libbz2.so.1.0.8 libbz2.so.1.0
++	ln -sf libbz2.so.1.0.8 libbz2.so
++
++bzip2: libbz2.a libbz2.so bzip2.o
+ 	$(CC) $(CFLAGS) $(LDFLAGS) -o bzip2 bzip2.o -L. -lbz2
+ 
+ bzip2recover: bzip2recover.o
+@@ -87,6 +95,10 @@
+ 	chmod a+r $(PREFIX)/man/man1/bzip2.1
+ 	cp -f bzlib.h $(PREFIX)/include
+ 	chmod a+r $(PREFIX)/include/bzlib.h
++	cp -f libbz2.so.1.0.8 $(PREFIX)/lib
++	chmod a+r $(PREFIX)/lib/libbz2.so.1.0.8
++	ln -s -f libbz2.so.1.0.8 $(PREFIX)/lib/libbz2.so.1.0
++	ln -s -f libbz2.so.1.0.8 $(PREFIX)/lib/libbz2.so
+ 	cp -f libbz2.a $(PREFIX)/lib
+ 	chmod a+r $(PREFIX)/lib/libbz2.a
+ 	cp -f bzgrep $(PREFIX)/bin/bzgrep

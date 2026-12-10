@@ -13,6 +13,9 @@ name: consumer through the index override
 on:
   workflow_call:
     inputs:
+      xlings_sha:
+        type: string
+        default: ""
       files:
         type: string
         default: ""
@@ -32,15 +35,23 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The client this index's CI runs (an xlings commit's build, or the
+      # pinned release), not the one the mcpp tarball vendors: see the script.
+      - name: The client under test
+        uses: ./.github/actions/setup-xlings
+        with:
+          xlings_sha: ${{ inputs.xlings_sha }}
 
       - name: Changed files
         id: changed
-        uses: tj-actions/changed-files@v46
+        uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
 
       - name: Build the consumer fixtures of the changed files
         timeout-minutes: 50
         env:
           CHANGED_FILES: ${{ inputs.files || steps.changed.outputs.all_changed_files }}
           EVENT: ${{ inputs.files != '' && 'planned' || github.event_name }}
+          XLINGS_UNDER_TEST: ${{ env.XLINGS_HOME }}/bin/xlings
         run: bash .github/scripts/consumer-through-index-override.sh

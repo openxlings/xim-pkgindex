@@ -2,13 +2,14 @@ name: Publish Sub-Index Artifacts (manual)
 
 # Manually (or release-time) re-publish the DEFAULT sub-index artifacts
 # (awesome / scode / d2x) to xlings-res/xim-index, so artifact-source clients
-# pick up sub-index changes without waiting for the next xlings release.
+# pick up sub-index changes without waiting for the next xlings release. The
+# GitCode leg is frozen during the 2026-12-03 token rotation and gitany migration.
 #
 # Why manual-only: the sub-index contents live in their OWN repos
 # (xim-pkgindex-{awesome,scode}, d2learn/xim-pkgindex-d2x), so a push to THIS
 # repo can't know they changed. xlings `release.yml` already republishes the
 # full set at release time; this workflow is the on-demand top-up in between.
-# The main `xim` key keeps its own push-triggered publish-artifact.yml.
+# The main `xim` key is handled by release-train.yml.
 #
 # Plan: openxlings/xlings .agents/docs/2026-06-25-index-ecosystem-unification-plan.md (C2)
 
@@ -33,22 +34,22 @@ permissions:
 jobs:
   publish-sub:
     runs-on: ubuntu-latest
+    environment: xlings-res-publish
     env:
-      # PAT with write to xlings-res/xim-index (release assets + pointer file).
-      XLINGS_RES_TOKEN: ${{ secrets.XLINGS_RES_TOKEN }}
-      GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
-      # gh CLI (publish_xim_index.sh) targets xlings-res -> needs the cross-repo PAT.
-      GH_TOKEN: ${{ secrets.XLINGS_RES_TOKEN }}
+      # Whether the publishing token is there, not the token: the PAT with write to
+      # xlings-res/xim-index is in the environment of the steps that write and no other.
+      HAS_RES_TOKEN: ${{ secrets.XLINGS_RES_TOKEN != '' }}
+      INDEX_GITCODE_ENABLED: ${{ vars.INDEX_GITCODE_ENABLED || 'false' }}
     steps:
-      - uses: actions/checkout@v4   # for the vendored tools/
-
-      - name: Enable vendored gtc (gitcode-cli)
-        run: |
-          chmod +x tools/gtc
-          echo "$PWD/tools" >> "$GITHUB_PATH"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1   # for the vendored tools/
+      - uses: ./.github/actions/setup-xlings
+      - uses: ./.github/actions/setup-gitany
 
       - name: Build + publish selected sub-indexes (content-hash version)
-        if: ${{ env.XLINGS_RES_TOKEN != '' }}
+        if: ${{ env.HAS_RES_TOKEN == 'true' }}
+        env:
+          GITANY_TOKEN_GITHUB: ${{ secrets.XLINGS_RES_TOKEN }}
+          GITANY_TOKEN_GITCODE: ${{ vars.INDEX_GITCODE_ENABLED == 'true' && secrets.GITCODE_TOKEN || '' }}
         run: |
           set -euo pipefail
           mkdir -p build/index
@@ -63,6 +64,7 @@ jobs:
           )
 
           if [ "$TARGET" = all ]; then SUBS="awesome scode d2x"; else SUBS="$TARGET"; fi
+          gitcode=(); [ "$INDEX_GITCODE_ENABLED" = true ] || gitcode=(--skip-gitcode)
 
           for n in $SUBS; do
             url="${URLS[$n]}"
@@ -73,19 +75,15 @@ jobs:
             echo "publishing sub-index '$n' @ $sha ($url)"
             XLINGS_RELEASE_PKGINDEX_URL="$url" \
               bash tools/build_xim_index_artifact.sh --name "$n" --version "$sha" --out build/index
-            if [ -n "${GITCODE_TOKEN:-}" ]; then
-              bash tools/publish_xim_index.sh --version "$sha" --name "$n" --dir build/index
-            else
-              bash tools/publish_xim_index.sh --version "$sha" --name "$n" --dir build/index --skip-gitcode
-            fi
+            python3 tools/publish_index.py artifact --version "$sha" --name "$n" --dir build/index "${gitcode[@]}"
           done
 
           # Merge ONLY the rebuilt sub-index keys into the combined pointer; the
           # sibling 'xim' key (and any non-rebuilt subs) are preserved.
-          export XLINGS_CLIENT_LATEST="$(gh api repos/openxlings/xlings/releases/latest --jq '.tag_name | ltrimstr("v")')"
-          test -n "$XLINGS_CLIENT_LATEST"
-          bash tools/push_index_pointers.sh build/index
+          tag="$(gitany -R github.com/openxlings/xlings release get --latest --json --jq .data.tag)"
+          test -n "$tag"
+          python3 tools/publish_index.py pointers --dir build/index --client-latest "${tag#v}" "${gitcode[@]}"
 
       - name: Skipped (no XLINGS_RES_TOKEN)
-        if: ${{ env.XLINGS_RES_TOKEN == '' }}
+        if: ${{ env.HAS_RES_TOKEN != 'true' }}
         run: echo "XLINGS_RES_TOKEN not set — skipping publish (fork/no-secret run)."

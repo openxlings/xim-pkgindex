@@ -1,5 +1,5 @@
 package = {
-    spec = "2",
+    spec = "3",
     homepage = "https://gitlab.freedesktop.org/xorg/lib/libxdamage",
     name = "libXdamage",
     description = "X11 damaged region extension library",
@@ -7,7 +7,7 @@ package = {
     licenses = {"MIT"},
     repo = "https://gitlab.freedesktop.org/xorg/lib/libxdamage",
     type = "package",
-    archs = {"x86_64"},
+    archs = {"x86_64", "aarch64"},
     status = "stable",
     categories = {"library", "x11"},
     keywords = {"xdamage", "x11", "damage", "lib"},
@@ -18,13 +18,19 @@ package = {
             resources = {
                 GLOBAL = {
                     url = {
-                        linux = "https://github.com/xlings-res/libXdamage/releases/download/${version}/libXdamage-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://github.com/xlings-res/libXdamage/releases/download/${version}/libXdamage-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/libXdamage/releases/download/${version}/libXdamage-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
                 CN = {
                     url = {
-                        linux = "https://gitcode.com/xlings-res/libXdamage/releases/download/${version}/libXdamage-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://gitcode.com/xlings-res/libXdamage/releases/download/${version}/libXdamage-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res/libXdamage/releases/download/${version}/libXdamage-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
@@ -35,6 +41,7 @@ package = {
 
     xpm = {
         linux = {
+            strip = 1,
             -- The one X11 client library GTK 4's X11 backend needs that this
             -- index did not have. Measured on the host's own libgtk-4.so.1:
             -- `libXdamage.so.1` sits in its DT_NEEDED beside libXi, libXext,
@@ -50,11 +57,21 @@ package = {
             },
             ["latest"] = { ref = "1.1.7" },
             ["1.1.7"] = {
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/libXdamage/releases/download/1.1.7/libXdamage-1.1.7-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/libXdamage/releases/download/1.1.7/libXdamage-1.1.7-linux-x86_64.tar.gz",
+
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libXdamage/releases/download/1.1.7/libXdamage-1.1.7-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libXdamage/releases/download/1.1.7/libXdamage-1.1.7-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "f69db67d3c39090a27a69ad5af5ade951c0dc9099ae624be58600c6ab626d9bb",
                 },
-                sha256 = "f69db67d3c39090a27a69ad5af5ade951c0dc9099ae624be58600c6ab626d9bb",
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libXdamage/releases/download/1.1.7/libXdamage-1.1.7-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libXdamage/releases/download/1.1.7/libXdamage-1.1.7-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "f906a9d73ed9140a8801a35635ca6ff6b6bb3fa7918f1b606e2dbec3500749fe",
+                },
             },
         },
     },
@@ -63,11 +80,11 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.path")
 import("xim.pkgindex.sysroot")
 import("xim.pkgindex.selfcontain")
 
 function install()
-    sysroot.adopt_payload()
 
     selfcontain.seal(pkginfo.install_dir())
     sysroot.relocate_pkgconfig(pkginfo.install_dir(), "lib/pkgconfig")

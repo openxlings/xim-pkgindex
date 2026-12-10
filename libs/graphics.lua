@@ -60,6 +60,8 @@ import("xim.libxpkg.xvm")
 import("xim.libxpkg.subos")
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.fs")
+import("xim.libxpkg.path")
+import("xim.libxpkg.system")
 
 local graphics = {}
 
@@ -409,7 +411,7 @@ graphics.VULKAN_ICD_ONLY = {
 function graphics.declare_opencl_icd_library(install_dir, rel_lib, tag)
     if type(subos.env) ~= "function" then return false end
     local lib = path.join(install_dir, rel_lib)
-    if not os.isfile(lib) then return false end
+    if not fs.is_file(lib) then return false end
     subos.env{ var = "OCL_ICD_FILENAMES", op = "prepend", value = lib, binding = tag }
     return true
 end
@@ -446,7 +448,7 @@ function graphics.declare_egl_vendor(install_dir, rel_json, tag)
                  .. "declaration order. Run `xlings self update`.")
         return false
     end
-    if not os.isfile(path.join(install_dir, rel_json)) then
+    if not fs.is_file(path.join(install_dir, rel_json)) then
         -- Not an error: a sentinel with no host driver writes no vendor JSON.
         return true
     end
@@ -473,14 +475,11 @@ end
 function graphics.declare_vulkan_icd(install_dir, rel_dir, tag)
     if not xvm.files then return false end
     local dir = path.join(install_dir, rel_dir)
-    if not os.isdir(dir) then return true end   -- a build with no Vulkan driver
-    local f = io.popen(string.format([[ls -1 "%s"/*.json 2>/dev/null]], dir))
-    if not f then return false end
+    if not fs.is_dir(dir) then return true end   -- a build with no Vulkan driver
     local n = 0
-    for line in f:lines() do
-        local p = line:gsub("[\r\n]+$", "")
-        if p ~= "" then
-            local base = p:match("([^/]+)$")
+    for _, e in ipairs(fs.list(dir)) do
+        if e.type ~= "dir" and e.name:match("%.json$") then
+            local base = e.name
             xvm.files{
                 src = path.join(rel_dir, base),
                 dst = path.join(graphics.VULKAN_ICD_DIR, base),
@@ -489,7 +488,6 @@ function graphics.declare_vulkan_icd(install_dir, rel_dir, tag)
             n = n + 1
         end
     end
-    f:close()
     return n > 0
 end
 
@@ -505,14 +503,11 @@ end
 function graphics.declare_vulkan_layer(install_dir, rel_dir, tag)
     if not xvm.files then return false end
     local dir = path.join(install_dir, rel_dir)
-    if not os.isdir(dir) then return true end   -- a build that ships no layer
-    local f = io.popen(string.format([[ls -1 "%s"/*.json 2>/dev/null]], dir))
-    if not f then return false end
+    if not fs.is_dir(dir) then return true end   -- a build that ships no layer
     local n = 0
-    for line in f:lines() do
-        local p = line:gsub("[\r\n]+$", "")
-        if p ~= "" then
-            local base = p:match("([^/]+)$")
+    for _, e in ipairs(fs.list(dir)) do
+        if e.type ~= "dir" and e.name:match("%.json$") then
+            local base = e.name
             xvm.files{
                 src = path.join(rel_dir, base),
                 dst = path.join(graphics.VULKAN_LAYER_DIR, base),
@@ -521,7 +516,6 @@ function graphics.declare_vulkan_layer(install_dir, rel_dir, tag)
             n = n + 1
         end
     end
-    f:close()
     return n > 0
 end
 
@@ -537,14 +531,11 @@ end
 function graphics.declare_opencl_icd(install_dir, rel_dir, tag)
     if not xvm.files then return false end
     local dir = path.join(install_dir, rel_dir)
-    if not os.isdir(dir) then return true end   -- a build with no OpenCL ICD
-    local f = io.popen(string.format([[ls -1 "%s"/*.icd 2>/dev/null]], dir))
-    if not f then return false end
+    if not fs.is_dir(dir) then return true end   -- a build with no OpenCL ICD
     local n = 0
-    for line in f:lines() do
-        local p = line:gsub("[\r\n]+$", "")
-        if p ~= "" then
-            local base = p:match("([^/]+)$")
+    for _, e in ipairs(fs.list(dir)) do
+        if e.type ~= "dir" and e.name:match("%.icd$") then
+            local base = e.name
             xvm.files{
                 src = path.join(rel_dir, base),
                 dst = path.join(graphics.OPENCL_VENDOR_DIR, base),
@@ -553,7 +544,6 @@ function graphics.declare_opencl_icd(install_dir, rel_dir, tag)
             n = n + 1
         end
     end
-    f:close()
     return n > 0
 end
 
@@ -570,7 +560,7 @@ end
 -- link targets; mesa's own recipe already says so.
 function graphics.declare_dri(install_dir, rel_dir, tag)
     if not xvm.files then return false end
-    if not os.isdir(path.join(install_dir, rel_dir)) then
+    if not fs.is_dir(path.join(install_dir, rel_dir)) then
         log.warn("no %s in this payload -- LIBGL_DRIVERS_PATH would point at "
                  .. "an empty directory and GL would fall back to software "
                  .. "rendering with no diagnostic", rel_dir)
@@ -594,7 +584,7 @@ end
 -- gbm_create_device() returning NULL with no diagnostic of its own.
 function graphics.declare_gbm(install_dir, rel_dir, tag)
     if not xvm.files then return false end
-    if not os.isdir(path.join(install_dir, rel_dir)) then
+    if not fs.is_dir(path.join(install_dir, rel_dir)) then
         log.warn("no %s in this payload -- GBM_BACKENDS_PATH would point at an "
                  .. "empty directory and gbm_create_device() would find no "
                  .. "backend and return NULL", rel_dir)
@@ -626,7 +616,7 @@ end
 function graphics.declare_xkb(install_dir, rel_dir, tag)
     if not xvm.files then return false end
     local src = path.join(install_dir, rel_dir)
-    if not os.isdir(src) then
+    if not fs.is_dir(src) then
         log.warn("no %s in this payload -- XKB_CONFIG_ROOT would name a "
                  .. "directory that does not exist and every RMLVO keymap "
                  .. "would fail to compile", rel_dir)
@@ -656,8 +646,8 @@ end
 function graphics.declare_quirks(install_dir, rel_dir, tag)
     if not xvm.files then return false end
     local src = path.join(install_dir, rel_dir)
-    if not os.isdir(src)
-       or not os.isfile(path.join(src, "10-generic-keyboard.quirks")) then
+    if not fs.is_dir(src)
+       or not fs.is_file(path.join(src, "10-generic-keyboard.quirks")) then
         log.warn("no quirks in %s -- LIBINPUT_QUIRKS_DIR would name an empty "
                  .. "directory and libinput would fall back to its built-in "
                  .. "defaults without saying so", rel_dir)
@@ -700,10 +690,10 @@ end
 function graphics.vendor_closure_gaps(interposer, host_vendor)
     local out = { ok = false, missing = {}, reason = nil }
 
-    local dyn = os.iorun(string.format([[readelf -d "%s"]], host_vendor))
-    -- `os.iorun` returns "" on failure and swallows stderr, so an empty
-    -- result is the ONLY signal the tool did not run. It is not evidence of
-    -- an empty closure.
+    local dyn = system.run(string.format([[readelf -d "%s"]], host_vendor)).out
+    -- A failed command's output is "" here (system.run answers, it does not
+    -- raise), so an empty result is the ONLY signal the tool did not run. It
+    -- is not evidence of an empty closure.
     if dyn == "" then return out end
 
     -- The TAG first, because it decides whether the path is reachable at all.
@@ -718,7 +708,7 @@ function graphics.vendor_closure_gaps(interposer, host_vendor)
     -- `libEGL_nvidia.so.0 state=ok` for a library measured to fail with
     -- `libpthread.so.0: cannot open shared object file`. Presence was true and
     -- reachability was false.
-    local tags = os.iorun(string.format([[readelf -d "%s"]], interposer))
+    local tags = system.run(string.format([[readelf -d "%s"]], interposer)).out
     if tags == "" then return out end
     -- The tag on the INTERPOSER decides whether the host driver behind it can
     -- resolve its own DT_NEEDED *from this library alone*. It does not decide
@@ -752,7 +742,7 @@ function graphics.vendor_closure_gaps(interposer, host_vendor)
     end
 
     local search = {}
-    local rp = os.iorun(string.format([[patchelf --print-rpath "%s"]], interposer))
+    local rp = system.run(string.format([[patchelf --print-rpath "%s"]], interposer)).out
     for dir in (((rp or "") .. ":"):gmatch("([^:\n]*):")) do
         if dir ~= "" then table.insert(search, dir) end
     end
@@ -765,7 +755,7 @@ function graphics.vendor_closure_gaps(interposer, host_vendor)
         if soname:sub(1, 1) ~= "/" then
             local found = false
             for _, dir in ipairs(search) do
-                if os.isfile(path.join(dir, soname)) then found = true break end
+                if fs.is_file(path.join(dir, soname)) then found = true break end
             end
             if not found then table.insert(out.missing, soname) end
         end
@@ -808,8 +798,8 @@ end
 --     own build". It is literally the host driver. The verdict was inverted
 --     for precisely the vendors that most needed checking.
 function graphics.host_vendor_behind(interposer)
-    local dyn = os.iorun(string.format([[readelf -d "%s"]], interposer))
-    -- "" is the ONLY signal os.iorun gives for a tool that did not run, and
+    local dyn = system.run(string.format([[readelf -d "%s"]], interposer)).out
+    -- "" is the ONLY signal system.run gives for a tool that did not run, and
     -- it is not evidence about the library.
     if dyn == "" then return nil, "unreadable" end
     for soname in dyn:gmatch("Shared library:%s*%[([^%]]+)%]") do
@@ -818,7 +808,7 @@ function graphics.host_vendor_behind(interposer)
     -- No stub in front of it. Follow the file: a vendor that resolves outside
     -- our store is the host's driver wearing our filename, and its closure is
     -- every bit as unchecked as an interposer's.
-    local real = os.iorun(string.format([[readlink -f "%s"]], interposer))
+    local real = system.run(string.format([[readlink -f "%s"]], interposer)).out
     real = (real or ""):gsub("%s+$", "")
     if real ~= "" and not real:find("xpkgs", 1, true) then
         return real, "direct"
@@ -835,8 +825,8 @@ end
 -- parser is a format that can fail to parse.
 function graphics.record_wiring(dispatch_dir, lines)
     local f = path.join(dispatch_dir, graphics.GLX_VENDOR_SUBDIR, ".wiring")
-    io.writefile(f, table.concat(lines, "\n") .. "\n")
-    return os.isfile(f)
+    fs.write(f, table.concat(lines, "\n") .. "\n")
+    return fs.is_file(f)
 end
 
 -- Populate libglvnd's vendor directory from the vendors in this stack.
@@ -866,18 +856,18 @@ end
 -- inside a hook rather than failing a check.
 function graphics.wire_glx_vendors(dispatch_dir, vendors)
     local vendor_dir = path.join(dispatch_dir, graphics.GLX_VENDOR_SUBDIR)
-    fs.mkdir_p(vendor_dir)
+    fs.mkdir(vendor_dir)
 
     -- Rebuild, do not merge. A vendor dropped from the stack must not leave a
     -- dangling entry: glvnd would dlopen it, fail, and swallow the error.
-    for _, stale in ipairs(fs.files(vendor_dir) or {}) do
-        fs.remove(stale)
+    for _, stale in ipairs(fs.list(vendor_dir)) do
+        if stale.type ~= "dir" then fs.remove(stale.path) end
     end
 
     local n = 0
     for _, v in ipairs(vendors) do
         local src = path.join(v.dir, "lib", v.soname)
-        if os.isfile(src) then
+        if fs.is_file(src) then
             -- Absolute symlink: the target is a different payload in the same
             -- home, so a relative one would break if either moved.
             fs.symlink(src, path.join(vendor_dir, v.soname))
@@ -886,6 +876,196 @@ function graphics.wire_glx_vendors(dispatch_dir, vendors)
         end
     end
     return n
+end
+
+-- Put a borrowed-userspace bridge on the search path of the object that looks
+-- for it. Design: .agents/docs/2026-12-09-graphics-gtk4-stack-closure-design.md §3
+--
+-- THE PROBLEM, MEASURED
+--
+-- On WSL2 mesa's d3d12 driver reaches the Windows GPU through two libraries
+-- this ecosystem does not own, `libd3d12.so` and `libdxcore.so`. The object
+-- that opens them is `libgallium-25.0.7.so` -- it embeds both names and
+-- imports `dlopen`; `libdril_dri.so` contains neither. Upstream mesa relies
+-- on WSL putting /usr/lib/wsl/lib on LD_LIBRARY_PATH for every process; this
+-- stack drops that variable (graphics-stack-spec §11), as it must: it is
+-- inherited by every child, host programs included.
+--
+-- WHAT DOES NOT WORK, AND WHY
+--
+-- * LD_LIBRARY_PATH -- forbidden, above.
+-- * the subos lib directory -- mesa's libraries carry DT_RUNPATH
+--   (`RUNPATH [$ORIGIN]` in the shipped asset), not DT_RPATH, so the entry is
+--   not searched for anybody else's lookup, and the bridge is a DEPENDENT of
+--   mesa: it is never on mesa's search path by construction.
+-- * our ld.so.cache -- hermetic, does not contain the host directory.
+--
+-- DT_RUNPATH serves exactly the lookups of the object that carries it, its
+-- own dlopen included. So the bridge's `lib/` is added to libgallium's
+-- RUNPATH and to nothing else: the same directory upstream gets from the
+-- environment, given to the one object that needs it.
+--
+-- WHY THE ASSEMBLER DOES IT
+--
+-- `graphics` is the only package that wires one payload to another; the
+-- sentinel stays the only answerer for the host fact (its `.wsl-host` is read
+-- here, the host is not probed). The directory appended is the sentinel's own
+-- `lib/`, not the host's: the curated set, re-linked by the sentinel whenever
+-- the host changes.
+--
+-- A PURE STEP OVER DIRECTORIES, like wire_glx_vendors: fixtures on disk stand
+-- in for payloads, and nothing here reads a version or asks the host.
+--
+-- `bridge`     the sentinel's payload directory
+-- `caller_dir` the mesa payload directory, whose libgallium is patched
+--
+-- Returns `line, verdict`. `line` is one record line,
+-- `bridge=wsl-gl-host-link state=<...> [reason=...] [missing=...] payload=<caller_dir>`,
+-- with `payload=` LAST because a path may contain a space and the reader takes
+-- the whole remainder. `verdict` is `{ state, reason, missing }` so the caller
+-- never parses its own record.
+--
+--   wired       libgallium's RUNPATH names the bridge's lib/ exactly once, and
+--               both libraries the driver opens are in it
+--   broken      it was wired and is not: the read-back disagrees, or a library
+--               is missing. Something is WRONG and the reason names it
+--   unverified  a tool did not run. Never spent as a verdict, above all never
+--               as `wired`: an absent observation is not a pass
+--   absent      not a WSL2 host with the D3D12 userspace; nothing was touched
+--
+-- NEVER `--force-rpath`: it rewrites DT_RPATH and changes the tag, and the
+-- stack's libraries keep DT_RUNPATH (graphics-stack-spec §5.1, §5.2). The
+-- read-back is the gate.
+function graphics.wire_host_bridge(opt)
+    local bridge, caller_dir = opt.bridge, opt.caller_dir
+    local libdir = path.join(bridge, "lib")
+    -- The names the driver opens, unversioned, as measured in libgallium 25.0.7.
+    local NEEDED = { "libd3d12.so", "libdxcore.so" }
+
+    local function done(state, extra)
+        return "bridge=wsl-gl-host-link state=" .. state .. (extra or "")
+               .. " payload=" .. caller_dir,
+               { state = state,
+      reason  = extra and extra:match("reason=(%S+)"),
+      missing = extra and extra:match("missing=(%S+)") or nil }
+    end
+
+    -- 1. The sentinel's answer, not a probe. First line `yes` or `no`.
+    local host = fs.read(path.join(bridge, ".wsl-host")) or ""
+    if (host:match("^[^\n]*") or ""):gsub("%s+$", "") ~= "yes" then
+        return done("absent")
+    end
+
+    -- 2. The objects that call dlopen. By pattern, not by version: mesa's
+    --    soname carries its version and this must not.
+    local callers = {}
+    for _, e in ipairs(fs.list(path.join(caller_dir, "lib"))) do
+        if e.type ~= "dir" and e.name:match("^libgallium%-.*%.so$") then
+            table.insert(callers, path.join(caller_dir, "lib", e.name))
+        end
+    end
+    if #callers == 0 then return done("unverified", " reason=no-caller") end
+
+    -- 3. patchelf. The recipe passes the build dependency it declared, WITH
+    --    the declared version. config() runs without the installer's
+    --    XLINGS_BUILDDEP_* environment (that is exported around install hooks
+    --    only), so build_dep() here falls back to scanning
+    --    xpkgs/<store>/<version> -- and a versioned declaration
+    --    (`xim:patchelf@0.18.0`) answers no name-only call at all. Measured on
+    --    a fresh home, 2026-12-10: every name-only form returned nil while
+    --    build_dep("xim:patchelf", "0.18.0") resolved, which made this step
+    --    `unverified reason=no-patchelf` on the very host the wiring exists
+    --    for. The name-only probing stays for other callers. pcall, not `try`:
+    --    the loader's sandbox fallback for `try` returns nothing, and "not
+    --    resolvable" is a state here, not an exception. A missing build_dep
+    --    function is the same state: the client is older than the API, and an
+    --    unpatched libgallium is what `unverified` exists to describe.
+    local bd = opt.patchelf
+    if not (bd and bd.bin) and type(pkginfo) == "table"
+       and type(pkginfo.build_dep) == "function" then
+        local ok, r = pcall(pkginfo.build_dep, "xim:patchelf")
+        if not (ok and r and r.bin) then
+            ok, r = pcall(pkginfo.build_dep, "patchelf")
+        end
+        if ok and r and r.bin then bd = r end
+    end
+    if not bd then return done("unverified", " reason=no-patchelf") end
+    local pe = path.join(bd.bin, "patchelf")
+
+    -- The entries of one RUNPATH, as patchelf prints them: colon-separated.
+    -- Whitespace is trimmed because a future patchelf may space the list, and
+    -- an entry that differs by a space would be added a second time.
+    local function entries(text)
+        local out = {}
+        -- Trailing whitespace off BEFORE splitting. The pattern below needs a
+        -- `:` after each entry, so a trailing newline swallows the LAST entry
+        -- -- and the bridge's directory is appended last, which is precisely
+        -- the entry a second run must find.
+        for dir in ((text or ""):gsub("%s+$", "") .. ":"):gmatch("([^:\n]*):") do
+            dir = (dir:gsub("^%s+", ""):gsub("%s+$", ""))
+            if dir ~= "" then table.insert(out, dir) end
+        end
+        return out
+    end
+    local function count(list)
+        local n = 0
+        for _, dir in ipairs(list) do
+            if dir == libdir then n = n + 1 end
+        end
+        return n
+    end
+
+    -- 4 and 5, per caller. The first one that cannot be settled ends the step:
+    -- a record about one libgallium says nothing about a mesa with two.
+    for _, caller in ipairs(callers) do
+        -- Through system.run, never os.iorun: "" is the only signal that the
+        -- tool did not run, and that signal must not be lost. An object with
+        -- no RUNPATH prints nothing here too -- and mesa's libraries all carry
+        -- `RUNPATH [$ORIGIN]` -- so "" is never a healthy answer in this payload.
+        local rp = system.run(string.format([[%s --print-rpath "%s"]], pe, caller)).out
+        if rp == nil or rp == "" then
+            return done("unverified", " reason=tool-did-not-run")
+        end
+
+        local before = entries(rp)
+        if count(before) == 0 then
+            -- Measured: `--add-rpath` keeps DT_RUNPATH but is NOT idempotent --
+            -- it appends the entry again on every run -- so the entry is
+            -- added only when it is absent. The exit status is not consulted;
+            -- the read-back below is the gate, and it catches a patchelf that
+            -- answers 0 without writing.
+            -- Through system.run, not os.exec: the sandbox a released client
+            -- gives a hook has no os.exec (measured 2026-12-10 on a fresh
+            -- home: "attempt to call a nil value (field 'exec')"), and the
+            -- read-back below is the gate either way.
+            system.run(string.format([["%s" --add-rpath "%s" "%s"]], pe, libdir, caller))
+        end
+
+        local back = system.run(string.format([[%s --print-rpath "%s"]], pe, caller)).out
+        if back == nil or back == "" then
+            return done("unverified", " reason=tool-did-not-run")
+        end
+        -- Exactly once. Zero means the add did not take; two means an earlier
+        -- run appended it to a path that already had it, and a doubled entry
+        -- is the same run of the tool disagreeing with itself.
+        if count(entries(back)) ~= 1 then
+            return done("broken", " reason=runpath-not-set")
+        end
+    end
+
+    -- 6. Being on the path is worth nothing if the directory lacks a name the
+    --    driver opens: dlopen would fail, mesa would pick another driver and
+    --    say nothing. Checked here because this is the one moment the two
+    --    packages are looked at together.
+    local missing = {}
+    for _, name in ipairs(NEEDED) do
+        if not fs.is_file(path.join(libdir, name)) then table.insert(missing, name) end
+    end
+    if #missing > 0 then
+        return done("broken", " missing=" .. table.concat(missing, ","))
+    end
+
+    return done("wired")
 end
 
 return graphics

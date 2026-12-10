@@ -29,7 +29,6 @@ package = {
     licenses = {"MIT"},
     repo = "https://github.com/dalance/procs",
     docs = "https://github.com/dalance/procs#readme",
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -66,35 +65,50 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/dalance/procs/releases/download/v${version}/procs-v${version}-${arch}-linux.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/procs
+                GLOBAL = "https://github.com/dalance/procs/releases/download/v${version}/procs-v${version}-${arch}-linux.zip",
+                CN = "https://gitcode.com/xlings-res/procs/releases/download/${version}/procs-v${version}-${arch}-linux.zip",
+            },
             ["latest"] = { ref = "0.14.12" },
             ["0.14.12"] = {
                 sha256 = {
                     x86_64 = "81964faf9d5cd0e9f399d5d0954fb6fe4d4d9f7d3cbec4507633df5a45b11713",
                     aarch64 = "74b4f82acc6fe553cbd5af20ba0baac420b42bef9bb0cbb38fef14b8317d9f91",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/dalance/procs/releases/download/v${version}/procs-v${version}-${arch}-mac.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/procs
+                GLOBAL = "https://github.com/dalance/procs/releases/download/v${version}/procs-v${version}-${arch}-mac.zip",
+                CN = "https://gitcode.com/xlings-res/procs/releases/download/${version}/procs-v${version}-${arch}-mac.zip",
+            },
             ["latest"] = { ref = "0.14.12" },
             ["0.14.12"] = {
                 sha256 = {
                     x86_64 = "2c276f40c99051984942a5b135b74ce4bc9184984a1543dddfcf275bde71d8d4",
                     aarch64 = "20c7a33426ed7a43c3e13a48f2d1866ecc979a8ad46733f86ddc78ab7f12d49c",
                 },
+                revision = 1,
             },
         },
         windows = {
             deps = {
                 runtime = { "xim:vcruntime" },
             },
-            source = "https://github.com/dalance/procs/releases/download/v${version}/procs-v${version}-${arch}-windows.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/procs
+                GLOBAL = "https://github.com/dalance/procs/releases/download/v${version}/procs-v${version}-${arch}-windows.zip",
+                CN = "https://gitcode.com/xlings-res/procs/releases/download/${version}/procs-v${version}-${arch}-windows.zip",
+            },
             ["latest"] = { ref = "0.14.12" },
             ["0.14.12"] = {
                 sha256 = {
                     x86_64 = "4928c399ae78ee82f99139a5629077b8d90a58599d834584dd4e613cb60c83d0",
                 },
+                revision = 1,
             },
         },
     },

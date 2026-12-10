@@ -1,5 +1,5 @@
 package = {
-    spec = "1",
+    spec = "3",
     -- base info
     homepage = "https://www.rust-lang.org",
 
@@ -45,32 +45,59 @@ package = {
 import("xim.libxpkg.pkgmanager")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.log")
+import("xim.libxpkg.path")
+import("xim.libxpkg.pkginfo")
+import("xim.libxpkg.system")
+import("xim.libxpkg.fs")
+
+-- The toolchain lives in the user's ~/.cargo and ~/.rustup, outside the
+-- payload; config() registers ~/.cargo/bin. A machine with a rustup there keeps
+-- its toolchain: install() uses it as it is, and removing the package leaves it.
+-- Otherwise install() runs rustup-init and the payload records it; only then does
+-- the removal run that rustup's `self uninstall`, by its path (a rustup earlier
+-- on the PATH may be another one: Homebrew's refuses to uninstall itself).
+local function _cargo_bin()
+    local home = pkginfo.platform() == "windows" and os.getenv("USERPROFILE") or os.getenv("HOME")
+    return path.join(home, ".cargo", "bin")
+end
+
+local function _rustup()
+    return path.join(_cargo_bin(), pkginfo.platform() == "windows" and "rustup.exe" or "rustup")
+end
+
+local function _marker()
+    return path.join(pkginfo.install_dir(), "rustup-init-ran")
+end
 
 function installed()
-    os.exec("rustc --version")
-    os.exec("cargo --version")
-    os.exec("rustup --version")
+    system.exec("rustc --version")
+    system.exec("cargo --version")
+    system.exec("rustup --version")
     return true
 end
 
 function install()
-    if os.host() == "windows" then
+    if fs.is_file(_rustup()) then
+        log.info("rust: " .. _rustup() .. " is already there; its toolchain is used as it is")
+        return true
+    end
+    if pkginfo.platform() == "windows" then
         local toolchain_abi = _choice_toolchain()
-        os.exec(
+        system.exec(
             "rustup-init"
             .. " --default-host " .. toolchain_abi
             .. " --default-toolchain stable"
             .. " --profile default -y"
         )
     else
-        os.exec("rustup-init -v -y")
+        system.exec("rustup-init -v -y")
     end
+    fs.write(_marker(), "rustup-init installed the toolchain in the user's home\n")
     return true
 end
 
 function config()
-    local home = os.host() == "windows" and os.getenv("USERPROFILE") or os.getenv("HOME")
-    local cargo_bin = path.join(home, ".cargo", "bin")
+    local cargo_bin = _cargo_bin()
 
     xvm.add("rustc", { bindir = cargo_bin })
     xvm.add("cargo", { bindir = cargo_bin, binding = "rustc@" .. "latest" })
@@ -92,7 +119,12 @@ function config()
 end
 
 function uninstall()
-    os.exec("rustup self uninstall")
+    if fs.is_file(_marker()) then
+        -- -y: there is nobody to answer its "Continue? (y/N)", and no answer is no.
+        system.exec({ _rustup(), "self", "uninstall", "-y" })
+    else
+        log.info("rust: the toolchain was on this machine before; it is left in place")
+    end
     xvm.remove("rustc")
     xvm.remove("cargo")
     xvm.remove("rustup")
@@ -152,7 +184,7 @@ function _choice_toolchain()
         1. x86_64-pc-windows-gnu (default)
         2. x86_64-pc-windows-msvc
     ]])
-    cprint("${dim bright cyan}please input (1 or 2):${clear}")
+    log.info("${dim bright cyan}please input (1 or 2):${clear}")
     io.stdout:flush()
     local confirm = io.read()
 

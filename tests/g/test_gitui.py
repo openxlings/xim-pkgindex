@@ -86,7 +86,10 @@ dofile(arg[1])
 assert(package.spec == "2")
 assert(package.name == "gitui")
 assert(package.xvm_enable == true)
-assert(package.ci and package.ci.mirror == true)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.programs and #package.programs == 1 and package.programs[1] == "gitui")
 
 local au = assert(package.extensions and package.extensions.autoupdate)
@@ -125,7 +128,7 @@ for plat, arches in pairs(expected) do
         assert(not sha_seen[h], "duplicate sha256: " .. h)
         sha_seen[h] = true
         local alias = ver.arch_alias and ver.arch_alias[arch] or arch
-        local xpm_url = p.source:gsub("%${version}", "''' + VERSION + '''")
+        local xpm_url = p.source.GLOBAL:gsub("%${version}", "''' + VERSION + '''")
                                 :gsub("%${arch_alias}", alias)
                                 :gsub("%${arch}", arch)
         local expected_url = "https://github.com/gitui-org/gitui/releases/download/v''' + VERSION + '''/" .. asset

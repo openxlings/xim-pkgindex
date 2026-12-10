@@ -1,5 +1,5 @@
 package = {
-    spec = "2",
+    spec = "3",
     homepage = "https://gitlab.freedesktop.org/xorg/lib/libxft",
     name = "libXft",
     description = "X FreeType client-side font library",
@@ -7,7 +7,7 @@ package = {
     licenses = {"MIT"},
     repo = "https://gitlab.freedesktop.org/xorg/lib/libxft",
     type = "package",
-    archs = {"x86_64"},
+    archs = {"x86_64", "aarch64"},
     status = "stable",
     categories = {"library", "x11", "font"},
     keywords = {"xft", "x11", "font", "freetype", "lib"},
@@ -18,13 +18,19 @@ package = {
             resources = {
                 GLOBAL = {
                     url = {
-                        linux = "https://github.com/xlings-res/libXft/releases/download/${version}/libXft-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://github.com/xlings-res/libXft/releases/download/${version}/libXft-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/libXft/releases/download/${version}/libXft-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
                 CN = {
                     url = {
-                        linux = "https://gitcode.com/xlings-res/libXft/releases/download/${version}/libXft-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://gitcode.com/xlings-res/libXft/releases/download/${version}/libXft-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res/libXft/releases/download/${version}/libXft-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
@@ -35,6 +41,7 @@ package = {
 
     xpm = {
         linux = {
+            strip = 1,
             -- Packaged for the same reason as libthai: pango's published .pc
             -- names `xft >= 2.0.0` in Requires.private, pkg-config resolves
             -- Requires.private before it answers anything, and nothing in this
@@ -58,11 +65,21 @@ package = {
             },
             ["latest"] = { ref = "2.3.9" },
             ["2.3.9"] = {
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/libXft/releases/download/2.3.9/libXft-2.3.9-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/libXft/releases/download/2.3.9/libXft-2.3.9-linux-x86_64.tar.gz",
+
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libXft/releases/download/2.3.9/libXft-2.3.9-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libXft/releases/download/2.3.9/libXft-2.3.9-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "1ed4776e4dd641baf74921a71cc8296b67d66ee5c498baf7041628c87d6080f6",
                 },
-                sha256 = "1ed4776e4dd641baf74921a71cc8296b67d66ee5c498baf7041628c87d6080f6",
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libXft/releases/download/2.3.9/libXft-2.3.9-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libXft/releases/download/2.3.9/libXft-2.3.9-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "4e210c6fb2283d0de35c59b97983bb9d8a9a07001d3683b615f64ffd03a79cca",
+                },
             },
         },
     },
@@ -71,11 +88,11 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.path")
 import("xim.pkgindex.sysroot")
 import("xim.pkgindex.selfcontain")
 
 function install()
-    sysroot.adopt_payload()
 
     selfcontain.seal(pkginfo.install_dir())
     sysroot.relocate_pkgconfig(pkginfo.install_dir(), "lib/pkgconfig")

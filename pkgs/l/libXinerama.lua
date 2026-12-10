@@ -1,5 +1,5 @@
 package = {
-    spec = "2",
+    spec = "3",
 
     homepage = "https://www.x.org",
     name = "libXinerama",
@@ -10,7 +10,7 @@ package = {
     repo = "https://gitlab.freedesktop.org/xorg/lib/libXinerama",
 
     type = "package",
-    archs = {"x86_64"},
+    archs = {"x86_64", "aarch64"},
     status = "stable",
     categories = {"graphics", "lib"},
     keywords = {"libxinerama", "graphics", "x11", "multi-monitor"},
@@ -35,13 +35,19 @@ package = {
             resources = {
                 GLOBAL = {
                     url = {
-                        linux = "https://github.com/xlings-res/libXinerama/releases/download/${version}/libXinerama-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://github.com/xlings-res/libXinerama/releases/download/${version}/libXinerama-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/libXinerama/releases/download/${version}/libXinerama-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
                 CN = {
                     url = {
-                        linux = "https://gitcode.com/xlings-res/libXinerama/releases/download/${version}/libXinerama-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://gitcode.com/xlings-res/libXinerama/releases/download/${version}/libXinerama-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res/libXinerama/releases/download/${version}/libXinerama-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
@@ -52,6 +58,7 @@ package = {
 
     xpm = {
         linux = {
+            strip = 1,
             deps = { "xim:libX11@>=1.8", "xim:libXext@>=1.3", "xim:glibc" },
             -- elfpatch reads this from each dependency and writes the consumer's
             -- RPATH, which is what makes the stack resolve without anyone
@@ -61,11 +68,21 @@ package = {
             },
             ["latest"] = { ref = "1.1.5" },
             ["1.1.5"] = {
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/libXinerama/releases/download/1.1.5/libXinerama-1.1.5-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/libXinerama/releases/download/1.1.5/libXinerama-1.1.5-linux-x86_64.tar.gz",
+
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libXinerama/releases/download/1.1.5/libXinerama-1.1.5-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libXinerama/releases/download/1.1.5/libXinerama-1.1.5-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "8dfb7eb3459d920f6cc8209ee7db0a1b84cb3b4687f23f7a70442ee5c69802b3",
                 },
-                sha256 = "8dfb7eb3459d920f6cc8209ee7db0a1b84cb3b4687f23f7a70442ee5c69802b3",
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libXinerama/releases/download/1.1.5/libXinerama-1.1.5-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libXinerama/releases/download/1.1.5/libXinerama-1.1.5-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "c9ebd69e408f8b65247ca384f8e0096af0b036f401bc13b2d6b00db5b0c408a3",
+                },
             },
         },
     },
@@ -74,13 +91,12 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.path")
 import("xim.pkgindex.sysroot")
 import("xim.pkgindex.selfcontain")
 
 function install()
     local dir = pkginfo.install_dir()
-    os.tryrm(dir)
-    os.mv("libXinerama-1.1.5", dir)
 
     -- Stamp this payload's own dependency closure onto its libraries, so
     -- they resolve from our payloads and not from the host's ld.so.cache.

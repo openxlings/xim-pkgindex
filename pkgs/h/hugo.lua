@@ -22,7 +22,6 @@ package = {
     repo = "https://github.com/gohugoio/hugo",
     docs = "https://gohugo.io/documentation/",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -60,34 +59,76 @@ package = {
 
     xpm = {
         linux = {
-            source = "https://github.com/gohugoio/hugo/releases/download/v${version}/hugo_${version}_linux-${arch_alias}.tar.gz",
-            ["latest"] = { ref = "0.170.1" },
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/hugo
+                GLOBAL = "https://github.com/gohugoio/hugo/releases/download/v${version}/hugo_${version}_linux-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res/hugo/releases/download/${version}/hugo_${version}_linux-${arch_alias}.tar.gz",
+            },
+            ["latest"] = { ref = "0.171.0" },
             ["0.170.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
                     x86_64 = "841a5462853aefc9942e4de1e8a5d75584b6a5181941e6ad3f1d745190e03cd8",
                     aarch64 = "6f57f13bc47c000c0d36c7f5a446d6c06f7956d8e102cc2a13735e0c0225b2d2",
                 },
+                revision = 1,
+            },
+            ["0.171.0"] = {
+                arch_alias = {
+                    x86_64 = "amd64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "1529ee0f88812ade2f8b3dbea82f5947e39af2e95e1d68b2c184deb066180150",
+                    aarch64 = "73721007354eb6f56ea8945d48b7b9020c29f2a61436d24913dfd93cdd896741",
+                },
             },
         },
         macosx = {
-            source = "https://github.com/gohugoio/hugo/releases/download/v${version}/hugo_${version}_darwin-universal.pkg",
-            ["latest"] = { ref = "0.170.1" },
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/hugo
+                GLOBAL = "https://github.com/gohugoio/hugo/releases/download/v${version}/hugo_${version}_darwin-universal.pkg",
+                CN = "https://gitcode.com/xlings-res/hugo/releases/download/${version}/hugo_${version}_darwin-universal.pkg",
+            },
+            ["latest"] = { ref = "0.171.0" },
             ["0.170.1"] = {
                 sha256 = {
                     x86_64 = "f7672f5e47f13c488ecd9ae96450ed9d2044629d60fe23570312e896c1918d73",
                     aarch64 = "f7672f5e47f13c488ecd9ae96450ed9d2044629d60fe23570312e896c1918d73",
                 },
+                revision = 1,
+            },
+            ["0.171.0"] = {
+                url = "https://github.com/gohugoio/hugo/releases/download/v0.171.0/hugo_0.171.0_darwin-universal.pkg",
+                sha256 = {
+                    x86_64 = "432d5077cbc728e003b0b129aa4b36dc5ed6d1dff5649701ffaac2ba474e869a",
+                    aarch64 = "432d5077cbc728e003b0b129aa4b36dc5ed6d1dff5649701ffaac2ba474e869a",
+                },
             },
         },
         windows = {
-            source = "https://github.com/gohugoio/hugo/releases/download/v${version}/hugo_${version}_windows-${arch_alias}.zip",
-            ["latest"] = { ref = "0.170.1" },
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/hugo
+                GLOBAL = "https://github.com/gohugoio/hugo/releases/download/v${version}/hugo_${version}_windows-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/hugo/releases/download/${version}/hugo_${version}_windows-${arch_alias}.zip",
+            },
+            ["latest"] = { ref = "0.171.0" },
             ["0.170.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
                     x86_64 = "e4a8bec642b5d18f451452fafb318bbb6b7f09e5208f3dca76a204c888c9e072",
                     aarch64 = "5d19b657ec60144f75cd326d9e82a0e55fcd72e8e4ed178562ddd5856b6e1757",
+                },
+                revision = 1,
+            },
+            ["0.171.0"] = {
+                arch_alias = {
+                    x86_64 = "amd64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "dfb3ce650476a9dd310f3a0a46af48e57842c7f19460bf2d5d17e023fe12b21f",
+                    aarch64 = "2c7ba970cf14179e7c78396a1a0fa3de0dd1cb8d24747f4b14fce076e24ab7ca",
                 },
             },
         },

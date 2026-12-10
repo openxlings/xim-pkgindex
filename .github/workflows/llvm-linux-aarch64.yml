@@ -44,7 +44,7 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 180
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: Install source-build prerequisites
@@ -75,7 +75,7 @@ jobs:
           GLIBC_BUILD_HEADERS: /tmp/aarch64-deps/linux-headers-5.11.1-linux-aarch64/include
           XLINGS_GFX_WORK: /tmp/glibc-build
         run: |
-          bash .agents/tools/graphics/build-glibc.sh 2.44 2.44.3 3
+          bash tools/res/graphics/build-glibc.sh 2.44 2.44.3 3
           cp /tmp/glibc-build/dist/*.tar.gz /tmp/aarch64-assets/
       - name: Verify and carve the upstream LLVM release
         if: github.event_name == 'workflow_dispatch' && inputs.base_sha == '' && inputs.source_run_id == ''
@@ -99,14 +99,14 @@ jobs:
           sha256sum *.tar.gz *.tar.xz > SHA256SUMS
       - name: Admit managed native processes, runtime data, headers and modules
         run: bash .agents/tools/admit-linux-aarch64-assets.sh /tmp/aarch64-assets
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: llvm2313-linux-aarch64-assets
           path: /tmp/aarch64-assets
           if-no-files-found: error
           retention-days: 14
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: llvm2313-linux-aarch64-build-logs
@@ -119,8 +119,8 @@ jobs:
     runs-on: ubuntu-24.04-arm
     environment: xlings-res-publish
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: llvm2313-linux-aarch64-assets
           path: /tmp/aarch64-assets

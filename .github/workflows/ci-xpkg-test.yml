@@ -15,6 +15,18 @@ on:
       closure:
         type: boolean
         default: false
+      xlings_sha:
+        type: string
+        default: ""
+      mirror_precheck:
+        type: boolean
+        default: false
+      index_packages:
+        type: string
+        default: ""
+      index_full:
+        type: boolean
+        default: false
   workflow_dispatch: null
 
 jobs:
@@ -25,12 +37,12 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
 
@@ -50,13 +62,45 @@ jobs:
           bash .github/scripts/check-no-gnu-only-stat.sh
           bash .github/scripts/check-no-blocking-input.sh
           bash .github/scripts/check-dep-namespace.sh
-          bash .github/scripts/check-revision.sh
+          bash .github/scripts/check-revision.sh --cn-resources "$RUNNER_TEMP/cn-resources.tsv"
+          bash .github/scripts/check-arch.sh
+
+      # The CN address of every version and architecture this change adds on the
+      # xlings-res mirror is read back (check-revision.lua --cn-resources lists
+      # them): a 404 or a slow mirror host warns, naming the entry. The CN
+      # copy is optional (clients fall back to GLOBAL), so this never fails.
+      - name: The CN mirror of what this change adds (warns only)
+        run: python3 .github/scripts/cn-mirror-check.py "$RUNNER_TEMP/cn-resources.tsv"
 
       - name: L0 Static Analysis
         run: pytest tests/ -m static --tb=short -q
 
       - name: L2 Isolation Compliance
         run: pytest tests/ -m isolation --tb=short -q
+
+  # PR-side mirror verification (no publish, no secrets). Folded into this
+  # workflow so it is one pipeline instead of a second PR workflow.
+  mirror-precheck:
+    if: inputs.mirror_precheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install pytest
+        run: pip install pytest pyyaml
+      - name: Verify the declared mirrors (no publish)
+        env:
+          BASE: ${{ inputs.base_sha }}
+          HEAD: ${{ inputs.head_sha }}
+        run: |
+          set -euo pipefail
+          python3 tools/xpkg_mirror_queue.py --workspace . precheck --base "$BASE" --head "$HEAD" \
+            --work "$RUNNER_TEMP/precheck-work" --results "$RUNNER_TEMP/precheck-results"
 
   # L1: 索引注册 (需要 xlings)
   index-registration:
@@ -65,12 +109,12 @@ jobs:
     needs: static-and-isolation
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
 
@@ -79,7 +123,8 @@ jobs:
 
       - uses: ./.github/actions/setup-xlings
         with:
-          version: v2026.11.23.1
+          version: v2026.12.5.2
+          xlings_sha: ${{ inputs.xlings_sha }}
 
       # Refresh the index. The release tarball bundles a pkgindex snapshot
       # frozen at build time, so without this a package's DEPENDENCIES resolve
@@ -89,7 +134,17 @@ jobs:
       # snapshot, where rustup's config hook still aborted, so the shim was
       # never registered. Nothing about rust was wrong.
       - name: L1 Index Registration
-        run: pytest tests/ -m index --tb=short -q
+        env:
+          PACKAGES: ${{ inputs.index_packages }}
+          FULL: ${{ inputs.index_full }}
+        run: |
+          set -euo pipefail
+          if [ "$FULL" = "true" ] || [ -z "$PACKAGES" ]; then
+            pytest tests/ -m index --tb=short -q
+          else
+            python3 tools/select_index_tests.py --packages "$PACKAGES" > "$RUNNER_TEMP/index-tests.txt"
+            pytest $(cat "$RUNNER_TEMP/index-tests.txt") -m index --tb=short -q
+          fi
 
   # L3 + L4: 生命周期 + 功能验证 —— 首次进 CI (2026-08-09)。
   #
@@ -124,12 +179,12 @@ jobs:
     needs: index-registration
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
 
@@ -138,7 +193,8 @@ jobs:
 
       - uses: ./.github/actions/setup-xlings
         with:
-          version: v2026.11.23.1
+          version: v2026.12.5.2
+          xlings_sha: ${{ inputs.xlings_sha }}
 
       # 先 update 再 overlay, 且之后不得再 update —— update 会重拉发布
       # artifact 把覆盖进去的文件盖回去。overlay 让 ncurses 的 deps 按本

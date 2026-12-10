@@ -5,7 +5,7 @@ name: slint payload
 # .agents/tools/slint/build-slint.sh, which also checks the run-time closure,
 # and keeps the archives as artifacts. Publication to xlings-res (GitHub and
 # GitCode, byte-identical) is a maintainer step after admission, like the other
-# payloads (.agents/tools/graphics/publish.sh); the recipe pkgs/s/slint.lua
+# payloads (tools/res/graphics/publish.sh); the recipe pkgs/s/slint.lua
 # names the published bytes.
 #
 # Plan: mcpp-index/.agents/docs/2026-11-20-add-slint-mwrap-plan.md.
@@ -57,7 +57,7 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Rust toolchain
         run: |
@@ -87,7 +87,7 @@ jobs:
       - name: Build and check the payload
         run: bash .agents/tools/slint/build-slint.sh "$SLINT_VERSION" "$SLINT_PROFILE" "$RUNNER_TEMP/dist"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: slint-${{ env.SLINT_VERSION }}-${{ env.SLINT_PROFILE }}-${{ matrix.name }}
           path: ${{ runner.temp }}/dist/*

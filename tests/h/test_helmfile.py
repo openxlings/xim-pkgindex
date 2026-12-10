@@ -31,6 +31,12 @@ PKG_FILE = "pkgs/h/helmfile.lua"
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
+def _latest_ref():
+    """The version `latest` points at in the xpkg, so a bump needs no edit here."""
+    text = (REPO_ROOT / PKG_FILE).read_text(encoding="utf-8")
+    return re.search(r'\["latest"\]\s*=\s*\{\s*ref\s*=\s*"([^"]+)"', text).group(1)
+
+
 def _run_lua(script, *args):
     lua = shutil.which("lua5.4") or shutil.which("lua")
     if not lua:
@@ -79,7 +85,10 @@ class TestStatic:
 import = function() end
 assert(loadfile(arg[1]))()
 assert(package.spec == "2")
-assert(package.ci and package.ci.mirror == true)
+assert(package.ci == nil, "ci.mirror superseded by explicit CN legs")
+for _, p in ipairs({"linux", "macosx", "windows"}) do
+    assert(package.xpm[p].source and package.xpm[p].source.CN, "CN leg on " .. p)
+end
 assert(package.xvm_enable == true)
 assert(package.programs and #package.programs == 1 and package.programs[1] == "helmfile")
 
@@ -97,7 +106,6 @@ local count = 0
 for plat, arches in pairs(expected) do
     local p = assert(package.xpm[plat], "missing xpm." .. plat)
     local ver = assert(p.latest and p.latest.ref, "missing latest.ref in " .. plat)
-    assert(ver == "1.8.5")
     local entry = assert(p[ver], "missing " .. ver .. " in " .. plat)
     for arch, alias in pairs(arches) do
         assert(entry.arch_alias and entry.arch_alias[arch] == alias, plat .. "/" .. arch)
@@ -107,7 +115,7 @@ for plat, arches in pairs(expected) do
         assert(auto_tpl:find("${tag}", 1, true), "autoupdate must use ${tag}: " .. plat .. "/" .. arch)
         assert(auto_tpl:find("${version}", 1, true), "autoupdate must use ${version}: " .. plat .. "/" .. arch)
         local auto_resolved = auto_tpl:gsub("%${tag}", "v" .. ver):gsub("%${version}", ver)
-        local xpm_resolved = p.source:gsub("%${version}", ver):gsub("%${arch_alias}", alias)
+        local xpm_resolved = p.source.GLOBAL:gsub("%${version}", ver):gsub("%${arch_alias}", alias)
         assert(auto_resolved == xpm_resolved, "installer/updater URLs disagree for " .. plat .. "/" .. arch)
         count = count + 1
     end
@@ -292,7 +300,7 @@ class TestVerify:
     @skip_if_not("linux")
     def test_version(self):
         out = self._run_helmfile("version")
-        expected = os.environ.get("XLINGS_TEST_VERSION", "1.8.5")
+        expected = os.environ.get("XLINGS_TEST_VERSION", _latest_ref())
         assert expected in out, out
 
     @pytest.mark.verify

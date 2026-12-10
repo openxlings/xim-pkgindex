@@ -12,8 +12,8 @@ permissions:
   contents: read
 env:
   PYTHONUTF8: '1'
-  UPDATER_COMMIT: c60835a1f00f902dd02f85739d5be9680cd52754
-  XLINGS_VERSION: v2026.11.23.1
+  UPDATER_COMMIT: 7de05b9fa1eb24993b9fb734c21f1be2a80d55f0
+  XLINGS_VERSION: v2026.12.5.2
 jobs:
   scan:
     runs-on: ubuntu-latest
@@ -21,14 +21,14 @@ jobs:
     outputs:
       matrix: ${{ steps.matrix.outputs.value }}
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         fetch-depth: 0
         persist-credentials: false
-    - uses: actions/setup-python@v5
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version: '3.12'
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         repository: openxlings/xpkgindex-update
         ref: ${{ env.UPDATER_COMMIT }}
@@ -53,6 +53,11 @@ jobs:
           auto/bump-*) echo "REVIEWED=" >> "$GITHUB_ENV" ;;
           *) echo "REVIEWED=--reviewed" >> "$GITHUB_ENV" ;;
         esac
+    # check-revision.lua --equivalent tells a published entry rewritten in the
+    # same meaning (a digest per architecture, an os.arch() URL as a template)
+    # from a changed one; without Lua every changed text is a changed entry.
+    - name: Lua for the equivalence check
+      run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends lua5.4 # host-dep-ok: check-revision.lua runs in Lua
     - name: Protect published versions
       env:
         BASE: ${{ inputs.base_sha || github.event.pull_request.base.sha }}
@@ -73,8 +78,10 @@ jobs:
         BASE: ${{ inputs.base_sha || github.event.pull_request.base.sha }}
       run: |
         resolved=$(git rev-parse --verify "$BASE^{commit}" 2>/dev/null || git rev-parse --verify "origin/$BASE^{commit}")
-        python -m xpkgindex_update verify --base "$resolved" $REVIEWED --output candidate-resources.json
-    - uses: actions/upload-artifact@v4
+        # autoupdate-ci.py verify: the updater's verification, its guard reading
+        # the base as the guard step does (entries check-revision proves equivalent).
+        python .github/scripts/autoupdate-ci.py verify --base "$resolved" $REVIEWED --output candidate-resources.json
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       if: always()
       with:
         name: unified-update-plan
@@ -94,13 +101,13 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
-    - uses: actions/setup-python@v5
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with:
         python-version: '3.12'
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         repository: openxlings/xpkgindex-update
         ref: ${{ env.UPDATER_COMMIT }}
@@ -138,7 +145,7 @@ jobs:
       shell: bash
       run: python .github/scripts/autoupdate-ci.py candidate --package "$PACKAGE" --path "$RECIPE" --version "$VERSION" --arch
         "$ARCH"
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       if: always()
       with:
         name: candidate-${{ strategy.job-index }}

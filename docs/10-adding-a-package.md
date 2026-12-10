@@ -71,11 +71,12 @@ Keep the `platform -> version` model and pick the first that fits:
 | a resource the maintainers host on xlings-res | `xpm.source = "xlings-res"` and a per-architecture `sha256`; maintainers with access add it, so ask in an issue |
 | an older xpkg | `"XLINGS_RES"`, `res = true`, a single URL, a single hash — still accepted |
 
-**Mirror.** Declare `ci = { mirror = true }` by default: after merge CI copies the GLOBAL resources to
-xlings-res, so the index keeps its own copy. Users fetch that copy only once a `CN` leg points to it;
-a maintainer adds the leg later. Leave `ci.mirror` out if you declare a well-known CN mirror in `url`.
-A mirror never overwrites a `url`, `ci` or `CN` you wrote. The pull-request precheck fails when a changed
-package declares both. Details: [CI: Mirror and Update](13-ci-mirror-and-update.md).
+**Mirror.** A mirror is optional: a package with `GLOBAL` only is complete, and a client that finds no CN
+copy falls back to `GLOBAL`. Declare `ci = { mirror = true }` only if you want the package to be eligible
+for a maintainer's copy of the GLOBAL resources to xlings-res; nothing is copied after a merge by itself, and
+users fetch that copy only once a `CN` leg points to it. Leave `ci.mirror` out if you declare a well-known
+CN mirror in `url`: the lint rejects a changed package that declares both. A mirror never overwrites a
+`url`, `ci` or `CN` you wrote. Details: [CI: Mirror and Update](13-ci-mirror-and-update.md).
 
 A repack, a patched build or any packaging you maintain yourself sets
 `namespace = "<your handle>"` in `package`, so its id is `<namespace>:<name>@<version>`; host
@@ -126,6 +127,10 @@ end
   the archive's entries.
 - `config()` registers commands, links into the sysroot, declares environment —
   once per scope, recorded by revision.
+- `installed()` is optional. The client asks it only when the payload is missing or the
+  records say the install did not finish, and reads "installed" only from a non-empty
+  version string (not a boolean). A layout change at an unchanged version is a
+  `revision` bump, not a reason to write it.
 - Hooks use standard Lua and `xim.libxpkg.*` only: never a host package manager,
   never `.bashrc`, never `PATH` directly (the isolation tests fail them).
 - Shared modules under `libs/` answer what several xpkgs would otherwise spell
@@ -182,6 +187,9 @@ deps = {
 - A published key is never renamed or removed. Keys made before this rule
   stay as they are (`binutils` 2.42.1, the 2.42 payload); later versions
   follow it.
+- A package leaves the index only by the maintainers: the change deletes its
+  recipe and names it, with the reason, in `.github/removed-packages.txt`.
+  Package CI refuses any other deletion, and an updater branch never deletes.
 
 ## Rules that keep packages correct
 
@@ -214,6 +222,12 @@ deps = {
 - **A hook does not guess the architecture from its environment** on clients
   before 2026.10.8.1, where `os.arch()` is absent in hooks: detect from the
   payload's content (`os.isfile` on the loader it ships).
+- **Shell completion is declared, not written into a profile.**
+  `xvm.add("tool", { bindir = ..., completion = { bash = "share/completion/tool.bash", zsh = "share/completion/_tool", fish = "share/completion/tool.fish", pwsh = "share/completion/tool.ps1" } })`
+  (libxpkg 0.0.68): each file is linked where its shell looks, follows
+  `xlings use` and goes with the version, and xlings' profile loads it. xlings
+  rewrites its profile (`config/shell/xlings-profile.*`) at each upgrade, and
+  `tests/test_no_recipe_profile_write.py` refuses a recipe that names it.
 
 ## Test it locally
 

@@ -76,4 +76,5 @@ if [[ -z "$BASE_REF" ]] || ! git rev-parse --verify --quiet "${BASE_REF}^{commit
   exit 1
 fi
 
-exec "$LUA_CMD" "$CHECKER" --base "$BASE_REF" "$ROOT_DIR"
+# Further options go to the checker (`--cn-resources <file>`, `--equivalent`).
+exec "$LUA_CMD" "$CHECKER" --base "$BASE_REF" "$@" "$ROOT_DIR"

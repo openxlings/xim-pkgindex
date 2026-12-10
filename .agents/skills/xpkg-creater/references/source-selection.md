@@ -25,9 +25,9 @@ Never copy a hash from a place that is not the source of the bytes.
   that mirrors the *original* upstream files. Check the real path (do not guess it from the
   domain), that every asset you need is there, and that its sha256 equals GLOBAL's. A redirect
   back to GitHub is not a CN resource.
-- **No well-known CN mirror**: declare `ci = { mirror = true }`. After merge CI copies the GLOBAL
-  bytes to `xlings-res`; users fetch that copy only once a `CN` leg points to it, and a maintainer
-  adds that leg later (`docs/13-ci-mirror-and-update.md`). A maintainer with `xlings-res` access may
+- **No well-known CN mirror**: declare only `GLOBAL`; clients use it. Optionally declare
+  `ci = { mirror = true }` so a maintainer may copy the GLOBAL bytes to `xlings-res`: users fetch that
+  copy only once a `CN` leg points to it, which a maintainer adds later (`docs/13-ci-mirror-and-update.md`). A maintainer with `xlings-res` access may
   write the CN resource in the same pull request (`maintainer-publishing.md`). Never invent a mirror path.
 - The user's client tries its region first and falls back to the other, and the xpkg's
   sha256 decides what is accepted, so a stale mirror is refused, not trusted.
@@ -99,5 +99,5 @@ platform's toolchain, and do not fall back silently to the host's.
 - A package that many users would want, but whose asset you had to build: open an issue asking
   maintainers to host it on `xlings-res`. If accepted, a maintainer republishes it and the
   xpkg moves to `xim:` without a prefix.
-- Precedent: `pkgs/t/tinynext.lua`, `pkgs/c/clash-flux.lua`, `pkgs/l/llm-switch.lua`
+- Precedent: `pkgs/t/tinynext.lua`, `pkgs/l/llm-switch.lua`
   (`namespace = "farnaherry"`).

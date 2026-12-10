@@ -29,7 +29,6 @@ package = {
     repo = "https://github.com/projectdiscovery/nuclei",
     docs = "https://docs.projectdiscovery.io/tools/nuclei/overview",
 
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -69,7 +68,11 @@ package = {
     -- Windows PE executable imports only kernel32.dll, so no runtime deps are needed.
     xpm = {
         linux = {
-            source = "https://github.com/projectdiscovery/nuclei/releases/download/v${version}/nuclei_${version}_linux_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/nuclei
+                GLOBAL = "https://github.com/projectdiscovery/nuclei/releases/download/v${version}/nuclei_${version}_linux_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/nuclei/releases/download/${version}/nuclei_${version}_linux_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "3.11.1" },
             ["3.11.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -77,10 +80,15 @@ package = {
                     x86_64 = "ea63d4ae232808cd7c6bc00d0142428e231fab59dae01042246097d195835ab6",
                     aarch64 = "8044e3d9768ba0a744b2872c1a87e813006f013da97ca9f50f7661a4203bec07",
                 },
+                revision = 1,
             },
         },
         macosx = {
-            source = "https://github.com/projectdiscovery/nuclei/releases/download/v${version}/nuclei_${version}_macOS_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/nuclei
+                GLOBAL = "https://github.com/projectdiscovery/nuclei/releases/download/v${version}/nuclei_${version}_macOS_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/nuclei/releases/download/${version}/nuclei_${version}_macOS_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "3.11.1" },
             ["3.11.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -88,16 +96,22 @@ package = {
                     x86_64 = "75c47ce11e9dbd4288a1c895ed85e3c4df9f4acb8237d6d178da6dccd1628f2a",
                     aarch64 = "7d7e291addd1fc29a9bf8d089afe878a9799b20229cbea2fb1693fc40fd4c5f0",
                 },
+                revision = 1,
             },
         },
         windows = {
-            source = "https://github.com/projectdiscovery/nuclei/releases/download/v${version}/nuclei_${version}_windows_${arch_alias}.zip",
+            source = {
+                -- CN = the same bytes at gitcode.com/xlings-res/nuclei
+                GLOBAL = "https://github.com/projectdiscovery/nuclei/releases/download/v${version}/nuclei_${version}_windows_${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res/nuclei/releases/download/${version}/nuclei_${version}_windows_${arch_alias}.zip",
+            },
             ["latest"] = { ref = "3.11.1" },
             ["3.11.1"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "bb6cb9ff8939b753f6fcab06fd30a15f5bc61d8382a597871334c007a85ff9d2",
                 },
+                revision = 1,
             },
         },
     },

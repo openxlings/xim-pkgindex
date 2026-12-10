@@ -113,6 +113,33 @@ class TestIsolation:
         assert_uses_new_api(PKG_FILE)
 
 
+def _active_code():
+    """去掉 `--` 行注释后的配方正文。
+
+    注释可以解释"为什么不动 .bashrc"；判断代码行为时只看注释之外的部分。
+    """
+    with open(PKG_FILE, "r", encoding="utf-8") as f:
+        return re.sub(r'(?m)^\s*--.*$', '', f.read())
+
+
+class TestCompletion:
+    """TAB 补全：mcpp 2026.11.27.1 起自己回答（`mcpp __complete <words>`，mcpplibs.cmdline
+    的协议），配方在 xvm.add 上声明协议，适配器由 xlings 写、放进 SubOS、随 `xlings use`
+    移动（xlings 设计 2026-11-27 §22.3 第 8 条）；更早的版本没有这个入口，不声明。
+    """
+
+    @pytest.mark.static
+    def test_declares_the_completion_protocol_for_the_versions_that_answer(self):
+        active = _active_code()
+        config = active[active.index("function config()"):active.index("function uninstall()")]
+        assert 'opts.completion = { protocol = "cmdline" }' in config
+        assert "answers_completion(pkginfo.version())" in config
+        for owned in ("xlings-profile", "shell_profile", "register_completion", "BASH_VERSION",
+                      "system.exec", ".bashrc", "bash_profile", "config.fish", "PowerShell_profile",
+                      "zshrc", "append_to_shell_profile"):
+            assert owned not in active, f"the recipe writes shell configuration: {owned}"
+
+
 class TestLifecycle:
     @pytest.mark.lifecycle
     @skip_if_not('linux')
