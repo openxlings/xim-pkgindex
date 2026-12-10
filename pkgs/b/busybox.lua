@@ -25,7 +25,7 @@ package = {
     programs = {"busybox"},
     xvm_enable = true,
 
-    -- Upstream's /downloads/binaries/<ver>-x86_64-linux-musl/busybox is a
+    -- The /downloads/binaries/<ver>-x86_64-linux-musl/busybox URL is a
     -- bare ELF — statically linked against musl, stripped, no glibc/musl
     -- runtime needed at the user side. xlings's is_archive_ predicate
     -- (filename suffix check) will treat it as a non-archive payload, so
@@ -41,15 +41,12 @@ package = {
             ["1.35.0"] = {
                 -- 1: the payload's bin/ carries a relative link per applet
                 -- (see install()).
-                -- 2: x86_64 is served from xlings-res. The bytes are upstream's,
-                -- unchanged, but a published url is immutable at its revision.
+                -- 2: x86_64 gains a CN leg (the same bytes on xlings-res's
+                -- GitCode); a published entry changes only with its revision.
                 revision = 2,
-                -- Upstream's own x86_64 binary, the same bytes, served from
-                -- xlings-res: busybox.net does not answer every network (GitHub's
-                -- runners on AWS time out on it), and CN clients get GitCode.
                 x86_64 = {
                     url = {
-                        GLOBAL = "https://github.com/xlings-res/busybox/releases/download/1.35.0/busybox-1.35.0-linux-x86_64",
+                        GLOBAL = "https://busybox.net/downloads/binaries/1.35.0-x86_64-linux-musl/busybox",
                         CN     = "https://gitcode.com/xlings-res/busybox/releases/download/1.35.0/busybox-1.35.0-linux-x86_64",
                     },
                     sha256 = "6e123e7f3202a8c1e9b1f94d8941580a25135382b99e8d3e34fb858bba311348",

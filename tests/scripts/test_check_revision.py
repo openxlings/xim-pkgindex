@@ -353,6 +353,47 @@ class TestPerArchitectureIdentity:
         assert "equivalent\tpkgs/f/foo.lua\tlinux\t1" in out, out
         assert "revised\t" not in out, out
 
+    def test_a_mirror_added_under_a_raised_revision_is_listed_as_mirrored(self):
+        # The CN leg added after publication: the same bytes from one more
+        # host, under a raised revision. The base computes its URL with xmake's
+        # `format`, which the sandbox evaluates, so the URLs compare.
+        base = '''local function url(v) return format("https://ex/foo-%s.tar.gz", v) end
+package={name="foo",archs={"x86_64"},xpm={linux={
+          ["1"]={url=url("1"),sha256="aaaa"}}}}'''
+        head = base.replace('url=url("1"),sha256="aaaa"}',
+                            'url={GLOBAL="https://ex/foo-1.tar.gz",CN="https://cn.ex/foo-1.tar.gz"},'
+                            'sha256="aaaa",revision=1}')
+        code, out = check(head, base, extra=["--equivalent"])
+        assert code == 0, out
+        assert "mirrored\tpkgs/f/foo.lua\tlinux\t1" in out, out
+
+    @pytest.mark.parametrize("change", [
+        # the old URL replaced, not kept
+        ('GLOBAL="https://ex/foo-1.tar.gz"', 'GLOBAL="https://other.ex/foo-1.tar.gz"'),
+        # another digest: other bytes
+        ('sha256="aaaa",revision=1', 'sha256="bbbb",revision=1'),
+        # a mirror that is not https
+        ('CN="https://cn.ex/foo-1.tar.gz"', 'CN="http://cn.ex/foo-1.tar.gz"'),
+    ])
+    def test_anything_but_an_added_mirror_of_the_same_bytes_is_not_mirrored(self, change):
+        base = '''package={name="foo",archs={"x86_64"},xpm={linux={
+          ["1"]={url="https://ex/foo-1.tar.gz",sha256="aaaa"}}}}'''
+        head = base.replace('url="https://ex/foo-1.tar.gz",sha256="aaaa"}',
+                            'url={GLOBAL="https://ex/foo-1.tar.gz",CN="https://cn.ex/foo-1.tar.gz"},'
+                            'sha256="aaaa",revision=1}')
+        code, out = check(head.replace(*change), base, extra=["--equivalent"])
+        assert code == 0, out
+        assert "mirrored\t" not in out, out
+
+    def test_an_added_mirror_without_a_raised_revision_fails(self):
+        base = '''package={name="foo",archs={"x86_64"},xpm={linux={
+          ["1"]={url="https://ex/foo-1.tar.gz",sha256="aaaa"}}}}'''
+        head = base.replace('url="https://ex/foo-1.tar.gz"',
+                            'url={GLOBAL="https://ex/foo-1.tar.gz",CN="https://cn.ex/foo-1.tar.gz"}')
+        code, out = check(head, base, extra=["--equivalent"])
+        assert code == 1 and "revision stayed 0" in out, out
+        assert "mirrored\t" not in out, out
+
     def test_unsupported_official_mac_shape_conversion_fails_closed(self):
         base = '''package={name="foo",archs={"arm64"},xpm={macosx={ ["1"]="XLINGS_RES" }}}'''
         head = base.replace('["1"]="XLINGS_RES"', '''["1"]={aarch64={

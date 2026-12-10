@@ -216,7 +216,11 @@ wanted; nothing publishes after a merge or a version bump:
   refused, never overwritten. The version tag is the package version.
 
 The mirror does not rewrite the package's `url`: a `CN` leg that points at the
-mirror is a separate reviewed change. Clients fall back between `GLOBAL` and
+mirror is a separate reviewed change. On a published version it keeps every URL
+and the sha256 the entry had, adds only https addresses, and raises `revision`;
+the revision gate names such an entry `mirrored` (it reads the entry in the
+recipe sandbox, so a URL the recipe computes compares too), and the
+published-version guard accepts it in a reviewed change only. Clients fall back between `GLOBAL` and
 `CN`, so a mirror published after the index, or never, is a slower path, not a
 broken install. When an updater bump adds a version whose `CN` address is not
 published yet, the pull request still passes and the check warns. A package with a well-known CN mirror in `url` must not also declare

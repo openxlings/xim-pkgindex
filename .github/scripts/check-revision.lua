@@ -66,7 +66,11 @@
 -- (autoupdate-ci.py guard) reads those as unchanged. It prints
 -- `revised<TAB>...` for an entry whose every architecture still gets the same
 -- resource and floor under a raised revision: a configuration-only repack,
--- which the guard reads as unchanged in a reviewed change only.
+-- which the guard reads as unchanged in a reviewed change only. It prints
+-- `mirrored<TAB>...` for an entry whose revision rose while every architecture
+-- kept its digest and every URL it had, and gained an https mirror (a CN leg
+-- added after publication), which the guard also reads as unchanged in a
+-- reviewed change only.
 --
 -- `--cn-resources <file>` writes `<file>\t<platform>\t<version>\t<arch>\t<url>`
 -- for every architecture whose CN address on the xlings-res mirror
@@ -349,6 +353,64 @@ local function resource_changed(old, base_pkg, platform, version, loaded)
     return false
 end
 
+-- The URLs a resolved url names: a string, or the values of a region map.
+-- nil for anything else (an official source token, a stub), which no mirror
+-- comparison can read.
+local function url_set(url)
+    local out = {}
+    if type(url) == "string" then out[url] = true; return out end
+    if type(url) ~= "table" or url == sandbox.stub or rawget(url, "official") then return nil end
+    for _, u in pairs(url) do
+        if type(u) ~= "string" then return nil end
+        out[u] = true
+    end
+    return next(out) ~= nil and out or nil
+end
+
+-- Did the change only add mirrors? Every architecture the old entry gave a
+-- resource keeps it with the same digest (a complete one) and the same other
+-- fields, still names every URL it named, and any URL it gains is https; at
+-- least one gains one. The same bytes from one more host: "add the CN leg
+-- after publication", read in the sandbox, so a base whose URL a function
+-- computed compares too.
+local function mirrors_added(old, base_pkg, platform, version, loaded)
+    local archs = {}
+    for arch in pairs(resource_archs(old, base_pkg, platform)) do archs[arch] = true end
+    archs.x86_64, archs.aarch64 = true, true
+    local added = false
+    for _, arch in ipairs(sorted_keys(archs)) do
+        local base_a, head_a = loaded(arch)
+        local old_a = entry_in(base_a, platform, version)
+        local new_a = entry_in(head_a, platform, version)
+        if old_a ~= nil and not is_alias(old_a) then
+            local before = resource_archs(old_a, base_a, platform)
+            if before[arch] ~= nil then
+                if new_a == nil or is_alias(new_a) then return false end
+                local after = resource_archs(new_a, head_a, platform)
+                if after[arch] == nil then return false end
+                local a = effective_resource(before[arch], base_a, platform, version, arch)
+                local b = effective_resource(after[arch], head_a, platform, version, arch)
+                if a.extra ~= b.extra or type(a.hash) ~= "string" or a.hash ~= b.hash then
+                    return false
+                end
+                local old_urls = url_set((effective_url(before[arch], base_a, platform, version, arch)))
+                local new_urls = url_set((effective_url(after[arch], head_a, platform, version, arch)))
+                if not old_urls or not new_urls then return false end
+                for u in pairs(old_urls) do
+                    if not new_urls[u] then return false end
+                end
+                for u in pairs(new_urls) do
+                    if not old_urls[u] then
+                        if not u:match("^https://") then return false end
+                        added = true
+                    end
+                end
+            end
+        end
+    end
+    return added
+end
+
 -- The revision a client reads (non-negative integer, else 0), and the
 -- problems with how it is stated.
 local function revision_of(entry)
@@ -587,6 +649,12 @@ for _, file in ipairs(changed) do
                             equivalent[#equivalent + 1] = string.format("%s\t%s\t%s\t%s",
                                 head_rev == base_rev and "equivalent" or "revised", file, plat, ver)
                         end
+                    elseif head_rev > base_rev
+                           and rawget(type(entry) == "table" and entry or {}, "floor")
+                               == rawget(type(old) == "table" and old or {}, "floor")
+                           and mirrors_added(old, base_pkg, plat, ver, loaded) then
+                        equivalent[#equivalent + 1] = string.format("mirrored\t%s\t%s\t%s",
+                            file, plat, ver)
                     elseif head_rev <= base_rev then
                         err(file, string.format(
                             "%s: the resource of a published version changed while its "
