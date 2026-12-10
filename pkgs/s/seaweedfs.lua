@@ -52,7 +52,7 @@ package = {
     xpm = {
         linux = {
             source = "https://github.com/seaweedfs/seaweedfs/releases/download/${version}/linux_${arch_alias}.tar.gz",
-            ["latest"] = { ref = "4.55" },
+            ["latest"] = { ref = "4.56" },
             ["4.55"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
@@ -60,10 +60,20 @@ package = {
                     aarch64 = "ced87c09a2a5e87c7c94fd25e36c421670b97fded064026738a69f13ee8c7b96",
                 },
             },
+            ["4.56"] = {
+                arch_alias = {
+                    x86_64 = "amd64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "a8e88eddf8d3d11bcc1ed9da13f005a62f30d2c960d0f33e1ad1c34642223a77",
+                    aarch64 = "34b9eaada26c42c73de8a76c12810ceede0803ac9afb608c9beca83a53fb032e",
+                },
+            },
         },
         macosx = {
             source = "https://github.com/seaweedfs/seaweedfs/releases/download/${version}/darwin_${arch_alias}.tar.gz",
-            ["latest"] = { ref = "4.55" },
+            ["latest"] = { ref = "4.56" },
             ["4.55"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
@@ -71,14 +81,32 @@ package = {
                     aarch64 = "f2cc8368d4dc50265390803efd70e6ba77c242962902bd81a5e9520f0d262eca",
                 },
             },
+            ["4.56"] = {
+                arch_alias = {
+                    x86_64 = "amd64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "c9039368c0fbca1f87860c4b12fba44fcb5f8b1332712f7e26200702a067d193",
+                    aarch64 = "46186e35caa72780d563b6f1f6bdb56d4fc0d4f0d6d2fa62085baca29a3e3f62",
+                },
+            },
         },
         windows = {
             source = "https://github.com/seaweedfs/seaweedfs/releases/download/${version}/windows_${arch_alias}.zip",
-            ["latest"] = { ref = "4.55" },
+            ["latest"] = { ref = "4.56" },
             ["4.55"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "12dac2e97997aafb423e9cca3e4d6c9420eacac0291470c7a8b720b6c621f3f2",
+                },
+            },
+            ["4.56"] = {
+                arch_alias = {
+                    x86_64 = "amd64",
+                },
+                sha256 = {
+                    x86_64 = "b794397c569fbfc8395db88473a48cc8d28442d2f59156455f4d33159fba2fd1",
                 },
             },
         },
