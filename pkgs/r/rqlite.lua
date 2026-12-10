@@ -54,7 +54,7 @@ package = {
                 -- 0.18.0 corrupts these Go ELFs when adding RPATH.
                 build = { "xim:patchelf@>=0.19.3" },
             },
-            ["latest"] = { ref = "10.8.0" },
+            ["latest"] = { ref = "10.8.1" },
             ["10.8.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
@@ -63,16 +63,32 @@ package = {
                 },
                 revision = 1,
             },
+            ["10.8.1"] = {
+                arch_alias = {
+                    x86_64 = "amd64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "74071c12c41e7cbb83c844fcbcd2f1adde578bbb9549be0cf18c0a3616e8b4ea",
+                    aarch64 = "18bde1ceea070016a50be6703f61bbdd89ddfd345fcd7f2f6f0ab57246e6fc27",
+                },
+            },
         },
         windows = {
             source = { GLOBAL = "https://github.com/rqlite/rqlite/releases/download/v${version}/rqlite-v${version}-win64.zip",
  CN = "https://gitcode.com/xlings-res/rqlite/releases/download/${version}/rqlite-v${version}-win64.zip", },
-            ["latest"] = { ref = "10.8.0" },
+            ["latest"] = { ref = "10.8.1" },
             ["10.8.0"] = {
                 sha256 = {
                     x86_64 = "a5da71daafe91b5dee72b03753f26b2871725dcc01a508a1fc5b3691e1f5ef07",
                 },
                 revision = 1,
+            },
+            ["10.8.1"] = {
+                url = "https://github.com/rqlite/rqlite/releases/download/v10.8.1/rqlite-v10.8.1-win64.zip",
+                sha256 = {
+                    x86_64 = "f9bf02a273fb86b4ccc2fc51c2d64469b582a0b37f81eb06bdb1c6d0182c9c18",
+                },
             },
         },
     },
