@@ -60,50 +60,74 @@ package = {
             deps = { "xim:glibc@>=2.39", "xim:openssl@3.1.5" },
             ["latest"] = { ref = "2026.10.21.1" },
             ["2026.10.21.1"] = {
+                -- 1: an install hook, so clients up to 2026.12.5.3 relocate it (elfpatch).
+                revision = 1,
                 url = "XLINGS_RES",
                 sha256 = { x86_64 = "fdb8833fbd3a3414e32e656d2e03528799014ba5b6b10c5f2c6d18dcef9e7350" },
             },
             ["2026.10.20.2"] = {
+                -- 1: an install hook, so clients up to 2026.12.5.3 relocate it (elfpatch).
+                revision = 1,
                 url = "XLINGS_RES",
                 sha256 = { x86_64 = "1b2fe661ec6f9260d63c3766642cdab5ef5eac15fd434e9d852e66f122f34aca" },
             },
             ["2026.10.20.1"] = {
+                -- 1: an install hook, so clients up to 2026.12.5.3 relocate it (elfpatch).
+                revision = 1,
                 url = "XLINGS_RES",
                 sha256 = { x86_64 = "e94c66002653a4bb390c1e0f88dcfa4f83631de695e49e91f818a76c772dc2e9" },
             },
             ["2026.08.02.2"] = {
+                -- 1: an install hook, so clients up to 2026.12.5.3 relocate it (elfpatch).
+                revision = 1,
                 url = "XLINGS_RES",
                 sha256 = { x86_64 = "37f16ef8ee7b6720a440c8da8b4a002211129f761db127643477c639b14a8d96" },
             },
             ["2026.08.02.1"] = {
+                -- 1: an install hook, so clients up to 2026.12.5.3 relocate it (elfpatch).
+                revision = 1,
                 url = "XLINGS_RES",
                 sha256 = { x86_64 = "c3ff3eeb02daffa6dfd45073ae6d476ed7ce1b8857013061bb4e34fed41d1147" },
             },
             ["2026.07.24.1"] = {
+                -- 1: an install hook, so clients up to 2026.12.5.3 relocate it (elfpatch).
+                revision = 1,
                 url = "XLINGS_RES",
                 sha256 = { x86_64 = "594edfd58e2a733180d5234f2987e3029dc25713dee5ee8a76636809d06dfc2f" },
             },
             ["0.1.5"] = {
+                -- 1: an install hook, so clients up to 2026.12.5.3 relocate it (elfpatch).
+                revision = 1,
                 url = "XLINGS_RES",
                 sha256 = { x86_64 = "d98d77a179e0cf7671a8e61321d03055d896855d9fef7ba77d1d82317cc2b37a" },
             },
             ["0.1.4"] = {
+                -- 1: an install hook, so clients up to 2026.12.5.3 relocate it (elfpatch).
+                revision = 1,
                 url = "XLINGS_RES",
                 sha256 = { x86_64 = "d0810ae26ca2fb40f241d2328e34340b08cc797715a9c7240046bec65ddd8812" },
             },
             ["0.1.3"] = {
+                -- 1: an install hook, so clients up to 2026.12.5.3 relocate it (elfpatch).
+                revision = 1,
                 url = "XLINGS_RES",
                 sha256 = { x86_64 = "844d71c201bd21837132a2c1cd78bbeef204abfdbbf81f5f902748b3ede9149d" },
             },
             ["0.1.2"] = {
+                -- 1: an install hook, so clients up to 2026.12.5.3 relocate it (elfpatch).
+                revision = 1,
                 url = "XLINGS_RES",
                 sha256 = { x86_64 = "6585256007647ecb4feebe38a061555bbdd786c1dbb60ed3cb16c92486e1ff4c" },
             },
             ["0.1.1"] = {
+                -- 1: an install hook, so clients up to 2026.12.5.3 relocate it (elfpatch).
+                revision = 1,
                 url = "XLINGS_RES",
                 sha256 = { x86_64 = "55dc4ced7969a79e8563fd72d62d9500289e8e97f39f6515838ed186e1f84aaf" },
             },
             ["0.1.0"] = {
+                -- 1: an install hook, so clients up to 2026.12.5.3 relocate it (elfpatch).
+                revision = 1,
                 url = "XLINGS_RES",
                 sha256 = { x86_64 = "c38d7c877625d2009a9ca4800cba5d1d4a8a5ae61cbbf1878ef515da5fa61b47" },
             },
@@ -139,6 +163,15 @@ import("xim.libxpkg.xvm")
 -- design) reads glibc.lua's exports.runtime.loader and rewrites our
 -- INTERP / RPATH automatically. No install-hook elfpatch call needed.
 
+
+-- The payload is in place when install() starts (spec 3); this hook adjusts
+-- nothing. It is here for the clients up to 2026.12.5.3, which relocate a
+-- payload (elfpatch) only after an install hook ran: without one, the
+-- program kept the build machine's loader. Remove it when the index's oldest
+-- client relocates a package that has no install hook.
+function install()
+    return true
+end
 
 function config()
     xvm.add("d2x")
