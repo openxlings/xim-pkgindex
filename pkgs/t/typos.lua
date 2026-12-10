@@ -80,7 +80,7 @@ package = {
 
     xpm = {
         linux = {
-            ["latest"] = { ref = "1.52.2" },
+            ["latest"] = { ref = "1.53.0" },
             ["1.52.2"] = {
                 x86_64 = {
                     url = "https://github.com/crate-ci/typos/releases/download/v1.52.2/typos-v1.52.2-x86_64-unknown-linux-musl.tar.gz",
@@ -91,9 +91,19 @@ package = {
                     sha256 = "f2f54b567f5f4688f000f1bf85c585ee22cce3b55befc9418bcdd4c5adc16595",
                 },
             },
+            ["1.53.0"] = {
+                x86_64 = {
+                    url = "https://github.com/crate-ci/typos/releases/download/v1.53.0/typos-v1.53.0-x86_64-unknown-linux-musl.tar.gz",
+                    sha256 = "e9f7ad767336661a22b4977e929bdb8fef3d3d1ddb630e0cace651058e762681",
+                },
+                aarch64 = {
+                    url = "https://github.com/crate-ci/typos/releases/download/v1.53.0/typos-v1.53.0-aarch64-unknown-linux-musl.tar.gz",
+                    sha256 = "836dc050ba38f728ec8ed35ecb6d47d2959a8a6a9f22003c2dac0e08e605f7e6",
+                },
+            },
         },
         macosx = {
-            ["latest"] = { ref = "1.52.2" },
+            ["latest"] = { ref = "1.53.0" },
             ["1.52.2"] = {
                 x86_64 = {
                     url = "https://github.com/crate-ci/typos/releases/download/v1.52.2/typos-v1.52.2-x86_64-apple-darwin.tar.gz",
@@ -104,13 +114,29 @@ package = {
                     sha256 = "b8e7b8b81f28cc808fd763b6d935536e15ba1ef72613bbb6d628b58a891da7ef",
                 },
             },
+            ["1.53.0"] = {
+                x86_64 = {
+                    url = "https://github.com/crate-ci/typos/releases/download/v1.53.0/typos-v1.53.0-x86_64-apple-darwin.tar.gz",
+                    sha256 = "5324d78ad8e0ee0579e515fdfb473c5730b5c76ebbc3da99832f5c48bd08e3b2",
+                },
+                aarch64 = {
+                    url = "https://github.com/crate-ci/typos/releases/download/v1.53.0/typos-v1.53.0-aarch64-apple-darwin.tar.gz",
+                    sha256 = "a4877e9ec7062dcd4115a65184c31452dbdc59f06e42c81e13a2230710d92717",
+                },
+            },
         },
         windows = {
-            ["latest"] = { ref = "1.52.2" },
+            ["latest"] = { ref = "1.53.0" },
             ["1.52.2"] = {
                 x86_64 = {
                     url = "https://github.com/crate-ci/typos/releases/download/v1.52.2/typos-v1.52.2-x86_64-pc-windows-msvc.zip",
                     sha256 = "ab79036832cea0f2a21aa947731d39512250cc0f7a6a2f6add26262738a8cc11",
+                },
+            },
+            ["1.53.0"] = {
+                x86_64 = {
+                    url = "https://github.com/crate-ci/typos/releases/download/v1.53.0/typos-v1.53.0-x86_64-pc-windows-msvc.zip",
+                    sha256 = "275d91f4f695cd26a1f296154e4073ff1efbbe7ebbdd6d041ed5cd5dd96ebf1b",
                 },
             },
         },
