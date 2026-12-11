@@ -43,10 +43,13 @@ package = {
                 -- (see install()).
                 -- 2: x86_64 gains a CN leg (the same bytes on xlings-res's
                 -- GitCode); a published entry changes only with its revision.
-                revision = 2,
+                -- 3: x86_64's GLOBAL is xlings-res's GitHub copy (the same
+                -- bytes as busybox.net's): GitHub's runners on AWS cannot
+                -- connect to busybox.net (xlings#741 UP-B1).
+                revision = 3,
                 x86_64 = {
                     url = {
-                        GLOBAL = "https://busybox.net/downloads/binaries/1.35.0-x86_64-linux-musl/busybox",
+                        GLOBAL = "https://github.com/xlings-res/busybox/releases/download/1.35.0/busybox-1.35.0-linux-x86_64",
                         CN     = "https://gitcode.com/xlings-res/busybox/releases/download/1.35.0/busybox-1.35.0-linux-x86_64",
                     },
                     sha256 = "6e123e7f3202a8c1e9b1f94d8941580a25135382b99e8d3e34fb858bba311348",
