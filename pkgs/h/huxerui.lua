@@ -119,7 +119,13 @@ package = {
                 "xim:libsoup@>=3.0",     -- cmake: libsoup-3.0>=3.0
             },
             source = "https://github.com/HuxerUI/HuxerUI/releases/download/v${version}/huxerui-sdk-${version}-linux-${arch}.${ext}",
-            ["latest"] = { ref = "0.5.5" },
+            ["latest"] = { ref = "0.6.0" },
+            ["0.6.0"] = {
+                sha256 = {
+                    x86_64  = "a494764bff470fa543a52fda0927f8da4863c3a74bf223eea507ecdab089ee11",
+                    aarch64 = "25fcf94cf66a6a10bf23b33e60ea0037e234124b1b4657d1e871228bc1d51c62",
+                },
+            },
             -- 0.5.5 is the first version with a CN mirror: the five release
             -- archives are copied byte for byte to gitcode.com/xlings-res/huxerui
             -- (release tag `0.5.5`, same file names, `.sha256` sidecars beside
@@ -182,7 +188,14 @@ package = {
             -- `${arch}` template alone would 404 on Apple Silicon. `arch_alias`
             -- maps the canonical key to upstream's spelling for this platform.
             source = "https://github.com/HuxerUI/HuxerUI/releases/download/v${version}/huxerui-sdk-${version}-macos-${arch_alias}.${ext}",
-            ["latest"] = { ref = "0.5.5" },
+            ["latest"] = { ref = "0.6.0" },
+            ["0.6.0"] = {
+                arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
+                sha256 = {
+                    x86_64  = "c1986219c9616fc7a6e9d4f2eebdd39273545c0ba352fb8849a584728f365607",
+                    aarch64 = "d015c66297b34357f3b8f16da946be37735e09838ad69dcd3ec5c7b24086a14d",
+                },
+            },
             -- 0.5.5 names its resources explicitly (GLOBAL + CN mirror, see the
             -- linux block); upstream spells the Apple Silicon archive `macos-arm64`.
             ["0.5.5"] = {
@@ -240,7 +253,12 @@ package = {
             },
             -- windows asset is a .zip; ${ext} resolves to `zip` on windows.
             source = "https://github.com/HuxerUI/HuxerUI/releases/download/v${version}/huxerui-sdk-${version}-windows-${arch}.${ext}",
-            ["latest"] = { ref = "0.5.5" },
+            ["latest"] = { ref = "0.6.0" },
+            ["0.6.0"] = {
+                sha256 = {
+                    x86_64 = "77aa53c0a576c9298880ee2590434bc5347a5a5405c261805da617df5f68b6b4",
+                },
+            },
             ["0.5.5"] = {
                 x86_64 = {
                     url = {
