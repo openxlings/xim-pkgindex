@@ -74,7 +74,7 @@ package = {
             exports = {
                 runtime = { libdirs = { "lib" } },
             },
-            ["latest"] = { ref = "20.1.7.1" },
+            ["latest"] = { ref = "22.1.8" },
             -- 20.1.7.1: upstream llvm-project is 20.1.7, the fourth component is
             -- ours. It is a different payload, not a rebuild of the same thing:
             --
@@ -111,6 +111,32 @@ package = {
                     CN     = "https://gitcode.com/xlings-res/llvm-dev/releases/download/20.1.7.1/llvm-dev-20.1.7.1-linux-x86_64.tar.gz",
                 },
                 sha256 = { x86_64 = "5a00dd63168c7520d972f142dabf3f3ae79edc38f58a3f4740999e9264c3a99e" },
+            },
+
+            -- 22.1.8: the same shape as 20.1.7.1 -- X86;AMDGPU;SPIRV, shared
+            -- libLLVM + clang-cpp, SPIRV-LLVM-Translator and the legacy libclc
+            -- that still installs share/pkgconfig/libclc.pc. Built by gcc
+            -- 15.1.0 (AMDGPUAsmParser ICEs gcc 16), so the deps above still
+            -- describe it.
+            ["22.1.8"] = {
+                url = {
+                    GLOBAL = "https://github.com/xlings-res/llvm-dev/releases/download/22.1.8/llvm-dev-22.1.8-linux-x86_64.tar.gz",
+                },
+                sha256 = { x86_64 = "e4fd1a152aa39e7a56e3ab23f86b3a68120a1ba9c71ad2c556285dc4dc5eea14" },
+            },
+
+            -- 23.1.6: the LLVM the host stack now runs. Same build recipe, but
+            -- LLVM 23 replaced libclc with a per-target runtime that installs
+            -- no libclc.pc, so mesa's dependency('libclc') is NOT satisfied by
+            -- this payload. It is offered for LLVM/Clang consumers
+            -- (llvm-config, LLVMConfig.cmake, clang-cpp), not as a drop-in
+            -- mesa replacement for 22.1.8 -- which is why `latest` stays on
+            -- 22.1.8.
+            ["23.1.6"] = {
+                url = {
+                    GLOBAL = "https://github.com/xlings-res/llvm-dev/releases/download/23.1.6/llvm-dev-23.1.6-linux-x86_64.tar.gz",
+                },
+                sha256 = { x86_64 = "537dd5ccd81e0e59eeffb7e902f1514644c07434686307647a236e1c6e39b87b" },
             },
         },
     },
@@ -154,8 +180,15 @@ function install()
     local want = {
         { "lib/libclang-cpp.so",        "cpp.find_library('clang-cpp')  meson.build:1900" },
         { "lib/libLLVMSPIRVLib.so",     "dependency('LLVMSPIRVLib')     meson.build:1882" },
-        { "share/pkgconfig/libclc.pc",  "dependency('libclc')           meson.build:850"  },
     }
+    -- LLVM 23 replaced libclc with a per-target runtime that installs no
+    -- libclc.pc, so only the 20/22 payloads can satisfy mesa's
+    -- dependency('libclc'). Requiring it unconditionally would reject a
+    -- 23 payload that is correct for every other consumer.
+    if pkginfo.version():match("^2[02]%.") then
+        want[#want + 1] =
+            { "share/pkgconfig/libclc.pc", "dependency('libclc')           meson.build:850" }
+    end
     for _, w in ipairs(want) do
         if not os.isfile(path.join(pkginfo.install_dir(), w[1])) then
             raise("llvm-dev payload is missing " .. w[1] .. " -- " .. w[2])
