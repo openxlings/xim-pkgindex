@@ -72,6 +72,9 @@
 # From source in a SubOS (graphics/res.sh): mesa's closure -- expat libffi
 #   libpciaccess libdrm libxshmfence libXau libXdmcp libxcb libX11 libXext libXfixes
 #   libXxf86vm wayland elfutils libglvnd libllvm mesa -- and cmake's freetype fontconfig
+#   llvm-dev      LLVM and Clang as a development kit (shared libLLVM and libclang-cpp, headers,
+#                 lib/cmake/llvm and clang, llvm-config; X86, AMDGPU, SPIRV), x86_64; the matching
+#                 libllvm comes out of the same build (graphics/build-llvm-family.sh)
 #
 # Corrective revisions of a published archive, derived from the archive of the
 # revision before (revision.py; no build):
@@ -373,7 +376,7 @@ check_elf_hygiene() { # [--strict-tmp] <dir> -> reject RPATH/RUNPATH, DWARF .deb
 APK_STATIC="build-base linux-headers"
 
 case "$what" in
-expat|libffi|freetype|fontconfig|libpciaccess|libdrm|libxshmfence|libXau|libXdmcp|libxcb|libX11|libXext|libXfixes|libXxf86vm|wayland|elfutils|libglvnd|libllvm|mesa|m4|bison|flex|gawk|gperf|pkgconf|patch|bzip2|file|pcre2|pixman|libpng|libXi|libXcursor|libXrandr|libXrender|libxkbcommon|libXinerama|libXdamage|libXft|fribidi|graphite2|libdatrie|libthai|nghttp2|libpsl|sqlite|libjpeg-turbo|util-linux|libselinux|glib|graphene|harfbuzz|cairo|libtiff|pango|gdk-pixbuf|libsoup|libepoxy|vulkan-headers|vulkan-loader|gtk4)
+expat|libffi|freetype|fontconfig|libpciaccess|libdrm|libxshmfence|libXau|libXdmcp|libxcb|libX11|libXext|libXfixes|libXxf86vm|wayland|elfutils|libglvnd|libllvm|llvm-dev|mesa|m4|bison|flex|gawk|gperf|pkgconf|patch|bzip2|file|pcre2|pixman|libpng|libXi|libXcursor|libXrandr|libXrender|libxkbcommon|libXinerama|libXdamage|libXft|fribidi|graphite2|libdatrie|libthai|nghttp2|libpsl|sqlite|libjpeg-turbo|util-linux|libselinux|glib|graphene|harfbuzz|cairo|libtiff|pango|gdk-pixbuf|libsoup|libepoxy|vulkan-headers|vulkan-loader|gtk4)
     # shellcheck source=graphics/res.sh
     . "$here/graphics/res.sh" ;;
 limine)
