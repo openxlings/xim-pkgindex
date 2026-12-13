@@ -200,8 +200,8 @@ def replace_published_glibc(directory, source_run, source_sha):
     if not asset:
         raise ValueError(f'the recipe (revision {revision}) names no glibc 2.44.3 release asset')
     asset_revision = asset.group(1)
-    if asset_revision not in ('3', '4'):
-        raise ValueError('only admitted published glibc assets of revisions 3 and 4 are supported')
+    if asset_revision not in ('3', '4', '6'):
+        raise ValueError('only admitted published glibc assets of revisions 3, 4 and 6 are supported')
     name = f'glibc-2.44.3-r{asset_revision}-linux-aarch64.tar.gz'
     if (loader, abi, revision, version) != ('lib64/ld-linux-aarch64.so.1',
             'linux-aarch64-glibc', revision, '2.44.3'):
@@ -215,23 +215,36 @@ def replace_published_glibc(directory, source_run, source_sha):
     asset = next(a for a in release['assets'] if a['name'] == name)
     if asset.get('digest') != 'sha256:' + digest:
         raise ValueError('published glibc recipe and release digest differ')
-    proof_path = '.agents/docs/2026-10-08-glibc-r3-resource-admission.json'
-    proof = json.loads(Path(proof_path).read_text())
-    ledger = json.loads(Path('.agents/docs/2026-10-08-glibc-r3-source-build.json').read_text())
-    derived = json.loads(Path('.agents/docs/2026-10-10-glibc-r4-resource-admission.json').read_text()) if asset_revision == '4' else None
-    validate_glibc_derivation(asset_revision, name, digest, proof, ledger, derived)
-    origin_id, origin_sha = str(proof['source_run_id']), proof['source_commit']
-    if not re.fullmatch('[0-9]+', origin_id) or not re.fullmatch('[0-9a-f]{40}', origin_sha):
-        raise ValueError('invalid published glibc source identity')
-    origin = json.loads(subprocess.check_output(['gh', 'api',
-        f'repos/openxlings/xim-pkgindex/actions/runs/{origin_id}'], text=True))
-    if (origin.get('conclusion'), origin.get('status'), origin.get('path'), origin.get('head_sha'),
-            origin.get('repository', {}).get('full_name'), origin.get('head_repository', {}).get('full_name')) != (
-            'success', 'completed', '.github/workflows/glibc-root-runtime.yml', origin_sha,
-            'openxlings/xim-pkgindex', 'openxlings/xim-pkgindex'):
-        raise ValueError('published glibc source build evidence differs')
-    validate_source_history(origin_sha, 'openxlings/xim-pkgindex')
-    require_unchanged_builders(origin_sha, [], glibc=True)
+    if asset_revision == '6':
+        # Revision 6 is built by tools/res/graphics/build-glibc.sh (workflow
+        # glibc-build.yml) on a native runner, not derived from the revision 3
+        # source run: its identity is the admission record committed with the
+        # recipe, which the release's own digest must match above.
+        record = json.loads(Path('.agents/docs/2026-12-09-glibc-r6-resource-admission.json').read_text())
+        published = next((a for a in record.get('global_api_resources', []) if a.get('archive') == name), None)
+        if (record.get('revision') != 6 or record.get('status') != 'built-and-mirrors-passed'
+                or record.get('archives', {}).get(name) != digest
+                or not published or published.get('sha256') != digest or published.get('url') != global_url):
+            raise ValueError('published glibc revision 6 differs from its admission record')
+        origin = {'head_sha': source_sha, 'id': record.get('global_release_id')}
+    else:
+        proof_path = '.agents/docs/2026-10-08-glibc-r3-resource-admission.json'
+        proof = json.loads(Path(proof_path).read_text())
+        ledger = json.loads(Path('.agents/docs/2026-10-08-glibc-r3-source-build.json').read_text())
+        derived = json.loads(Path('.agents/docs/2026-10-10-glibc-r4-resource-admission.json').read_text()) if asset_revision == '4' else None
+        validate_glibc_derivation(asset_revision, name, digest, proof, ledger, derived)
+        origin_id, origin_sha = str(proof['source_run_id']), proof['source_commit']
+        if not re.fullmatch('[0-9]+', origin_id) or not re.fullmatch('[0-9a-f]{40}', origin_sha):
+            raise ValueError('invalid published glibc source identity')
+        origin = json.loads(subprocess.check_output(['gh', 'api',
+            f'repos/openxlings/xim-pkgindex/actions/runs/{origin_id}'], text=True))
+        if (origin.get('conclusion'), origin.get('status'), origin.get('path'), origin.get('head_sha'),
+                origin.get('repository', {}).get('full_name'), origin.get('head_repository', {}).get('full_name')) != (
+                'success', 'completed', '.github/workflows/glibc-root-runtime.yml', origin_sha,
+                'openxlings/xim-pkgindex', 'openxlings/xim-pkgindex'):
+            raise ValueError('published glibc source build evidence differs')
+        validate_source_history(origin_sha, 'openxlings/xim-pkgindex')
+        require_unchanged_builders(origin_sha, [], glibc=True)
     checks = []
     for mirror, url in [('GLOBAL', global_url), ('CN', cn_url)]:
         target = directory / (name + '.' + mirror + '.verified')

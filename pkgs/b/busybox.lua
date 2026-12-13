@@ -1,7 +1,3 @@
-function __busybox_url(version)
-    return format("https://busybox.net/downloads/binaries/%s-x86_64-linux-musl/busybox", version)
-end
-
 package = {
     spec = "1",
 
@@ -45,9 +41,14 @@ package = {
             ["1.35.0"] = {
                 -- 1: the payload's bin/ carries a relative link per applet
                 -- (see install()).
-                revision = 1,
+                -- 2: x86_64 gains a CN leg (the same bytes on xlings-res's
+                -- GitCode); a published entry changes only with its revision.
+                revision = 2,
                 x86_64 = {
-                    url = __busybox_url("1.35.0"),
+                    url = {
+                        GLOBAL = "https://busybox.net/downloads/binaries/1.35.0-x86_64-linux-musl/busybox",
+                        CN     = "https://gitcode.com/xlings-res/busybox/releases/download/1.35.0/busybox-1.35.0-linux-x86_64",
+                    },
                     sha256 = "6e123e7f3202a8c1e9b1f94d8941580a25135382b99e8d3e34fb858bba311348",
                 },
                 -- Upstream publishes no aarch64 build of 1.35.0: this index

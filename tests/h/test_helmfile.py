@@ -31,6 +31,12 @@ PKG_FILE = "pkgs/h/helmfile.lua"
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
+def _latest_ref():
+    """The version `latest` points at in the xpkg, so a bump needs no edit here."""
+    text = (REPO_ROOT / PKG_FILE).read_text(encoding="utf-8")
+    return re.search(r'\["latest"\]\s*=\s*\{\s*ref\s*=\s*"([^"]+)"', text).group(1)
+
+
 def _run_lua(script, *args):
     lua = shutil.which("lua5.4") or shutil.which("lua")
     if not lua:
@@ -100,7 +106,6 @@ local count = 0
 for plat, arches in pairs(expected) do
     local p = assert(package.xpm[plat], "missing xpm." .. plat)
     local ver = assert(p.latest and p.latest.ref, "missing latest.ref in " .. plat)
-    assert(ver == "1.8.5")
     local entry = assert(p[ver], "missing " .. ver .. " in " .. plat)
     for arch, alias in pairs(arches) do
         assert(entry.arch_alias and entry.arch_alias[arch] == alias, plat .. "/" .. arch)
@@ -295,7 +300,7 @@ class TestVerify:
     @skip_if_not("linux")
     def test_version(self):
         out = self._run_helmfile("version")
-        expected = os.environ.get("XLINGS_TEST_VERSION", "1.8.5")
+        expected = os.environ.get("XLINGS_TEST_VERSION", _latest_ref())
         assert expected in out, out
 
     @pytest.mark.verify

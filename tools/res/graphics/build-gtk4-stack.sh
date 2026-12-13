@@ -65,6 +65,7 @@ BUILD="$HERE/build-in-subos.sh"
 [[ -x "$BUILD" || -f "$BUILD" ]] || { echo "missing $BUILD" >&2; exit 3; }
 
 SUBOS="${XLINGS_GFX_SUBOS:-gtk4build}"
+XHOME="${XLINGS_HOME:-$HOME/.xlings}"
 # The gcc shim resolves through xvm and needs to know which subos is active.
 # Without this it hands back a toolchain whose specs were never patched: the
 # binaries get the HOST interpreter while linking the xim glibc, and every
@@ -72,9 +73,9 @@ SUBOS="${XLINGS_GFX_SUBOS:-gtk4build}"
 #     libc.so.6: undefined symbol: __pointer_chk_guard, version GLIBC_PRIVATE
 # which reads as a broken compiler rather than a missing variable.
 export XLINGS_ACTIVE_SUBOS="$SUBOS"
-export XLINGS_BIN="$HOME/.xlings/subos/$SUBOS/bin"
+export XLINGS_BIN="$XHOME/subos/$SUBOS/bin"
 export XLINGS_GFX_SUBOS="$SUBOS"
-export PATH="$XLINGS_BIN:$HOME/.xlings/bin:$PATH"
+export PATH="$XLINGS_BIN:$XHOME/bin:$PATH"
 
 ONLY= FROM=
 while [[ $# -gt 0 ]]; do
@@ -129,7 +130,12 @@ STACK=(
   #
   # Added as a NEW version rather than replacing 2.80.0's bytes -- a
   # same-version swap breaks every home that already resolved the old sha256.
-  "glib|2.88.3|https://download.gnome.org/sources/glib/2.88/glib-2.88.3.tar.xz|meson|libffi pcre2 zlib util-linux libselinux|-Dtests=false -Dintrospection=disabled -Dman-pages=disabled -Ddocumentation=false -Dnls=disabled -Dsysprof=disabled -Dlibmount=enabled -Dselinux=enabled"
+  #
+  # -Dgio_module_dir=/nonexistent/xlings-gio-modules: built with --prefix=/usr
+  # --libdir=lib, GIO otherwise compiles /usr/lib/gio/modules into
+  # libgio-2.0.so.0, which scans 32-bit host modules on Fedora/RHEL (ELFCLASS32)
+  # or host 64-bit modules on Arch.
+  "glib|2.88.3|https://download.gnome.org/sources/glib/2.88/glib-2.88.3.tar.xz|meson|libffi pcre2 zlib util-linux libselinux|-Dtests=false -Dintrospection=disabled -Dman-pages=disabled -Ddocumentation=false -Dnls=disabled -Dsysprof=disabled -Dlibmount=enabled -Dselinux=enabled -Dgio_module_dir=/nonexistent/xlings-gio-modules"
 
   # ── tier 0: no index dependency beyond glibc ─────────────────────────
   "libdatrie|0.2.14|https://github.com/tlwg/libdatrie/releases/download/v0.2.14/libdatrie-0.2.14.tar.xz|autotools||--disable-static"

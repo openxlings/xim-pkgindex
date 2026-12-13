@@ -256,8 +256,11 @@ def equivalent_entries(base, reviewed=False):
     os.arch() written as a template. A reviewed change also counts the ones
     whose resources and floor stayed under a raised revision (`revised`: a
     configuration-only repack, the form a hook correction takes -- an automatic
-    one never raises a revision). Empty without Lua 5.3+, and then a changed
-    text is a changed entry, as before."""
+    one never raises a revision), and the ones that only gained a mirror of the
+    same bytes under a raised revision (`mirrored`: the CN leg added after
+    publication, read in the sandbox, so a base whose URL a function computed
+    compares too). Empty without Lua 5.3+, and then a changed text is a
+    changed entry, as before."""
     lua = _lua()
     if not lua:
         return set()
@@ -266,7 +269,7 @@ def equivalent_entries(base, reviewed=False):
     found = set()
     for line in result.stdout.splitlines():
         parts = line.split('\t')
-        if len(parts) == 4 and (parts[0] == 'equivalent' or (reviewed and parts[0] == 'revised')):
+        if len(parts) == 4 and (parts[0] == 'equivalent' or (reviewed and parts[0] in ('revised', 'mirrored'))):
             found.add((parts[1], parts[2], parts[3]))
     return found
 

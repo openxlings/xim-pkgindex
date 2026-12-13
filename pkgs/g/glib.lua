@@ -7,7 +7,7 @@ package = {
     licenses = {"LGPL-2.1"},
     repo = "https://gitlab.gnome.org/GNOME/glib",
     type = "package",
-    archs = {"x86_64"},
+    archs = {"x86_64", "aarch64"},
     status = "stable",
     categories = {"library", "gnome"},
     keywords = {"glib", "gobject", "gio", "lib"},
@@ -22,13 +22,19 @@ package = {
             resources = {
                 GLOBAL = {
                     url = {
-                        linux = "https://github.com/xlings-res/glib/releases/download/${version}/glib-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://github.com/xlings-res/glib/releases/download/${version}/glib-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/glib/releases/download/${version}/glib-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
                 CN = {
                     url = {
-                        linux = "https://gitcode.com/xlings-res/glib/releases/download/${version}/glib-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://gitcode.com/xlings-res/glib/releases/download/${version}/glib-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res/glib/releases/download/${version}/glib-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
@@ -82,12 +88,30 @@ package = {
             -- already resolved the old one, and breaks main until the recipe
             -- lands with it.
             ["latest"] = { ref = "2.88.3" },
+            -- Revision 1 is a rebuild of the same sources by
+            -- tools/res/graphics/build-gtk4-stack.sh that names no build
+            -- machine: the loader path, the rpath leftovers and the
+            -- compiled-in module directory (-Dgio_module_dir) point at
+            -- standard or non-existent locations, and the DWARF paths are
+            -- mapped. Revision 0 stays published unchanged; `floor = 1` makes a
+            -- home that holds it reinstall.
             ["2.88.3"] = {
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/glib/releases/download/2.88.3/glib-2.88.3-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/glib/releases/download/2.88.3/glib-2.88.3-linux-x86_64.tar.gz",
+                revision = 1,
+                floor = 1,
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/glib/releases/download/2.88.3-r1/glib-2.88.3-r1-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/glib/releases/download/2.88.3-r1/glib-2.88.3-r1-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "76255456d07d5a56e52922bb3aea2e714ec17caa776b6405dda585b23d1ca6a0",
                 },
-                sha256 = { x86_64 = "0d0c462b71320fe710f4c8e46982a035d7b40758f3a970b041fe7745e6695153" },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/glib/releases/download/2.88.3-r1/glib-2.88.3-r1-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/glib/releases/download/2.88.3-r1/glib-2.88.3-r1-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "67aa99df4292af20e1c2a46c112c241d2fa5913772e6d028379ce350c86f6eae",
+                },
             },
             ["2.80.0"] = {
                 url = {

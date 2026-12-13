@@ -29,7 +29,7 @@ from tests.lib.platform_utils import skip_if_not, under_test, xlings_home
 
 PKG = "croc"
 PKG_FILE = "pkgs/c/croc.lua"
-VERSION = "11.6.6"
+VERSION = "11.6.7"
 REPO = Path(__file__).resolve().parents[2]
 
 

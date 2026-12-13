@@ -333,21 +333,28 @@ package = {
             -- Rust program: rustc links with its own lld), and config()
             -- links `libm-2.44.a`, the archive `libm.a` names. Payloads
             -- installed at revision 4 still link with GNU ld; `floor` stays.
+            -- Revision 6 is a new asset (2.44.3-r6): the locales xlings needs
+            -- (C, en_US, zh_CN, UTF-8) are compiled when the payload is built
+            -- and shipped in lib/locale, so the install no longer runs
+            -- localedef; the payload also carries no build machine path
+            -- (DWARF stripped, loader and rpath scrubbed, gated in
+            -- build-glibc.sh). An older asset still gets C.utf8 compiled at
+            -- install. The r4 asset stays published unchanged.
             ["2.44.3"] = {
-                revision = 5,
+                revision = 6,
                 x86_64 = {
                     url = {
-                        GLOBAL = "https://github.com/xlings-res/glibc/releases/download/2.44.3-r4/glibc-2.44.3-r4-linux-x86_64.tar.gz",
-                        CN     = "https://gitcode.com/xlings-res/glibc/releases/download/2.44.3-r4/glibc-2.44.3-r4-linux-x86_64.tar.gz",
+                        GLOBAL = "https://github.com/xlings-res/glibc/releases/download/2.44.3-r6/glibc-2.44.3-r6-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/glibc/releases/download/2.44.3-r6/glibc-2.44.3-r6-linux-x86_64.tar.gz",
                     },
-                    sha256 = "7ada8e9c05addbbc67fae964eafa608eace82fc4f13a8900c7249ad0205fad86",
+                    sha256 = "671177bc7eaba26d0481f6771840593bdd93d23aad17c49cb26e678b82941ae8",
                 },
                 aarch64 = {
                     url = {
-                        GLOBAL = "https://github.com/xlings-res/glibc/releases/download/2.44.3-r4/glibc-2.44.3-r4-linux-aarch64.tar.gz",
-                        CN     = "https://gitcode.com/xlings-res/glibc/releases/download/2.44.3-r4/glibc-2.44.3-r4-linux-aarch64.tar.gz",
+                        GLOBAL = "https://github.com/xlings-res/glibc/releases/download/2.44.3-r6/glibc-2.44.3-r6-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/glibc/releases/download/2.44.3-r6/glibc-2.44.3-r6-linux-aarch64.tar.gz",
                     },
-                    sha256 = "bd480264223d887de03fefeda34d0ee75566cb4bf4042e481818251fb463bfce",
+                    sha256 = "ca30962b416543b37de537bed9c6913a406731507a550ed29a9769e98862bfc6",
                 },
             },
         },
@@ -497,7 +504,7 @@ function install()
 
     log.info("Relocating glibc files(path) ...")
     if __relocate() then
-        __generate_c_utf8()
+        __prepare_locales()
     else
         -- A payload configured before the padded prefix: its binaries name a
         -- 48-byte prefix that no install path fits in, so libc cannot be
@@ -1139,7 +1146,86 @@ function __run(cmd)
     return out, ok == true or ok == 0
 end
 
--- ── the C.UTF-8 locale ─────────────────────────────────────────────────
+-- ── the UTF-8 locales ──────────────────────────────────────────────────
+--
+-- From 2.44.3 revision 6 the asset ships the fixed locale set -- C.utf8,
+-- en_US.utf8 and zh_CN.utf8 -- compiled when the payload was built
+-- (tools/res/graphics/build-glibc.sh), so an install only unpacks it and then
+-- asserts that the relocated libc loads each (__check_locales). A locale file is
+-- plain data: nothing in it depends on where the payload is installed, and no
+-- install-time program, host tool or session environment can change the result.
+--
+-- An older asset ships C.utf8 alone (or none), and is handled as it always was:
+-- __generate_c_utf8 below compiles C.utf8 here.
+__FIXED_LOCALES = { "C.utf8", "en_US.utf8", "zh_CN.utf8" }
+
+function __locales_shipped(dir)
+    for _, name in ipairs(__FIXED_LOCALES) do
+        if not os.isfile(path.join(dir, "lib", "locale", name, "LC_CTYPE")) then
+            return false
+        end
+    end
+    return true
+end
+
+-- A payload program on the payload's loader, with `env` assignments first. The
+-- variables that would redirect the locale or gconv lookup are removed, so a
+-- pass means the relocated default paths were used.
+function __payload_runner()
+    local dir = pkginfo.install_dir()
+    local libname, loader_name = runtime_layout()
+    local libdir = path.join(dir, libname)
+    return function(env, program, args)
+        return __run("env -u LD_PRELOAD -u LOCPATH -u GCONV_PATH " .. env .. " "
+            .. __sh_quote(path.join(libdir, loader_name))
+            .. " --library-path " .. __sh_quote(libdir) .. " "
+            .. __sh_quote(path.join(dir, "bin", program)) .. " " .. args)
+    end
+end
+
+-- Behaviour, through the payload's own programs: `locale charmap` under each
+-- LC_ALL must say UTF-8 (setlocale succeeded), and iconv must convert UTF-8 to
+-- GBK through lib/gconv (U+4E2D is E4 B8 AD in UTF-8 and D6 D0 in GBK). The
+-- probe files live in the payload directory, the one place this hook is sure it
+-- may write.
+function __check_locales(names)
+    local dir = pkginfo.install_dir()
+    local run = __payload_runner()
+    for _, name in ipairs(names) do
+        local charmap = run("LC_ALL=" .. __sh_quote(name), "locale", "charmap")
+        if charmap:gsub("%s+$", "") ~= "UTF-8" then
+            raise("lib/locale/" .. name .. " is there but setlocale(LC_ALL, \"" .. name
+                  .. "\") does not load it: `locale charmap` says " .. charmap)
+        end
+    end
+
+    local input = path.join(dir, ".xlings-iconv-probe.in")
+    local output = path.join(dir, ".xlings-iconv-probe.out")
+    local f = io.open(input, "wb")
+    if f then f:write("\228\184\173"); f:close() end
+    local iconv_out = run("", "iconv", "-f UTF-8 -t GBK " .. __sh_quote(input)
+                                       .. " -o " .. __sh_quote(output))
+    local gbk = __read_file(output)
+    os.remove(input)
+    os.remove(output)
+    if gbk ~= "\214\208" then
+        raise("iconv from UTF-8 to GBK does not work through this payload's "
+              .. "lib/gconv: " .. iconv_out)
+    end
+end
+
+function __prepare_locales()
+    local dir = pkginfo.install_dir()
+    if __locales_shipped(dir) then
+        __check_locales(__FIXED_LOCALES)
+        log.info("lib/locale ships C.utf8, en_US.utf8 and zh_CN.utf8; setlocale "
+                 .. "and UTF-8 -> GBK work from this payload")
+    else
+        __generate_c_utf8()
+    end
+end
+
+-- ── the C.UTF-8 locale of an older asset ───────────────────────────────
 --
 -- The payload ships localedef and its sources (share/i18n) but no compiled
 -- locale, and C.UTF-8 is the one locale a program may reasonably expect of any

@@ -26,7 +26,7 @@ from tests.lib.platform_utils import under_test, xlings_home
 from tests.lib.xpkg_parser import parse_xpkg
 
 PKG_FILE = "pkgs/f/fabric.lua"
-VERSION = "1.4.585"
+VERSION = "1.4.588"
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -71,7 +71,7 @@ assert(au.resources.CN == nil and au.resources.GLOBAL.required == true)
 local platforms = {linux = "Linux", macosx = "Darwin", windows = "Windows"}
 for platform, upstream in pairs(platforms) do
     local section = assert(package.xpm[platform])
-    assert(section.latest.ref == "1.4.585")
+    local version = section.latest.ref
     assert(section.deps == nil)
     local entry = assert(section[section.latest.ref])
     local count = 0
@@ -81,10 +81,10 @@ for platform, upstream in pairs(platforms) do
         local alias = arch == "aarch64" and "arm64" or "x86_64"
         assert(entry.arch_alias[arch] == alias)
         local ext = platform == "windows" and "zip" or "tar.gz"
-        local expected = "https://github.com/danielmiessler/Fabric/releases/download/v1.4.585/fabric_"
+        local expected = "https://github.com/danielmiessler/Fabric/releases/download/v" .. version .. "/fabric_"
             .. upstream .. "_" .. alias .. "." .. ext
-        assert(section.source.GLOBAL:gsub("%${version}", "1.4.585"):gsub("%${arch_alias}", alias) == expected)
-        assert(au.resources.GLOBAL.url[platform][arch]:gsub("%${tag}", "v1.4.585") == expected)
+        assert(section.source.GLOBAL:gsub("%${version}", version):gsub("%${arch_alias}", alias) == expected)
+        assert(au.resources.GLOBAL.url[platform][arch]:gsub("%${tag}", "v" .. version) == expected)
         count = count + 1
     end
     assert(count == 2)

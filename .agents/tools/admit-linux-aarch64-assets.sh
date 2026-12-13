@@ -8,8 +8,9 @@ WORK="${AARCH64_ADMISSION_WORK:-/tmp/aarch64-admission}"
 rm -rf "$WORK"; mkdir -p "$WORK"
 (cd "$OUT" && sha256sum -c SHA256SUMS)
 # Fresh source builds produce r3; published r4 is its authenticated hard-link
-# dereference. Never select an arbitrary runtime or silently choose one of two.
-glibc_archives=("$OUT"/glibc-2.44.3-r[34]-linux-aarch64.tar.gz)
+# dereference; r6 is built natively by glibc-build.yml and admitted by its
+# record. Never select an arbitrary runtime or silently choose one of two.
+glibc_archives=("$OUT"/glibc-2.44.3-r[346]-linux-aarch64.tar.gz)
 [[ ${#glibc_archives[@]} == 1 && -f "${glibc_archives[0]}" ]] || { echo 'one admitted glibc archive required' >&2; exit 1; }
 GLIBC_STEM="${glibc_archives[0]##*/}"
 GLIBC_STEM="${GLIBC_STEM%-linux-aarch64.tar.gz}"

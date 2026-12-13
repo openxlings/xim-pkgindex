@@ -33,6 +33,12 @@ PKG_FILE = "pkgs/g/glow.lua"
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
+def _latest_ref():
+    """The version `latest` points at in the xpkg, so a bump needs no edit here."""
+    text = (REPO_ROOT / PKG_FILE).read_text(encoding="utf-8")
+    return re.search(r'\["latest"\]\s*=\s*\{\s*ref\s*=\s*"([^"]+)"', text).group(1)
+
+
 def _run_lua(script: str, *args: str) -> str:
     lua = shutil.which("lua5.4") or shutil.which("lua")
     if not lua:
@@ -108,7 +114,6 @@ for platform, arches in pairs(expected) do
     local p = assert(package.xpm[platform], "missing xpm." .. platform)
     assert(p.deps == nil, platform .. " static binary needs no runtime deps")
     local version = assert(p.latest and p.latest.ref, "missing latest.ref for " .. platform)
-    assert(version == "3.0.0", "expected latest.ref == 3.0.0 for " .. platform)
     local entry = assert(p[version], "missing version entry for " .. platform)
     for arch, alias in pairs(arches) do
         assert(entry.arch_alias[arch] == alias, platform .. "/" .. arch)
@@ -294,7 +299,7 @@ class TestVerify:
 
     @pytest.mark.verify
     def test_version(self):
-        expected = os.environ.get("XLINGS_TEST_VERSION", "3.0.0")
+        expected = os.environ.get("XLINGS_TEST_VERSION", _latest_ref())
         assert_command_output("glow --version", contains=f"glow version {expected}")
 
     @pytest.mark.verify
