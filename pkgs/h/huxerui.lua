@@ -119,7 +119,19 @@ package = {
                 "xim:libsoup@>=3.0",     -- cmake: libsoup-3.0>=3.0
             },
             source = "https://github.com/HuxerUI/HuxerUI/releases/download/v${version}/huxerui-sdk-${version}-linux-${arch}.${ext}",
-            ["latest"] = { ref = "0.6.0" },
+            ["latest"] = { ref = "0.7.0" },
+            ["0.7.0"] = {
+                sha256 = {
+                    x86_64  = "a3fe31b43048e68402d615be0e9e725f3cc4dc09cd50201e31f28e5939270ec3",
+                    aarch64 = "9732b876a8908c5c68e0644a88bc7cc9abb072bc10be4aa0644d3fc3b765628c",
+                },
+            },
+            ["0.6.1"] = {
+                sha256 = {
+                    x86_64  = "570008e8fad29e28e3f01477313c25327c1b4256224c4c0504ccbbe6fe128e16",
+                    aarch64 = "b69cd485df2ac2fd1dfb1514624595c4168f1e4f2a0fd3aaa29bdad6891d7ece",
+                },
+            },
             ["0.6.0"] = {
                 sha256 = {
                     x86_64  = "a494764bff470fa543a52fda0927f8da4863c3a74bf223eea507ecdab089ee11",
@@ -188,7 +200,21 @@ package = {
             -- `${arch}` template alone would 404 on Apple Silicon. `arch_alias`
             -- maps the canonical key to upstream's spelling for this platform.
             source = "https://github.com/HuxerUI/HuxerUI/releases/download/v${version}/huxerui-sdk-${version}-macos-${arch_alias}.${ext}",
-            ["latest"] = { ref = "0.6.0" },
+            ["latest"] = { ref = "0.7.0" },
+            ["0.7.0"] = {
+                arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
+                sha256 = {
+                    x86_64  = "b397538e8548395d780141ec0cd2fe212ef830242c132421e3778b2f5b9358aa",
+                    aarch64 = "6c2c32b3d54641861ad43d1d5e3d4ccd2fc4d57449e9e3be8412761751ed4796",
+                },
+            },
+            ["0.6.1"] = {
+                arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
+                sha256 = {
+                    x86_64  = "36a88eff55ad595e23e52cd554c58c472ad4b1e37dde9cd53ed6f627b267bac8",
+                    aarch64 = "57bf69c80f177649f31b48c90ca0cc6a51be1fbd0a12200a9120b7370d250458",
+                },
+            },
             ["0.6.0"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
                 sha256 = {
@@ -253,7 +279,17 @@ package = {
             },
             -- windows asset is a .zip; ${ext} resolves to `zip` on windows.
             source = "https://github.com/HuxerUI/HuxerUI/releases/download/v${version}/huxerui-sdk-${version}-windows-${arch}.${ext}",
-            ["latest"] = { ref = "0.6.0" },
+            ["latest"] = { ref = "0.7.0" },
+            ["0.7.0"] = {
+                sha256 = {
+                    x86_64 = "6c54a6ee8b15a2b5c7bd5a355599f1bb20470f0daf4e70859400d6b9b0148034",
+                },
+            },
+            ["0.6.1"] = {
+                sha256 = {
+                    x86_64 = "19f4d302d0b8b50122f9f6877f12205c9def6847eb3dcf826b83678d920b05fd",
+                },
+            },
             ["0.6.0"] = {
                 sha256 = {
                     x86_64 = "77aa53c0a576c9298880ee2590434bc5347a5a5405c261805da617df5f68b6b4",
