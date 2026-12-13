@@ -1,6 +1,9 @@
 """Tests for the llvm-dev package: the LLVM/Clang development kit (22.1.8, 23.1.3)
 and mesa's frozen clc bundle (20.1.7.1) under one name."""
+import glob
+import os
 import re
+import subprocess
 
 import pytest
 from tests.lib.xpkg_parser import parse_xpkg
@@ -9,9 +12,9 @@ from tests.lib.assertions import (
     assert_no_typos, assert_no_exec_xvm, assert_no_bashrc_modification,
     assert_no_direct_path_modification, assert_uses_new_api,
     assert_xim_add_succeeds, assert_install_succeeds,
-    assert_uninstall_succeeds,
+    assert_uninstall_succeeds, assert_xvm_registered,
 )
-from tests.lib.platform_utils import skip_if_not
+from tests.lib.platform_utils import skip_if_not, xpkgs_dir
 
 PKG = "llvm-dev"
 PKG_FILE = "pkgs/l/llvm-dev.lua"
@@ -123,6 +126,56 @@ class TestLifecycle:
     @skip_if_not('linux')
     def test_install(self):
         assert_install_succeeds(PKG, timeout=900)
+
+
+def _payload():
+    """The installed payload under test (XLINGS_TEST_VERSION when the candidate job sets it)."""
+    version = os.environ.get("XLINGS_TEST_VERSION", "")
+    dirs = sorted(glob.glob(os.path.join(xpkgs_dir(), "*-x-llvm-dev", version or "*")))
+    if not dirs:
+        pytest.skip("llvm-dev is not installed in this home")
+    return dirs[-1], os.path.basename(dirs[-1])
+
+
+class TestVerify:
+    @pytest.mark.verify
+    @skip_if_not('linux')
+    def test_xvm_registered(self):
+        assert_xvm_registered(PKG)
+
+    # A development kit is only as good as what a consumer can reach: the
+    # files find_package and llvm-config ask for, in the install directory.
+    @pytest.mark.verify
+    @skip_if_not('linux')
+    def test_consumer_files_are_in_the_payload(self):
+        root, version = _payload()
+        want = ["lib/libclang-cpp.so"]
+        if version.startswith("20."):
+            want += ["lib/libLLVMSPIRVLib.so", "share/pkgconfig/libclc.pc"]
+        else:
+            want += ["bin/llvm-config", "lib/libLLVM.so",
+                     "lib/cmake/llvm/LLVMConfig.cmake", "lib/cmake/clang/ClangConfig.cmake",
+                     "include/llvm/IR/Module.h", "include/clang/Basic/Version.h"]
+        missing = [f for f in want if not os.path.isfile(os.path.join(root, f))]
+        assert not missing, f"{version}: the payload lacks {missing}"
+
+    # llvm-config runs with nothing in the environment (the payload finds its
+    # own libLLVM and the managed loader) and reports the kit it is part of.
+    @pytest.mark.verify
+    @skip_if_not('linux')
+    def test_llvm_config_runs_and_reports_the_version(self):
+        root, version = _payload()
+        if version.startswith("20."):
+            pytest.skip("20.x is mesa's bundle; its llvm-config is not asserted here")
+        def run(*args):
+            return subprocess.run([os.path.join(root, "bin", "llvm-config"), *args], env={},
+                                  capture_output=True, text=True, timeout=60)
+        r = run("--version")
+        assert r.returncode == 0 and r.stdout.strip() == version, r.stderr[-300:]
+        assert run("--shared-mode").stdout.strip() == "shared"
+        assert run("--has-rtti").stdout.strip() == "YES"
+        targets = run("--targets-built").stdout.split()
+        assert {"X86", "AMDGPU", "SPIRV"} <= set(targets)
 
 
 class TestUninstall:
