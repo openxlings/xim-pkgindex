@@ -65,16 +65,17 @@ local expected = {
 }
 for platform, archs in pairs(expected) do
     local entry = package.xpm[platform]
-    assert(entry.latest.ref == "0.5.12")
+    local version = entry.latest.ref
     local resources = package.extensions.autoupdate.resources.GLOBAL.url[platform]
     local count = 0
     for _ in pairs(resources) do count = count + 1 end
     assert(count == #archs)
     for _, arch in ipairs(archs) do
-        local hash = entry["0.5.12"].sha256[arch]
+        -- the template form keeps a digest table; the updater's explicit form a url and a digest per architecture
+        local hash = entry[version].sha256 and entry[version].sha256[arch] or entry[version][arch].sha256
         assert(#hash == 64 and hash:match("^[0-9a-f]+$"))
-        local url = entry.source:gsub("%${version}", "0.5.12"):gsub("%${arch}", arch)
-        assert(url == resources[arch]:gsub("%${tag}", "v0.5.12"))
+        local url = entry.source:gsub("%${version}", version):gsub("%${arch}", arch)
+        assert(url == resources[arch]:gsub("%${tag}", "v" .. version))
     end
 end
 assert(package.xpm.windows.deps.runtime[1] == "xim:git")
@@ -182,7 +183,7 @@ class TestVerify:
 
     @pytest.mark.verify
     def test_version(self, tmp_path):
-        expected = os.environ.get("XLINGS_TEST_VERSION", "0.5.12")
+        expected = os.environ.get("XLINGS_TEST_VERSION", "0.6.0")
         assert expected in self._run(tmp_path, "--version")
 
     @pytest.mark.verify

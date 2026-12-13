@@ -38,11 +38,21 @@ package = {
         linux = {
             source = "https://github.com/j178/prek/releases/download/v${version}/prek-${arch}-unknown-linux-musl.tar.gz",
             deps = { runtime = {"xim:git"} },
-            ["latest"] = { ref = "0.5.12" },
+            ["latest"] = { ref = "0.6.0" },
             ["0.5.12"] = {
                 sha256 = {
                     x86_64 = "5296788a63b9aea32ffadf2339b555a2ec2df72d49fbb77966e282fe1aedb5f7",
                     aarch64 = "254fd9421672e778b88f017d33dc419c8d3a1c878d31e16603031ea08b7b8a14",
+                },
+            },
+            ["0.6.0"] = {
+                x86_64 = {
+                    url = "https://github.com/j178/prek/releases/download/v0.6.0/prek-x86_64-unknown-linux-musl.tar.gz",
+                    sha256 = "a36fc9f902deb1498a72075e37e074ee27139a9a40fc57dc4b308546fb5267e8",
+                },
+                aarch64 = {
+                    url = "https://github.com/j178/prek/releases/download/v0.6.0/prek-aarch64-unknown-linux-musl.tar.gz",
+                    sha256 = "a9cb4fc96bc37ac07a3b6386bf17355218ba9496626b4e40d5d9b71e3ef20258",
                 },
             },
         },
@@ -50,10 +60,16 @@ package = {
             archs = {"x86_64"},
             deps = { runtime = {"xim:git", "xim:vcruntime"} },
             source = "https://github.com/j178/prek/releases/download/v${version}/prek-${arch}-pc-windows-msvc.zip",
-            ["latest"] = { ref = "0.5.12" },
+            ["latest"] = { ref = "0.6.0" },
             ["0.5.12"] = {
                 sha256 = {
                     x86_64 = "c077339127e07fea07d645ee25b007e454527b45aa9af1671d7644ce20481c21",
+                },
+            },
+            ["0.6.0"] = {
+                x86_64 = {
+                    url = "https://github.com/j178/prek/releases/download/v0.6.0/prek-x86_64-pc-windows-msvc.zip",
+                    sha256 = "185e983e212a567a0dba11a1dbca10a8b8d7ac007c7bd344a2d2448fb3240ba4",
                 },
             },
         },

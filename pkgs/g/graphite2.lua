@@ -10,7 +10,7 @@ package = {
     repo = "https://github.com/silnrsi/graphite",
 
     type = "package",
-    archs = {"x86_64"},
+    archs = {"x86_64", "aarch64"},
     status = "stable",
     categories = {"graphics", "font", "library"},
     keywords = {"graphite2", "font", "shaping", "lib"},
@@ -23,13 +23,19 @@ package = {
             resources = {
                 GLOBAL = {
                     url = {
-                        linux = "https://github.com/xlings-res/graphite2/releases/download/${version}/graphite2-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://github.com/xlings-res/graphite2/releases/download/${version}/graphite2-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/graphite2/releases/download/${version}/graphite2-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
                 CN = {
                     url = {
-                        linux = "https://gitcode.com/xlings-res/graphite2/releases/download/${version}/graphite2-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://gitcode.com/xlings-res/graphite2/releases/download/${version}/graphite2-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res/graphite2/releases/download/${version}/graphite2-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
@@ -50,11 +56,21 @@ package = {
             },
             ["latest"] = { ref = "1.3.14" },
             ["1.3.14"] = {
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/graphite2/releases/download/1.3.14/graphite2-1.3.14-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/graphite2/releases/download/1.3.14/graphite2-1.3.14-linux-x86_64.tar.gz",
+
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/graphite2/releases/download/1.3.14/graphite2-1.3.14-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/graphite2/releases/download/1.3.14/graphite2-1.3.14-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "67c266c33a1dad67a5a5f6caed964108710f594a837393c87f6abef9b8425124",
                 },
-                sha256 = { x86_64 = "67c266c33a1dad67a5a5f6caed964108710f594a837393c87f6abef9b8425124" },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/graphite2/releases/download/1.3.14/graphite2-1.3.14-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/graphite2/releases/download/1.3.14/graphite2-1.3.14-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "e9a4213e6063cbcafb72785d103b6cf7818bc40c7bcd76920241377b0cf3b8d7",
+                },
             },
         },
     },

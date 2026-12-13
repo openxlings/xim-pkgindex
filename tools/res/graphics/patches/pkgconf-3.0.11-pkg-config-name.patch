@@ -1,0 +1,15 @@
+--- a/meson.build	2026-12-09 18:08:54.172661232 +0900
++++ b/meson.build	2026-12-09 18:08:54.186661524 +0900
+@@ -260,6 +260,12 @@
+   include_directories : cli_include,
+   install : true)
+ 
++# xim-pkgindex: the name every build system asks for. pkgconf is one program;
++# configure, meson and cmake all look up `pkg-config` on PATH.
++install_symlink('pkg-config',
++  pointing_to : 'pkgconf',
++  install_dir : get_option('bindir'))
++
+ bomtool_exe = executable('bomtool',
+   'cli/bomtool/main.c',
+   'cli/getopt_long.c',

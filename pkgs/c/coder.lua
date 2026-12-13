@@ -21,7 +21,7 @@ package = {
     xpm = {
         linux = {
             source = "https://github.com/coder/coder/releases/download/v${version}/coder_${version}_linux_${arch_alias}.tar.gz",
-            ["latest"] = { ref = "2.38.11" },
+            ["latest"] = { ref = "2.40.0" },
             ["2.38.11"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
@@ -29,10 +29,20 @@ package = {
                     aarch64 = "c3243d3613270e0df7d7ff05686f00496aafd8de9346ea1453d1849af9981d06",
                 },
             },
+            ["2.40.0"] = {
+                arch_alias = {
+                    x86_64 = "amd64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "9c06db4a22260ecb3cea6aace490ec1bfb1a924d73c2a0bbe8eb085d697af30a",
+                    aarch64 = "c40afa483f2853cdafcf73a5a1d1d40f0ca4343a5ffdf23dd145aed0a5f55cea",
+                },
+            },
         },
         macosx = {
             source = "https://github.com/coder/coder/releases/download/v${version}/coder_${version}_darwin_${arch_alias}.zip",
-            ["latest"] = { ref = "2.38.11" },
+            ["latest"] = { ref = "2.40.0" },
             ["2.38.11"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
@@ -40,15 +50,35 @@ package = {
                     aarch64 = "3de6b23b77e0343361d05bff9a2a85c316ed59a5d1576f988ecaff1a24cbee50",
                 },
             },
+            ["2.40.0"] = {
+                arch_alias = {
+                    x86_64 = "amd64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "9a0278b39f020819e6799e3f771e567234496bea0376b5fa282a735b1c0c365c",
+                    aarch64 = "7a150695e8c9b89efa48dbe9f4830760b9047e5d7e36b600a304274d2f32b90b",
+                },
+            },
         },
         windows = {
             source = "https://github.com/coder/coder/releases/download/v${version}/coder_${version}_windows_${arch_alias}.zip",
-            ["latest"] = { ref = "2.38.11" },
+            ["latest"] = { ref = "2.40.0" },
             ["2.38.11"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
                     x86_64 = "1508e7c0c963232e1f3199cc48f033e58050d787d02dbb236794082373a66b8b",
                     aarch64 = "ccf413757b805068e84d64f146637adde77d242b8ace5b091227b843179e494e",
+                },
+            },
+            ["2.40.0"] = {
+                arch_alias = {
+                    x86_64 = "amd64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "84f21500e7a8b11b03cf77d1849e6cee413af2e2a18500493c5f9d47d7515a4a",
+                    aarch64 = "6c4654a9bc345b55583337e7f64feac2482222da4cb379b288a43c5176cbbde2",
                 },
             },
         },

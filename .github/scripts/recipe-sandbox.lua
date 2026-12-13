@@ -71,6 +71,9 @@ function M.sandbox_env(opts)
         setmetatable = setmetatable, getmetatable = getmetatable,
         unpack = table.unpack, print = function() end,
         string = string, table = table, math = math,
+        -- xmake's global `format` is string.format; a recipe's top level may
+        -- build its URLs with it, and a stub would hide what they are.
+        format = string.format,
         os = safe_os, io = safe_io,
         is_arch = arch and function(...)
             for i = 1, select("#", ...) do

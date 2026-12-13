@@ -25,7 +25,7 @@ from tests.lib.platform_utils import under_test, xlings_home
 from tests.lib.xpkg_parser import parse_xpkg
 
 PKG_FILE = "pkgs/p/pixi.lua"
-VERSION = "0.85.0"
+VERSION = "0.86.0"
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -70,17 +70,22 @@ local targets = {
 local hashes, count = {}, 0
 for platform, target in pairs(targets) do
     local p = assert(package.xpm[platform])
-    assert(p.latest.ref == "0.85.0")
+    local version = p.latest.ref
     assert(p.deps == nil)
     local entry = assert(p[p.latest.ref])
     local arches = 0
-    for arch, hash in pairs(entry.sha256) do
+    -- the template form keeps a digest table; the updater's explicit form a url and a digest per architecture
+    local digests = {}
+    for arch in pairs(entry.sha256 or entry) do
+        digests[arch] = entry.sha256 and entry.sha256[arch] or entry[arch].sha256
+    end
+    for arch, hash in pairs(digests) do
         assert(arch == "x86_64" or arch == "aarch64")
         assert(#hash == 64 and hash:match("^%x+$") and not hashes[hash])
         hashes[hash] = true
-        local official = package.repo .. "/releases/download/v0.85.0/pixi-" .. arch .. "-" .. target
+        local official = package.repo .. "/releases/download/v" .. version .. "/pixi-" .. arch .. "-" .. target
         local installed_url = p.source:gsub("%${version}", p.latest.ref):gsub("%${arch}", arch)
-        local updated_url = au.resources.GLOBAL.url[platform][arch]:gsub("%${tag}", "v0.85.0")
+        local updated_url = au.resources.GLOBAL.url[platform][arch]:gsub("%${tag}", "v" .. version)
         assert(installed_url == official and updated_url == official)
         arches, count = arches + 1, count + 1
     end

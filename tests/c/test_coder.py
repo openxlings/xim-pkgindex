@@ -29,7 +29,7 @@ from tests.lib.xvm_client import XvmClient
 
 PKG = "coder"
 PKG_FILE = "pkgs/c/coder.lua"
-VERSION = "2.38.11"
+VERSION = "2.40.0"
 ROOT = Path(__file__).resolve().parents[2]
 
 

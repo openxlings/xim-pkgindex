@@ -7,7 +7,7 @@ package = {
     licenses = {"MIT"},
     repo = "https://github.com/rockdaboot/libpsl",
     type = "package",
-    archs = {"x86_64"},
+    archs = {"x86_64", "aarch64"},
     status = "stable",
     categories = {"library", "network"},
     keywords = {"psl", "public-suffix", "domain", "lib"},
@@ -21,13 +21,19 @@ package = {
             resources = {
                 GLOBAL = {
                     url = {
-                        linux = "https://github.com/xlings-res/libpsl/releases/download/${version}/libpsl-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://github.com/xlings-res/libpsl/releases/download/${version}/libpsl-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/libpsl/releases/download/${version}/libpsl-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
                 CN = {
                     url = {
-                        linux = "https://gitcode.com/xlings-res/libpsl/releases/download/${version}/libpsl-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://gitcode.com/xlings-res/libpsl/releases/download/${version}/libpsl-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res/libpsl/releases/download/${version}/libpsl-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
@@ -52,11 +58,21 @@ package = {
             },
             ["latest"] = { ref = "0.23.3" },
             ["0.23.3"] = {
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/libpsl/releases/download/0.23.3/libpsl-0.23.3-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/libpsl/releases/download/0.23.3/libpsl-0.23.3-linux-x86_64.tar.gz",
+
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libpsl/releases/download/0.23.3/libpsl-0.23.3-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libpsl/releases/download/0.23.3/libpsl-0.23.3-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "1987dd56df0aab14d516af533de370c97df6b37a167c1b4ef2dce54d7a796988",
                 },
-                sha256 = { x86_64 = "1987dd56df0aab14d516af533de370c97df6b37a167c1b4ef2dce54d7a796988" },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libpsl/releases/download/0.23.3/libpsl-0.23.3-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libpsl/releases/download/0.23.3/libpsl-0.23.3-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "ad2a7277202d9ef37a0f1afdcf763c1840ec28c702e56359eef5ab3312bbf171",
+                },
             },
         },
     },

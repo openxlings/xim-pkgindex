@@ -316,6 +316,19 @@ def test_a_mirror_addition_requires_a_revision(index):
         module.guard(base, reviewed=True)
 
 
+def test_a_reviewed_mirror_addition_to_a_computed_url(index):
+    """The base builds its URL with a function: the updater's text reading cannot
+    follow it (dynamic metadata), the revision gate's sandbox does (`mirrored`)."""
+    computed = ('local function url(v) return format("https://example.org/foo-%s.tar.gz", v) end\n'
+                + PUBLISHED.replace('url = "https://example.org/foo-1.0.0.tar.gz"', 'url = url("1.0.0")'))
+    module, base = _guarded(index, computed, mirrored())
+    if not module.equivalent_entries(base, reviewed=True):
+        pytest.skip("no Lua 5.3+ interpreter")
+    assert module.guard(base, reviewed=True)['status'] == 'preserved'
+    with pytest.raises(module.Invalid):
+        module.guard(base)
+
+
 def test_a_reviewed_change_cannot_replace_the_published_url(index):
     replaced = PUBLISHED.replace('https://example.org/foo-1.0.0.tar.gz',
                                  'https://gitcode.com/xlings-res-1/foo/releases/download/v1.0.0/foo-1.0.0.tar.gz')

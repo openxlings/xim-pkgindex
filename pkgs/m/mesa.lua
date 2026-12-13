@@ -112,20 +112,45 @@ package = {
                 -- vendor fail, which EGL reports as having no vendor at all.
                 "xim:wayland@>=1.23",
                 "xim:gcc-runtime@>=15",
-                -- A floor, and 2.38 is measured: libgallium's highest
-                -- required symbol version. It was pinned for one release
-                -- because clients before 2026.8.5.2 compared a dep's version
-                -- half by string equality and silently dropped glibc's
-                -- exports; that is fixed, and this package shipped with the
-                -- fix. A floor is also what lets a newer glibc satisfy this —
-                -- glibc is backward compatible, so a 2.44 runtime runs this
-                -- 2.39-built payload, and a pin would refuse it.
-                "xim:glibc@>=2.38",
+                -- A floor, and 2.43 is measured on 26.2.8 (25.0.7 measured
+                -- 2.38): libgallium's highest required symbol version, both
+                -- architectures. It was pinned for one release because
+                -- clients before 2026.8.5.2 compared a dep's version half by
+                -- string equality and silently dropped glibc's exports; that
+                -- is fixed. A floor is also what lets a newer glibc satisfy
+                -- this — glibc is backward compatible, so the index's 2.44
+                -- runtime runs it, and a pin would refuse that.
+                "xim:glibc@>=2.43",
             },
             exports = {
                 runtime = { libdirs = { "lib" } },
             },
-            ["latest"] = { ref = "25.0.7.3" },
+            ["latest"] = { ref = "26.2.8" },
+            -- 26.2.8: upstream's release, through the same T5 line on both
+            -- architectures. x86_64 keeps d3d12 (and so the CLC chain:
+            -- llvm-dev, spirv-tools, directx-headers); aarch64 has neither
+            -- d3d12 nor iris, because the published spirv-tools payload is
+            -- x86_64 and would be linked into libgallium (measured: a link
+            -- error on EM 62). Measured on the payload: libgallium needs
+            -- GLIBC_2.43 (the floor below), @LLVM_20.1 symbols (the pin
+            -- stays), and 29 libdrm symbols that 2.4.123 already exports --
+            -- so `xim:libdrm@>=2.4` still describes the real requirement.
+            ["26.2.8"] = {
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/mesa/releases/download/26.2.8/mesa-26.2.8-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/mesa/releases/download/26.2.8/mesa-26.2.8-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "0a921a344e962144b594180d3499532716dfd5679f9ae2eb72dbb2ba16ae118d",
+                },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/mesa/releases/download/26.2.8/mesa-26.2.8-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/mesa/releases/download/26.2.8/mesa-26.2.8-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "329336f828fc364daef4f2da2cd359f9a22f2898e0e4fbb9f05d210c8e50f356",
+                },
+            },
             -- 25.0.7.3: adds virgl to gallium-drivers -- OpenGL inside a Luban
             -- machine, on the host's GPU through virtio-gpu (xlings design
             -- 2026-10-20 WuXian §7.5; the host side is xim:qemu-system-gl).
@@ -207,7 +232,10 @@ function install()
     -- ASSET is named 25.0.7.1. Moving the wrong name leaves the download cache
     -- as the payload and install() still returns true, which is how this was
     -- found: a package that installed cleanly and had no `lib/` at all.
-    os.mv("mesa-25.0.7", dir)
+    -- The source's own version: our revisions add a component to the ASSET
+    -- name (25.0.7.3), while upstream's directory is its release (25.0.7).
+    local src = pkginfo.version():match("^(%d+%.%d+%.%d+)") or pkginfo.version()
+    os.mv("mesa-" .. src, dir)
 
     -- The glvnd vendor JSON ships a bare SONAME, which is how it is shipped
     -- upstream: the host's ld.so cache resolves it. There is no such cache in

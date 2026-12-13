@@ -1,0 +1,56 @@
+{
+  "scope": "Revision 6: locales (C, en_US, zh_CN) compiled at build and shipped in lib/locale; DWARF stripped; no build machine path in any file (scrub-builder-paths.py gate); built by tools/res/graphics/build-glibc.sh (workflow glibc-build.yml, native runners); GLOBAL/CN complete GET byte identities passed",
+  "revision": 6,
+  "archives": {
+    "glibc-2.44.3-r6-linux-aarch64.tar.gz": "ca30962b416543b37de537bed9c6913a406731507a550ed29a9769e98862bfc6",
+    "glibc-2.44.3-r6-linux-x86_64.tar.gz": "671177bc7eaba26d0481f6771840593bdd93d23aad17c49cb26e678b82941ae8"
+  },
+  "status": "built-and-mirrors-passed",
+  "global_release_id": 474182879,
+  "global_api_resources": [
+    {
+      "archive": "glibc-2.44.3-r6-linux-aarch64.tar.gz",
+      "sha256": "ca30962b416543b37de537bed9c6913a406731507a550ed29a9769e98862bfc6",
+      "size": 17484901,
+      "api_digest": "sha256:ca30962b416543b37de537bed9c6913a406731507a550ed29a9769e98862bfc6",
+      "url": "https://github.com/xlings-res/glibc/releases/download/2.44.3-r6/glibc-2.44.3-r6-linux-aarch64.tar.gz"
+    },
+    {
+      "archive": "glibc-2.44.3-r6-linux-x86_64.tar.gz",
+      "sha256": "671177bc7eaba26d0481f6771840593bdd93d23aad17c49cb26e678b82941ae8",
+      "size": 18139091,
+      "api_digest": "sha256:671177bc7eaba26d0481f6771840593bdd93d23aad17c49cb26e678b82941ae8",
+      "url": "https://github.com/xlings-res/glibc/releases/download/2.44.3-r6/glibc-2.44.3-r6-linux-x86_64.tar.gz"
+    }
+  ],
+  "mirror_checks": [
+    {
+      "archive": "glibc-2.44.3-r6-linux-aarch64.tar.gz",
+      "mirror": "GLOBAL",
+      "sha256": "ca30962b416543b37de537bed9c6913a406731507a550ed29a9769e98862bfc6",
+      "size": 17484901,
+      "url": "https://github.com/xlings-res/glibc/releases/download/2.44.3-r6/glibc-2.44.3-r6-linux-aarch64.tar.gz"
+    },
+    {
+      "archive": "glibc-2.44.3-r6-linux-aarch64.tar.gz",
+      "mirror": "CN",
+      "sha256": "ca30962b416543b37de537bed9c6913a406731507a550ed29a9769e98862bfc6",
+      "size": 17484901,
+      "url": "https://gitcode.com/xlings-res/glibc/releases/download/2.44.3-r6/glibc-2.44.3-r6-linux-aarch64.tar.gz"
+    },
+    {
+      "archive": "glibc-2.44.3-r6-linux-x86_64.tar.gz",
+      "mirror": "GLOBAL",
+      "sha256": "671177bc7eaba26d0481f6771840593bdd93d23aad17c49cb26e678b82941ae8",
+      "size": 18139091,
+      "url": "https://github.com/xlings-res/glibc/releases/download/2.44.3-r6/glibc-2.44.3-r6-linux-x86_64.tar.gz"
+    },
+    {
+      "archive": "glibc-2.44.3-r6-linux-x86_64.tar.gz",
+      "mirror": "CN",
+      "sha256": "671177bc7eaba26d0481f6771840593bdd93d23aad17c49cb26e678b82941ae8",
+      "size": 18139091,
+      "url": "https://gitcode.com/xlings-res/glibc/releases/download/2.44.3-r6/glibc-2.44.3-r6-linux-x86_64.tar.gz"
+    }
+  ]
+}

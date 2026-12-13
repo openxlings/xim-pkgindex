@@ -8,7 +8,7 @@ package = {
     repo = "https://github.com/nghttp2/nghttp2",
     docs = "https://nghttp2.org/documentation/",
     type = "package",
-    archs = {"x86_64"},
+    archs = {"x86_64", "aarch64"},
     status = "stable",
     categories = {"library", "network"},
     keywords = {"http2", "http", "network", "lib"},
@@ -21,13 +21,19 @@ package = {
             resources = {
                 GLOBAL = {
                     url = {
-                        linux = "https://github.com/xlings-res/nghttp2/releases/download/${version}/nghttp2-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://github.com/xlings-res/nghttp2/releases/download/${version}/nghttp2-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/nghttp2/releases/download/${version}/nghttp2-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
                 CN = {
                     url = {
-                        linux = "https://gitcode.com/xlings-res/nghttp2/releases/download/${version}/nghttp2-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://gitcode.com/xlings-res/nghttp2/releases/download/${version}/nghttp2-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res/nghttp2/releases/download/${version}/nghttp2-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
@@ -52,11 +58,21 @@ package = {
             },
             ["latest"] = { ref = "1.70.0" },
             ["1.70.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/nghttp2/releases/download/1.70.0/nghttp2-1.70.0-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/nghttp2/releases/download/1.70.0/nghttp2-1.70.0-linux-x86_64.tar.gz",
+
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/nghttp2/releases/download/1.70.0/nghttp2-1.70.0-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/nghttp2/releases/download/1.70.0/nghttp2-1.70.0-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "4343e8ea88063ea13a1e43dc001ca5519b63c9dda9c19c54782d2dbf594e9d30",
                 },
-                sha256 = { x86_64 = "4343e8ea88063ea13a1e43dc001ca5519b63c9dda9c19c54782d2dbf594e9d30" },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/nghttp2/releases/download/1.70.0/nghttp2-1.70.0-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/nghttp2/releases/download/1.70.0/nghttp2-1.70.0-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "e1c865919337abb78931056531ea6a379b249cab92462e5312b2c88e0fc84ad7",
+                },
             },
         },
     },
