@@ -148,6 +148,10 @@ xcb-proto 1.17.0 2c1bacd2110f4799f74de6ebb714b94cf6f80fb112316b1219480fd22562148
 xorgproto 2024.1 372225fd40815b8423547f5d890c5debc72e88b91088fbfb13158c20495ccb59
 xtrans 1.5.2 5c5cbfe34764a9131d048f03c31c19e57fb4c682d67713eab6a65541b4dff86c
 llvm-project 20.1.7 cd8fd55d97ad3e360b1d5aaf98388d1f70dfffb7df36beee478be3b839ff9008
+# The llvm-dev / libllvm family (graphics/build-llvm-family.sh): the release sources, whose digests
+# are the ones GitHub records for llvm-project's own release assets.
+llvm-project 22.1.8 922f1817a0df7b1489272d18134ee0087a8b068828f87ac63b9861b1a9965888
+llvm-project 23.1.3 c44186a7762ed28954be72e5ff6df9808e0779d4f1bf014ecc4e7e211d31ee34
 meson 1.8.2 c105816d8158c76b72adcb9ff60297719096da7d07f6b1f000fd8c013cd387af
 cmake-linux-aarch64 4.5.1 3bec208f11ed96c173032eeaf97937c54dd246acefee22acd7794a6b4e70d536
 cmake-linux-x86_64 4.5.1 83b71181fb62b4fe8f26067a9321448572e7a43bd04ff6c7f54a24c33698f16d
