@@ -119,7 +119,13 @@ package = {
                 "xim:libsoup@>=3.0",     -- cmake: libsoup-3.0>=3.0
             },
             source = "https://github.com/HuxerUI/HuxerUI/releases/download/v${version}/huxerui-sdk-${version}-linux-${arch}.${ext}",
-            ["latest"] = { ref = "0.6.1" },
+            ["latest"] = { ref = "0.7.0" },
+            ["0.7.0"] = {
+                sha256 = {
+                    x86_64  = "a3fe31b43048e68402d615be0e9e725f3cc4dc09cd50201e31f28e5939270ec3",
+                    aarch64 = "9732b876a8908c5c68e0644a88bc7cc9abb072bc10be4aa0644d3fc3b765628c",
+                },
+            },
             ["0.6.1"] = {
                 sha256 = {
                     x86_64  = "570008e8fad29e28e3f01477313c25327c1b4256224c4c0504ccbbe6fe128e16",
@@ -194,7 +200,14 @@ package = {
             -- `${arch}` template alone would 404 on Apple Silicon. `arch_alias`
             -- maps the canonical key to upstream's spelling for this platform.
             source = "https://github.com/HuxerUI/HuxerUI/releases/download/v${version}/huxerui-sdk-${version}-macos-${arch_alias}.${ext}",
-            ["latest"] = { ref = "0.6.1" },
+            ["latest"] = { ref = "0.7.0" },
+            ["0.7.0"] = {
+                arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
+                sha256 = {
+                    x86_64  = "b397538e8548395d780141ec0cd2fe212ef830242c132421e3778b2f5b9358aa",
+                    aarch64 = "6c2c32b3d54641861ad43d1d5e3d4ccd2fc4d57449e9e3be8412761751ed4796",
+                },
+            },
             ["0.6.1"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
                 sha256 = {
@@ -266,7 +279,12 @@ package = {
             },
             -- windows asset is a .zip; ${ext} resolves to `zip` on windows.
             source = "https://github.com/HuxerUI/HuxerUI/releases/download/v${version}/huxerui-sdk-${version}-windows-${arch}.${ext}",
-            ["latest"] = { ref = "0.6.1" },
+            ["latest"] = { ref = "0.7.0" },
+            ["0.7.0"] = {
+                sha256 = {
+                    x86_64 = "6c54a6ee8b15a2b5c7bd5a355599f1bb20470f0daf4e70859400d6b9b0148034",
+                },
+            },
             ["0.6.1"] = {
                 sha256 = {
                     x86_64 = "19f4d302d0b8b50122f9f6877f12205c9def6847eb3dcf826b83678d920b05fd",
