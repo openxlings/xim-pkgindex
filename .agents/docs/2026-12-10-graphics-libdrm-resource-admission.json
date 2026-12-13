@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "commit": "0b0d6f156a085ca95044cc1969a6f82b714fa522",
+  "run_id": "",
+  "source_commit": "",
+  "source_run_id": "",
+  "scope": "graphics-libdrm: the res-build artifacts of this batch, both regions read back by API digest",
+  "archives": {
+    "libdrm-2.4.134-linux-aarch64.tar.gz": "b57fe906f22630cefb41c96ae5b5f153c21226ce2da39f6212fd44e82fc8562e",
+    "libdrm-2.4.134-linux-x86_64.tar.gz": "deffeeb36e76afde007bf07dd95c9371b93bc4884d89519449294f5f1913276f"
+  },
+  "gates": {
+    "rebuild": {}
+  },
+  "index_activation": "the recipes of this batch name these digests",
+  "global_api_resources": [
+    {
+      "archive": "libdrm-2.4.134-linux-aarch64.tar.gz",
+      "sha256": "b57fe906f22630cefb41c96ae5b5f153c21226ce2da39f6212fd44e82fc8562e",
+      "size": 397049,
+      "url": "https://github.com/xlings-res/libdrm/releases/download/2.4.134/libdrm-2.4.134-linux-aarch64.tar.gz",
+      "api_digest": "b57fe906f22630cefb41c96ae5b5f153c21226ce2da39f6212fd44e82fc8562e",
+      "asset_id": "856492476"
+    },
+    {
+      "archive": "libdrm-2.4.134-linux-x86_64.tar.gz",
+      "sha256": "deffeeb36e76afde007bf07dd95c9371b93bc4884d89519449294f5f1913276f",
+      "size": 371915,
+      "url": "https://github.com/xlings-res/libdrm/releases/download/2.4.134/libdrm-2.4.134-linux-x86_64.tar.gz",
+      "api_digest": "deffeeb36e76afde007bf07dd95c9371b93bc4884d89519449294f5f1913276f",
+      "asset_id": "856493152"
+    }
+  ],
+  "mirror_verification": [
+    {
+      "name": "libdrm-2.4.134-linux-aarch64.tar.gz",
+      "tag": "2.4.134",
+      "sha256": "b57fe906f22630cefb41c96ae5b5f153c21226ce2da39f6212fd44e82fc8562e",
+      "size": 397049,
+      "repo": "xlings-res/libdrm",
+      "cn_repo": "xlings-res/libdrm",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    },
+    {
+      "name": "libdrm-2.4.134-linux-x86_64.tar.gz",
+      "tag": "2.4.134",
+      "sha256": "deffeeb36e76afde007bf07dd95c9371b93bc4884d89519449294f5f1913276f",
+      "size": 371915,
+      "repo": "xlings-res/libdrm",
+      "cn_repo": "xlings-res/libdrm",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    }
+  ],
+  "delivery": {
+    "global": "API digest against the artifact",
+    "cn": "API digest, or the asset's bytes where the API lists none, against the artifact"
+  }
+}

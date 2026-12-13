@@ -282,10 +282,57 @@ if [[ $has_dxg -eq 1 ]]; then
   elif [[ -z "$PROBE" ]]; then
     na "WSL2 d3d12" "$PROBE_WHY"
   else
-    out="$(run_probe GALLIUM_DRIVER=d3d12 __EGL_VENDOR_LIBRARY_FILENAMES="$VD/50_mesa.json")"
-    grep -q "^RESULT=ok" <<<"$out" \
-      && ok "WSL2 d3d12" "$(sed -n 's/^GL_RENDERER=//p' <<<"$out")" \
-      || bad "WSL2 d3d12" "$(sed -n 's/^GL_RENDERER=//p' <<<"$out" || echo 'did not render')"
+    # PROVENANCE, not just a renderer string.
+    #
+    # `D3D12 (...)` in GL_RENDERER says the d3d12 driver ran; it does not say
+    # WHICH libd3d12.so it opened. The bridge reaches libgallium only through
+    # the RUNPATH entry `graphics.config()` adds (design section 3), so a
+    # green cell must show that entry at work: the path the loader mapped has
+    # to be inside the bridge package's own lib/. A libd3d12.so from anywhere
+    # else means something OTHER than the wiring fed the driver -- an
+    # inherited LD_LIBRARY_PATH, a stray rpath -- and would pass while the
+    # next install, without that accident, falls back to llvmpipe.
+    #
+    # LD_DEBUG=libs makes our ld.so print the search for every object it
+    # opens -- dlopen included -- as a block that ends at the file it took
+    # (format measured on glibc 2.39 and 2.44):
+    #   <pid>:\tfind library=libd3d12.so [0]; searching
+    #   <pid>:\t search path=<dir>\t\t(LD_LIBRARY_PATH)
+    #   <pid>:\t  trying file=<dir>/libd3d12.so
+    #   ...
+    #   <pid>:\tfile=libd3d12.so [0];  generating link map
+    # The last `trying file=` of the block is the one mapped: a failed
+    # candidate is always followed by another line, and the block ends at the
+    # first line that is neither a search path nor a candidate. The probe's
+    # own LOADED= lines cannot be used: they list GL and vendor objects, not
+    # the borrowed userspace. The debug lines go to the probe's stderr, which
+    # run_probe captures.
+    out="$(run_probe LD_DEBUG=libs GALLIUM_DRIVER=d3d12 __EGL_VENDOR_LIBRARY_FILENAMES="$VD/50_mesa.json")"
+    r="$(sed -n 's/^GL_RENDERER=//p' <<<"$out")"
+    # Every path the loader took for a libd3d12.so, spaces in the path kept.
+    mapped="$(awk '
+      /find library=libd3d12\.so \[[0-9]+\];[[:space:]]+searching/ { last=""; insearch=1; next }
+      insearch && /^[^\t]*\t[[:space:]]*search path=/ { next }
+      insearch && /^[^\t]*\t[[:space:]]*trying file=/ { sub(/^[^\t]*\t[[:space:]]*trying file=/, ""); last=$0; next }
+      insearch { if (last != "") print last; insearch=0 }
+    ' <<<"$out")"
+    # The bridge package's lib/, located through the subos: its libd3d12.so is
+    # a symlink into the payload, so its target's directory IS that lib/.
+    bridelib=""
+    [[ -e "$S/lib/libd3d12.so" ]] && bridelib="$(dirname "$(readlink -f "$S/lib/libd3d12.so")")"
+    if ! grep -q "^RESULT=ok" <<<"$out"; then
+      bad "WSL2 d3d12" "${r:-did not render}"
+    elif grep -qi "llvmpipe\|softpipe\|swrast" <<<"$r"; then
+      bad "WSL2 d3d12" "fell back to software: $r"
+    elif [[ -z "$bridelib" ]]; then
+      bad "WSL2 d3d12" "$r, but libd3d12.so is not declared in the subos (no wsl-gl-host-link lib/)"
+    elif [[ -z "$mapped" ]]; then
+      bad "WSL2 d3d12" "$r, but the loader mapped no libd3d12.so"
+    elif ! grep -qx "$bridelib/libd3d12.so" <<<"$mapped"; then
+      bad "WSL2 d3d12" "$r, but libd3d12.so came from outside the bridge: ${mapped//$'\n'/ }"
+    else
+      ok "WSL2 d3d12" "$r · libd3d12.so from the bridge's lib/"
+    fi
   fi
 else
   na "WSL2 d3d12" "/dev/dxg absent (not WSL2)"

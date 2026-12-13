@@ -9,15 +9,18 @@ adds or moves (`<file>\t<platform>\t<version>\t<arch>\t<url>`). Each address is
 asked for its first byte with a GET (GitCode answers HEAD with 401):
 
 - 200 or 206: served;
-- 404: not there -- the entry names a mirror copy nobody uploaded, and a CN
-  client's install fails. This fails the check, naming the entry;
+- 404: not there -- the entry names a mirror copy nobody uploaded. This is a
+  warning naming the entry, not a failure: a client that finds the CN copy
+  missing falls back to GLOBAL, so the install works and only the CN path is
+  slower until a maintainer publishes the copy (the mirror is optional);
 - anything else (429, 401 and 5xx are GitCode's answers to a burst): asked
-  again after a pause, up to five times; still unanswered is a warning, not a
-  failure -- the mirror's host being slow is not the change's fault.
+  again after a pause, up to five times; still unanswered is a warning too --
+  the mirror's host being slow is not the change's fault.
 
-After xim-pkgindex #1477 the whole Linux aarch64 graphics closure named CN
-addresses that answered 404: the publish script had warned and gone on, and
-nothing in CI read the CN half.
+The check keeps reading the CN half so that a missing copy stays visible in
+the run's annotations (after xim-pkgindex #1477 the whole Linux aarch64
+graphics closure named CN addresses that answered 404 and nothing said so),
+but it never fails a change: the exit status is 0.
 """
 import sys
 import time
@@ -85,12 +88,12 @@ def main(argv):
         print(f"::warning file={file}::xpm.{platform}[\"{version}\"] {arch}: the CN mirror did not answer "
               f"(last status {status or 'no response'}): {url}")
     for file, platform, version, arch, url in missing:
-        print(f"::error file={file}::xpm.{platform}[\"{version}\"] {arch}: the CN address answers 404 -- "
-              f"upload the asset to the xlings-res mirror (tools/res/graphics/publish.sh, or gitany mirror) "
-              f"before the entry names it: {url}")
+        print(f"::warning file={file}::xpm.{platform}[\"{version}\"] {arch}: the CN address answers 404 -- "
+              f"clients fall back to GLOBAL; a maintainer can upload the asset to the xlings-res mirror "
+              f"(mirror-publish.yml, tools/res/graphics/publish.sh) to serve CN: {url}")
     print(f"CN mirror: {served} served, {len(missing)} missing, {len(unanswered)} unanswered "
           f"({len(rows)} address(es) this change adds or moves)")
-    return 1 if missing else 0
+    return 0
 
 
 if __name__ == "__main__":

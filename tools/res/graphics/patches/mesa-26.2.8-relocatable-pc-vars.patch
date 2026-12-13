@@ -1,0 +1,22 @@
+--- a/src/gbm/meson.build
++++ b/src/gbm/meson.build
+@@ -48,7 +48,7 @@
+   version : meson.project_version(),
+   libraries : libgbm,
+   libraries_private : gbm_priv_libs,
+-  variables : ['gbmbackendspath=' + gbm_backends_path],
++  variables : ['gbmbackendspath=${prefix}/' + get_option('libdir') + '/gbm'],
+ )
+ 
+ if with_symbols_check
+--- a/src/gallium/frontends/dri/meson.build
++++ b/src/gallium/frontends/dri/meson.build
+@@ -77,7 +77,7 @@
+     filebase : 'dri',
+     description : 'Direct Rendering Infrastructure',
+     version : meson.project_version(),
+-    variables : ['dridriverdir=@0@'.format(dri_drivers_path)],
++    variables : ['dridriverdir=${prefix}/' + get_option('libdir') + '/dri'],
+     requires_private : dri_req_private,
+   )
+ endif

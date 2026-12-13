@@ -51,7 +51,7 @@ package = {
                 GLOBAL = "https://github.com/d2lang/d2/releases/download/v${version}/d2-v${version}-linux-${arch_alias}.tar.gz",
                 CN = "https://gitcode.com/xlings-res/d2/releases/download/${version}/d2-v${version}-linux-${arch_alias}.tar.gz",
             },
-            ["latest"] = { ref = "0.10.0" },
+            ["latest"] = { ref = "0.10.1" },
             ["0.10.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
@@ -60,6 +60,16 @@ package = {
                 },
                 revision = 1,
             },
+            ["0.10.1"] = {
+                arch_alias = {
+                    x86_64 = "amd64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "4a1660ec19c85ff359e7345524f4707bd9884fd891daeea656f5ff8640956403",
+                    aarch64 = "028c6712ea58c40a909b448f1bbfa9fead88a07f16480bee3f6ed6db53ce2c8e",
+                },
+            },
         },
         macosx = {
             source = {
@@ -67,7 +77,7 @@ package = {
                 GLOBAL = "https://github.com/d2lang/d2/releases/download/v${version}/d2-v${version}-macos-${arch_alias}.tar.gz",
                 CN = "https://gitcode.com/xlings-res/d2/releases/download/${version}/d2-v${version}-macos-${arch_alias}.tar.gz",
             },
-            ["latest"] = { ref = "0.10.0" },
+            ["latest"] = { ref = "0.10.1" },
             ["0.10.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
@@ -76,6 +86,16 @@ package = {
                 },
                 revision = 1,
             },
+            ["0.10.1"] = {
+                arch_alias = {
+                    x86_64 = "amd64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "7a99bf82b7a98560236c5d0893edaf6117895d902d35d30749d5da53dcd019f5",
+                    aarch64 = "2584f207ac2d8ccd8fb5caee1312e4dd88c8d4d00102641e3be144c9cd211bbe",
+                },
+            },
         },
         windows = {
             source = {
@@ -83,7 +103,7 @@ package = {
                 GLOBAL = "https://github.com/d2lang/d2/releases/download/v${version}/d2-v${version}-windows-${arch_alias}.tar.gz",
                 CN = "https://gitcode.com/xlings-res/d2/releases/download/${version}/d2-v${version}-windows-${arch_alias}.tar.gz",
             },
-            ["latest"] = { ref = "0.10.0" },
+            ["latest"] = { ref = "0.10.1" },
             ["0.10.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
@@ -91,6 +111,16 @@ package = {
                     aarch64 = "d4d992af47246b3d3c893a9027c5042006ad4814bf8cf60d7e4cc2b425b070ec",
                 },
                 revision = 1,
+            },
+            ["0.10.1"] = {
+                arch_alias = {
+                    x86_64 = "amd64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "4a5e0b0bae2214e431291c338c652b2fab4f0e943223faefc781161ac1903854",
+                    aarch64 = "ce21ea13c5ce0acf34052028bada9dcdb8c1e8b94e9e6d8c6670ae6c785e516b",
+                },
             },
         },
     },

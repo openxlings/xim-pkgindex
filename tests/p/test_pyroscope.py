@@ -23,7 +23,7 @@ from tests.lib.platform_utils import current_platform, under_test, xlings_home
 from tests.lib.xpkg_parser import parse_xpkg
 
 PKG_FILE = "pkgs/p/pyroscope.lua"
-VERSION = "2.5.0"
+VERSION = "2.5.1"
 SUPPORTED = pytest.mark.skipif(current_platform() not in ("linux", "macosx"),
                                reason="upstream publishes no Windows Pyroscope binary")
 
