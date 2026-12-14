@@ -173,6 +173,35 @@ deps = {
   there, in `LD_LIBRARY_PATH` and in the system directories — never in the
   `DT_RPATH` of the program that loaded it (`slint`).
 
+### Constraints, a version's own dependencies, binding
+
+Needs a client of 2026.12.14.1 or newer, which every recipe below states as `min_client`
+([spec §4.8](https://github.com/openxlings/libxpkg/blob/main/docs/spec/xpkg.md)).
+
+- A dependency is `name` or `name@<constraint>`: an exact version (`2.15.0.1`), a prefix
+  (`15.1`), `^`, `~`, a comparison, or comparisons joined by a space, all of which
+  must hold (`>=1 <4`). The same grammar names a program's `runner`. A constraint without
+  the `@` (`xim:okrun>=0.7.1`) is still read; the checker warns (`constraint-without-at`).
+- A version entry may write its own `deps`. Each field it writes (`runtime`, `build`)
+  is the version's whole list for that field; a field it omits is the platform's. Nothing
+  is merged, so a version that lost a dependency writes the field without it.
+- A runtime dependency is bound to the version it resolved to when the dependent was
+  installed (`bound`, the default). A plugin or a wrapper that has to run on what the user
+  keeps active writes `{ "plugin-host@^2", bind = "follow" }`: `xlings use` then refuses a
+  switch that leaves the constraint, and says the three ways on. `bind` on a `build`
+  dependency is an error (`bind-on-build`).
+- A recipe that writes an entry's `deps` or a table item states `min_client = "2026.12.14.1"`
+  or newer (`deps-min-client`), so an older client does not install the wrong set.
+
+### ELF fields
+
+A hook that changes an ELF file's interpreter, search path, soname or needed libraries
+calls the module `elf` (`elf.read`, `elf.edit`, `elf.edit_many`); xlings writes the file
+itself and checks it before it replaces the original. xlings no longer installs `xim:patchelf`
+for a recipe: one that calls the program declares it, as before. A recipe that moves to `elf`
+states `min_client = "2026.12.14.1"` or newer, and until the client floor of this index is
+that version, recipes that call `patchelf` stay as they are.
+
 ## Versions
 
 - A version key is the upstream version, as upstream writes it (`binutils`
