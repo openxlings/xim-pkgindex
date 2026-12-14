@@ -82,6 +82,15 @@ class TestStatic:
             "the .dll filter must apply on every host"
 
     @pytest.mark.static
+    def test_libcxx_std_remove_workaround_patch_and_revision(self, meta):
+        """Revision raises patch std/cstdio.inc for llvm/llvm-project#219639."""
+        rc = meta.raw_content
+        assert "using std::remove _LIBCPP_USING_IF_EXISTS;" in rc
+        assert "__patch_libcxx_std_remove(pkginfo.install_dir())" in rc
+        assert "io.writefile(cstdio, patched)" in rc
+        assert "revision = 5" in rc and "floor = 5" in rc
+
+    @pytest.mark.static
     def test_alias_table_all_missing_fails_the_install(self, meta):
         """alias 全军覆没必须是失败，不是 6 条 warning + 报告成功。
 
@@ -136,6 +145,18 @@ class TestVerify:
     @not_windows
     def test_xvm_llvm(self):
         assert_xvm_registered("llvm")
+
+    @pytest.mark.verify
+    @not_windows
+    def test_libcxx_std_remove_using_if_exists_is_commented_out(self):
+        assert_command_output(
+            r'''
+resdir="$(clang++ --print-resource-dir)"
+llvm_home="$(cd "$resdir/../../.." && pwd)"
+grep -F '// using std::remove _LIBCPP_USING_IF_EXISTS;' "$llvm_home/share/libc++/v1/std/cstdio.inc"
+''',
+            contains="// using std::remove _LIBCPP_USING_IF_EXISTS;",
+        )
 
     @pytest.mark.verify
     @skip_if_not('linux')

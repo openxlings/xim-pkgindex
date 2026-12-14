@@ -97,6 +97,10 @@ package = {
         },
     },
 
+    -- Revision 1 (same archive, hook patch): install() comments out the
+    -- conflicting std::remove using-declaration in share/libc++/v1/std/cstdio.inc
+    -- (llvm/llvm-project#219639, fixed by #219926). `floor` makes an installed
+    -- revision-0 payload unusable so it is replaced with the patched files.
     xpm = {
         source = {
             GLOBAL = "https://github.com/xlings-res/libcxx-headers/releases/download/${version}/libcxx-headers-${version}.tar.xz",
@@ -105,17 +109,17 @@ package = {
         linux = {
             strip = 1,
             ["latest"] = { ref = "22.1.8" },
-            ["22.1.8"] = { sha256 = { x86_64 = "e3e33e3d8b991810f0645221241a6ae55023bd8da10bb5febcd98098cc8d8982", aarch64 = "e3e33e3d8b991810f0645221241a6ae55023bd8da10bb5febcd98098cc8d8982" } },
+            ["22.1.8"] = { revision = 1, floor = 1, sha256 = { x86_64 = "e3e33e3d8b991810f0645221241a6ae55023bd8da10bb5febcd98098cc8d8982", aarch64 = "e3e33e3d8b991810f0645221241a6ae55023bd8da10bb5febcd98098cc8d8982" } },
         },
         macosx = {
             strip = 1,
             ["latest"] = { ref = "22.1.8" },
-            ["22.1.8"] = { sha256 = "e3e33e3d8b991810f0645221241a6ae55023bd8da10bb5febcd98098cc8d8982" },
+            ["22.1.8"] = { revision = 1, floor = 1, sha256 = "e3e33e3d8b991810f0645221241a6ae55023bd8da10bb5febcd98098cc8d8982" },
         },
         windows = {
             strip = 1,
             ["latest"] = { ref = "22.1.8" },
-            ["22.1.8"] = { sha256 = "e3e33e3d8b991810f0645221241a6ae55023bd8da10bb5febcd98098cc8d8982" },
+            ["22.1.8"] = { revision = 1, floor = 1, sha256 = "e3e33e3d8b991810f0645221241a6ae55023bd8da10bb5febcd98098cc8d8982" },
         },
     },
 }
@@ -144,6 +148,24 @@ function install()
     end
     if not fs.is_file(path.join(dir, "share", "libc++", "v1", "std", "array.inc")) then
         error("libcxx-headers payload is missing share/libc++/v1/std/array.inc")
+    end
+
+    -- Temporary workaround for llvm/llvm-project#219639 (fixed by #219926 in
+    -- LLVM 24.0.0, not in release/23.x as of 23.1.7): std/cstdio.inc declares
+    -- `using std::remove _LIBCPP_USING_IF_EXISTS;` while std/algorithm.inc
+    -- declares `using std::remove;`. Merging those module declarations with a
+    -- textual <vector> in a module that imports std corrupts the redecl chain
+    -- and Clang hangs on std::remove. Comment out the cstdio.inc declaration;
+    -- algorithm.inc still exports std::remove.
+    local cstdio = path.join(dir, "share", "libc++", "v1", "std", "cstdio.inc")
+    local source = fs.read(cstdio)
+    if source then
+        local patched, count = source:gsub(
+            "([ \t]*)using std::remove _LIBCPP_USING_IF_EXISTS;",
+            "%1// using std::remove _LIBCPP_USING_IF_EXISTS;")
+        if count > 0 then
+            fs.write(cstdio, patched)
+        end
     end
 
     return true

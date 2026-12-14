@@ -57,6 +57,13 @@ package = {
         },
     },
 
+    -- Revision for the libc++ std::remove workaround (xpkgindex#2116,
+    -- llvm/llvm-project#219639): install() comments out
+    -- `using std::remove _LIBCPP_USING_IF_EXISTS;` in
+    -- share/libc++/v1/std/cstdio.inc on platforms that ship libc++.
+    -- `floor` makes older installed payloads unusable so they are replaced.
+    -- Windows ships no libc++, so its entries keep their revision and the hook
+    -- patch is a no-op there.
     xpm = {
         linux = {
             -- slim self-contained toolchain carved from the upstream full release
@@ -83,7 +90,8 @@ package = {
             -- unchanged; resource-map restructuring alone needs no revision.
             ["latest"] = { ref = "22.1.8" },
             ["20.1.7"] = {
-                revision = 1,
+                revision = 2,
+                floor = 2,
                 x86_64 = {
                     url = {
                         GLOBAL = "https://github.com/xlings-res/llvm/releases/download/20.1.7/llvm-20.1.7-linux-x86_64.tar.gz",
@@ -93,7 +101,8 @@ package = {
                 },
             },
             ["22.1.8"] = {
-                revision = 1,
+                revision = 2,
+                floor = 2,
                 x86_64 = {
                     url = {
                         GLOBAL = "https://github.com/xlings-res/llvm/releases/download/22.1.8/llvm-22.1.8-linux-x86_64.tar.gz",
@@ -135,7 +144,8 @@ package = {
             -- revision 3 archives, unchanged; their lld already answers to
             -- every name the driver asks for.
             ["23.1.3"] = {
-                revision = 4,
+                revision = 5,
+                floor = 5,
                 x86_64 = {
                     url = {
                         GLOBAL = "https://github.com/xlings-res/llvm/releases/download/23.1.3-r3/llvm-23.1.3-r3-linux-x86_64.tar.gz",
@@ -152,6 +162,8 @@ package = {
                 },
             },
             ["23.1.6"] = {
+                revision = 1,
+                floor = 1,
                 -- Carved from upstream's release by tools/res/build.sh
                 -- (`llvm 23.1.6`), with the MinGW-w64 sysroot's windows-gnu
                 -- builtins that 23.1.3 revision 2 added; the llvm gate of
@@ -180,6 +192,8 @@ package = {
         macosx = {
             ["latest"] = { ref = "22.1.8" },
             ["20.1.7"] = {
+                revision = 1,
+                floor = 1,
                 url = {
                     GLOBAL = "https://github.com/xlings-res/llvm/releases/download/20.1.7/llvm-20.1.7-macosx-arm64.tar.xz",
                     CN = "https://gitcode.com/xlings-res/llvm/releases/download/20.1.7/llvm-20.1.7-macosx-arm64.tar.xz",
@@ -187,6 +201,8 @@ package = {
                 sha256 = nil,
             },
             ["22.1.8"] = {
+                revision = 1,
+                floor = 1,
                 url = {
                     GLOBAL = "https://github.com/xlings-res/llvm/releases/download/22.1.8/llvm-22.1.8-macosx-arm64.tar.xz",
                     CN = "https://gitcode.com/xlings-res/llvm/releases/download/22.1.8/llvm-22.1.8-macosx-arm64.tar.xz",
@@ -203,7 +219,8 @@ package = {
             -- Revision 4: the revision 3 archive, unchanged (the linux
             -- section's note).
             ["23.1.3"] = {
-                revision = 4,
+                revision = 5,
+                floor = 5,
                 url = {
                     GLOBAL = "https://github.com/xlings-res/llvm/releases/download/23.1.3-r3/llvm-23.1.3-r3-macosx-arm64.tar.xz",
                     CN     = "https://gitcode.com/xlings-res/llvm/releases/download/23.1.3-r3/llvm-23.1.3-r3-macosx-arm64.tar.xz",
@@ -362,6 +379,31 @@ local function collect_bin_apps(bindir)
     return apps
 end
 
+-- Temporary workaround for llvm/llvm-project#219639 (fixed by #219926 in
+-- LLVM 24.0.0, not in release/23.x as of 23.1.7): std/cstdio.inc declares
+-- `using std::remove _LIBCPP_USING_IF_EXISTS;` while std/algorithm.inc
+-- declares `using std::remove;`. Merging those module declarations with a
+-- textual <vector> in a module that imports std corrupts the redecl chain and
+-- Clang hangs on std::remove. Comment out the cstdio.inc declaration;
+-- algorithm.inc still exports std::remove. No-op on Windows, which ships no
+-- libc++ payload.
+local function __patch_libcxx_std_remove(install_dir)
+    local cstdio = path.join(install_dir, "share", "libc++", "v1", "std", "cstdio.inc")
+    if not os.isfile(cstdio) then
+        return
+    end
+    local source = io.readfile(cstdio)
+    if not source then
+        return
+    end
+    local patched, count = source:gsub(
+        "([ \t]*)using std::remove _LIBCPP_USING_IF_EXISTS;",
+        "%1// using std::remove _LIBCPP_USING_IF_EXISTS;")
+    if count > 0 then
+        io.writefile(cstdio, patched)
+    end
+end
+
 function install()
     local llvmdir = pkginfo.install_file()
         :replace(".tar.xz", "")
@@ -369,6 +411,7 @@ function install()
         :replace(".zip", "")
     os.tryrm(pkginfo.install_dir())
     os.mv(llvmdir, pkginfo.install_dir())
+    __patch_libcxx_std_remove(pkginfo.install_dir())
 
     if os.host() == "linux" then
         if not __install_linux_cfg() then

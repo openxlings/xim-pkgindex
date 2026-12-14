@@ -206,15 +206,14 @@ for _, version in ipairs({"20.1.7", "22.1.8", "23.1.3"}) do
   local rev = entry.revision or 1
   assert(type(rev) == "number" and rev >= 1)
   assert(entry.x86_64.revision == nil)
-  -- The corrective channel: from revision 2 on, the url names a corrective
-  -- asset (llvm-<version>-r<k>-..., as glibc's), that of the revision which
-  -- last changed this archive -- the entry's own, or an earlier one when the
-  -- revision changed another platform's archive alone (23.1.3's fourth: the
-  -- updater's configuration-only form, the shape revision 1 took).
+  -- A corrective asset names its revision (llvm-<version>-r<k>-...), which
+  -- must not exceed the entry's revision; an unchanged archive keeps the
+  -- original name for hook-only revisions (revision 2 is the std/cstdio.inc
+  -- patch, revision 1 regenerated the cfgs).
   local url = entry.x86_64.url.GLOBAL
   local k = url:match("llvm%-" .. version:gsub("%.", "%%.") .. "%-r(%d+)%-linux%-x86_64%.tar%.gz$")
-  if rev >= 2 then
-    assert(k and tonumber(k) >= 2 and tonumber(k) <= rev, url)
+  if k then
+    assert(tonumber(k) >= 2 and tonumber(k) <= rev, url)
   else
     assert(url:find("llvm%-" .. version:gsub("%.", "%%.") .. "%-linux%-x86_64%.tar%.gz$"), url)
   end
