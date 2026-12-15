@@ -215,7 +215,7 @@ check_factory_paths() {   # <dir> -> fail naming the first files that carry one
     # `/w/` -- measured: glib's installed headers cite
     # `https://en.cppreference.com/w/c/...`, and the scan refused a payload
     # whose only sin was upstream's documentation.
-    bad="$(grep -rnE '(^|[^A-Za-z0-9._-]|-[A-Za-z])/(w|home/runner|Users/runner)/|(^|[^A-Za-z0-9._-]|-[A-Za-z])/tmp/(tmp\.|build|res-|cc|agent|runner|xlings)|(^|[^A-Za-z0-9_])scratchpad|(^|[^A-Za-z0-9_-])\.xlings_data' "$1" 2>/dev/null | head -5 || true)"
+    bad="$(grep -rnE '(^|[^A-Za-z0-9._-]|-[A-Za-z])/(w|home/runner|Users/runner)/|(^|[^A-Za-z0-9._-]|-[A-Za-z])/tmp/(tmp\.|build|res-|cc|agent|runner|xlings)|/scratchpad([^A-Za-z0-9._-]|$)|scratchpad/|(^|[^A-Za-z0-9_-])\.xlings_data' "$1" 2>/dev/null | head -5 || true)"
     [[ -z "$bad" ]] || die "$1 carries build-machine paths (check_factory_paths):
 $bad"
 }
@@ -365,7 +365,7 @@ check_elf_hygiene() { # [--strict-tmp] <dir> -> reject RPATH/RUNPATH, DWARF .deb
         [[ -z "$bad" ]] || die "$f has invalid section metadata or DWARF debug sections: $bad"
         # Runtime home paths are legitimate; only concrete factory/CI roots are
         # forbidden. The same needles as check_factory_paths, which asks every file.
-        bad="$(grep -aoE '/(w|home/runner|Users/runner)/[^[:cntrl:]"'\''[:space:]]+|scratchpad|\.xlings_data|/tmp/(tmp\.|build|res-|cc|agent|runner|xlings)[^[:cntrl:]"'\''[:space:]]*' "$f" || true)"
+        bad="$(grep -aoE '/(w|home/runner|Users/runner)/[^[:cntrl:]"'\''[:space:]]+|/scratchpad|scratchpad/|\.xlings_data|/tmp/(tmp\.|build|res-|cc|agent|runner|xlings)[^[:cntrl:]"'\''[:space:]]*' "$f" || true)"
         [[ -z "$bad" ]] || die "$f carries build-machine paths: $bad"
     done < <(find "$dir" -type f -print0)
     [[ "$found" -eq 1 ]] || die "check_elf_hygiene: no ELF found in $dir"
