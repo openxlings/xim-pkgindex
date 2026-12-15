@@ -51,24 +51,6 @@ if [[ "$what" == mesa && "$arch" == x86_64 ]]; then
     # share/pkgconfig; a status=dev package stages nothing into the sysroot.
     gfx_extra_pc_deps="llvm-dev spirv-tools wayland-protocols"
 fi
-# llvm-dev and the 22/23 libllvm family build LLVM from source, so they need
-# mesa's compiler: gcc 15.1.0 (gcc 16 ICEs on AMDGPUAsmParser.cpp, and 15.1.0 is
-# the runtime a consumer is given). libllvm 20.x is the frozen mesa library and
-# keeps its own script and compiler.
-gfx_family_llvm=0
-if [[ "$what" == llvm-dev ]]; then
-    gfx_family_llvm=1
-elif [[ "$what" == libllvm && "$src_version" != 20.* ]]; then
-    gfx_family_llvm=1
-fi
-if [[ "$gfx_family_llvm" == 1 ]]; then
-    gfx_extra_tools="gcc@15.1.0"
-    gfx_switch_gcc="&& /w/xh/bin/xlings use gcc 15.1.0 </dev/null >>/w/logs/tools.log 2>&1"
-fi
-# cmake: Kitware's release for this architecture (inputs.txt), until the
-# index's cmake entry for it is published.
-gfx_cmake=4.5.1
-
 # The upstream version tiers.sh builds, for the version the index publishes:
 # mesa 25.0.7.3 is the index's third build of 25.0.7; <version>-r<N> is the
 # Nth rebuild of an asset already published (a published asset is never
@@ -79,6 +61,25 @@ case "$what" in
     # three-part version and stripping a part would name 26.2.
     mesa) [[ "$src_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] && src_version="${src_version%.*}" ;;
 esac
+
+# llvm-dev and the 22/23 libllvm family build LLVM from source, so they need
+# mesa's compiler: gcc 15.1.0 on x86_64 (16.x ICEs on AMDGPUAsmParser.cpp, and
+# 15.1.0 is the runtime a consumer is given). aarch64 has no gcc 15 in the
+# index; its oldest is 16.2.0 (the same compiler libllvm 20.1.7 uses there).
+# libllvm 20.x is the frozen mesa library and keeps its own script and compiler.
+gfx_family_llvm=0
+if [[ "$what" == llvm-dev ]]; then
+    gfx_family_llvm=1
+elif [[ "$what" == libllvm && "$src_version" != 20.* ]]; then
+    gfx_family_llvm=1
+fi
+if [[ "$gfx_family_llvm" == 1 && "$arch" == x86_64 ]]; then
+    gfx_extra_tools="gcc@15.1.0"
+    gfx_switch_gcc="&& /w/xh/bin/xlings use gcc 15.1.0 </dev/null >>/w/logs/tools.log 2>&1"
+fi
+# cmake: Kitware's release for this architecture (inputs.txt), until the
+# index's cmake entry for it is published.
+gfx_cmake=4.5.1
 
 cp -r "$here/graphics" "$work/graphics"
 cp "$here/inputs.txt" "$work/inputs.txt"
