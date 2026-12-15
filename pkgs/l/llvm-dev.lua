@@ -9,7 +9,7 @@ package = {
     repo = "https://github.com/llvm/llvm-project",
 
     type = "package",
-    archs = {"x86_64"},
+    archs = {"x86_64", "aarch64"},
     -- dev, deliberately. Nothing a user installs should need this: it is what a
     -- program that links LLVM or Clang as a library BUILDS against, so that the
     -- build has reproducible inputs instead of borrowed host ones.
@@ -54,13 +54,19 @@ package = {
             resources = {
                 GLOBAL = {
                     url = {
-                        linux = "https://github.com/xlings-res/llvm-dev/releases/download/${version}/llvm-dev-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://github.com/xlings-res/llvm-dev/releases/download/${version}/llvm-dev-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/llvm-dev/releases/download/${version}/llvm-dev-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
                 CN = {
                     url = {
-                        linux = "https://gitcode.com/xlings-res/llvm-dev/releases/download/${version}/llvm-dev-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://gitcode.com/xlings-res/llvm-dev/releases/download/${version}/llvm-dev-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res/llvm-dev/releases/download/${version}/llvm-dev-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
@@ -100,7 +106,7 @@ package = {
             exports = {
                 runtime = { libdirs = { "lib" } },
             },
-            ["latest"] = { ref = "22.1.8" },
+            ["latest"] = { ref = "23.1.3" },
             -- 20.1.7.1: upstream llvm-project is 20.1.7, the fourth component is
             -- ours. It is a different payload, not a rebuild of the same thing:
             --
@@ -142,8 +148,10 @@ package = {
             -- 22.1.8 and 23.1.3: the development kit, one upstream release each
             -- (llvm-project's own source, digest in tools/res/inputs.txt), built
             -- by tools/res/graphics/build-llvm-family.sh in the resource factory
-            -- (`tools/res/build.sh llvm-dev <version> <out>`) with gcc 15.1.0, so
-            -- the deps above describe it.
+            -- (`tools/res/build.sh llvm-dev <version> <out>`). x86_64 builds with
+            -- gcc 15.1.0; aarch64 has no gcc 15 in the index and builds with
+            -- 16.2.0 (the same compiler as libllvm 20.1.7's aarch64 payload), so
+            -- the deps above describe both.
             --
             -- The key is the upstream version: the fourth segment of 20.1.7.1 is
             -- not a convention to follow (spec 2 creates no packaging versions);
@@ -156,11 +164,20 @@ package = {
                 sha256 = { x86_64 = "bacd996f8dc4fe60cb0d17d3c719b19c4dfaa847605715fbe35b6889eccb47af" },
             },
             ["23.1.3"] = {
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/llvm-dev/releases/download/23.1.3/llvm-dev-23.1.3-linux-x86_64.tar.gz",
-                    CN     = "https://gitcode.com/xlings-res/llvm-dev/releases/download/23.1.3/llvm-dev-23.1.3-linux-x86_64.tar.gz",
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/llvm-dev/releases/download/23.1.3/llvm-dev-23.1.3-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/llvm-dev/releases/download/23.1.3/llvm-dev-23.1.3-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "a164433e3cfef68a2c925f4d1b414803ee94a043da23bcfbf37fb96c7ed9b24f",
                 },
-                sha256 = { x86_64 = "a164433e3cfef68a2c925f4d1b414803ee94a043da23bcfbf37fb96c7ed9b24f" },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/llvm-dev/releases/download/23.1.3/llvm-dev-23.1.3-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/llvm-dev/releases/download/23.1.3/llvm-dev-23.1.3-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "df4805221b1000dfbc54bcb572948d92bb8fd6a26cb3fd4ce8cbf5ca145a43dc",
+                },
             },
         },
     },

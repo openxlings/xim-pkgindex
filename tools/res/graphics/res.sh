@@ -51,16 +51,6 @@ if [[ "$what" == mesa && "$arch" == x86_64 ]]; then
     # share/pkgconfig; a status=dev package stages nothing into the sysroot.
     gfx_extra_pc_deps="llvm-dev spirv-tools wayland-protocols"
 fi
-# llvm-dev builds LLVM, so it needs mesa's compiler: gcc 15.1.0 (gcc 16 ICEs on
-# AMDGPUAsmParser.cpp, and 15.1.0 is the runtime a consumer is given).
-if [[ "$what" == llvm-dev ]]; then
-    gfx_extra_tools="gcc@15.1.0"
-    gfx_switch_gcc="&& /w/xh/bin/xlings use gcc 15.1.0 </dev/null >>/w/logs/tools.log 2>&1"
-fi
-# cmake: Kitware's release for this architecture (inputs.txt), until the
-# index's cmake entry for it is published.
-gfx_cmake=4.5.1
-
 # The upstream version tiers.sh builds, for the version the index publishes:
 # mesa 25.0.7.3 is the index's third build of 25.0.7; <version>-r<N> is the
 # Nth rebuild of an asset already published (a published asset is never
@@ -72,6 +62,25 @@ case "$what" in
     mesa) [[ "$src_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] && src_version="${src_version%.*}" ;;
 esac
 
+# llvm-dev and the 22/23 libllvm family build LLVM from source, so they need
+# mesa's compiler: gcc 15.1.0 on x86_64 (16.x ICEs on AMDGPUAsmParser.cpp, and
+# 15.1.0 is the runtime a consumer is given). aarch64 has no gcc 15 in the
+# index; its oldest is 16.2.0 (the same compiler libllvm 20.1.7 uses there).
+# libllvm 20.x is the frozen mesa library and keeps its own script and compiler.
+gfx_family_llvm=0
+if [[ "$what" == llvm-dev ]]; then
+    gfx_family_llvm=1
+elif [[ "$what" == libllvm && "$src_version" != 20.* ]]; then
+    gfx_family_llvm=1
+fi
+if [[ "$gfx_family_llvm" == 1 && "$arch" == x86_64 ]]; then
+    gfx_extra_tools="gcc@15.1.0"
+    gfx_switch_gcc="&& /w/xh/bin/xlings use gcc 15.1.0 </dev/null >>/w/logs/tools.log 2>&1"
+fi
+# cmake: Kitware's release for this architecture (inputs.txt), until the
+# index's cmake entry for it is published.
+gfx_cmake=4.5.1
+
 cp -r "$here/graphics" "$work/graphics"
 cp "$here/inputs.txt" "$work/inputs.txt"
 xl="xlings-$gfx_client-linux-$arch.tar.gz"
@@ -81,12 +90,14 @@ curl -fsSL --retry 3 -o "$work/$xl.sha256" "https://github.com/openxlings/xlings
 source_of "cmake-linux-$arch" "$gfx_cmake" \
     "https://github.com/Kitware/CMake/releases/download/v$gfx_cmake/cmake-$gfx_cmake-linux-$arch.tar.gz" "$work/cmake.tar.gz"
 
-if [[ "$what" == libllvm ]]; then
-    gfx_step="XLINGS_GFX_STAGE=0 bash /w/graphics/build-libllvm.sh $src_version"
-elif [[ "$what" == llvm-dev ]]; then
-    # The development kit and, from the same build, the matching libllvm (not
-    # published from here: dist/ holds both, this resource takes the kit).
+if [[ "$gfx_family_llvm" == 1 ]]; then
+    # One source build produces both llvm-dev and libllvm of this version; the
+    # factory takes the requested one out of dist/ (build-llvm-family.sh's
+    # names are already <what>-<version>-linux-<arch>.tar.gz).
     gfx_step="bash /w/graphics/build-llvm-family.sh $src_version"
+elif [[ "$what" == libllvm ]]; then
+    # 20.x: the frozen mesa library (build-libllvm.sh, LLVM targets X86;AMDGPU).
+    gfx_step="XLINGS_GFX_STAGE=0 bash /w/graphics/build-libllvm.sh $src_version"
 else
     # What the run skips is tiers.sh's answer, not this file's: only it knows
     # which tier the target is in (a T6 target needs libXi, libXcursor and
@@ -152,7 +163,7 @@ log "runtime: every C++ and libgcc symbol version is gcc-runtime 15.1.0's; newes
 if [[ "$what" == libjpeg-turbo ]]; then
     provenance "pay/$d" "$what $src_version for linux-$arch, repacked from upstream's official signed .deb (sha256 in xim-pkgindex tools/res/inputs.txt) by tools/res/graphics/repack-upstream-deb.sh, which moves the tree and proves every shipped ELF byte-identical to the .deb's; checked: rule M on its surface ($n files), no symbol version beyond gcc-runtime 15.1.0 (newest glibc: ${glibc_max:-none})"
 else
-    provenance "pay/$d" "$what $src_version for linux-$arch, built from upstream's source (sha256 in xim-pkgindex tools/res/inputs.txt) by tools/res/graphics (tiers.sh, build-in-subos.sh$([[ "$what" == libllvm || "$what" == mesa ]] && echo ", build-libllvm.sh")$([[ "$what" == llvm-dev ]] && echo ", build-llvm-family.sh")) in a SubOS that xlings $gfx_client made in Debian 12 with the index's $gfx_tools, the helpers of tiers.sh TH built from upstream's release ahead of it, and cmake $gfx_cmake (Kitware); checked: no input from outside the home, no host path in the payload, rule M on its surface ($n files), no symbol version beyond gcc-runtime 15.1.0 (newest glibc: ${glibc_max:-none})"
+    provenance "pay/$d" "$what $src_version for linux-$arch, built from upstream's source (sha256 in xim-pkgindex tools/res/inputs.txt) by tools/res/graphics (tiers.sh, build-in-subos.sh$([[ ( "$what" == libllvm && "$gfx_family_llvm" == 0 ) || "$what" == mesa ]] && echo ", build-libllvm.sh")$([[ "$gfx_family_llvm" == 1 ]] && echo ", build-llvm-family.sh")) in a SubOS that xlings $gfx_client made in Debian 12 with the index's $gfx_tools, the helpers of tiers.sh TH built from upstream's release ahead of it, and cmake $gfx_cmake (Kitware); checked: no input from outside the home, no host path in the payload, rule M on its surface ($n files), no symbol version beyond gcc-runtime 15.1.0 (newest glibc: ${glibc_max:-none})"
 fi
 # The payload is complete, provenance included, and this is the last point
 # before it is sealed: a path of this machine in a shipped file is a build

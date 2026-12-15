@@ -72,7 +72,7 @@ package = {
             -- glibc here would leave libstdc++ and libz unresolvable and the
             -- tools would not start.
             deps = { "xim:glibc", "xim:gcc-runtime", "xim:zlib" },
-            ["latest"] = { ref = "22.1.8" },
+            ["latest"] = { ref = "23.1.3" },
             ["20.1.7"] = {
                 -- 1: an install hook, so clients up to 2026.12.5.3 relocate it (elfpatch).
                 revision = 1,
@@ -116,7 +116,7 @@ package = {
         },
         windows = {
             strip = 1,
-            ["latest"] = { ref = "22.1.8" },
+            ["latest"] = { ref = "23.1.3" },
             ["20.1.7"] = {
                 url = {
                     GLOBAL = "https://github.com/xlings-res/llvm/releases/download/20.1.7/llvm-tools-20.1.7-windows-x86_64.zip",
@@ -148,7 +148,7 @@ package = {
         -- for files that include libc++ headers (e.g. #include <gtest/gtest.h>).
         macosx = {
             strip = 1,
-            ["latest"] = { ref = "22.1.8" },
+            ["latest"] = { ref = "23.1.3" },
             ["20.1.7"] = {
                 url = {
                     GLOBAL = "https://github.com/xlings-res/llvm/releases/download/20.1.7/llvm-tools-20.1.7-macosx-arm64.tar.xz",

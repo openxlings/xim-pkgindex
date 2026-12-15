@@ -6,7 +6,8 @@ builds against. `status = "dev"`, no programs (it reaches its tools by payload p
 
 - Upstream: https://github.com/llvm/llvm-project (Apache-2.0 WITH LLVM-exception)
 - Namespace: `xim`
-- Platforms: linux x86_64 only
+- Platforms: linux x86_64 and aarch64 for 23.1.3; 22.1.8 and the frozen 20.1.7.1 mesa bundle
+  remain x86_64 only (macOS and Windows kits are a documented future gap)
 - Two kinds of payload live under this name, told apart by version:
   - **22.1.8, 23.1.3**: the kit (below).
   - **20.1.7.1**: mesa's clc bundle, the kit plus SPIRV-LLVM-Translator and libclc. Frozen: mesa
@@ -28,12 +29,22 @@ Rules the line follows (the reasons are measured, not taste):
   `llvm` package is a different thing and is no source for the kit.
 - **The kit and the library are one build.** libLLVM's SONAME is `libLLVM.so.<major>.<minor>` and
   its symbols carry `@LLVM_<major>.<minor>`: the pair of one version is ABI-locked. The build
-  makes both (`graphics/build-llvm-family.sh`); the library is byte-identical to the one in the kit.
+  makes both (`graphics/build-llvm-family.sh`); the libllvm payload is that `libLLVM.so` with
+  its RUNPATH rewritten to `$ORIGIN` (the kit keeps `$ORIGIN/../lib`, which resolves to its
+  `lib/` directory). Their SONAME, symbol version and dynamic symbol table match; the aarch64
+  pair is byte-identical after normalizing the RUNPATH, while the earlier x86_64 kit differs
+  only in debug sections.
 - **Version = the upstream version** (`22.1.8`). Spec 2 creates no packaging versions (the fourth
   segment of `20.1.7.1` is not a convention to follow); a rebuild is a `revision`.
 - **Locking.** Programs that link LLVM lock the exact version of `libllvm` they were built
   against (as mesa does: the ABI is exact). Floors (`>=`) are for what is genuinely backward
   compatible: glibc and gcc-runtime. The unit of ABI compatibility is major.minor.
+  23.1.3 is published as `xim:libllvm@23.1.3` on Linux x86_64 and aarch64; both are built by
+  `build-llvm-family.sh` from the same source and configuration as the kit. The aarch64 kit
+  and library came from separate factory runs and their `libLLVM.so.23.1` is byte-identical
+  after normalizing the RUNPATH; the x86_64 kit published on 2026-12-14 differs only in debug
+  sections, with the same SONAME, symbol version and dynamic symbol table. 20.1.7 remains the
+  mesa pin.
 
 ## The kit as the base for what comes next
 
@@ -42,8 +53,9 @@ archives stay because `LLVMExports.cmake` refers to every one of them. So it is 
 of the long part of the build, and there is no separate bundle for it. What later work needs from
 LLVM it takes from the kit, not from another compile of LLVM:
 
-- `libllvm` for a version: `cp -a lib/libLLVM.so*` out of the kit (`build-llvm-family.sh` already
-  makes this tarball; it is not published yet because no consumer asks for 22 or 23).
+- `libllvm` for a version: `cp -a lib/libLLVM.so*` out of the kit. `build-llvm-family.sh`
+  makes this tarball in the same run as the kit; `xim:libllvm@23.1.3` is published for Linux
+  x86_64 and aarch64.
 - SPIRV-LLVM-Translator and libclc are built *against* the kit (`LLVM_DIR`, its `clang`),
   minutes instead of an hour. They are not in the kit and not offered for 22 or 23: nothing asks.
 - A later payload derived from the published kit records its digest in `tools/res/inputs.txt`
@@ -61,7 +73,8 @@ recorded here so the first consumer does not rediscover it. LLVM 23 installs no 
 - Tier: the project's own source release, built by us. The source is
   `llvm-project-<v>.src.tar.xz` of `llvmorg-<v>`; its sha256 is in `tools/res/inputs.txt` and
   equals the digest GitHub records for that release asset.
-- GLOBAL: `https://github.com/xlings-res/llvm-dev/releases/download/<v>/llvm-dev-<v>-linux-x86_64.tar.gz`
+- GLOBAL: `https://github.com/xlings-res/llvm-dev/releases/download/<v>/llvm-dev-<v>-linux-<arch>.tar.gz`
+  (`x86_64`; `aarch64` at 23.1.3)
 - CN: the same path on `gitcode.com/xlings-res/llvm-dev`, byte-identical (read back and compared).
 - Checksums: the xpkg's digests equal the `.sha256` sidecars of both hosts.
 - Auto-update: the existing `extensions.autoupdate` (sidecar-verified, GLOBAL and CN required).
@@ -114,40 +127,54 @@ still names the machine.
 
 ## Verification
 
-Linux x86_64, 2026-12-14. The two kits were built by `build-llvm-family.sh` in an xlings SubOS
-(xlings 2026.12.5.2, gcc 15.1.0, cmake 4.5.1, ninja 1.12.1, glibc 2.44.3), natively: the Docker
-daemon of the machine was not running, so `tools/res/build.sh llvm-dev` (the factory path wired in
-this change) was **not run**; CI's `res-build` with `only=llvm-dev@<version>` is its check.
+Linux x86_64 and aarch64, 2026-12-16. The 23.1.3 aarch64 kit was built in the `res-build`
+factory (run 49631198373, `only=llvm-dev@23.1.3`, arm runner, 1h23m; the matrix also built
+the duplicate x86_64 kit in 1h26m and its artifact was not published, the published x86_64
+asset stays the one from 2026-12-14). The `check_factory_paths` scan was tightened in the
+same branch to match `scratchpad` only as a path component (LLVM 23's `OMPIRBuilder.h` prose
+uses the word); with that fix the factory builds pass.
 
 | asset | sha256 |
 |---|---|
 | `llvm-dev-22.1.8-linux-x86_64.tar.gz` (231 MB) | `bacd996f8dc4fe60cb0d17d3c719b19c4dfaa847605715fbe35b6889eccb47af` |
 | `llvm-dev-23.1.3-linux-x86_64.tar.gz` (236 MB) | `a164433e3cfef68a2c925f4d1b414803ee94a043da23bcfbf37fb96c7ed9b24f` |
+| `llvm-dev-23.1.3-linux-aarch64.tar.gz` (234 MB) | `df4805221b1000dfbc54bcb572948d92bb8fd6a26cb3fd4ce8cbf5ca145a43dc` |
 
-Published to `github.com/xlings-res/llvm-dev` and `gitcode.com/xlings-res/llvm-dev` (tags `22.1.8`,
-`23.1.3`, each with a `.sha256` sidecar) with gitany; both hosts were downloaded again and are
-byte-identical to the build's output. In fresh isolated homes, from the published assets:
+Published to `github.com/xlings-res/llvm-dev` and `gitcode.com/xlings-res/llvm-dev` (tags
+`22.1.8`, `23.1.3`, each with a `.sha256` sidecar) with gitany; every 23.1.3 asset was
+downloaded again from both hosts and compared byte for byte with the factory artifact
+(identical). In fresh isolated homes, from the published x86_64 assets:
 
-- `xlings install llvm-dev` resolves `latest` to 22.1.8 and installs glibc 2.44.3, gcc-runtime and
-  the kit; `23.1.3` installs beside it; the CN mirror setting installs 22.1.8 from GitCode with the
-  same digest. Remove leaves nothing, a second remove is a clean no-op, a second install says
-  "already installed". 20.1.7.1 still installs with the new hook and its `libclc.pc` is relocated.
+- `xlings install llvm-dev` resolves `latest` to 23.1.3 and installs glibc 2.44.3,
+  gcc-runtime and the kit; 22.1.8 stays installable; the CN mirror setting installs from
+  GitCode with the same digest. Remove leaves nothing, a second remove is a clean no-op, a
+  second install says "already installed". 20.1.7.1 still installs with the hook and its
+  `libclc.pc` is relocated.
 - With no environment: `llvm-config --version`, `--targets-built` (`X86 AMDGPU SPIRV`),
   `--has-rtti` (`YES`), `--shared-mode` (`shared`), `clang --version` report the version.
-- A CMake program doing `find_package(LLVM CONFIG)` and `find_package(Clang CONFIG)` and linking
-  `LLVM` and `clang-cpp` configures, links and runs against each kit: it looks up the x86-64,
-  AMDGPU and SPIRV targets and parses a function with `clang::tooling`.
-- Every file of both archives was scanned: no build directory, home, user or host name; every ELF
-  file has `RUNPATH` `$ORIGIN/../lib` and, for programs, the standard loader (the install rewrites both).
+- A CMake program doing `find_package(LLVM CONFIG)` and `find_package(Clang CONFIG)` and
+  linking `LLVM` and `clang-cpp` configures, links and runs against each x86_64 kit.
+- Archive scans: top directory `llvm-dev-23.1.3`, no build-directory, home, user or host path in
+  any file, and `README.provenance` clean of local paths, usernames and hostnames. For the
+  aarch64 archive: 96 surface ELF files all aarch64; `lib/libLLVM.so.23.1` compares
+  byte-identical with the published `libllvm@23.1.3` library
+  from the separate factory run after normalizing the kit's `$ORIGIN/../lib` RUNPATH to
+  `$ORIGIN` (same size, same SONAME `libLLVM.so.23.1`, symbol version `LLVM_23.1`).
 - Repository checks: `check-revision.sh`, `check-dep-namespace.sh`, `check-arch.sh` pass;
-  `tests/l/test_llvm_dev.py -m "static or isolation"` passes; the whole static suite has the same 20
-  failures with and without this change (the baseline's, none new).
+  `tests/l/test_llvm_dev.py -m "static or isolation"` passes.
 
-Not run: the factory path above; aarch64 and the other platforms (the package is x86_64 only);
-a consumer of the 20.1.7.1 bundle (mesa) against the new `deps` floor.
+Not run: executing the aarch64 kit on an aarch64 host (its build-time checks ran inside the
+factory's aarch64 SubOS; local checks were ELF/metadata and byte comparison); macOS and
+Windows kit payloads (documented future gap); a consumer of the 20.1.7.1 bundle (mesa)
+against the 2.44 floor.
 
 ## Revision log
 
 - 2026-12-14 — 22.1.8 and 23.1.3 added as the development kit; `latest` moves to 22.1.8; the
   platform's glibc floor rises to 2.44 (measured); the hook asserts the kit's files for these
   versions and keeps asserting the translator and `libclc.pc` for 20.1.7.1.
+- 2026-12-16 — `latest` moves to 23.1.3; 23.1.3 gains the Linux aarch64 artifact from the
+  `build-llvm-family.sh` factory run (existing x86_64 URL and digest unchanged); `archs` names
+  both architectures; `xim:libllvm@23.1.3` is published for both Linux architectures from the
+  family build. The aarch64 build uses gcc 16.2.0 (the index's oldest aarch64 gcc; no 15.x
+  exists there); x86_64 builds with gcc 15.1.0. macOS and Windows kits remain a future gap.

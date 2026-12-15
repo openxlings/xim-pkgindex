@@ -15,9 +15,13 @@
 #       against: `find_package(LLVM)`, `find_package(Clang)`, `llvm-config`.
 #   $WORK/dist/libllvm-<v>-linux-<arch>.tar.gz    (top directory libllvm-<v>)
 #       lib/libLLVM.so.* alone: the run-time half, byte-identical to the
-#       library inside the kit. Not published by this script's caller yet (no
-#       consumer asks for 22 or 23); it is made so that the pair of one version
-#       is one build when a consumer does.
+#       library inside the kit. The caller publishes it as xim:libllvm of the
+#       same version; the kit and the library of one version are one build.
+#
+# ARCHITECTURES: linux x86_64 and aarch64, each built natively in a SubOS of
+# that architecture (the resource factory runs on ubuntu-24.04 and
+# ubuntu-24.04-arm). The configuration, targets and checks are the same; the
+# measured symbol floors come from the payload built.
 #
 # WHY ONE BUILD, AND WHY SHARED
 #
@@ -41,9 +45,12 @@
 # TARGETS: X86;AMDGPU;SPIRV, as build-llvm-dev.sh's 20.1.7.1. SPIRV is an
 # official target of 22 and 23 (it was experimental in 20).
 #
-# COMPILER: gcc 15.x. 16.1.0 ICEs on AMDGPUAsmParser.cpp, and 15.1.0 is the
-# version whose runtime (gcc-runtime) the index ships, so the C++ ABI of the
-# payload is the runtime's by construction (see build-libllvm.sh).
+# COMPILER: gcc 15.x on x86_64 (16.1.0 ICEs on AMDGPUAsmParser.cpp, and 15.1.0
+# is the version whose runtime gcc-runtime ships, so the C++ ABI of the payload
+# is the runtime's by construction). aarch64 has no gcc 15 in the index: the
+# build uses gcc 16.2.0 there, the same compiler as libllvm 20.1.7's aarch64
+# payload; res-build checks the payload needs no symbol version beyond
+# gcc-runtime 15.1.0.
 #
 # THE BUILD MACHINE STAYS OUT. The tools are linked with an $ORIGIN rpath
 # (CMAKE_BUILD_WITH_INSTALL_RPATH), so nothing needs the build home to run; what
@@ -81,7 +88,10 @@ skip() { echo "[llvm-family] SKIP: $*" >&2; exit 3; }
 # shellcheck source=arch.sh
 . "$HERE/arch.sh"
 ARCH="$(subos_arch "$SUBOS")" || skip "cannot tell which architecture subos '$SUBOS_NAME' is for"
-[[ "$ARCH" == x86_64 ]] || skip "the family is built for x86_64 only (the index's libllvm/llvm-dev payloads on aarch64 are not this line)"
+case "$ARCH" in
+  x86_64|aarch64) ;;
+  *) skip "the family is built for linux x86_64 or aarch64, not '$ARCH'" ;;
+esac
 command -v patchelf >/dev/null || skip "no patchelf (xlings install patchelf)"
 command -v python3 >/dev/null || skip "no python3"
 mkdir -p "$WORK/src" "$WORK/dist"
@@ -99,9 +109,11 @@ BUILD_CXX="$SUBOS/bin/g++"
 export PATH="$SUBOS/bin:$PATH"
 
 cc_ver="$("$BUILD_CC" -dumpfullversion 2>/dev/null || echo unknown)"
-case "$cc_ver" in
-  15.*) log "compiler gcc $cc_ver" ;;
-  *)    skip "subos gcc is $cc_ver; this build wants 15.x (xlings use gcc 15.1.0): 16.x ICEs on AMDGPUAsmParser.cpp" ;;
+case "$ARCH:$cc_ver" in
+  x86_64:15.*)    log "compiler gcc $cc_ver" ;;
+  aarch64:16.2.*) log "compiler gcc $cc_ver (aarch64 has no gcc 15 in the index; 16.2.0 is libllvm 20.1.7's aarch64 compiler)" ;;
+  x86_64:*)       skip "subos gcc is $cc_ver; the x86_64 build wants 15.x (xlings use gcc 15.1.0): 16.x ICEs on AMDGPUAsmParser.cpp" ;;
+  aarch64:*)      skip "subos gcc is $cc_ver; the aarch64 build wants 16.2.x (the index's oldest aarch64 gcc)" ;;
 esac
 # #560 precondition, checked on the compiler's behaviour (see build-llvm-dev.sh).
 __probe="$WORK/src/.llvm-family-cxx-probe.cpp"
