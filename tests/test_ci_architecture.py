@@ -136,7 +136,7 @@ def test_planner_regressions_use_the_same_pinned_parser_as_planning():
     jobs = yaml.safe_load((ROOT / '.github/workflows/ci-tools.yml').read_text())['jobs']
     steps = jobs['tools']['steps']
     parser = next(step for step in steps if step.get('with', {}).get('repository') == 'openxlings/xpkgindex-update')
-    assert parser['with']['ref'] == '7de05b9fa1eb24993b9fb734c21f1be2a80d55f0'
+    assert parser['with']['ref'] == 'e5f4375ad387349f49a829101bdbbc5b4c43a6f4'
     tests = next(step for step in steps if step.get('name') == 'CI architecture regression tests')
     assert tests['env']['PYTHONPATH'] == '.updater/src'
 
