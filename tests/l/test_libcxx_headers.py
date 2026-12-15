@@ -156,6 +156,10 @@ class TestVerify:
         clang = shutil.which("clang++") or shutil.which("clang++-18") or shutil.which("clang++-17")
         if not clang:
             pytest.skip("no host clang++ to compile against the headers")
+        version_text = subprocess.run([clang, "--version"], capture_output=True, text=True, check=True).stdout
+        match = re.search(r"clang version (\d+)", version_text)
+        if not match or int(match.group(1)) < 21:
+            pytest.skip(f"host {clang} is older than libc++ 23's supported Clang 21+: {version_text.splitlines()[0]}")
         root = _payload()
         with tempfile.TemporaryDirectory() as td:
             cfg = os.path.join(td, "c++", "v1")

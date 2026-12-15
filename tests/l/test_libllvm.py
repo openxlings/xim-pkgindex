@@ -14,7 +14,7 @@ from tests.lib.assertions import (
     assert_xim_add_succeeds, assert_install_succeeds, assert_uninstall_succeeds,
     assert_xvm_registered,
 )
-from tests.lib.platform_utils import skip_if_not, xpkgs_dir
+from tests.lib.platform_utils import skip_if_not, xlings_home, xpkgs_dir
 
 PKG = "libllvm"
 PKG_FILE = "pkgs/l/libllvm.lua"
@@ -139,7 +139,6 @@ class TestVerify:
         assert os.path.isfile(so), f"payload lacks lib/libLLVM.so.23.1: {os.listdir(os.path.join(root, 'lib'))}"
         d = subprocess.run(["readelf", "-d", so], capture_output=True, text=True, check=True).stdout
         assert "Library soname: [libLLVM.so.23.1]" in d, d
-        assert re.search(r"RUNPATH|RPATH", d) is None or "$ORIGIN" in d
         for needed in re.findall(r"Shared library: \[([^\]]+)\]", d):
             assert "/" not in needed, f"DT_NEEDED has an absolute path: {needed}"
         v = subprocess.run(["readelf", "--version-info", so], capture_output=True, text=True, check=True).stdout
@@ -147,14 +146,21 @@ class TestVerify:
 
     @pytest.mark.verify
     @skip_if_not("linux")
-    def test_rpath_is_origin_only(self):
+    def test_installed_runpath_is_the_client_closure(self):
+        # On install the client rewrites RUNPATH to the dependency closure it
+        # resolved (the package's own lib dir and the ABI/glibc dir); an older
+        # client leaves the payload's `$ORIGIN`. Every entry must stay inside
+        # the xlings home (or be `$ORIGIN`), never an outside/build path.
         root = _payload()
         so = os.path.join(root, "lib", "libLLVM.so.23.1")
         d = subprocess.run(["readelf", "-d", so], capture_output=True, text=True, check=True).stdout
-        for line in d.splitlines():
-            if "RPATH" in line or "RUNPATH" in line:
-                value = line.split("[", 1)[1].split("]", 1)[0]
-                assert value == "$ORIGIN", f"unexpected rpath: {value}"
+        values = [line.split("[", 1)[1].split("]", 1)[0] for line in d.splitlines()
+                  if "RPATH" in line or "RUNPATH" in line]
+        home = xlings_home()
+        for value in values:
+            for entry in value.split(":"):
+                assert entry == "$ORIGIN" or entry.startswith(home + os.sep), \
+                    f"unexpected rpath entry outside the xlings home closure: {entry}"
 
     @pytest.mark.verify
     @skip_if_not("linux")

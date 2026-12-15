@@ -858,7 +858,11 @@ Deviations and notes recorded during implementation:
   `__config_site` now defines `_LIBCPP_HARDENING_MODE_DEFAULT 2` and
   `_LIBCPP_ASSERTION_SEMANTIC_DEFAULT 2` (required by libc++ 23's `__assertion_handler`); the
   toolchain-consumer smoke workflow refreshes the package index before installing `mcpp`
-  (the stale bundled index selected an mcpp that the current `openkal` package refuses).
+  (the stale bundled index selected an mcpp that the current `openkal` package refuses);
+  `tests/l/test_libllvm.py` accepts the RUNPATH the client writes on install (dependency
+  closure inside `XLINGS_HOME`) and keeps the `$ORIGIN`-only assertion on the packaged
+  archive; `tests/l/test_libcxx_headers.py` compiles through `-isystem` only with Clang 21+
+  (libc++ 23's minimum supported compiler) and skips on older host clangs.
 
 ---
 
