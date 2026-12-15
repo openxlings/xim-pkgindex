@@ -15,9 +15,13 @@
 #       against: `find_package(LLVM)`, `find_package(Clang)`, `llvm-config`.
 #   $WORK/dist/libllvm-<v>-linux-<arch>.tar.gz    (top directory libllvm-<v>)
 #       lib/libLLVM.so.* alone: the run-time half, byte-identical to the
-#       library inside the kit. Not published by this script's caller yet (no
-#       consumer asks for 22 or 23); it is made so that the pair of one version
-#       is one build when a consumer does.
+#       library inside the kit. The caller publishes it as xim:libllvm of the
+#       same version; the kit and the library of one version are one build.
+#
+# ARCHITECTURES: linux x86_64 and aarch64, each built natively in a SubOS of
+# that architecture (the resource factory runs on ubuntu-24.04 and
+# ubuntu-24.04-arm). The configuration, targets and checks are the same; the
+# measured symbol floors come from the payload built.
 #
 # WHY ONE BUILD, AND WHY SHARED
 #
@@ -81,7 +85,10 @@ skip() { echo "[llvm-family] SKIP: $*" >&2; exit 3; }
 # shellcheck source=arch.sh
 . "$HERE/arch.sh"
 ARCH="$(subos_arch "$SUBOS")" || skip "cannot tell which architecture subos '$SUBOS_NAME' is for"
-[[ "$ARCH" == x86_64 ]] || skip "the family is built for x86_64 only (the index's libllvm/llvm-dev payloads on aarch64 are not this line)"
+case "$ARCH" in
+  x86_64|aarch64) ;;
+  *) skip "the family is built for linux x86_64 or aarch64, not '$ARCH'" ;;
+esac
 command -v patchelf >/dev/null || skip "no patchelf (xlings install patchelf)"
 command -v python3 >/dev/null || skip "no python3"
 mkdir -p "$WORK/src" "$WORK/dist"

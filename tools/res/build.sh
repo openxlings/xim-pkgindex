@@ -73,8 +73,10 @@
 #   libpciaccess libdrm libxshmfence libXau libXdmcp libxcb libX11 libXext libXfixes
 #   libXxf86vm wayland elfutils libglvnd libllvm mesa -- and cmake's freetype fontconfig
 #   llvm-dev      LLVM and Clang as a development kit (shared libLLVM and libclang-cpp, headers,
-#                 lib/cmake/llvm and clang, llvm-config; X86, AMDGPU, SPIRV), x86_64; the matching
-#                 libllvm comes out of the same build (graphics/build-llvm-family.sh)
+#                 lib/cmake/llvm and clang, llvm-config; X86, AMDGPU, SPIRV), x86_64 and aarch64;
+#                 the matching libllvm comes out of the same build (graphics/build-llvm-family.sh)
+#   libllvm       libLLVM.so: 20.1.7 is the frozen mesa library (graphics/build-libllvm.sh);
+#                 22.x/23.x are the run-time half of the same family build (graphics/build-llvm-family.sh)
 #
 # Corrective revisions of a published archive, derived from the archive of the
 # revision before (revision.py; no build):
