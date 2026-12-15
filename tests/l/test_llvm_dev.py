@@ -49,22 +49,42 @@ class TestStatic:
         assert_no_typos(PKG_FILE)
 
     @pytest.mark.static
-    @pytest.mark.parametrize("version", KIT_VERSIONS)
-    def test_kit_version_has_both_regions_and_a_digest(self, text, version):
-        # The key is the upstream version (spec 2 creates no packaging
-        # versions) and both hosts carry the same asset name.
-        asset = f"llvm-dev-{version}-linux-x86_64.tar.gz"
+    def test_22_1_8_has_both_regions_and_x86_64_digest(self, text):
+        # 22.1.8 stays in its published flat-form entry (x86_64 only).
+        asset = "llvm-dev-22.1.8-linux-x86_64.tar.gz"
         for host in ("github.com", "gitcode.com"):
-            assert f"https://{host}/xlings-res/llvm-dev/releases/download/{version}/{asset}" in text
-        entry = re.search(r'\["%s"\] = \{.*?sha256 = \{ x86_64 = "([0-9a-f]{64})" \}' % re.escape(version), text, re.S)
-        assert entry, f"{version}: no 64-hex sha256 for x86_64"
+            assert f"https://{host}/xlings-res/llvm-dev/releases/download/22.1.8/{asset}" in text
+        entry = re.search(r'\["22.1.8"\] = \{.*?sha256 = \{ x86_64 = "([0-9a-f]{64})" \}', text, re.S)
+        assert entry, "22.1.8: no 64-hex sha256 for x86_64"
 
     @pytest.mark.static
-    def test_latest_is_a_kit_version(self, text):
+    def test_23_1_3_has_both_arches_and_both_regions(self, text):
+        # 23.1.3 is per-architecture: x86_64 keeps the published URL and digest
+        # byte for byte (gains_architectures), aarch64 is added beside it.
+        entry = re.search(r'\["23.1.3"\] = \{(.*?)\n            \},\n        \},', text, re.S)
+        assert entry, "23.1.3: entry not found"
+        body = entry.group(1)
+        for arch in ("x86_64", "aarch64"):
+            asset = f"llvm-dev-23.1.3-linux-{arch}.tar.gz"
+            for host in ("github.com", "gitcode.com"):
+                assert f"https://{host}/xlings-res/llvm-dev/releases/download/23.1.3/{asset}" in body
+            assert re.search(r'%s = \{.*?sha256 = "[0-9a-f]{64}"' % arch, body, re.S), \
+                f"23.1.3/{arch}: no 64-hex sha256"
+        assert "a164433e3cfef68a2c925f4d1b414803ee94a043da23bcfbf37fb96c7ed9b24f" in body
+        assert 'archs = {"x86_64", "aarch64"}' in text
+
+    @pytest.mark.static
+    def test_latest_is_23_1_3(self, text):
         # `latest` is the development kit, never mesa's frozen bundle: an
-        # unpinned consumer asking for llvm-dev wants the general kit.
+        # unpinned consumer asking for llvm-dev wants the general kit, and the
+        # 23.1.3 line is the default.
         m = re.search(r'\["latest"\] = \{ ref = "([^"]+)" \}', text)
-        assert m and m.group(1) in KIT_VERSIONS
+        assert m and m.group(1) == "23.1.3"
+
+    @pytest.mark.static
+    def test_autoupdate_names_both_linux_arches(self, text):
+        for host in ("github.com", "gitcode.com"):
+            assert f"https://{host}/xlings-res/llvm-dev/releases/download/${{version}}/llvm-dev-${{version}}-linux-aarch64.tar.gz" in text
 
     @pytest.mark.static
     def test_mesa_bundle_entry_is_unchanged(self, text):
