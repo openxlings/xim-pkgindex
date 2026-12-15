@@ -849,6 +849,16 @@ Deviations and notes recorded during implementation:
   `README.provenance` files of the four new 23.1.3 family archives were scanned clean; the
   published bytes were read back and compared. PR descriptions and this record carry no
   local absolute path or personal identifier.
+- Missing `.sha256` sidecars on already-published `xlings-res/llvm` assets referenced by the
+  recipes (`llvm-tools` 23.1.3 x86_64/macOS/Windows, `llvm` 23.1.3-r3 all four assets, and
+  `llvm-23.1.3-r4-windows-x86_64.zip` on GitCode) were published with gitany to both hosts so
+  `verify --reviewed` can check every configured resource; the archives themselves were not
+  changed.
+- CI hygiene fixes needed to get this PR green: `tests/l/test_libcxx_headers.py`'s synthesized
+  `__config_site` now defines `_LIBCPP_HARDENING_MODE_DEFAULT 2` and
+  `_LIBCPP_ASSERTION_SEMANTIC_DEFAULT 2` (required by libc++ 23's `__assertion_handler`); the
+  toolchain-consumer smoke workflow refreshes the package index before installing `mcpp`
+  (the stale bundled index selected an mcpp that the current `openkal` package refuses).
 
 ---
 

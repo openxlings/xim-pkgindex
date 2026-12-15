@@ -64,6 +64,10 @@ jobs:
           echo "$HOME/.xlings/bin"               >> "$GITHUB_PATH"
           echo "$HOME/.xlings/subos/current/bin" >> "$GITHUB_PATH"
 
+      - name: Refresh the package index
+        timeout-minutes: 10
+        run: xlings update
+
       - name: Detect changed toolchain descriptors
         uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
         id: changed

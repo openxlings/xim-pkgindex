@@ -168,6 +168,8 @@ class TestVerify:
                         "#define _LIBCPP_HAS_FILESYSTEM 1\n#define _LIBCPP_HAS_LOCALIZATION 1\n"
                         "#define _LIBCPP_HAS_RANDOM_DEVICE 1\n#define _LIBCPP_HAS_TIME_ZONE_DATABASE 1\n"
                         "#define _LIBCPP_HAS_WIDE_CHARACTERS 1\n#define _LIBCPP_HAS_UNICODE 1\n"
+                        "#define _LIBCPP_HARDENING_MODE_DEFAULT 2\n"
+                        "#define _LIBCPP_ASSERTION_SEMANTIC_DEFAULT 2\n"
                         "#define _LIBCPP_HAS_MUSL_LIBC 0\n#define _LIBCPP_HAS_THREAD_API_PTHREAD 1\n"
                         "#define _LIBCPP_HAS_THREAD_API_EXTERNAL 0\n#define _LIBCPP_HAS_THREAD_API_WIN32 0\n"
                         "#define _LIBCPP_HAS_THREAD_API_C11 0\n#define _LIBCPP_HAS_VENDOR_AVAILABILITY_ANNOTATIONS 0\n"
