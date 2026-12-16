@@ -26,7 +26,18 @@
 -- stay; they are one table (docs/specs/xpackage-v2.md, "Platforms that share
 -- their versions").
 local versions = {
-    deps = { "xim:okrun" },
+    -- The loader is named, not left to resolve to its newest. Every image
+    -- published here (2026.12.3.1 to 2026.12.6.3) was built over an openkal
+    -- group before 0.27 and imports `kal_process_channel`, which openkal 0.27
+    -- renamed `kal_process_pipe` and removed under the old name; okrun 0.8.0
+    -- binds the 0.27 surface only, so it stops each of them at start with
+    -- "the image imports 'kal_process_channel', which neither the
+    -- implementation nor an image it needs provides" (measured: all ten, and
+    -- every one starts on okrun 0.7.5). okrun 0.8.0's own notes say an image
+    -- of an earlier group runs on it; the report is openkal-org/openkal-image.
+    -- Exact, because `deps` states a floor or one version and never a range:
+    -- the first gitany built over openkal 0.27 raises this to okrun 0.8.0.
+    deps = { "xim:okrun@0.7.5" },
     ["latest"] = { ref = "2026.12.6.3" },
     ["2026.12.6.3"] = {
         url = {
