@@ -176,6 +176,14 @@ class TestVerify:
             want += ["bin/llvm-config", "lib/libLLVM.so",
                      "lib/cmake/llvm/LLVMConfig.cmake", "lib/cmake/clang/ClangConfig.cmake",
                      "include/llvm/IR/Module.h", "include/clang/Basic/Version.h"]
+        if version == "23.1.3":
+            # The mcpp bindings (llvm.dev and llvm.libclang) expose these
+            # contract files from the same xim payload.
+            want += ["bin/llvm-tblgen", "bin/clang", "bin/clang++",
+                     "lib/libLLVM.so.23.1", "lib/libclang-cpp.so.23.1",
+                     "lib/libclang.so", "lib/libclang.so.23.1",
+                     "lib/clang/23/include/stddef.h",
+                     "include/llvm-c/Core.h", "include/clang-c/Index.h"]
         missing = [f for f in want if not os.path.isfile(os.path.join(root, f))]
         assert not missing, f"{version}: the payload lacks {missing}"
 
