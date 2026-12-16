@@ -379,12 +379,15 @@ def guard(base, reviewed=False):
     """A pull request's recipes against its base. Published versions are kept in
     every recipe -- a change of form the revision gate proves to install the same
     bytes on every architecture is no change (equivalent_entries). A recipe declaring extensions.autoupdate also keeps its latest
-    policy: latest moves only by advance, to a newly appended version. What only
-    an automatic update must leave alone -- dependencies, other metadata, hooks --
-    is frozen unless the change is reviewed (anything but an updater branch,
-    ci-candidates.yml): a reviewed change may correct a hook, and package CI
-    installs it. One nobody's bot writes (a hand-kept edition, a package xlings'
-    release writes: tests/test_release_owned.py) moves its latest by review.
+    policy: automatic updates move latest only by advance, to a newly appended
+    version; a reviewed change may also promote latest to an already-listed
+    newer version (the target's matrix and resources are verified too). What
+    only an automatic update must leave alone -- dependencies, other metadata,
+    hooks -- is frozen unless the change is reviewed (anything but an updater
+    branch, ci-candidates.yml): a reviewed change may correct a hook, and
+    package CI installs it. One nobody's bot writes (a hand-kept edition, a
+    package xlings' release writes: tests/test_release_owned.py) moves its
+    latest by review.
     A recipe leaves the index only by a reviewed change that names it in
     .github/removed-packages.txt with the reason."""
     files = git('ls-tree', '-r', '--name-only', base, '--', 'pkgs').splitlines()

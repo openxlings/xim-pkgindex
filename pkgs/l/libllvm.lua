@@ -46,14 +46,24 @@ package = {
 
     xpm = {
         linux = {
-            deps = { "xim:gcc-runtime@>=15", "xim:glibc@>=2.38" },
+            -- The floors are the measured ones of the newest payload (23.1.3,
+            -- built by build-llvm-family.sh): libLLVM.so imports cosh/sinh at
+            -- GLIBC_2.44, the C++ side is GLIBCXX_3.4.30 / CXXABI_1.3.13 which
+            -- gcc-runtime 15.1.0 defines. `deps` is per platform, so 20.1.7
+            -- resolves glibc >= 2.44 as well; its asset is untouched and its
+            -- one consumer, the mesa build's SubOS, already has glibc 2.44.3.
+            deps = { "xim:gcc-runtime@>=15", "xim:glibc@>=2.44" },
             -- elfpatch reads this from each dependency and writes the consumer's
             -- RPATH, which is what makes the stack resolve without anyone
             -- setting LD_LIBRARY_PATH. Same mechanism `gcc-runtime` uses.
             exports = {
                 runtime = { libdirs = { "lib" } },
             },
-            ["latest"] = { ref = "20.1.7" },
+            -- 23.1.3 is the run-time half of the llvm-dev 23.1.3 kit, built
+            -- from the same source build (tools/res/graphics/build-llvm-family.sh)
+            -- so libLLVM.so.23.1 and its @LLVM_23.1 symbols are the exact pair
+            -- of the kit. 20.1.7 stays listed unchanged for mesa.
+            ["latest"] = { ref = "23.1.3" },
             ["20.1.7"] = {
                 x86_64 = {
                     url = {
@@ -70,6 +80,22 @@ package = {
                     sha256 = "a8d79cb8d1a4ebd75ae4d75850056a2cec6f42f7b447441947ff42b786b96e80",
                 },
             },
+            ["23.1.3"] = {
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libllvm/releases/download/23.1.3/libllvm-23.1.3-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libllvm/releases/download/23.1.3/libllvm-23.1.3-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "c182d356dd48c722e93f5e7a02b2b02fbe95ce6ed5945ecfa80d9014426bc73e",
+                },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/libllvm/releases/download/23.1.3/libllvm-23.1.3-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/libllvm/releases/download/23.1.3/libllvm-23.1.3-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "2d7b0ffef63304af950c126510a20e8597ca1dc0f59ed398042fb64d5812a092",
+                },
+            },
         },
     },
 }
@@ -82,8 +108,32 @@ import("xim.pkgindex.selfcontain")
 
 function install()
     local dir = pkginfo.install_dir()
+    -- Derive the extracted top directory from the version instead of a
+    -- hardcoded version: the archive's top directory is libllvm-<version>
+    -- for every listed release (20.1.7, 23.1.3).
+    local src = "libllvm-" .. pkginfo.version()
+    if not os.isdir(src) then
+        raise("libllvm " .. pkginfo.version() .. ": expected the extracted directory '"
+              .. src .. "', which is absent")
+    end
     os.tryrm(dir)
-    os.mv("libllvm-20.1.7", dir)
+    os.mv(src, dir)
+
+    local found = false
+    local f = io.popen('ls -1 "' .. path.join(dir, "lib") .. '" 2>/dev/null')
+    if f then
+        for line in f:lines() do
+            local name = line:gsub("[\r\n]+$", "")
+            if name:match("^libLLVM%.so%..") then
+                found = true
+                break
+            end
+        end
+        f:close()
+    end
+    if not found then
+        raise("libllvm " .. pkginfo.version() .. ": payload has no lib/libLLVM.so.*")
+    end
 
     -- Stamp this payload's own dependency closure onto its libraries, so they
     -- resolve from our payloads and not from the host's ld.so.cache.
