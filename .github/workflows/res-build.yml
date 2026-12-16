@@ -54,7 +54,7 @@ jobs:
     runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     # gcc, the mingw cross gcc, LLVM and mesa (which builds LLVM in its SubOS)
     # are the long ones (hours on four cores); the rest take minutes.
-    timeout-minutes: ${{ (matrix.what == 'gcc' || matrix.what == 'mingw-cross-gcc' || matrix.what == 'libllvm' || matrix.what == 'mesa') && 350 || 120 }}
+    timeout-minutes: ${{ (matrix.what == 'gcc' || matrix.what == 'mingw-cross-gcc' || matrix.what == 'libllvm' || matrix.what == 'llvm-dev' || matrix.what == 'mesa') && 350 || 120 }}
     needs: plan
     if: needs.plan.result == 'success'
     strategy:
@@ -63,7 +63,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Room to build
-        if: (matrix.what == 'gcc' || matrix.what == 'mingw-cross-gcc' || matrix.what == 'kernel-virt' || matrix.what == 'llvm' || matrix.what == 'libllvm' || matrix.what == 'mesa')
+        if: (matrix.what == 'gcc' || matrix.what == 'mingw-cross-gcc' || matrix.what == 'kernel-virt' || matrix.what == 'llvm' || matrix.what == 'libllvm' || matrix.what == 'llvm-dev' || matrix.what == 'mesa')
         run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache || true
           df -h /

@@ -71,7 +71,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: openxlings/xpkgindex-update
-          ref: 7de05b9fa1eb24993b9fb734c21f1be2a80d55f0
+          ref: e5f4375ad387349f49a829101bdbbc5b4c43a6f4
           path: .updater
           persist-credentials: false
       - name: Plan validations from the complete comparison

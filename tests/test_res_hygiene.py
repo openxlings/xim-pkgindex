@@ -105,6 +105,31 @@ def test_strict_tmp_checks_non_elf_payload_files(checker, elf):
     assert strict.returncode != 0, strict.stdout
 
 
+def test_factory_path_scan_ignores_prose_and_matches_paths(tmp_path):
+    """LLVM 23's OMPIRBuilder.h prose says "scratchpad"; a path component named
+    scratchpad is still a factory path."""
+    text = (ROOT / "tools/res/build.sh").read_text()
+    start = text.index("check_factory_paths() {")
+    function = text[start:text.index("\n}\n", start) + 3]
+    script = tmp_path / "factory.sh"
+    script.write_text(
+        'set -euo pipefail\n'
+        'die() { printf "%s\\n" "$*" >&2; exit 1; }\n'
+        + function + '\ncheck_factory_paths "$1"\n'
+    )
+    clean = tmp_path / "clean"
+    clean.mkdir()
+    (clean / "OMPIRBuilder.h").write_text(
+        "/// 'scratchpadCopyFn' is a helper; a global scratchpad array.\n")
+    ok = subprocess.run(["bash", str(script), str(clean)], text=True, capture_output=True, timeout=10)
+    assert ok.returncode == 0, ok.stderr
+    bad = tmp_path / "bad"
+    bad.mkdir()
+    (bad / "flags.txt").write_text("-I/tmp/abc/scratchpad/llvmsrc/out/include\n")
+    rejected = subprocess.run(["bash", str(script), str(bad)], text=True, capture_output=True, timeout=10)
+    assert rejected.returncode != 0, rejected.stdout
+
+
 def test_publisher_defines_the_plan_file_it_writes():
     """tools/res/publish.py wrote `plan_path` without assigning it from 2026-12-03
     (#1886) until this test: every publish run would have died on a NameError."""
