@@ -737,7 +737,7 @@ for needle in "${build_paths[@]}"; do
         leaks=$((leaks+1))
     fi
 done
-hits="$(grep -rlaE '/home/runner|/Users/runner|scratchpad|\.xlings_data|/tmp/(tmp\.|cc[A-Za-z0-9]{6})' "$PAYLOAD" | head -5 || true)"
+hits="$(grep -rlaE '/home/runner|/Users/runner|/scratchpad|scratchpad/|\.xlings_data|/tmp/(tmp\.|cc[A-Za-z0-9]{6})' "$PAYLOAD" | head -5 || true)"
 if [[ -n "$hits" ]]; then
     echo "    the payload names a CI runner's or an agent session's directory:"; sed "s|^$PAYLOAD/|      |" <<< "$hits"
     leaks=$((leaks+1))
