@@ -68,6 +68,29 @@ version needs either one package per LLVM major or per-version `deps` in the cli
 recorded here so the first consumer does not rediscover it. LLVM 23 installs no `libclc.pc`
 (libclc is a per-target runtime there), so a `libclc` package would exist for 20 and 22 only.
 
+## mcpp bindings
+
+The mcpp index exposes this kit through two packages under the `llvm`
+namespace, both binding `xim:llvm-dev@23.1.3` as a build-only dependency and
+keeping `xim:llvm-dev` out of shipped runtime closures:
+
+- `llvm.dev@23.1.3` — LLVM core: `include/llvm`, `include/llvm-c`,
+  `libLLVM.so*`, `LLVMConfig.cmake`, `llvm-config`, `llvm-tblgen`; links
+  `-lLLVM`. Its `requires = ["mcpp:c++-abi=libstdc++", "mcpp:c-abi=glibc"]`
+  rejects a libc++ graph before compile because the kit is GCC/libstdc++ built.
+- `llvm.libclang@23.1.3` — Clang: `include/clang`, `include/clang-c`,
+  `libclang-cpp.so*`, `libclang.so*`, `ClangConfig.cmake`, `clang`/`clang++`;
+  depends on `llvm.dev@23.1.3` and links `-lclang-cpp`. Clang's builtin
+  resource headers (`lib/clang/23/include`) travel with it.
+
+They share the one published xim payload; no LLVM/Clang binary is duplicated in
+mcpp-index. Both require the kit's `libstdc++` ABI (GCC, or clang with
+`gcc.libstdcxx`), and `llvm.libcxx` remains the separate libc++ source package.
+The consumer-side contract is documented in mcpp-index's `docs/llvm-dev.md`;
+the packages' `docs/skill.md` (via `mcpp info llvm.dev --agent-skill-doc` and
+`mcpp info llvm.libclang --agent-skill-doc`) carry the agent-facing decision
+sheet.
+
 ## Source
 
 - Tier: the project's own source release, built by us. The source is
