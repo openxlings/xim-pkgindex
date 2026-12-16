@@ -44,7 +44,18 @@ def main():
         raise SystemExit(f"{args.home} exists; a new home is made here")
     (args.home / "bin").mkdir(parents=True)
     entry = args.home / "bin/xlings"
-    shutil.copy2(os.path.realpath(args.xlings), entry)
+    source = Path(os.path.realpath(args.xlings))
+    shutil.copy2(source, entry)
+    # New-architecture xlings is a contentless host door: the full image lives in the store of
+    # the home it was installed into (`data/xpkgs/xim-x-xlings/<version>/lib/<arch>/xlings.oke`).
+    # Carry that payload into the fresh home so the published client can start there; an older
+    # single-file client carries its image inside the executable and has no such store.
+    source_home = source.parent.parent if source.parent.name == "bin" else None
+    store = source_home / "data/xpkgs/xim-x-xlings" if source_home else None
+    if store and store.is_dir():
+        dest = args.home / "data/xpkgs/xim-x-xlings"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(store, dest)
     (args.home / ".xlings.json").write_text(json.dumps(
         {"mirror": "GLOBAL", "index_repos": [{"name": "xim", "url": str(ROOT)}]}))
     env = {k: v for k, v in os.environ.items() if not k.startswith("XLINGS_")}
