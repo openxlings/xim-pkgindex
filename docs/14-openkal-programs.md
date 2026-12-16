@@ -57,3 +57,27 @@ A program whose package is not universal (one archive per system, such as
 GLOBAL is the upstream release; CN is the same bytes on
 `gitcode.com/xlings-res/<package>` (uploaded with `gitany asset upload` and
 verified by download), so one sha256 serves both regions.
+
+## The ok package (`.okb`) and a recipe with two clients
+
+`mcpp pack --pkg-format okb` writes a raw ok package: the `okb.json` manifest and
+one `<arch>/<name>.oke` image per architecture. A recipe can publish it as one
+asset for every system and register it in two ways from the same `spec = "1"`
+file:
+
+- A new client registers `xvm.add(name, { file = "xlings.okb", format = "ok" })`;
+  the entry's built-in libokrun loads the package through the `@loader` path and
+  no external `okrun` package is needed.
+- An old client (libxpkg 0.0.69, before `file`/`format`) copies the package to
+  the payload root and registers `xvm.add(name, { bindir = install_dir })`, where
+  the payload root carries a native launcher. For `xlings` the release appends
+  the four host doors under `libexec/xlings/<os>-<arch>/xlings-door[.exe]`; the old
+  client's recipe extracts the host door as the payload root's `xlings[.exe]`,
+  and the old client's `use` copies it over the home entry. The door reads the
+  active registration's package.
+
+The recipe chooses the branch by the capability probe of xpkg section 6.4
+(`import("xim.libxpkg.elf").read` is a function on the new client, a table on
+the old one), not by parsing client versions; `install()` and `config()` branch
+on the payload (`xlings.okb` present or not). Historical platform archives take
+the existing archive branch. The reference is `pkgs/x/xlings.lua`.

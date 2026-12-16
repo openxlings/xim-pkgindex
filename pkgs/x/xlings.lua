@@ -3010,11 +3010,54 @@ package = {
     },
 }
 
+import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 
+-- A release asset is either the raw ok package (payload root `xlings.okb`) or a platform
+-- single-file archive (the historical entries and the transition compatibility assets).
+local function is_okb(file)
+    return file ~= nil and file:sub(-4) == ".okb"
+end
+
+-- The capability probe of xpkg section 6.4: the new libxpkg (0.0.75) exposes `elf.read` as a
+-- function; an older client (libxpkg 0.0.69) has a callable-table stub whose `read` is a table.
+-- The recipe does not parse client version numbers; the index floor controls retirement later.
+local function supports_ok_format()
+    local ok, elf = pcall(import, "xim.libxpkg.elf")
+    return ok and type(elf) == "table" and type(elf.read) == "function"
+end
+
+-- An older client's `xlings` CLI short-circuits shim dispatch (its own name is always the CLI),
+-- so the active payload has to carry a native `xlings[.exe]`: its `use` copies that file over
+-- <home>/bin/xlings. The raw okb carries the host doors under libexec/xlings/<os>-<arch>/; the
+-- old-client branch extracts the host door as that launcher and keeps xlings.okb at the payload
+-- root, which the door reads for the active version.
+local function install_old_entry(okb)
+    local platform = pkginfo.platform()
+    local osname = ({ linux = "linux", macosx = "macos", windows = "windows" })[platform]
+    local arch = pkginfo.arch()
+    local work = path.join(pkginfo.install_dir(), ".okb-unpack")
+    os.tryrm(work)
+    fs.extract(okb, work)
+    local doorname = platform == "windows" and "xlings-door.exe" or "xlings-door"
+    local door = path.join(work, "libexec", "xlings", osname .. "-" .. arch, doorname)
+    local launcher = path.join(pkginfo.install_dir(), platform == "windows" and "xlings.exe" or "xlings")
+    fs.copy(door, launcher, { replace = true })
+    fs.chmod(launcher, "+x")
+    os.tryrm(work)
+end
+
 function install()
+    if is_okb(pkginfo.install_file()) then
+        local okb = path.join(pkginfo.install_dir(), "xlings.okb")
+        os.cp(pkginfo.install_file(), okb, { force = true })
+        if not supports_ok_format() then
+            install_old_entry(okb)
+        end
+        return true
+    end
     local xlingsdir = pkginfo.install_file()
         :replace(".zip", "")
         :replace(".tar.gz", "")
@@ -3080,10 +3123,23 @@ local function __install_home_config()
 end
 
 function config()
-    xvm.add("xlings", {
-        bindir = path.join(pkginfo.install_dir(), "bin"),
-    })
-    __install_home_config()
+    local okb = path.join(pkginfo.install_dir(), "xlings.okb")
+    if os.isfile(okb) then
+        if supports_ok_format() then
+            xvm.add("xlings", { file = "xlings.okb", format = "ok" })
+        else
+            -- The old-client branch's payload root carries the host door as xlings[.exe]; the
+            -- old client's `use` copies it over the home entry.
+            xvm.add("xlings", {
+                bindir = pkginfo.install_dir(),
+            })
+        end
+    else
+        xvm.add("xlings", {
+            bindir = path.join(pkginfo.install_dir(), "bin"),
+        })
+        __install_home_config()
+    end
     return true
 end
 

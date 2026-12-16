@@ -46,3 +46,19 @@
 
 GLOBAL 为上游发布；CN 为 `gitcode.com/xlings-res/<package>` 上的相同字节（以 `gitany asset upload` 上传并经下载
 校验），一个 sha256 同时服务两个区域。
+
+## ok 包（`.okb`）与双客户端配方
+
+`mcpp pack --pkg-format okb` 写出原始 ok 包：`okb.json` 清单与每个架构一个 `<arch>/<name>.oke` 映像。
+一份 `spec = "1"` 配方可以把同一个资产用于所有系统，并以两种方式登记：
+
+- 新客户端登记 `xvm.add(name, { file = "xlings.okb", format = "ok" })`；入口自带的 libokrun 经
+  `@loader` 路径加载该包，不需要外部 `okrun` 包。
+- 旧客户端（libxpkg 0.0.69，尚无 `file`/`format`）把包复制到 payload 根并登记
+  `xvm.add(name, { bindir = install_dir })`，其中 payload 根带一个原生启动器。对 `xlings`，发布把四个
+  宿主门追加在 `libexec/xlings/<os>-<arch>/xlings-door[.exe]`；旧客户端配方把宿主门解出为 payload 根的
+  `xlings[.exe]`，旧客户端的 `use` 再把它复制为 home 入口。门读取活动登记所指的包。
+
+配方按 xpkg 第 6.4 节的能力探测选择分支（新客户端上 `import("xim.libxpkg.elf").read` 是函数，旧客户端上是
+table），不解析客户端版本号；`install()` 与 `config()` 按载荷分支（是否存在 `xlings.okb`）。
+历史平台归档走原有归档分支。参照配方是 `pkgs/x/xlings.lua`。

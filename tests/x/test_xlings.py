@@ -40,9 +40,10 @@ class TestStatic:
 
     @pytest.mark.static
     def test_recent_versions_use_xlings_res(self, meta):
-        # Version-agnostic: the `latest` ref (whatever it currently is) must map
-        # to an XLINGS_RES entry in every platform block, and a few stable
-        # historical versions stay XLINGS_RES. Avoids going stale on each bump.
+        # Version-agnostic: the `latest` entry in every platform block is either the historical
+        # XLINGS_RES shape or the okb-only entry `bump_index.py` writes (design 2026-12-16 D137):
+        # one `.okb` URL template for GLOBAL/CN and the same digest for every arch in the block.
+        # A few stable historical versions stay XLINGS_RES. Avoids going stale on each bump.
         def platform_block(platform, next_platform):
             start = meta.raw_content.index(f"        {platform} = {{", meta.raw_content.index("    xpm = {"))
             if next_platform is None:
@@ -65,15 +66,43 @@ class TestStatic:
             next_entry = re.search(r'\n\s*\["[0-9.]+' + r'"\]\s*=', block[entry_start + 1:])
             entry_end = (entry_start + 1 + next_entry.start()) if next_entry else len(block)
             entry = block[entry_start:entry_end]
-            assert re.search(r'url\s*=\s*"XLINGS_RES"', entry)
             hashes = {
                 arch: digest.lower()
                 for arch, digest in re.findall(
                     r'\b(x86_64|aarch64)\s*=\s*"([0-9a-fA-F]{64})"', entry)
             }
             assert set(hashes) == expected_arches[platform]
+            if re.search(r'url\s*=\s*"XLINGS_RES"', entry):
+                pass  # historical platform-archive entry
+            else:
+                assert re.search(
+                    r'GLOBAL\s*=\s*"https://github\.com/xlings-res/xlings/releases/download/'
+                    r'\$\{version\}/\$\{name\}-\$\{version\}\.okb"', entry), entry
+                assert re.search(
+                    r'CN\s*=\s*"https://gitcode\.com/xlings-res/xlings/releases/download/'
+                    r'\$\{version\}/\$\{name\}-\$\{version\}\.okb"', entry), entry
+                assert len(set(hashes.values())) == 1, "one .okb has one digest for every arch"
             for version in stable_versions:
                 assert re.search(rf'\["{re.escape(version)}"\]\s*=\s*(?:"XLINGS_RES"|\{{\s*url\s*=\s*"XLINGS_RES")', block)
+
+    @pytest.mark.static
+    def test_release_payload_branches(self, meta):
+        # One recipe serves the raw ok package and the historical platform archives: the new client
+        # registers format "ok" by the capability probe; the old client extracts the host door from
+        # the okb and binds its payload root (design 2026-12-16 D136). No okrun package is needed.
+        text = meta.raw_content
+        assert 'okrun@>=0.8.0' not in text
+        assert 'local function is_okb' in text
+        assert 'local function supports_ok_format' in text
+        assert 'type(elf.read) == "function"' in text
+        assert 'format = "ok"' in text
+        assert 'local function install_old_entry' in text
+        assert 'fs.extract(okb, work)' in text
+        assert 'xlings-door' in text
+        assert 'bindir = pkginfo.install_dir()' in text
+        assert 'os.isfile(okb)' in text
+        assert '__install_home_config()' in text
+        assert not re.search(r'res_versioned', text)
 
 
 class TestIndex:
