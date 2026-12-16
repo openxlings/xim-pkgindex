@@ -63,7 +63,25 @@ package = {
             -- Tracks GCC main version. libstdc++ ABI is forward-
             -- compatible (versioned symbols GLIBCXX_3.4.x), so a single
             -- modern gcc-runtime covers all consumers.
-            ["latest"] = { ref = "15.1.0" },
+            ["latest"] = { ref = "16.1.0" },
+            -- 16.1.0: GLIBCXX_3.4.35, what a program built by the index's gcc 16.1.0 needs (a
+            -- std::jthread's stop token, an atomic wait); extracted from gcc 16.1.0-r1.
+            ["16.1.0"] = {
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/gcc-runtime/releases/download/16.1.0/gcc-runtime-16.1.0-linux-x86_64.tar.gz",
+                        CN = "https://gitcode.com/xlings-res/gcc-runtime/releases/download/16.1.0/gcc-runtime-16.1.0-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "5f0fbaebcf528a434c45fcfdbcb2713c7b279563c53dfe054d5bcd4544a701aa",
+                },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/gcc-runtime/releases/download/16.1.0/gcc-runtime-16.1.0-linux-aarch64.tar.gz",
+                        CN = "https://gitcode.com/xlings-res/gcc-runtime/releases/download/16.1.0/gcc-runtime-16.1.0-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "eb119064117c7cf5337da5104a85f5f57add047cc5d86e1aa36083fb7b907be0",
+                },
+            },
             ["15.1.0"] = {
                 x86_64 = {
                     url = {
