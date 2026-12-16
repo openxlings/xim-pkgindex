@@ -50,6 +50,8 @@ xpkg 包脚本的运行时环境 = **标准 Lua 5.4** + **libxpkg 标准库**。
 | elfpatch | `import("xim.libxpkg.elfpatch")` | `patch_elf_loader_rpath()`, `auto()`, `apply_auto()`, `closure_lib_paths()` |
 | json | `import("xim.libxpkg.json")` | `encode()`, `decode()`, `loadfile()`, `savefile()` |
 | base64 | `import("xim.libxpkg.base64")` | `encode()`, `decode()` |
+| fs | `import("xim.libxpkg.fs")` | `extract()`, `copy()`, `chmod()` |
+| elf | `import("xim.libxpkg.elf")` | `read(file)` |
 
 ### 包文件结构规则
 
@@ -227,7 +229,7 @@ end
 
 ```lua
 function install()
-    -- pkginfo.install_file() 下载的文件路径 (压缩包已自动解压)
+    -- pkginfo.install_file() 下载的文件路径（压缩包已自动解压；非归档载荷如 `.okb` 为原下载文件）
     -- pkginfo.install_dir()  安装目标目录
     os.mv("program", pkginfo.install_dir())
     return true
@@ -241,9 +243,15 @@ function config()
     xvm.add("program-name")
     -- 或指定 bindir:
     -- xvm.add("program-name", { bindir = path.join(pkginfo.install_dir(), "bin") })
+    -- 或登记程序格式（libxpkg 0.0.70+；新客户端用法见 docs/14-openkal-programs.md）:
+    -- xvm.add("program-name", { file = "xlings.okb", format = "ok" })
     return true
 end
 ```
+
+需要按客户端能力分支时，按 xpkg 规范 §6.4 探测能力，不解析客户端版本号：未知模块的
+`import()` 返回所有键为可调用 table 的 stub；用 `pcall` 与 `type(...) == "function"` 判断
+新函数是否存在（示例见 `pkgs/x/xlings.lua` 与 `docs/14-openkal-programs.md`）。
 
 **uninstall()** - 卸载包
 
@@ -292,6 +300,9 @@ end
 |------|------|------|
 | `version` | string | 版本号（默认取 `_RUNTIME.version`） |
 | `bindir` | string | 可执行文件目录 |
+| `file` | string | 载荷根下可直接启动的程序文件（可含 `${arch}`，由宿主展开；libxpkg 0.0.70+）；与 `bindir` 互斥 |
+| `format` | string | 程序格式（如 `"ok"` 表示原始 ok 包，由 `@loader`/入口自带的 libokrun 启动；缺省为原生程序；libxpkg 0.0.70+） |
+| `runner` | string | 该格式所需的外部运行器包及可选版本约束（如 `xim:okrun>=0.7.1`；缺省取该格式的默认运行器；libxpkg 0.0.70+） |
 | `alias` | string | 别名 |
 | `type` | string | `"program"` (默认) 或 `"lib"` |
 | `filename` | string | 文件名 |

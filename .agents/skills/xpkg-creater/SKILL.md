@@ -66,6 +66,12 @@ xpkgs exist and are not to be imitated.
   declares no `xim:glibc`.
 - **Hooks** (`install` / `config` / `uninstall`): read `references/hook-pitfalls.md` first.
   Unpack and place only; register commands with `xvm.add` in `config()`.
+- **Old clients**: when a hook uses a capability an older client lacks, probe for it
+  (`type(fn) == "function"` with `pcall(import, ...)` for a new module; never parse the xlings
+  version) and keep the legacy branch (`docs/specs/xpackage-v2.md#adopting-a-capability-older-clients-do-not-have`).
+  A raw ok package (`.okb`) registers with `xvm.add(name, { file = "<name>.okb", format = "ok" })`
+  and needs no external `okrun`; `pkgs/x/xlings.lua` and `docs/14-openkal-programs.md` show the
+  two-client recipe.
 - **Automatic updates** (optional, upstream on GitHub or an official appcast): add
   `extensions.autoupdate` from `docs/13-ci-mirror-and-update.md`, GLOBAL first; add `CN` only when a
   mirror's real path and bytes are verified. Run `xpkgindex-update inspect` and a `check` on your

@@ -150,7 +150,16 @@ A resource is named by an xpkg only after all of these hold:
 
 ## The xlings release
 
-A new xlings release is installable once `pkgs/x/xlings.lua` names it: every
-platform's entry for the new version with its sha256, and `latest` moved to it.
-The release's assets are on GitHub and GitCode first (the GitCode copy is pushed
-from a CN machine); the index change merges after both are verified.
+A new xlings release is installable once `pkgs/x/xlings.lua` names it. The release
+publishes a universal bundle (`xlings-<ver>-bundle.tar.gz`), the raw ok package
+(`xlings-<ver>.okb`) and, during the transition, the four platform single-file
+archives for older `quick_install` copies, each with a `.sha256` sidecar (12
+assets). Both `xlings-res/xlings` on GitHub and GitCode hold the same 12 assets
+(GitCode is filled with `gitany`); the index change merges after both are
+verified.
+
+`tools/bump_index.py <version>` writes the new version into every platform block
+with the explicit GLOBAL and CN `.okb` URL templates and the same digest for each
+architecture, and moves `latest`. Platform single-file archives are not written
+into the index. The recipe (`docs/14-openkal-programs.md`) serves the `.okb` on
+new clients and old clients alike.

@@ -118,6 +118,12 @@ xpkg 只有在以下各项都成立后才引用一个资源：
 
 ## xlings 的发布
 
-xlings 的新版本在 `pkgs/x/xlings.lua` 引用它之后才可安装：每个平台都有新版本的条目和
-sha256，`latest` 移到它。release 的资产先在 GitHub 和 GitCode 上就位（GitCode 的副本从
-国内的机器推送）；两边都验证过之后，索引的改动才合入。
+xlings 的新版本在 `pkgs/x/xlings.lua` 引用它之后才可安装。发布包含通用 bundle
+（`xlings-<ver>-bundle.tar.gz`）、原始 ok 包（`xlings-<ver>.okb`）以及过渡期给旧
+`quick_install` 副本使用的四个平台单文件归档，各带 `.sha256` sidecar（共 12 个资产）。
+GitHub 与 GitCode 上的 `xlings-res/xlings` 持有相同的 12 个资产（GitCode 由 `gitany` 补齐）；
+两边都验证过之后，索引的改动才合入。
+
+`tools/bump_index.py <version>` 为每个平台块写入新版本的显式 GLOBAL/CN `.okb` URL 模板与
+各架构同一摘要，并移动 `latest`；平台单文件归档不写入索引。配方（`docs/14-openkal-programs.md`）
+在新旧客户端上都服务该 `.okb`。
