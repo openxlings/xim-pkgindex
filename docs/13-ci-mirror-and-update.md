@@ -46,7 +46,12 @@ never appends it, so CI checks the URLs its entry declares instead of the releas
 template, with the same platform, architecture, required-region and SHA256 rules,
 and installs it natively. An updater proposal (`auto/bump-*`) must not change
 dependencies, other metadata or hooks; any other PR is reviewed and may correct
-them. Published versions and the latest policy hold for both.
+them. Published versions and the latest policy hold for both. Automatic updates are
+append-only; a reviewed PR may also promote `latest` to an already-listed newer version
+(a line promotion, such as LLVM moving to its published 23.1.3 entries): the target
+must be strictly newer, present on every platform that names it as `latest`, keep its
+published entry intact (or only a corrective revision, floor change or gained
+architecture), and pass verification of its complete declared matrix and resources.
 
 A backfill names every architecture the autoupdate declaration lists, unless upstream had
 not yet published one at that version. `since = { windows = { aarch64 = "19.9.0" } }` beside

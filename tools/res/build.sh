@@ -72,6 +72,11 @@
 # From source in a SubOS (graphics/res.sh): mesa's closure -- expat libffi
 #   libpciaccess libdrm libxshmfence libXau libXdmcp libxcb libX11 libXext libXfixes
 #   libXxf86vm wayland elfutils libglvnd libllvm mesa -- and cmake's freetype fontconfig
+#   llvm-dev      LLVM and Clang as a development kit (shared libLLVM and libclang-cpp, headers,
+#                 lib/cmake/llvm and clang, llvm-config; X86, AMDGPU, SPIRV), x86_64 and aarch64;
+#                 the matching libllvm comes out of the same build (graphics/build-llvm-family.sh)
+#   libllvm       libLLVM.so: 20.1.7 is the frozen mesa library (graphics/build-libllvm.sh);
+#                 22.x/23.x are the run-time half of the same family build (graphics/build-llvm-family.sh)
 #
 # Corrective revisions of a published archive, derived from the archive of the
 # revision before (revision.py; no build):
@@ -210,7 +215,7 @@ check_factory_paths() {   # <dir> -> fail naming the first files that carry one
     # `/w/` -- measured: glib's installed headers cite
     # `https://en.cppreference.com/w/c/...`, and the scan refused a payload
     # whose only sin was upstream's documentation.
-    bad="$(grep -rnE '(^|[^A-Za-z0-9._-]|-[A-Za-z])/(w|home/runner|Users/runner)/|(^|[^A-Za-z0-9._-]|-[A-Za-z])/tmp/(tmp\.|build|res-|cc|agent|runner|xlings)|(^|[^A-Za-z0-9_])scratchpad|(^|[^A-Za-z0-9_-])\.xlings_data' "$1" 2>/dev/null | head -5 || true)"
+    bad="$(grep -rnE '(^|[^A-Za-z0-9._-]|-[A-Za-z])/(w|home/runner|Users/runner)/|(^|[^A-Za-z0-9._-]|-[A-Za-z])/tmp/(tmp\.|build|res-|cc|agent|runner|xlings)|/scratchpad([^A-Za-z0-9._-]|$)|scratchpad/|(^|[^A-Za-z0-9_-])\.xlings_data' "$1" 2>/dev/null | head -5 || true)"
     [[ -z "$bad" ]] || die "$1 carries build-machine paths (check_factory_paths):
 $bad"
 }
@@ -360,7 +365,7 @@ check_elf_hygiene() { # [--strict-tmp] <dir> -> reject RPATH/RUNPATH, DWARF .deb
         [[ -z "$bad" ]] || die "$f has invalid section metadata or DWARF debug sections: $bad"
         # Runtime home paths are legitimate; only concrete factory/CI roots are
         # forbidden. The same needles as check_factory_paths, which asks every file.
-        bad="$(grep -aoE '/(w|home/runner|Users/runner)/[^[:cntrl:]"'\''[:space:]]+|scratchpad|\.xlings_data|/tmp/(tmp\.|build|res-|cc|agent|runner|xlings)[^[:cntrl:]"'\''[:space:]]*' "$f" || true)"
+        bad="$(grep -aoE '/(w|home/runner|Users/runner)/[^[:cntrl:]"'\''[:space:]]+|/scratchpad|scratchpad/|\.xlings_data|/tmp/(tmp\.|build|res-|cc|agent|runner|xlings)[^[:cntrl:]"'\''[:space:]]*' "$f" || true)"
         [[ -z "$bad" ]] || die "$f carries build-machine paths: $bad"
     done < <(find "$dir" -type f -print0)
     [[ "$found" -eq 1 ]] || die "check_elf_hygiene: no ELF found in $dir"
@@ -373,7 +378,7 @@ check_elf_hygiene() { # [--strict-tmp] <dir> -> reject RPATH/RUNPATH, DWARF .deb
 APK_STATIC="build-base linux-headers"
 
 case "$what" in
-expat|libffi|freetype|fontconfig|libpciaccess|libdrm|libxshmfence|libXau|libXdmcp|libxcb|libX11|libXext|libXfixes|libXxf86vm|wayland|elfutils|libglvnd|libllvm|mesa|m4|bison|flex|gawk|gperf|pkgconf|patch|bzip2|file|pcre2|pixman|libpng|libXi|libXcursor|libXrandr|libXrender|libxkbcommon|libXinerama|libXdamage|libXft|fribidi|graphite2|libdatrie|libthai|nghttp2|libpsl|sqlite|libjpeg-turbo|util-linux|libselinux|glib|graphene|harfbuzz|cairo|libtiff|pango|gdk-pixbuf|libsoup|libepoxy|vulkan-headers|vulkan-loader|gtk4)
+expat|libffi|freetype|fontconfig|libpciaccess|libdrm|libxshmfence|libXau|libXdmcp|libxcb|libX11|libXext|libXfixes|libXxf86vm|wayland|elfutils|libglvnd|libllvm|llvm-dev|mesa|m4|bison|flex|gawk|gperf|pkgconf|patch|bzip2|file|pcre2|pixman|libpng|libXi|libXcursor|libXrandr|libXrender|libxkbcommon|libXinerama|libXdamage|libXft|fribidi|graphite2|libdatrie|libthai|nghttp2|libpsl|sqlite|libjpeg-turbo|util-linux|libselinux|glib|graphene|harfbuzz|cairo|libtiff|pango|gdk-pixbuf|libsoup|libepoxy|vulkan-headers|vulkan-loader|gtk4)
     # shellcheck source=graphics/res.sh
     . "$here/graphics/res.sh" ;;
 limine)
