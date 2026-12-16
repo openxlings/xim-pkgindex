@@ -145,6 +145,17 @@ assert(package.xpm.windows["10.8.1"].sha256.aarch64 == nil)
         _run_lua('''
 import = function() end
 payload = assert(loadfile("libs/payload.lua"))()
+local loader = "/managed/ld-linux-amd64.so.2"
+local skipped, patched = 0, 0
+_RUNTIME = { deps_exports = { ["xim:glibc@2.44.3"] = { loader = loader } } }
+elfpatch = {
+    skip = function() skipped = skipped + 1 end,
+    set_interpreter = function(file, selected)
+        assert(selected == loader and file:match("/[^/]+$"))
+        patched = patched + 1
+        return { patched = 1, failed = 0 }
+    end,
+}
 dofile(arg[1])
 local files, dirs, adds, removes = {}, {}, {}, {}
 local root = "/xpkgs/local-x-rqlite/10.8.1"
@@ -170,7 +181,9 @@ xvm = {
 }
 assert(not installed())
 dirs["/cache/rqlite-v10.8.1-linux-amd64"] = true
+files[loader] = true
 assert(install() and installed() and config())
+assert(skipped == 1 and patched == 3)
 assert(adds.rqlite.bindir == root and adds.rqlited.bindir == root and adds.rqbench.bindir == root)
 assert(adds.rqlited.binding == "rqlite@10.8.1" and adds.rqbench.binding == "rqlite@10.8.1")
 assert(uninstall())
@@ -207,7 +220,7 @@ class TestIsolation:
             assertion(PKG_FILE)
         src = (REPO / PKG_FILE).read_text(encoding="utf-8")
         assert set(re.findall(r'import\("([^"]+)"\)', src)) <= {
-            "xim.libxpkg.pkginfo", "xim.libxpkg.xvm", "xim.pkgindex.payload",
+            "xim.libxpkg.pkginfo", "xim.libxpkg.xvm", "xim.libxpkg.elfpatch", "xim.pkgindex.payload",
         }
         assert not re.search(r'\b(?:path\.|os\.arch\(|os\.host\(|raise\(|is_host\()', src)
         assert not re.search(r'\b(?:systemctl|launchctl|schtasks|os\.exec|system\.exec)\b', src)
@@ -238,14 +251,18 @@ class TestVerify:
     def test_version_routing(self, program):
         version = os.environ.get("XLINGS_TEST_VERSION", VERSION)
         output = _run(program, "--version")
-        if os.name == "nt" and program == "rqlite" and version == "10.8.0":
+        if os.name == "nt" and program == "rqlite" and version in ("10.8.0", "10.8.1"):
             # Upstream build-windows.yml passes release -X flags to the server
             # only. Prove the shell's exact release identity, not just "10".
             assert output.strip() == "Version 10, commit unknown, built on unknown", output
             binary = _payload(program).read_bytes()
-            assert hashlib.sha256(binary).hexdigest() == "37c13d8f10732641b95363425ebc6e1269ec6155fff62485ce00319bc18195eb"
-            assert b"mod\tgithub.com/rqlite/rqlite/v10\tv10.8.0\t" in binary
-            assert b"build\tvcs.revision=bc6efce12319a09380c71e8c4b949ed4b570f7bd\n" in binary
+            if version == "10.8.0":
+                digest, revision = "37c13d8f10732641b95363425ebc6e1269ec6155fff62485ce00319bc18195eb", "bc6efce12319a09380c71e8c4b949ed4b570f7bd"
+            else:
+                digest, revision = "01b672133be9a852cf60dafd7e6ef3e6c7362d96b72388a6d76665da0c3ef888", "bd9f40e0d939236530cced7d6fa533e27c10cfdf"
+            assert hashlib.sha256(binary).hexdigest() == digest
+            assert f"mod\tgithub.com/rqlite/rqlite/v10\tv{version}\t".encode() in binary
+            assert f"build\tvcs.revision={revision}\n".encode() in binary
             assert b"build\tvcs.modified=false\n" in binary
         else:
             assert version in output, output

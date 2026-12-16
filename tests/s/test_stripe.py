@@ -26,7 +26,7 @@ from tests.lib.platform_utils import under_test, xlings_home
 
 PKG = "stripe"
 PKG_FILE = "pkgs/s/stripe.lua"
-VERSION = "1.55.20"
+VERSION = "1.56.0"
 REPO = Path(__file__).resolve().parents[2]
 
 

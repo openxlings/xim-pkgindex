@@ -154,22 +154,22 @@ end
 assert(loadfile(arg[1]))()
 
 -- Unix: the landed file becomes <dir>/shfmt, executable.
-cur.file = "/tmp/dl/shfmt_v3.14.1_linux_amd64"
-cur.dir = "/store/xpkgs/xim-x-shfmt/3.14.1"
+cur.file = "/tmp/dl/shfmt_v3.15.0_linux_amd64"
+cur.dir = "/store/xpkgs/xim-x-shfmt/3.15.0"
 cur.platform = "linux"
-files[cur.dir .. "/shfmt_v3.14.1_linux_amd64"] = true
+files[cur.dir .. "/shfmt_v3.15.0_linux_amd64"] = true
 assert(installed() == false)
 install()
-assert(files[cur.dir .. "/shfmt"] == true and not files[cur.dir .. "/shfmt_v3.14.1_linux_amd64"])
+assert(files[cur.dir .. "/shfmt"] == true and not files[cur.dir .. "/shfmt_v3.15.0_linux_amd64"])
 assert(#chmods == 1 and chmods[1][1] == cur.dir .. "/shfmt" and chmods[1][2] == "+x")
 assert(installed() == true)
 
 -- Windows: shfmt.exe (fs.chmod does nothing there, by the module's contract).
 files, moves, chmods = {}, {}, {}
-cur.file = "C:\\dl\\shfmt_v3.14.1_windows_amd64.exe"
-cur.dir = "C:\\store\\xpkgs\\xim-x-shfmt\\3.14.1"
+cur.file = "C:\\dl\\shfmt_v3.15.0_windows_amd64.exe"
+cur.dir = "C:\\store\\xpkgs\\xim-x-shfmt\\3.15.0"
 cur.platform = "windows"
-files[cur.dir .. "/shfmt_v3.14.1_windows_amd64.exe"] = true
+files[cur.dir .. "/shfmt_v3.15.0_windows_amd64.exe"] = true
 assert(installed() == false)
 install()
 assert(files[cur.dir .. "/shfmt.exe"] == true)
@@ -243,7 +243,7 @@ class TestVerify:
     @pytest.mark.verify
     @skip_if_not("linux")
     def test_version(self):
-        expected = os.environ.get("XLINGS_TEST_VERSION", "3.14.1")
+        expected = os.environ.get("XLINGS_TEST_VERSION", "3.15.0")
         assert_command_output("shfmt --version", contains=expected)
 
     @pytest.mark.verify

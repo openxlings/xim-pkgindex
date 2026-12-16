@@ -94,6 +94,7 @@ package = {
     },
 }
 
+import("xim.libxpkg.elfpatch")
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
@@ -112,6 +113,35 @@ function install()
     local name = archive:match("([^/]+)$")
     local windows = archive:match("%.zip$") ~= nil
     payload.unpack({ extracted = name:gsub("%.tar%.gz$", ""):gsub("%.zip$", "") })
+    if not windows then
+        -- Go's arm64 ELFs use 64 KiB segment alignment; patchelf 0.19.3 fails
+        -- --set-interpreter after --set-rpath ("virtual address space underrun").
+        -- Like the other Go recipes, skip the automatic pass and point the
+        -- executables at the managed glibc loader; its libc/libm sit beside it.
+        assert(type(elfpatch.skip) == "function" and type(elfpatch.set_interpreter) == "function",
+            "rqlite requires elfpatch interpreter control; run xlings self update")
+        elfpatch.skip()
+        local dir = pkginfo.install_dir()
+        local exports = _RUNTIME and _RUNTIME.deps_exports
+        assert(type(exports) == "table", "rqlite: no resolved runtime exports")
+        local loader
+        for _, runtime in pairs(exports) do
+            if type(runtime) == "table" and type(runtime.loader) == "string"
+                and runtime.loader ~= "" then
+                assert(not loader or loader == runtime.loader, "rqlite: ambiguous runtime loader")
+                loader = runtime.loader
+            end
+        end
+        assert(loader and os.isfile(loader), "rqlite: managed glibc loader is missing")
+        for _, exe in ipairs(required_files(false)) do
+            local target = dir .. "/" .. exe
+            if os.isfile(target) then
+                local result = elfpatch.set_interpreter(target, loader)
+                assert(type(result) == "table" and result.failed == 0 and result.patched == 1,
+                    "rqlite: managed glibc interpreter could not be set for " .. exe)
+            end
+        end
+    end
     return payload.require(required_files(windows))
 end
 

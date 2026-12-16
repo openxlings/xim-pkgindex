@@ -26,7 +26,7 @@ from tests.lib.xpkg_parser import parse_xpkg
 
 PKG = "tssh"
 PKG_FILE = "pkgs/t/tssh.lua"
-VERSION = "0.1.28"
+VERSION = "0.1.29"
 
 
 @pytest.fixture(scope="module")
