@@ -768,7 +768,8 @@ configured, nothing complains.
 For a capability introduced as a **new module**, probe the type:
 
 ```lua
-if type(subos.env) == "function" then
+local ok, subos = pcall(import, "xim.libxpkg.subos")
+if ok and type(subos) == "table" and type(subos.env) == "function" then
     subos.env{ var = "LIBGL_DRIVERS_PATH", op = "set",
                value = "${pkgdir}/lib/dri", binding = tag }
 else
@@ -783,6 +784,14 @@ a `function`. That is the only thing that separates them.
 |---|---|
 | a new function on an existing module (`xvm.files`) | `if xvm.files then` |
 | a new module (`subos.env`) | `if type(subos.env) == "function" then` |
+| a function on a new module (`elf.read`) | `local ok, elf = pcall(import, "xim.libxpkg.elf")` then `ok and type(elf.read) == "function"` |
+
+`pkgs/x/xlings.lua` uses the last form: it probes `xim.libxpkg.elf`'s `read`
+function (a `function` in libxpkg 0.0.73+, the stub's `table` in libxpkg 0.0.69)
+and registers the raw ok package with `xvm.add("xlings", { file = "xlings.okb",
+format = "ok" })` on clients that have it, while older clients take the
+`bindir` registration of the host door extracted from the same package
+(`docs/14-openkal-programs.md`).
 
 xlings E2E-61 runs one xpkg through a real released binary and the current
 build and asserts both readings — truthiness `true` on both, `type()` `false`

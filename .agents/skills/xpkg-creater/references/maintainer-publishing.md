@@ -32,6 +32,10 @@ hosts with byte-identical content: GLOBAL `https://github.com/xlings-res`, CN
 `https://gitcode.com/xlings-res`. A resource is `xlings-res/<package>`, a release per version, assets
 named `<name>-<version>-<os>-<arch>.<ext>` with a `.sha256` sidecar. This is the resource server
 for package binaries; the index's own artefacts (`xlings-res/xim-index`) are a different kind.
+`xim:xlings` is the release-shaped exception: its release carries the universal bundle, the raw
+`.okb` and the transition platform archives with sidecars (12 assets), and `pkgs/x/xlings.lua`
+names only the `.okb` with explicit GLOBAL/CN URL templates and one digest per architecture
+(`docs/14-openkal-programs.md`).
 
 ## Gates before an xpkg names a version on `xlings-res`
 

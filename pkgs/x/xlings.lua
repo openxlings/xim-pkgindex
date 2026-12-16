@@ -37,7 +37,17 @@ package = {
         linux = {
             -- Written by xlings' release (openxlings/xlings tools/bump_index.py):
             -- each version an XLINGS_RES entry with its sha256, and latest.
-            ["latest"] = { ref = "2026.12.5.3" },
+            ["latest"] = { ref = "2026.12.17.1" },
+            ["2026.12.17.1"] = {
+                url = {
+                    GLOBAL = "https://github.com/xlings-res/xlings/releases/download/${version}/${name}-${version}.okb",
+                    CN = "https://gitcode.com/xlings-res/xlings/releases/download/${version}/${name}-${version}.okb",
+                },
+                sha256 = {
+                    aarch64 = "524bef3dc8531ea2850f0051f51fb51bce1f027767f3f4d43a2a6d4e9d4b611c",
+                    x86_64 = "524bef3dc8531ea2850f0051f51fb51bce1f027767f3f4d43a2a6d4e9d4b611c",
+                },
+            },
             ["2026.12.5.3"] = {
                 url = "XLINGS_RES",
                 sha256 = {
@@ -1158,7 +1168,16 @@ package = {
         macosx = {
             -- Written by xlings' release (openxlings/xlings tools/bump_index.py):
             -- each version an XLINGS_RES entry with its sha256, and latest.
-            ["latest"] = { ref = "2026.12.5.3" },
+            ["latest"] = { ref = "2026.12.17.1" },
+            ["2026.12.17.1"] = {
+                url = {
+                    GLOBAL = "https://github.com/xlings-res/xlings/releases/download/${version}/${name}-${version}.okb",
+                    CN = "https://gitcode.com/xlings-res/xlings/releases/download/${version}/${name}-${version}.okb",
+                },
+                sha256 = {
+                    aarch64 = "524bef3dc8531ea2850f0051f51fb51bce1f027767f3f4d43a2a6d4e9d4b611c",
+                },
+            },
             ["2026.12.5.3"] = {
                 url = "XLINGS_RES",
                 sha256 = {
@@ -2084,7 +2103,16 @@ package = {
         windows = {
             -- Written by xlings' release (openxlings/xlings tools/bump_index.py):
             -- each version an XLINGS_RES entry with its sha256, and latest.
-            ["latest"] = { ref = "2026.12.5.3" },
+            ["latest"] = { ref = "2026.12.17.1" },
+            ["2026.12.17.1"] = {
+                url = {
+                    GLOBAL = "https://github.com/xlings-res/xlings/releases/download/${version}/${name}-${version}.okb",
+                    CN = "https://gitcode.com/xlings-res/xlings/releases/download/${version}/${name}-${version}.okb",
+                },
+                sha256 = {
+                    x86_64 = "524bef3dc8531ea2850f0051f51fb51bce1f027767f3f4d43a2a6d4e9d4b611c",
+                },
+            },
             ["2026.12.5.3"] = {
                 url = "XLINGS_RES",
                 sha256 = {
