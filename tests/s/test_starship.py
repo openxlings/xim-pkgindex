@@ -89,16 +89,16 @@ local global_au = assert(au.resources and au.resources.GLOBAL and au.resources.G
 for plat, arches in pairs(expected_assets) do
     local p = assert(package.xpm[plat], "missing platform: " .. plat)
     local ref = assert(p.latest and p.latest.ref, "missing latest ref for " .. plat)
-    assert(ref == "1.27.0", plat .. " latest should be 1.27.0")
+    assert(ref == "1.28.0", plat .. " latest should be 1.28.0")
     for arch, asset in pairs(arches) do
         local entry = assert(p[ref] and p[ref][arch], "missing arch " .. arch .. " for " .. plat)
-        local expected_url = "https://github.com/starship/starship/releases/download/v1.27.0/" .. asset
+        local expected_url = "https://github.com/starship/starship/releases/download/v1.28.0/" .. asset
         assert(entry.url == expected_url, plat .. "/" .. arch .. " url mismatch: " .. tostring(entry.url))
         assert(type(entry.sha256) == "string" and #entry.sha256 == 64 and entry.sha256:match("^%x+$"),
                plat .. "/" .. arch .. " invalid sha256")
         local tmpl = assert(global_au[plat] and global_au[plat][arch],
                             "missing autoupdate template for " .. plat .. "/" .. arch)
-        assert(tmpl:gsub("${version}", "1.27.0") == expected_url,
+        assert(tmpl:gsub("${version}", "1.28.0") == expected_url,
                "autoupdate template mismatch for " .. plat .. "/" .. arch)
     end
 end
@@ -133,7 +133,7 @@ winpath = { native = function(p) return (tostring(p):gsub("/", "\\\\")) end }
 local files, moved, chmods = {}, {}, {}
 pkginfo = {
     install_file = function() return "/cache/starship-x86_64-unknown-linux-musl.tar.gz" end,
-    install_dir = function() return "/xpkgs/starship/1.27.0" end,
+    install_dir = function() return "/xpkgs/starship/1.28.0" end,
 }
 files["/cache/starship"] = true
 fs = { mkdir_p = function() end }
@@ -147,7 +147,7 @@ end
 system = { exec = function(cmd) table.insert(chmods, cmd) end }
 
 assert(install())
-assert(#moved == 1 and moved[1][1] == "/cache/starship" and moved[1][2] == "/xpkgs/starship/1.27.0/starship")
+assert(#moved == 1 and moved[1][1] == "/cache/starship" and moved[1][2] == "/xpkgs/starship/1.28.0/starship")
 assert(#chmods == 1 and chmods[1]:find("chmod %+x"))
 
 -- 2. Windows zip fallback via System32\\tar.exe when zip is not pre-extracted
@@ -155,14 +155,14 @@ files, moved = {}, {}
 local execs = {}
 pkginfo = {
     install_file = function() return "C:\\\\cache\\\\starship-x86_64-pc-windows-msvc.zip" end,
-    install_dir = function() return "C:\\\\xpkgs\\\\starship\\\\1.27.0" end,
+    install_dir = function() return "C:\\\\xpkgs\\\\starship\\\\1.28.0" end,
 }
 files["C:\\\\cache\\\\starship-x86_64-pc-windows-msvc.zip"] = true
 os.getenv = function(k) return k == "SystemRoot" and "C:\\\\Windows" or nil end
 system = {
     exec = function(cmd)
         table.insert(execs, cmd)
-        files["C:\\\\xpkgs\\\\starship\\\\1.27.0/starship.exe"] = true
+        files["C:\\\\xpkgs\\\\starship\\\\1.28.0/starship.exe"] = true
     end,
 }
 assert(install())
@@ -174,7 +174,7 @@ files, moved, execs = {}, {}, {}
 files["C:/cache/starship.exe"] = true
 assert(install())
 assert(#execs == 0)
-assert(#moved == 1 and moved[1][1] == "C:/cache/starship.exe" and moved[1][2] == "C:\\\\xpkgs\\\\starship\\\\1.27.0/starship.exe")
+assert(#moved == 1 and moved[1][1] == "C:/cache/starship.exe" and moved[1][2] == "C:\\\\xpkgs\\\\starship\\\\1.28.0/starship.exe")
 
 -- 4. Missing both pre-extracted binary and archive must fail
 files = {}
@@ -251,7 +251,7 @@ class TestVerify:
     @pytest.mark.verify
     @skip_if_not("linux")
     def test_version(self):
-        assert_command_output("starship --version", contains="starship 1.27.0")
+        assert_command_output("starship --version", contains="starship 1.28.0")
 
     @pytest.mark.verify
     @skip_if_not("linux")

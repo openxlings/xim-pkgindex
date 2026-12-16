@@ -25,7 +25,7 @@ from tests.lib.xpkg_parser import parse_xpkg
 
 ROOT = Path(__file__).resolve().parents[2]
 PKG_FILE = "pkgs/s/sq.lua"
-VERSION = "0.55.0"
+VERSION = "0.56.0"
 SUFFIX = ".exe" if os.name == "nt" else ""
 TARGET = "serene:sq@" + VERSION  # set by isolated_xlings
 NAMESPACE = "serene"
@@ -160,30 +160,30 @@ assert(package.licenses[1] == "MIT" and package.programs[1] == "sq")
 assert(package.xvm_enable and #package.archs == 2)
 local expected = {
     linux = { os = "linux", ext = ".tar.gz", hashes = {
-        x86_64 = "38d6bb91c0fafd15f99f4d84f5792804d5b44041696f929bdee1bd5ed76e4a28",
-        aarch64 = "3a99e6b1ac6f2802ce620de453259b5fc9946f52c4b8ae13e93e0c9f2722dfcc",
+        x86_64 = "d0fce0a2de2148bed16d9b82cb23b100ed6d36fb8ccb2d46629d9b8889df31b8",
+        aarch64 = "144207822ab59383d084319597e52daef7e7bf232ef6c624b4b25b068fefafcf",
     } },
     macosx = { os = "macos", ext = ".tar.gz", hashes = {
-        x86_64 = "05aedd7ec6f321fc62945ba7fde83ae068f9af605813c871cb496b282660b383",
-        aarch64 = "2fefea08a0005146cf85ed59c6625a9561b4ad85b25e06d6c63fbd2be1137e41",
+        x86_64 = "acbe7107167c94cc4a4a64dc2de8817cb808f5e2e81c65e486c2dea3b750c868",
+        aarch64 = "6404f145f71c06bf00cb861b82ab66c5ec6b1a4cf26631460c8caa0bda7717ee",
     } },
     windows = { os = "windows", ext = ".zip", hashes = {
-        x86_64 = "306e386aad133151ea6b3c8472673bcab69f008fd8a3d0d528353210a47f6de1",
+        x86_64 = "344250d6224d72599b3a8cd3c25c04136822ba5ea2bf1f9608525f03ee9f07db",
     } },
 }
 local auto = package.extensions.autoupdate
 assert(auto.source == package.repo .. "/releases" and auto.resources.CN == nil)
 local count = 0
 for platform, wanted in pairs(expected) do
-    local entry = package.xpm[platform]["0.55.0"]
-    assert(package.xpm[platform].latest.ref == "0.55.0")
+    local entry = package.xpm[platform]["0.56.0"]
+    assert(package.xpm[platform].latest.ref == "0.56.0")
     for arch, hash in pairs(wanted.hashes) do
         assert(entry.sha256[arch] == hash)
         local alias = arch == "aarch64" and "arm64" or "amd64"
         assert(entry.arch_alias[arch] == alias)
-        local url = package.xpm[platform].source:gsub("%${version}", "0.55.0"):gsub("%${arch_alias}", alias)
-        assert(url == package.repo .. "/releases/download/v0.55.0/sq-0.55.0-" .. wanted.os .. "-" .. alias .. wanted.ext)
-        assert(auto.resources.GLOBAL.url[platform][arch]:gsub("%${tag}", "v0.55.0"):gsub("%${version}", "0.55.0") == url)
+        local url = package.xpm[platform].source:gsub("%${version}", "0.56.0"):gsub("%${arch_alias}", alias)
+        assert(url == package.repo .. "/releases/download/v0.56.0/sq-0.56.0-" .. wanted.os .. "-" .. alias .. wanted.ext)
+        assert(auto.resources.GLOBAL.url[platform][arch]:gsub("%${tag}", "v0.56.0"):gsub("%${version}", "0.56.0") == url)
         count = count + 1
     end
     for arch in pairs(entry.sha256) do assert(wanted.hashes[arch]) end

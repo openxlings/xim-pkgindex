@@ -101,7 +101,7 @@ local count = 0
 for plat, arches in pairs(expected) do
     local p = assert(package.xpm[plat], "missing xpm." .. plat)
     local ver = assert(p.latest and p.latest.ref, "missing latest.ref in " .. plat)
-    assert(ver == "3.54.0")
+    assert(ver == "3.55.0")
     local entry = assert(p[ver], "missing version entry in " .. plat)
     for arch, alias in pairs(arches) do
         assert(entry.arch_alias[arch] == alias, plat .. "/" .. arch)
@@ -133,7 +133,7 @@ dofile(arg[1])
 local files, dirs, execs, mvs, adds, rms = {}, {}, {}, {}, {}, {}
 pkginfo = {
     install_file = function() return "/cache/task_linux_amd64.tar.gz" end,
-    install_dir  = function() return "/xpkgs/task/3.54.0" end,
+    install_dir  = function() return "/xpkgs/task/3.55.0" end,
 }
 files["/cache/task_linux_amd64.tar.gz"] = true
 os.isfile = function(p) return files[p] == true end
@@ -149,8 +149,8 @@ system = {
     exec = function(cmd)
         table.insert(execs, cmd)
         if cmd:match("^tar %-xzf") then
-            files["/xpkgs/task/3.54.0/task"] = true
-            files["/xpkgs/task/3.54.0/LICENSE"] = true
+            files["/xpkgs/task/3.55.0/task"] = true
+            files["/xpkgs/task/3.55.0/LICENSE"] = true
         end
     end,
 }
@@ -163,10 +163,10 @@ assert(not installed())
 assert(install())
 assert(installed())
 assert(#execs == 2)
-assert(execs[1] == 'tar -xzf "/cache/task_linux_amd64.tar.gz" -C "/xpkgs/task/3.54.0"')
-assert(execs[2] == 'chmod +x "/xpkgs/task/3.54.0/task"')
+assert(execs[1] == 'tar -xzf "/cache/task_linux_amd64.tar.gz" -C "/xpkgs/task/3.55.0"')
+assert(execs[2] == 'chmod +x "/xpkgs/task/3.55.0/task"')
 assert(config())
-assert(#adds == 1 and adds[1][1] == "task" and adds[1][2].bindir == "/xpkgs/task/3.54.0")
+assert(#adds == 1 and adds[1][1] == "task" and adds[1][2].bindir == "/xpkgs/task/3.55.0")
 assert(uninstall())
 assert(#rms == 1 and rms[1] == "task")
 
@@ -174,14 +174,14 @@ assert(#rms == 1 and rms[1] == "task")
 files, dirs, execs, mvs, adds, rms = {}, {}, {}, {}, {}, {}
 pkginfo = {
     install_file = function() return "C:/cache/task_windows_amd64.zip" end,
-    install_dir  = function() return "C:/xpkgs/task/3.54.0" end,
+    install_dir  = function() return "C:/xpkgs/task/3.55.0" end,
 }
 files["C:/cache/task_windows_amd64.zip"] = true
 os.getenv = function(k) return k == "SystemRoot" and "C:\\\\Windows" or nil end
 system = {
     exec = function(cmd)
         table.insert(execs, cmd)
-        files["C:/xpkgs/task/3.54.0/task.exe"] = true
+        files["C:/xpkgs/task/3.55.0/task.exe"] = true
     end,
 }
 
@@ -189,20 +189,20 @@ assert(not installed())
 assert(install())
 assert(installed())
 assert(#execs == 1)
-assert(execs[1] == 'C:\\\\Windows\\\\System32\\\\tar.exe -xf "C:\\\\cache\\\\task_windows_amd64.zip" -C "C:\\\\xpkgs\\\\task\\\\3.54.0"')
+assert(execs[1] == 'C:\\\\Windows\\\\System32\\\\tar.exe -xf "C:\\\\cache\\\\task_windows_amd64.zip" -C "C:\\\\xpkgs\\\\task\\\\3.55.0"')
 
 -- 3. Pre-extracted fallback without archive file
 files, dirs, execs, mvs = {}, {}, {}, {}
 pkginfo = {
     install_file = function() return "/cache/task_linux_amd64.tar.gz" end,
-    install_dir  = function() return "/xpkgs/task/3.54.0" end,
+    install_dir  = function() return "/xpkgs/task/3.55.0" end,
 }
 files["/cache/task"] = true
 files["/cache/LICENSE"] = true
 assert(install())
 assert(installed())
 assert(#mvs == 2)
-assert(#execs == 1 and execs[1] == 'chmod +x "/xpkgs/task/3.54.0/task"')
+assert(#execs == 1 and execs[1] == 'chmod +x "/xpkgs/task/3.55.0/task"')
 
 -- 4. Missing both archive and pre-extracted binary must fail
 files = {}
@@ -273,7 +273,7 @@ class TestVerify:
     @pytest.mark.verify
     @skip_if_not("linux")
     def test_version(self):
-        expected = os.environ.get("XLINGS_TEST_VERSION", "3.54.0")
+        expected = os.environ.get("XLINGS_TEST_VERSION", "3.55.0")
         assert_command_output("task --version", contains=expected)
 
     @pytest.mark.verify

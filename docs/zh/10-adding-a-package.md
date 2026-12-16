@@ -150,6 +150,30 @@ deps = {
   `DT_RUNPATH`，而带 `DT_RUNPATH` 的对象发起的 `dlopen()`，glibc 只在其中、`LD_LIBRARY_PATH`
   与系统目录中查找，不查找加载它的程序的 `DT_RPATH`（`slint`）。
 
+### 约束、版本自己的依赖、绑定
+
+需要 2026.12.14.1 及以上的客户端，下列写法的配方都以 `min_client` 声明这一点
+（[规范 §4.8](https://github.com/openxlings/libxpkg/blob/main/docs/spec/xpkg.md)）。
+
+- 依赖写作 `name` 或 `name@<约束>`：精确版本（`2.15.0.1`）、前缀（`15.1`）、`^`、`~`、
+  比较，或以空格连接的几个比较（须全部成立，如 `>=1 <4`）。程序的 `runner` 用同一种文法。
+  不带 `@` 的约束（`xim:okrun>=0.7.1`）仍然被读取，检查器给出警告（`constraint-without-at`）。
+- 版本项可以写自己的 `deps`。它写出的每个字段（`runtime`、`build`）就是该版本这一字段的
+  完整列表；没有写的字段取平台的。不做合并，所以失去了某个依赖的版本，写出不含它的字段即可。
+- runtime 依赖绑定到依赖方安装时解析到的版本（`bound`，默认）。必须运行在用户所激活版本上的
+  插件或包装器，写 `{ "plugin-host@^2", bind = "follow" }`：此后 `xlings use` 拒绝一次使它
+  离开约束的切换，并说明三条出路。`build` 依赖上的 `bind` 是错误（`bind-on-build`）。
+- 写了版本项的 `deps` 或表形依赖项的配方，`min_client` 不低于 `2026.12.14.1`
+  （`deps-min-client`），旧客户端因此不会装出错误的依赖集合。
+
+### ELF 字段
+
+钩子要改 ELF 文件的解释器、搜索路径、soname 或所需的库时，调用模块 `elf`
+（`elf.read`、`elf.edit`、`elf.edit_many`）：xlings 自己写文件，并在替换原文件之前校验它。
+xlings 不再为配方安装 `xim:patchelf`：调用该程序的配方照旧自己声明。改用 `elf` 的配方
+`min_client` 不低于 `2026.12.14.1`；在本索引的客户端下限升到该版本之前，调用 `patchelf`
+的配方保持不变。
+
 ## 版本号
 
 - 版本键是上游的版本，按上游的写法（`binutils` 2.47、`linux-headers` 6.18.64）。

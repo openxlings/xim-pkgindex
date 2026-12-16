@@ -69,7 +69,7 @@ package = {
                 GLOBAL = "https://github.com/mvdan/sh/releases/download/v${version}/shfmt_v${version}_linux_${arch_alias}",
                 CN = "https://gitcode.com/xlings-res/shfmt/releases/download/${version}/shfmt_v${version}_linux_${arch_alias}",
             },
-            ["latest"] = { ref = "3.14.1" },
+            ["latest"] = { ref = "3.15.0" },
             ["3.14.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
@@ -78,6 +78,16 @@ package = {
                 },
                 revision = 1,
             },
+            ["3.15.0"] = {
+                arch_alias = {
+                    x86_64 = "amd64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "f2492d84c0608cccadabf7b1f94f0b669352f17c5d19ecac5f1418b6835f5e41",
+                    aarch64 = "80d76b688845a088c186a33842ab92678de473535e8c4a52a8777d0c69bd435a",
+                },
+            },
         },
         macosx = {
             source = {
@@ -85,7 +95,7 @@ package = {
                 GLOBAL = "https://github.com/mvdan/sh/releases/download/v${version}/shfmt_v${version}_darwin_${arch_alias}",
                 CN = "https://gitcode.com/xlings-res/shfmt/releases/download/${version}/shfmt_v${version}_darwin_${arch_alias}",
             },
-            ["latest"] = { ref = "3.14.1" },
+            ["latest"] = { ref = "3.15.0" },
             ["3.14.1"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
@@ -94,6 +104,16 @@ package = {
                 },
                 revision = 1,
             },
+            ["3.15.0"] = {
+                arch_alias = {
+                    x86_64 = "amd64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "443074cbeda9421d3733e33f2600f918f92a0e3386dfd012379a7c933f06e89d",
+                    aarch64 = "f47c095e05b61181986ae2043ff5025b6b7232ac194a75f519ab3f8e364653a9",
+                },
+            },
         },
         windows = {
             source = {
@@ -101,13 +121,21 @@ package = {
                 GLOBAL = "https://github.com/mvdan/sh/releases/download/v${version}/shfmt_v${version}_windows_${arch_alias}.exe",
                 CN = "https://gitcode.com/xlings-res/shfmt/releases/download/${version}/shfmt_v${version}_windows_${arch_alias}.exe",
             },
-            ["latest"] = { ref = "3.14.1" },
+            ["latest"] = { ref = "3.15.0" },
             ["3.14.1"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "13629ce28442ca80b6b5a819f7574ab39e1c28c6e26734ca816c9714e04851df",
                 },
                 revision = 1,
+            },
+            ["3.15.0"] = {
+                arch_alias = {
+                    x86_64 = "amd64",
+                },
+                sha256 = {
+                    x86_64 = "78a8d36b2e43fb791f47e34a8185f0252da0111dba89f86bc66482d0815859a5",
+                },
             },
         },
     },

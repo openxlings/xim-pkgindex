@@ -20,7 +20,7 @@ from tests.lib.xpkg_parser import parse_xpkg
 
 PKG = "tinymist"
 PKG_FILE = "pkgs/t/tinymist.lua"
-VERSION = "0.15.12"
+VERSION = "0.15.14"
 
 
 @pytest.fixture(scope="module")
@@ -109,9 +109,10 @@ for platform, suffix in pairs(targets) do
     assert(section.latest.ref == version)
     assert(section.deps == nil)
     for _, arch in ipairs(package.archs) do
-        local hash = assert(section[version].sha256[arch])
+        local item = assert(section[version][arch], "missing arch entry: " .. platform .. "/" .. arch)
+        local hash = assert(item.sha256, "missing sha256: " .. platform .. "/" .. arch)
         assert(#hash == 64 and hash:match("^%x+$"))
-        local url = section.source:gsub("%${version}", version):gsub("%${arch}", arch)
+        local url = assert(item.url, "missing url: " .. platform .. "/" .. arch)
         local expected = package.repo .. "/releases/download/v" .. version .. "/tinymist-" .. arch .. "-" .. suffix
         assert(url == expected, url)
         assert(auto.resources.GLOBAL.url[platform][arch]:gsub("%${tag}", "v" .. version) == expected)

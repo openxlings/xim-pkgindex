@@ -104,8 +104,8 @@ local expected = {
 local count = 0
 for plat, arches in pairs(expected) do
     local p = assert(package.xpm[plat], "missing xpm." .. plat)
-    assert(p.latest and p.latest.ref == "1.2.3")
-    local ver = assert(p["1.2.3"])
+    assert(p.latest and p.latest.ref == "1.2.4")
+    local ver = assert(p["1.2.4"])
     local ap = assert(global_url[plat], "missing autoupdate url for " .. plat)
     for arch, alias in pairs(arches) do
         assert(ver.arch_alias[arch] == alias)

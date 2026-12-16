@@ -67,7 +67,7 @@ package = {
 
     xpm = {
         linux = {
-            ["latest"] = { ref = "0.20.1" },
+            ["latest"] = { ref = "0.21.0" },
             ["0.20.1"] = {
                 x86_64 = {
                     url = "https://github.com/mozilla/sccache/releases/download/v0.20.1/sccache-v0.20.1-x86_64-unknown-linux-musl.tar.gz",
@@ -78,9 +78,19 @@ package = {
                     sha256 = "505324daad5fcbb1a3cab5d57d26ef42baf4d10b236df7de93a008196f1f2230",
                 },
             },
+            ["0.21.0"] = {
+                x86_64 = {
+                    url = "https://github.com/mozilla/sccache/releases/download/v0.21.0/sccache-v0.21.0-x86_64-unknown-linux-musl.tar.gz",
+                    sha256 = "178e37c0b0d48f8f95f72b6ea9e1f2c1327be93822dc98de36d25c851dc65c80",
+                },
+                aarch64 = {
+                    url = "https://github.com/mozilla/sccache/releases/download/v0.21.0/sccache-v0.21.0-aarch64-unknown-linux-musl.tar.gz",
+                    sha256 = "3665b29aa28a6bf40eb13cbc559a0597822d3cf6c868015de1dacd8372266918",
+                },
+            },
         },
         macosx = {
-            ["latest"] = { ref = "0.20.1" },
+            ["latest"] = { ref = "0.21.0" },
             ["0.20.1"] = {
                 x86_64 = {
                     url = "https://github.com/mozilla/sccache/releases/download/v0.20.1/sccache-v0.20.1-x86_64-apple-darwin.tar.gz",
@@ -91,9 +101,19 @@ package = {
                     sha256 = "d2658c9a24bab25a24fdc1917cb5b614b7c20a4ce8f363e5303d37b7e699d5ec",
                 },
             },
+            ["0.21.0"] = {
+                x86_64 = {
+                    url = "https://github.com/mozilla/sccache/releases/download/v0.21.0/sccache-v0.21.0-x86_64-apple-darwin.tar.gz",
+                    sha256 = "6147262d206bc0ab3ceff0bae4abdcbc22e9e0ff9993aea1f1d56217b84157de",
+                },
+                aarch64 = {
+                    url = "https://github.com/mozilla/sccache/releases/download/v0.21.0/sccache-v0.21.0-aarch64-apple-darwin.tar.gz",
+                    sha256 = "64d017986906adbec6cadbae46d3c43ede9ce9a330c5a79fc4f00aaa80abecb1",
+                },
+            },
         },
         windows = {
-            ["latest"] = { ref = "0.20.1" },
+            ["latest"] = { ref = "0.21.0" },
             ["0.20.1"] = {
                 x86_64 = {
                     url = "https://github.com/mozilla/sccache/releases/download/v0.20.1/sccache-v0.20.1-x86_64-pc-windows-msvc.zip",
@@ -102,6 +122,16 @@ package = {
                 aarch64 = {
                     url = "https://github.com/mozilla/sccache/releases/download/v0.20.1/sccache-v0.20.1-aarch64-pc-windows-msvc.zip",
                     sha256 = "9c289e040e49a2028518614cef410d8d6ccd1a8d74a0889e066a48cdd1459b67",
+                },
+            },
+            ["0.21.0"] = {
+                x86_64 = {
+                    url = "https://github.com/mozilla/sccache/releases/download/v0.21.0/sccache-v0.21.0-x86_64-pc-windows-msvc.zip",
+                    sha256 = "1a2b19e68170ce500784a9d252c2a63eeca37fe5649bccb6a6bc681072241a34",
+                },
+                aarch64 = {
+                    url = "https://github.com/mozilla/sccache/releases/download/v0.21.0/sccache-v0.21.0-aarch64-pc-windows-msvc.zip",
+                    sha256 = "988c9033f0f3eef86bc999729eed1f24ab5ccac0e6f749605549e609f8f70c72",
                 },
             },
         },
