@@ -81,7 +81,11 @@ package = {
             -- Revision 1 regenerates Linux compiler cfgs with strict managed
             -- header search. The published archives and their digests remain
             -- unchanged; resource-map restructuring alone needs no revision.
-            ["latest"] = { ref = "22.1.8" },
+            --
+            -- `latest` is the line's default and must resolve on every
+            -- platform: 23.1.3 does, 23.1.6 does not (LLVM publishes no macOS
+            -- binary for it), so 23.1.6 stays selectable by exact version only.
+            ["latest"] = { ref = "23.1.3" },
             ["20.1.7"] = {
                 revision = 1,
                 x86_64 = {
@@ -178,7 +182,7 @@ package = {
         -- std modules), with the static .a libs, lldb and clang extra tools
         -- dropped. Built via .agents/tools/build-llvm-subpkg.sh (--pkg llvm).
         macosx = {
-            ["latest"] = { ref = "22.1.8" },
+            ["latest"] = { ref = "23.1.3" },
             ["20.1.7"] = {
                 url = {
                     GLOBAL = "https://github.com/xlings-res/llvm/releases/download/20.1.7/llvm-20.1.7-macosx-arm64.tar.xz",
@@ -215,7 +219,7 @@ package = {
             },
         },
         windows = {
-            ["latest"] = { ref = "22.1.8" },
+            ["latest"] = { ref = "23.1.3" },
             -- 20.1.7 and 22.1.8 are carved from upstream Windows builds made
             -- without zlib and zstd: their lld reads no compressed debug
             -- section, which the same versions read on Linux and macOS
