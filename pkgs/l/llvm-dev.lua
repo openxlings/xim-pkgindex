@@ -3,7 +3,7 @@ package = {
     homepage = "https://llvm.org",
 
     name = "llvm-dev",
-    description = "LLVM and Clang development kit: headers, CMake packages, llvm-config, shared libLLVM and libclang-cpp (20.x is mesa's clc bundle)",
+    description = "LLVM and Clang development kit: headers, CMake packages, llvm-config, shared libLLVM and libclang-cpp (20.x is mesa's clc bundle; mcpp bindings: llvm.dev, llvm.libclang)",
     authors = {"LLVM Project", "KhronosGroup"},
     licenses = {"Apache-2.0 WITH LLVM-exception"},
     repo = "https://github.com/llvm/llvm-project",
@@ -31,7 +31,7 @@ package = {
     -- they would be packaged when one does.
     status = "dev",
     categories = {"toolchain", "llvm", "build"},
-    keywords = {"llvm", "clang", "libclang-cpp", "llvm-config", "cmake", "libclc", "spirv", "mesa", "build-only"},
+    keywords = {"llvm", "clang", "libclang-cpp", "libclang", "llvm-config", "cmake", "libclc", "spirv", "mesa", "build-only", "mcpp"},
 
     -- No `programs` and no `xvm_enable`, exactly as libllvm does it — and that
     -- omission is the important line in this file.
