@@ -72,8 +72,10 @@ package = {
             -- glibc here would leave libstdc++ and libz unresolvable and the
             -- tools would not start.
             deps = { "xim:glibc", "xim:gcc-runtime", "xim:zlib" },
-            ["latest"] = { ref = "22.1.8" },
+            ["latest"] = { ref = "23.1.3" },
             ["20.1.7"] = {
+                -- 1: an install hook, so clients up to 2026.12.5.3 relocate it (elfpatch).
+                revision = 1,
                 x86_64 = {
                     url = {
                         GLOBAL = "https://github.com/xlings-res/llvm/releases/download/20.1.7/llvm-tools-20.1.7-linux-x86_64.tar.gz",
@@ -83,6 +85,8 @@ package = {
                 },
             },
             ["22.1.8"] = {
+                -- 1: an install hook, so clients up to 2026.12.5.3 relocate it (elfpatch).
+                revision = 1,
                 x86_64 = {
                     url = {
                         GLOBAL = "https://github.com/xlings-res/llvm/releases/download/22.1.8/llvm-tools-22.1.8-linux-x86_64.tar.gz",
@@ -92,6 +96,8 @@ package = {
                 },
             },
             ["23.1.3"] = {
+                -- 1: an install hook, so clients up to 2026.12.5.3 relocate it (elfpatch).
+                revision = 1,
                 x86_64 = {
                     url = {
                         GLOBAL = "https://github.com/xlings-res/llvm/releases/download/23.1.3/llvm-tools-23.1.3-linux-x86_64.tar.gz",
@@ -110,7 +116,7 @@ package = {
         },
         windows = {
             strip = 1,
-            ["latest"] = { ref = "22.1.8" },
+            ["latest"] = { ref = "23.1.3" },
             ["20.1.7"] = {
                 url = {
                     GLOBAL = "https://github.com/xlings-res/llvm/releases/download/20.1.7/llvm-tools-20.1.7-windows-x86_64.zip",
@@ -142,7 +148,7 @@ package = {
         -- for files that include libc++ headers (e.g. #include <gtest/gtest.h>).
         macosx = {
             strip = 1,
-            ["latest"] = { ref = "22.1.8" },
+            ["latest"] = { ref = "23.1.3" },
             ["20.1.7"] = {
                 url = {
                     GLOBAL = "https://github.com/xlings-res/llvm/releases/download/20.1.7/llvm-tools-20.1.7-macosx-arm64.tar.xz",
@@ -176,6 +182,15 @@ import("xim.libxpkg.path")
 
 local tools = { "clang-format", "clang-tidy", "clangd" }
 
+
+-- The payload is in place when install() starts (spec 3); this hook adjusts
+-- nothing. It is here for the clients up to 2026.12.5.3, which relocate a
+-- payload (elfpatch) only after an install hook ran: without one, the
+-- program kept the build machine's loader. Remove it when the index's oldest
+-- client relocates a package that has no install hook.
+function install()
+    return true
+end
 
 function config()
     local bindir = path.join(pkginfo.install_dir(), "bin")
