@@ -3,18 +3,35 @@ package = {
     homepage = "https://llvm.org",
 
     name = "llvm-dev",
-    description = "LLVM build-time inputs for mesa: clang-cpp + SPIRV-LLVM-Translator + libclc",
+    description = "LLVM and Clang development kit: headers, CMake packages, llvm-config, shared libLLVM and libclang-cpp (20.x is mesa's clc bundle; mcpp bindings: llvm.dev, llvm.libclang)",
     authors = {"LLVM Project", "KhronosGroup"},
     licenses = {"Apache-2.0 WITH LLVM-exception"},
     repo = "https://github.com/llvm/llvm-project",
 
     type = "package",
-    archs = {"x86_64"},
-    -- dev, deliberately. Nothing a user installs should need this: it exists so
-    -- that BUILDING mesa has reproducible inputs instead of borrowed host ones.
+    archs = {"x86_64", "aarch64"},
+    -- dev, deliberately. Nothing a user installs should need this: it is what a
+    -- program that links LLVM or Clang as a library BUILDS against, so that the
+    -- build has reproducible inputs instead of borrowed host ones.
+    --
+    -- Two kinds of payload live under this name, and the version tells them apart:
+    --
+    --   22.1.8, 23.1.3   the development kit: LLVM and Clang as shared libraries
+    --                    (libLLVM, libclang-cpp), headers, lib/cmake/llvm and
+    --                    lib/cmake/clang, llvm-config; X86, AMDGPU and SPIRV.
+    --                    Built from upstream's source by tools/res/graphics/
+    --                    build-llvm-family.sh together with the matching libllvm.
+    --   20.1.7.1         mesa's clc bundle: the same, plus SPIRV-LLVM-Translator
+    --                    and libclc, which mesa's iris and d3d12 need to build.
+    --                    Frozen: mesa 26.2.8 is pinned to LLVM 20.1 (libllvm
+    --                    20.1.7), and the bundle moves when that pin does.
+    --
+    -- The translator and libclc are not part of the kit and are not offered for
+    -- 22 or 23 (no consumer asks for them); .agents/docs/llvm-dev.md records how
+    -- they would be packaged when one does.
     status = "dev",
     categories = {"toolchain", "llvm", "build"},
-    keywords = {"llvm", "clang", "libclc", "spirv", "mesa", "build-only"},
+    keywords = {"llvm", "clang", "libclang-cpp", "libclang", "llvm-config", "cmake", "libclc", "spirv", "mesa", "build-only", "mcpp"},
 
     -- No `programs` and no `xvm_enable`, exactly as libllvm does it — and that
     -- omission is the important line in this file.
@@ -37,13 +54,19 @@ package = {
             resources = {
                 GLOBAL = {
                     url = {
-                        linux = "https://github.com/xlings-res/llvm-dev/releases/download/${version}/llvm-dev-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://github.com/xlings-res/llvm-dev/releases/download/${version}/llvm-dev-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/llvm-dev/releases/download/${version}/llvm-dev-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
                 CN = {
                     url = {
-                        linux = "https://gitcode.com/xlings-res/llvm-dev/releases/download/${version}/llvm-dev-${version}-linux-x86_64.tar.gz",
+                        linux = {
+                            x86_64 = "https://gitcode.com/xlings-res/llvm-dev/releases/download/${version}/llvm-dev-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res/llvm-dev/releases/download/${version}/llvm-dev-${version}-linux-aarch64.tar.gz",
+                        },
                     },
                     required = true,
                 },
@@ -70,11 +93,20 @@ package = {
             --
             -- which gcc-runtime 15.1.0 satisfies comfortably. A floor, not a pin:
             -- libstdc++ is backward compatible, so a newer runtime also serves.
-            deps = { "xim:gcc-runtime@>=15", "xim:glibc@>=2.38" },
+            -- glibc@>=2.44 is the measured floor of the 22.1.8 and 23.1.3 kit:
+            -- libLLVM.so and llvm-exegesis import `cosh` and `sinh` at
+            -- GLIBC_2.44 (the versions glibc 2.44 added), the newest symbol
+            -- version in the payload; the C++ side is GLIBCXX_3.4.30 /
+            -- CXXABI_1.3.13, which gcc-runtime 15.1.0 defines. `deps` is read per
+            -- platform, so the floor of the newest payload is the platform's:
+            -- 20.1.7.1 (floor 2.38 when it was built) now resolves glibc 2.44 as
+            -- well, which is what its one consumer, the mesa build's SubOS,
+            -- already has. Its asset is untouched.
+            deps = { "xim:gcc-runtime@>=15", "xim:glibc@>=2.44" },
             exports = {
                 runtime = { libdirs = { "lib" } },
             },
-            ["latest"] = { ref = "20.1.7.1" },
+            ["latest"] = { ref = "23.1.3" },
             -- 20.1.7.1: upstream llvm-project is 20.1.7, the fourth component is
             -- ours. It is a different payload, not a rebuild of the same thing:
             --
@@ -112,6 +144,41 @@ package = {
                 },
                 sha256 = { x86_64 = "5a00dd63168c7520d972f142dabf3f3ae79edc38f58a3f4740999e9264c3a99e" },
             },
+
+            -- 22.1.8 and 23.1.3: the development kit, one upstream release each
+            -- (llvm-project's own source, digest in tools/res/inputs.txt), built
+            -- by tools/res/graphics/build-llvm-family.sh in the resource factory
+            -- (`tools/res/build.sh llvm-dev <version> <out>`). x86_64 builds with
+            -- gcc 15.1.0; aarch64 has no gcc 15 in the index and builds with
+            -- 16.2.0 (the same compiler as libllvm 20.1.7's aarch64 payload), so
+            -- the deps above describe both.
+            --
+            -- The key is the upstream version: the fourth segment of 20.1.7.1 is
+            -- not a convention to follow (spec 2 creates no packaging versions);
+            -- a rebuild of the same upstream release is a `revision`.
+            ["22.1.8"] = {
+                url = {
+                    GLOBAL = "https://github.com/xlings-res/llvm-dev/releases/download/22.1.8/llvm-dev-22.1.8-linux-x86_64.tar.gz",
+                    CN     = "https://gitcode.com/xlings-res/llvm-dev/releases/download/22.1.8/llvm-dev-22.1.8-linux-x86_64.tar.gz",
+                },
+                sha256 = { x86_64 = "bacd996f8dc4fe60cb0d17d3c719b19c4dfaa847605715fbe35b6889eccb47af" },
+            },
+            ["23.1.3"] = {
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/llvm-dev/releases/download/23.1.3/llvm-dev-23.1.3-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/llvm-dev/releases/download/23.1.3/llvm-dev-23.1.3-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "a164433e3cfef68a2c925f4d1b414803ee94a043da23bcfbf37fb96c7ed9b24f",
+                },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/llvm-dev/releases/download/23.1.3/llvm-dev-23.1.3-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/llvm-dev/releases/download/23.1.3/llvm-dev-23.1.3-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "df4805221b1000dfbc54bcb572948d92bb8fd6a26cb3fd4ce8cbf5ca145a43dc",
+                },
+            },
         },
     },
 }
@@ -143,26 +210,42 @@ function install()
     os.tryrm(pkginfo.install_dir())
     os.mv(src, pkginfo.install_dir())
 
-    __relocate_pc()
+    local mesa_bundle = __is_mesa_bundle()
+    if mesa_bundle then __relocate_pc() end
     selfcontain.seal(pkginfo.install_dir())
 
-    -- Assert the three things mesa will ask for, by the name it asks for them.
+    -- Assert what the consumer will ask for, by the name it asks for it.
     --
-    -- A missing one here is silent otherwise: mesa's meson reports
-    -- `Dependency libclc found: NO` or falls through to looking for a wrap
-    -- subproject, and the error names mesa rather than this package.
+    -- A missing one here is silent otherwise: the consumer's configure reports
+    -- `Dependency libclc found: NO` or `Could not find a package configuration
+    -- file provided by "LLVM"`, and the error names the consumer rather than
+    -- this package.
     local want = {
-        { "lib/libclang-cpp.so",        "cpp.find_library('clang-cpp')  meson.build:1900" },
-        { "lib/libLLVMSPIRVLib.so",     "dependency('LLVMSPIRVLib')     meson.build:1882" },
-        { "share/pkgconfig/libclc.pc",  "dependency('libclc')           meson.build:850"  },
+        { "lib/libclang-cpp.so", "cpp.find_library('clang-cpp')  meson.build:1900; find_package(Clang)" },
     }
+    if mesa_bundle then
+        -- mesa's clc chain (20.x only: the translator and libclc are not in the kit)
+        want[#want + 1] = { "lib/libLLVMSPIRVLib.so",    "dependency('LLVMSPIRVLib')     meson.build:1882" }
+        want[#want + 1] = { "share/pkgconfig/libclc.pc", "dependency('libclc')           meson.build:850"  }
+    else
+        want[#want + 1] = { "bin/llvm-config",                       "dependency('llvm', method: 'config-tool')" }
+        want[#want + 1] = { "lib/libLLVM.so",                        "find_package(LLVM); llvm-config --link-shared" }
+        want[#want + 1] = { "lib/cmake/llvm/LLVMConfig.cmake",       "find_package(LLVM CONFIG)" }
+        want[#want + 1] = { "lib/cmake/clang/ClangConfig.cmake",     "find_package(Clang CONFIG)" }
+        want[#want + 1] = { "include/llvm/IR/Module.h",              "#include <llvm/IR/Module.h>" }
+        want[#want + 1] = { "include/clang/Basic/Version.h",         "#include <clang/Basic/Version.h>" }
+    end
     for _, w in ipairs(want) do
         if not os.isfile(path.join(pkginfo.install_dir(), w[1])) then
             raise("llvm-dev payload is missing " .. w[1] .. " -- " .. w[2])
         end
     end
 
-    log.info("llvm-dev: build-time inputs in place (clang-cpp, LLVMSPIRVLib, libclc)")
+    if mesa_bundle then
+        log.info("llvm-dev: build-time inputs in place (clang-cpp, LLVMSPIRVLib, libclc)")
+    else
+        log.info("llvm-dev: development kit in place (libLLVM, libclang-cpp, llvm-config, CMake packages)")
+    end
     log.warn("llvm-dev is a BUILD-time package. It registers no programs; reach "
              .. "its tools by payload path. It must not appear in a shipped "
              .. "payload's runtime closure.")
@@ -188,6 +271,13 @@ function uninstall()
 end
 
 -- private
+
+-- 20.x is mesa's clc bundle (translator and libclc beside LLVM); every later
+-- version is the development kit. The published payloads are keyed by version
+-- and never change, so this is a fact about the versions, not a setting.
+function __is_mesa_bundle()
+    return pkginfo.version():match("^20%.") ~= nil
+end
 
 -- libclc.pc carries the absolute paths of the machine that built it.
 --

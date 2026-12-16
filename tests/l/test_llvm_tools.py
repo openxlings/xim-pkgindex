@@ -38,6 +38,13 @@ class TestStatic:
         assert_no_typos(PKG_FILE)
 
     @pytest.mark.static
+    def test_latest_is_23_1_3_on_every_platform(self, meta):
+        rc = meta.raw_content
+        assert rc.count('["latest"] = { ref = "23.1.3" }') == 3, \
+            "linux, windows and macosx latest must all resolve 23.1.3"
+        assert '["latest"] = { ref = "22.1.8" }' not in rc
+
+    @pytest.mark.static
     def test_supports_macosx_arm64(self, meta):
         # Apple Silicon slim bundle, mirroring llvm.lua's macOS-ARM64 source.
         macosx = re.search(r"macosx\s*=\s*\{(.*?)\n        \}", meta.raw_content.split("    xpm = {", 1)[1], re.DOTALL)

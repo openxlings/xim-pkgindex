@@ -104,18 +104,21 @@ package = {
         },
         linux = {
             strip = 1,
-            ["latest"] = { ref = "22.1.8" },
+            ["latest"] = { ref = "23.1.3" },
             ["22.1.8"] = { sha256 = { x86_64 = "e3e33e3d8b991810f0645221241a6ae55023bd8da10bb5febcd98098cc8d8982", aarch64 = "e3e33e3d8b991810f0645221241a6ae55023bd8da10bb5febcd98098cc8d8982" } },
+            ["23.1.3"] = { sha256 = { x86_64 = "9158458a5f5b0ed3cfd93eef69255b6a58da3f2fd3bd868f40eb091cc35f7376", aarch64 = "9158458a5f5b0ed3cfd93eef69255b6a58da3f2fd3bd868f40eb091cc35f7376" } },
         },
         macosx = {
             strip = 1,
-            ["latest"] = { ref = "22.1.8" },
+            ["latest"] = { ref = "23.1.3" },
             ["22.1.8"] = { sha256 = "e3e33e3d8b991810f0645221241a6ae55023bd8da10bb5febcd98098cc8d8982" },
+            ["23.1.3"] = { sha256 = "9158458a5f5b0ed3cfd93eef69255b6a58da3f2fd3bd868f40eb091cc35f7376" },
         },
         windows = {
             strip = 1,
-            ["latest"] = { ref = "22.1.8" },
+            ["latest"] = { ref = "23.1.3" },
             ["22.1.8"] = { sha256 = "e3e33e3d8b991810f0645221241a6ae55023bd8da10bb5febcd98098cc8d8982" },
+            ["23.1.3"] = { sha256 = "9158458a5f5b0ed3cfd93eef69255b6a58da3f2fd3bd868f40eb091cc35f7376" },
         },
     },
 }
@@ -139,11 +142,18 @@ function install()
     -- the standard library reads it rather than writing its own -- an export
     -- table naming absent declarations is an error in the module interface, not
     -- in the consumer.
-    if not fs.is_file(path.join(dir, "include", "c++", "v1", "algorithm")) then
-        error("libcxx-headers payload is missing include/c++/v1/algorithm")
-    end
-    if not fs.is_file(path.join(dir, "share", "libc++", "v1", "std", "array.inc")) then
-        error("libcxx-headers payload is missing share/libc++/v1/std/array.inc")
+    local want = {
+        { "include/c++/v1/algorithm", "headers" },
+        { "share/libc++/v1/std/array.inc", "std module export tables" },
+        { "share/libc++/v1/std/cstdio.inc", "std module export tables (#2116 lives here)" },
+        { "share/libc++/v1/std.cppm", "std module source" },
+        { "share/libc++/v1/std.compat.cppm", "std.compat module source" },
+        { "share/libc++/v1/std.compat/cassert.inc", "std.compat export tables" },
+    }
+    for _, w in ipairs(want) do
+        if not fs.is_file(path.join(dir, w[1])) then
+            error("libcxx-headers payload is missing " .. w[1] .. " (" .. w[2] .. ")")
+        end
     end
 
     return true
