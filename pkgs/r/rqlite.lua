@@ -1,7 +1,9 @@
 -- rqlite: upstream portable client/server archives, verified against GitHub
 -- Release v10.8.0 asset digests and downloaded bytes on 2026-11-27.
 -- Linux x86_64 and aarch64 are GNU ELF builds (libc/libm); both use the
--- declared glibc runtime and xlings' automatic ELF loader/RPATH sealing.
+-- declared glibc runtime with interpreter-only sealing: the managed loader
+-- finds its libraries beside itself, and keeping the RPATH rewrite out of the
+-- way preserves Go's 64 KiB-aligned segments.
 -- The amd64-musl asset is dynamically linked too, not a static alternative.
 -- Windows x86_64 is PE32+ and uses Windows' UCRT. No macOS or Windows ARM64
 -- portable asset exists in this release. Linux also ships rqbench; retain it.
@@ -51,8 +53,11 @@ package = {
  CN = "https://gitcode.com/xlings-res/rqlite/releases/download/${version}/rqlite-v${version}-linux-${arch_alias}.tar.gz", },
             deps = {
                 runtime = { "xim:glibc@2.44.3" },
-                -- 0.18.0 corrupts these Go ELFs when adding RPATH.
-                build = { "xim:patchelf@>=0.19.3" },
+                -- Clients before libxpkg 0.0.73 set INTERP with patchelf: 0.19.3
+                -- misplaces 64 KiB-aligned Go ELFs (moves the first LOAD to
+                -- address 0), while 0.18.0 handles the interpreter-only edit.
+                -- Newer clients write with their own ELF writer.
+                build = { "xim:patchelf@0.18.0" },
             },
             ["latest"] = { ref = "10.8.1" },
             ["10.8.0"] = {
@@ -61,7 +66,7 @@ package = {
                     x86_64 = "3bf0f1dba46b4d069ef3c49dc1fe1d1a05d5ad9d16d1de9daa4afea1f0203038",
                     aarch64 = "a26bb98755bb608cff457e3d0a2161bca42dbe8bc507a6373595c04d44d576f9",
                 },
-                revision = 1,
+                revision = 2,
             },
             ["10.8.1"] = {
                 arch_alias = {
@@ -114,9 +119,9 @@ function install()
     local windows = archive:match("%.zip$") ~= nil
     payload.unpack({ extracted = name:gsub("%.tar%.gz$", ""):gsub("%.zip$", "") })
     if not windows then
-        -- Go's arm64 ELFs use 64 KiB segment alignment; patchelf 0.19.3 fails
-        -- --set-interpreter after --set-rpath ("virtual address space underrun").
-        -- Like the other Go recipes, skip the automatic pass and point the
+        -- Go's arm64 ELFs use 64 KiB segment alignment; patchelf 0.19.3 breaks
+        -- them on any interpreter growth (first LOAD moves to address 0). Like
+        -- the other Go recipes, skip the automatic pass and point the
         -- executables at the managed glibc loader; its libc/libm sit beside it.
         assert(type(elfpatch.skip) == "function" and type(elfpatch.set_interpreter) == "function",
             "rqlite requires elfpatch interpreter control; run xlings self update")

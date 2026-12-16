@@ -114,7 +114,8 @@ local auto = package.extensions.autoupdate
 assert(auto.source == "https://github.com/rqlite/rqlite/releases")
 assert(auto.resources.GLOBAL.required == true and auto.resources.CN == nil)
 assert(package.xpm.linux.deps.runtime[1] == "xim:glibc@2.44.3")
-assert(package.xpm.linux.deps.build[1] == "xim:patchelf@>=0.19.3")
+assert(package.xpm.linux.deps.build[1] == "xim:patchelf@0.18.0")
+assert(package.xpm.linux["10.8.0"].revision == 2)
 assert(package.xpm.windows.deps == nil and package.xpm.macosx == nil)
 local expected = {
     linux = {
