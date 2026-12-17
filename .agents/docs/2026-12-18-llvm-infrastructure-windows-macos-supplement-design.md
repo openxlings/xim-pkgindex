@@ -216,7 +216,7 @@ Related records:
 | `xim:llvm@23.1.3` | x86_64, aarch64 | arm64 | x86_64 | already complete; unchanged |
 | `xim:llvm-tools@23.1.3` | x86_64, aarch64 | arm64 | x86_64 | already complete; unchanged |
 | `xim:llvm-dev@23.1.3` | x86_64, aarch64 | **missing** | **missing** | add macOS arm64 + Windows x86_64 assets/entries |
-| `xim:libllvm@23.1.3` | x86_64, aarch64 | **missing** | **missing** | add macOS arm64 + Windows x86_64 runtime assets/entries |
+| `xim:libllvm@23.1.3` | x86_64, aarch64 | **missing** | **missing** | add macOS arm64 runtime asset/entry; Windows x86_64 **N/A** (no shared libLLVM on 23.1.3, §8.10) |
 | `xim:libcxx-headers@23.1.3` | all platforms (one text archive) | yes | yes | already complete; unchanged |
 | `llvm.dev@23.1.3` | linux only | **missing** | **missing** | add `macosx`/`windows`, cross-platform hook/manifest/skill |
 | `llvm.libclang@23.1.3` | linux only | **missing** | **missing** | add `macosx`/`windows`, cross-platform hook/manifest/skill |
@@ -1450,7 +1450,7 @@ recipes has been changed yet.
 | `xim:llvm@23.1.3` | x86_64/aarch64 | yes | yes | existing upstream carve |
 | `xim:llvm-tools@23.1.3` | x86_64/aarch64 | yes | yes | existing upstream carve |
 | `xim:llvm-dev@23.1.3` | x86_64/aarch64 (existing) | **new** | **new** | source build of `llvm-project-23.1.3`; reusable native CI |
-| `xim:libllvm@23.1.3` | x86_64/aarch64 (existing) | **new** | **new if the shared shape passes, else N/A** (D10) | same build as kit |
+| `xim:libllvm@23.1.3` | x86_64/aarch64 (existing) | **new** | **N/A**: no shared libLLVM on 23.1.3 (D10, §8.10) | same build as kit |
 | `xim:libcxx-headers@23.1.3` | yes | yes | yes | text archive, unchanged |
 | `llvm.dev@23.1.3` | yes | **new** | **new** | binding of `xim:llvm-dev@23.1.3` |
 | `llvm.libclang@23.1.3` | yes | **new** | **new** | binding of same kit; depends `llvm.dev` |
@@ -1785,4 +1785,39 @@ shape only and is recorded as a documented reduction for the static shape;
 (b) native defects are found per run, so every change to the script is exercised
 by a branch dry run (`workflow_dispatch` on the branch: the build jobs hold no
 secret and `review-draft` is skipped for any non-`main` ref) before it merges.
+
+### 8.10 Outcome of the shared Windows shape: no-go on 23.1.3
+
+The shared clang-cl superset configured (after dropping the plugin-export flag)
+and compiled more than two thousand steps, then failed in LLVM's own headers:
+
+```text
+llvm/lib/Transforms/Vectorize/VPlan.h(3851,3): error: attribute 'dllexport'
+cannot be applied to member of 'dllexport' class      (LLVM_ABI expands to dllexport)
+```
+
+`LLVM_BUILD_LLVM_DYLIB_VIS` is the test-oriented option the survey already
+flagged (§1.3); with 23.1.3 sources and clang-cl it does not build, and clang
+reports this as a hard error, not a warning. Fixing it would mean patching LLVM
+sources, which the kit does not do (the payload is upstream-pure
+`llvmorg-23.1.3`).
+
+Decision (the go/no-go that D9 reserved):
+
+- **The Windows kit is the static shape** (RTTI on, `X86;AMDGPU;SPIRV`,
+  `LLVM*.lib` + clang `.lib`s, `LLVM-C.dll`/`libclang.dll`, plugins off per 8.9).
+  It is the industry-standard shape (§1.3) and the one the recipes and bindings
+  assert.
+- **Windows `xim:libllvm@23.1.3` is not published** (D10): there is no shared
+  `LLVM.dll` to be the runtime of. It is recorded as N/A, not as a gap.
+- `llvm.dev` / `llvm.libclang` Windows consume the static kit: the link
+  interface comes from `llvm-config --libs --system-libs` and the CMake
+  components (D4's static-baseline branch is the Windows contract). Clang plugin
+  loading is not offered on Windows; the plugin acceptance of the `llvm-libclang`
+  member is gated to Linux/macOS with the reduction stated in the skill and docs.
+- The `shared` leg stays in the workflow as an explicit opt-in
+  (`windows-x86_64-shared`) so the option can be retried against a later LLVM; the
+  default `windows-x86_64` is the static leg only.
+- D3's Windows branch for `llvm-dev` asserts the static file set only;
+  `required_kit_files` keeps the shared set for the opt-in leg.
 
