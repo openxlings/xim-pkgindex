@@ -1,0 +1,168 @@
+"""tools/res/graphics/build-llvm-family-native.py configuration policy."""
+import importlib.util
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _load():
+    path = ROOT / "tools/res/graphics/build-llvm-family-native.py"
+    spec = importlib.util.spec_from_file_location("build_llvm_family_native", path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+native = _load()
+
+
+def _args(platform, shared=True):
+    return native.cmake_args(
+        platform, "arm64" if platform == "macosx" else "x86_64", "23.1.3",
+        Path("/src"), Path("/build"), Path("/prefix"), shared=shared,
+        cc="clang-cl" if platform == "windows" else "clang",
+        cxx="clang-cl" if platform == "windows" else "clang++")
+
+
+def test_macos_config_is_the_shared_rtti_contract():
+    args = _args("macosx")
+    assert "-DLLVM_ENABLE_PROJECTS=clang" in args
+    assert "-DLLVM_TARGETS_TO_BUILD=X86;AMDGPU;SPIRV" in args
+    assert "-DLLVM_ENABLE_RTTI=ON" in args
+    assert "-DLLVM_BUILD_LLVM_DYLIB=ON" in args
+    assert "-DLLVM_LINK_LLVM_DYLIB=ON" in args
+    assert "-DCLANG_LINK_CLANG_DYLIB=ON" in args
+    assert "-DLLVM_ENABLE_PLUGINS=ON" in args
+    assert "-DCMAKE_OSX_DEPLOYMENT_TARGET=14.0" in args
+    assert "-DCMAKE_INSTALL_RPATH=@loader_path/../lib" in args
+    assert not any(a.startswith("-DLLVM_BUILD_LLVM_DYLIB_VIS=") for a in args)
+
+
+def test_windows_shared_superset_config():
+    args = _args("windows", shared=True)
+    assert "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL" in args
+    assert "-DLLVM_USE_CRT_RELEASE=MD" in args
+    assert "-DLLVM_BUILD_LLVM_DYLIB=ON" in args
+    assert "-DLLVM_BUILD_LLVM_DYLIB_VIS=ON" in args
+    assert "-DLLVM_DYLIB_EXPORT_INLINES=ON" in args
+    assert "-DLLVM_LINK_LLVM_DYLIB=ON" in args
+    assert "-DCLANG_LINK_CLANG_DYLIB=ON" in args
+    assert "-DLLVM_EXPORT_SYMBOLS_FOR_PLUGINS=ON" in args
+    assert "-DLLVM_ENABLE_RTTI=ON" in args
+
+
+def test_windows_static_baseline_does_not_request_the_shared_dll():
+    args = _args("windows", shared=False)
+    assert "-DLLVM_BUILD_LLVM_C_DYLIB=ON" in args
+    assert "-DLLVM_BUILD_LLVM_DYLIB=ON" not in args
+    assert "-DLLVM_BUILD_LLVM_DYLIB_VIS=ON" not in args
+    assert "-DLLVM_LINK_LLVM_DYLIB=ON" not in args
+    assert "-DCLANG_LINK_CLANG_DYLIB=ON" not in args
+    assert "-DLLVM_ENABLE_PLUGINS=ON" in args
+    assert "-DLLVM_ENABLE_RTTI=ON" in args
+
+
+def test_input_digest_is_read_from_inputs_file(tmp_path):
+    f = tmp_path / "inputs.txt"
+    f.write_text("# comment\nllvm-project 23.1.3 deadbeef\n", encoding="utf-8")
+    assert native.read_input_digest(f, "23.1.3") == "deadbeef"
+
+
+def test_provenance_has_no_build_machine_paths(tmp_path):
+    text = native.make_provenance(
+        "windows", "x86_64", "23.1.3", "a" * 64, "static",
+        "clang version 19.1.0", "cmake 4.5.1", "1.12.1", "3.12.0")
+    assert str(tmp_path) not in text
+    assert "/home/" not in text and "/Users/" not in text
+    assert "sha256 " + "a" * 64 in text
+    assert "static baseline" in text
+
+
+def test_cmake_args_take_the_target_list_for_the_dry_run():
+    args = native.cmake_args("windows", "x86_64", "23.1.3", Path("/src"), Path("/b"),
+                             Path("/p"), shared=False, cc="clang-cl", cxx="clang-cl",
+                             targets="X86")
+    assert "-DLLVM_TARGETS_TO_BUILD=X86" in args
+
+
+def test_archive_names_carry_the_windows_shape_and_static_has_no_runtime():
+    assert native.archive_names("macosx", "arm64", "23.1.3", "shared") == (
+        "llvm-dev-23.1.3-macosx-arm64.tar.gz", "libllvm-23.1.3-macosx-arm64.tar.gz")
+    assert native.archive_names("windows", "x86_64", "23.1.3", "shared") == (
+        "llvm-dev-23.1.3-windows-x86_64-shared.zip",
+        "libllvm-23.1.3-windows-x86_64-shared.zip")
+    # D10: no shared libLLVM, no libllvm archive
+    assert native.archive_names("windows", "x86_64", "23.1.3", "static") == (
+        "llvm-dev-23.1.3-windows-x86_64-static.zip", None)
+
+
+def test_the_static_shape_cannot_make_a_runtime_companion(tmp_path):
+    import pytest
+    with pytest.raises(native.BuildError):
+        native.pack_runtime_companion(tmp_path / "prefix", tmp_path / "rt", "windows", "static")
+
+
+def test_required_files_follow_the_run_shape():
+    shared = native.required_kit_files("windows", "23.1.3", "shared")
+    static = native.required_kit_files("windows", "23.1.3", "static")
+    assert "bin/LLVM.dll" in shared and "lib/clang-cpp.lib" in shared
+    assert "bin/LLVM.dll" not in static and "bin/LLVM-C.dll" in static
+
+
+def test_the_build_does_not_shadow_the_platform_module():
+    # build() once called platform.system() on its own `platform: str` argument
+    import inspect
+    src = inspect.getsource(native.build)
+    assert "hostplatform.system()" in src and " platform.system()" not in src
+
+
+def test_a_failing_shape_is_not_replaced_by_the_other(tmp_path, monkeypatch):
+    import pytest
+    calls = []
+
+    def fake_logged(cmd, **kw):
+        calls.append(kw["what"])
+        if kw["what"].startswith("build"):
+            raise native.BuildError("link failed")
+
+    monkeypatch.setattr(native, "run_logged", fake_logged)
+    with pytest.raises(native.BuildError):
+        native.configure_and_build("windows", "x86_64", "23.1.3", tmp_path / "src",
+                                   tmp_path, tmp_path / "prefix", {}, "clang-cl",
+                                   "clang-cl", "cmake", "ninja", [], shape="shared")
+    assert calls == ["configure (shared)", "build (shared)"]
+
+
+def test_dry_run_configures_x86_only_and_builds_the_link_targets(tmp_path, monkeypatch):
+    seen = []
+    monkeypatch.setattr(native, "run_logged", lambda cmd, **kw: seen.append(cmd))
+    times = native.configure_and_build("windows", "x86_64", "23.1.3", tmp_path / "src",
+                                       tmp_path, tmp_path / "prefix", {}, "clang-cl",
+                                       "clang-cl", "cmake", "ninja", [], shape="static",
+                                       dry_run=True)
+    assert set(times) == {"configure", "build"}
+    assert "-DLLVM_TARGETS_TO_BUILD=X86" in seen[0]
+    assert seen[1][-2:] == ["LLVM-C", "libclang"]
+    assert len(seen) == 2  # no install
+
+
+def test_dry_run_report_has_numbers_and_no_paths(tmp_path):
+    out = tmp_path / "out"
+    out.mkdir()
+    report = native.write_dry_run_report(out, "windows", "x86_64", "shared",
+                                         {"configure": 12.0, "build": 3400.0}, tmp_path,
+                                         10 * 1024 * 1024 * 1024, "")
+    text = report.read_text(encoding="utf-8")
+    assert "build_seconds: 3400" in text and "result: ok" in text
+    assert str(tmp_path) not in text
+
+
+def test_logs_are_copied_scrubbed(tmp_path):
+    work = tmp_path / "work"
+    (work / "logs").mkdir(parents=True)
+    (work / "logs/build.log").write_text(f"error in {work}/src/x.cpp\n", encoding="utf-8")
+    native.copy_logs(work, tmp_path / "keep", [str(work)])
+    text = (tmp_path / "keep/build.log").read_text(encoding="utf-8")
+    assert str(work) not in text and "<path>" in text
