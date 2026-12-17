@@ -39,15 +39,15 @@ def test_path_findings_find_builder_path_without_echoing_it(tmp_path):
 def test_path_findings_catch_home_and_windows_user_patterns(tmp_path):
     payload = tmp_path / "payload"
     payload.mkdir()
-    (payload / "a.txt").write_text("/home/example/work/file\n", encoding="utf-8")
-    (payload / "b.txt").write_text("C:\\Users\\example\\work\\file\n", encoding="utf-8")
+    (payload / "a.txt").write_text("/home/alice/work/file\n", encoding="utf-8")
+    (payload / "b.txt").write_text("C:\\Users\\alice\\work\\file\n", encoding="utf-8")
 
     findings = hygiene.path_findings(payload, [])
     labels = {(f.file, f.detail) for f in findings}
 
     assert ("a.txt", "posix-home") in labels
     assert ("b.txt", "windows-user") in labels
-    assert all("example" not in f.detail for f in findings)
+    assert all("alice" not in f.detail for f in findings)
 
 
 def test_clean_payload_has_no_findings(tmp_path):
@@ -100,3 +100,43 @@ def test_cli_clean_and_dirty_are_machine_readable(tmp_path, capsys):
     assert result["clean"] is False
     assert result["findings"][0]["file"] == "README.provenance"
     assert needle not in json.dumps(result)
+
+
+def test_a_documentation_example_user_is_not_a_builder_path(tmp_path):
+    payload = tmp_path / "payload"
+    payload.mkdir()
+    (payload / "help.txt").write_text(
+        'use the Clang at an absolute path, e.g. /Users/foo/checker-1\n', encoding="utf-8")
+    (payload / "real.txt").write_text("/Users/alice/checker-1\n", encoding="utf-8")
+    findings = hygiene.path_findings(payload, [])
+    assert [f.file for f in findings] == ["real.txt"]
+
+
+def test_coff_imports_take_dll_names_not_symbols():
+    flat = """File: a.exe
+Import {
+  Name: KERNEL32.dll
+  ImportLookupTableRVA: 0x2000
+  Symbol: CloseHandle (0)
+  Symbol: ExitProcess (1)
+}
+Import {
+  Name: VCRUNTIME140.dll
+}
+"""
+    nested = """Import {
+  Name: ntdll.dll
+  Symbol {
+    Hint: 1
+    Name: NtClose
+  }
+}
+DelayImport {
+  Name: dbghelp.dll
+  Symbol {
+    Name: MiniDumpWriteDump
+  }
+}
+"""
+    assert hygiene.parse_coff_imports(flat) == ["KERNEL32.dll", "VCRUNTIME140.dll"]
+    assert hygiene.parse_coff_imports(nested) == ["ntdll.dll", "dbghelp.dll"]

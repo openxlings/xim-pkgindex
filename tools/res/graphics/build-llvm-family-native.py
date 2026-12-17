@@ -64,6 +64,37 @@ class BuildError(RuntimeError):
     """Build, scrub or contract check failed: exit 1."""
 
 
+def needle_variants(path: str, platform: str) -> set[str]:
+    """Every spelling of a build-machine directory the build can leave in a payload.
+
+    On Windows the same directory appears as `D:\\a\\x` (native), `D:/a/x` (CMake and
+    llvm-config), `D:\\\\a\\\\x` (an escaped string) and with either drive-letter case.
+    A needle that is only the native spelling lets the others through."""
+    path = path.rstrip("/\\")
+    out = {path}
+    if platform != "windows":
+        return out
+    fwd = path.replace("\\", "/")
+    back = path.replace("/", "\\")
+    for base in (fwd, back):
+        out.add(base)
+        out.add(base.replace("\\", "\\\\"))
+        if len(base) > 1 and base[1] == ":":
+            for letter in (base[0].lower(), base[0].upper()):
+                variant = letter + base[1:]
+                out.add(variant)
+                out.add(variant.replace("\\", "\\\\"))
+    return {v for v in out if len(v) > 2}
+
+
+def expand_needles(paths: list[str], platform: str) -> list[str]:
+    out: set[str] = set()
+    for p in paths:
+        if p and len(p.rstrip("/\\")) > 2:
+            out |= needle_variants(p, platform)
+    return sorted(out)
+
+
 def log(msg: str) -> None:
     print(f"[llvm-native] {msg}", flush=True)
 
@@ -428,6 +459,29 @@ def required_kit_files(platform: str, version: str, shape: str) -> list[str]:
     return win
 
 
+def probe_command(platform: str, shape: str, cxx: str, src: Path, exe: Path, prefix: Path,
+                  cxxflags: list[str], ldflags: list[str], libs: list[str],
+                  syslibs: list[str]) -> list[str]:
+    """The compile+link command of the consumer probe, in the driver mode the kit's
+    own llvm-config flags are written for.
+
+    macOS: GNU driver, `-L`/`-l` names, an rpath to the kit. Windows: llvm-config
+    prints MSVC-style flags (`/EHs-c-`, `/GR`, `-std:c++17`, `X.lib`, `-LIBPATH:`),
+    so the packaged clang runs in cl mode and everything after `/link` goes to the
+    linker."""
+    if platform == "macosx":
+        cmd = [cxx, "-std=c++17", str(src), *cxxflags, *ldflags, *libs, *syslibs,
+               "-Wl,-rpath," + str(prefix / "lib"), "-o", str(exe)]
+        if shape == "shared":
+            cmd += ["-L" + str(prefix / "lib"), "-lclang-cpp"]
+        return cmd
+    cmd = [cxx, "--driver-mode=cl", "/nologo", "/std:c++17", *cxxflags, str(src),
+           "/Fe:" + str(exe), "/link", *ldflags, *libs, *syslibs]
+    if shape == "shared":
+        cmd += ["/LIBPATH:" + str(prefix / "lib"), "clang-cpp.lib"]
+    return cmd
+
+
 def check_contract(platform: str, version: str, prefix: Path, env: dict[str, str],
                    work: Path, needles: list[str], *, shape: str,
                    consumer_cxx: str | None = None) -> str:
@@ -494,15 +548,12 @@ def check_contract(platform: str, version: str, prefix: Path, env: dict[str, str
     else:
         cxx = (shutil.which("clang++") or "clang++") if platform == "macosx" else str(tool("clang++"))
         log("consumer probe: bootstrap compiler only (not the D13 contract)")
-    flags = output([llvm_config, "--cxxflags", "--ldflags", "--libs", "core",
-                    "--system-libs"], env=env, cwd=work).split()
-    # clang++ (GNU driver) wants -l<name>; llvm-config on Windows may spell .lib.
-    libs: list[str] = []
-    for token in flags:
-        if token.endswith(".lib"):
-            libs.append("-l" + Path(token).stem)
-        else:
-            libs.append(token)
+    def config(*opts: str) -> list[str]:
+        return output([llvm_config, *opts], env=env, cwd=work).split()
+
+    exe = probe_dir / ("probe.exe" if platform == "windows" else "probe")
+    run_env = dict(env)
+    run_env["PATH"] = str(prefix / "bin") + os.pathsep + run_env.get("PATH", "")
     if shape == "shared":
         # Load libclang-cpp together with libLLVM: Clang's version string lives in
         # clang-cpp, so calling it proves both shared libraries resolve at run time.
@@ -510,14 +561,10 @@ def check_contract(platform: str, version: str, prefix: Path, env: dict[str, str
             probe_src.read_text(encoding="utf-8").replace(
                 "  return 0;", "  std::printf(\"%s\\n\", clang::getClangFullVersion().c_str());\n"
                 "  return 0;"), encoding="utf-8")
-        libs += ["-L" + str(prefix / "lib"), "-lclang-cpp"]
-    if platform == "macosx":
-        libs += ["-Wl,-rpath," + str(prefix / "lib")]
-    exe = probe_dir / ("probe.exe" if platform == "windows" else "probe")
-    run_env = dict(env)
-    run_env["PATH"] = str(prefix / "bin") + os.pathsep + run_env.get("PATH", "")
-    run_logged([cxx, "-std=c++17", str(probe_src), *libs, "-o", str(exe)],
-               env=run_env, cwd=probe_dir, log_path=work / "logs/probe-build.log",
+    cmd = probe_command(platform, shape, cxx, probe_src, exe, prefix,
+                        config("--cxxflags"), config("--ldflags"),
+                        config("--libs", "core"), config("--system-libs"))
+    run_logged(cmd, env=run_env, cwd=probe_dir, log_path=work / "logs/probe-build.log",
                needles=needles, what="native compile/link probe")
     got = output([str(exe)], env=run_env, cwd=probe_dir).splitlines()
     if not got or got[0] != version:
@@ -566,6 +613,19 @@ def make_provenance(platform: str, arch: str, version: str, source_digest: str,
         "build-path neutralisation, asset hygiene scan (paths and dependency closure)\n"
         "note:      the build machine's paths and tool identities are not recorded in this file\n"
     )
+
+
+GITHUB_ASSET_LIMIT = 2 * 1024 ** 3 - 16 * 1024 ** 2
+
+
+def check_asset_size(archive: Path) -> None:
+    """A GitHub release asset is limited to 2 GiB; fail here, with the size, rather
+    than after the upload step."""
+    size = archive.stat().st_size
+    log(f"{archive.name}: {size // (1024 * 1024)} MiB")
+    if size > GITHUB_ASSET_LIMIT:
+        raise BuildError(f"{archive.name} is {size // (1024 * 1024)} MiB, over the "
+                         "2 GiB release asset limit: trim the payload")
 
 
 def pack(src: Path, archive: Path, top: str) -> None:
@@ -656,14 +716,15 @@ def build(platform: str, arch: str, version: str, out: Path, work: Path,
     needles = [str(work), str(REPO_ROOT), str(Path.home()),
                os.environ.get("RUNNER_TEMP", ""), os.environ.get("RUNNER_WORKSPACE", ""),
                os.environ.get("GITHUB_WORKSPACE", ""), tempfile.gettempdir()]
-    needles = sorted({n.rstrip("/\\") for n in needles if n and len(n.rstrip("/\\")) > 2})
+    needles = expand_needles(needles, platform)
     work_needles = needles
     finished = False
     try:
         env, cc, cxx, cmake, ninja = prepare_toolchain(platform)
         src, source_digest = fetch_source(version, work, needles)
-        work_needles = sorted(set(needles + [str(src), str(work / "build"),
-                                             str(work / "dist"), str(work / "payload")]))
+        work_needles = expand_needles(
+            needles + [str(src), str(work / "build"), str(work / "dist"),
+                       str(work / "payload")], platform)
         prefix = work / "dist" / f"llvm-dev-{version}"
         if dry_run:
             run_dry_run(platform, arch, version, out, work, src, prefix, env, cc, cxx,
@@ -697,8 +758,10 @@ def build(platform: str, arch: str, version: str, out: Path, work: Path,
         log(f"packaging {kit_name}" + (f" and {rt_name}" if rt_name else "")
             + f" (shape={shape})")
         pack(prefix, out / kit_name, f"llvm-dev-{version}")
+        check_asset_size(out / kit_name)
         if rt_name:
             pack(rt_root, out / rt_name, f"libllvm-{version}")
+            check_asset_size(out / rt_name)
         log("done")
         finished = True
     finally:

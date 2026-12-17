@@ -65,6 +65,15 @@ WINDOWS_VC_RUNTIME_DLLS = frozenset({
 })
 WINDOWS_API_SET_PREFIX = "api-ms-win-"
 
+# Users that documentation and help texts use as an example (upstream's
+# `set-xcode-analyzer` says "e.g. /Users/foo/checker-1"). They name nobody, so the
+# generic home-directory patterns skip them; a real builder path is still caught
+# by the exact needles and by every other user name.
+PLACEHOLDER_USERS = frozenset({
+    "foo", "bar", "baz", "user", "username", "name", "you", "me", "example",
+    "yourname", "your-name", "someone", "joe", "jdoe", "test",
+})
+
 
 @dataclass(frozen=True)
 class Finding:
@@ -100,6 +109,12 @@ def is_pe(path: Path) -> bool:
         return False
 
 
+def placeholder_home(matched: bytes) -> bool:
+    """True for `/Users/foo/`-style example paths (never for a Windows or temp match)."""
+    m = re.fullmatch(rb"(?:/home/|/Users/)([A-Za-z0-9._-]+)/", matched)
+    return bool(m) and m.group(1).decode().lower() in PLACEHOLDER_USERS
+
+
 def path_findings(root: Path, needles: list[str]) -> list[Finding]:
     """Find builder/private path strings in every regular file under `root`."""
     exact: list[tuple[str, bytes]] = []
@@ -128,6 +143,8 @@ def path_findings(root: Path, needles: list[str]) -> list[Finding]:
                     start = i + len(needle)
             for label, rx in HOME_PATTERNS:
                 for m in rx.finditer(data):
+                    if placeholder_home(m.group(0)):
+                        continue
                     found.append(Finding("path", rel, label, m.start()))
     return found
 
@@ -182,14 +199,32 @@ def macho_dependencies(path: Path) -> list[tuple[str, bool, str]]:
     return rows
 
 
-def pe_imports(path: Path, readobj: str) -> list[str]:
-    out = _run([readobj, "--coff-imports", str(path)])
+def parse_coff_imports(text: str) -> list[str]:
+    """DLL names of the `Import {` / `DelayImport {` blocks of `llvm-readobj --coff-imports`.
+
+    Only the `Name:` directly inside such a block is a DLL: a symbol is printed as
+    `Symbol: name (hint)` or as a nested `Symbol { Name: ... }` block, and neither
+    may be taken for a dependency."""
     seen: list[str] = []
-    for line in out.splitlines():
-        m = re.search(r"\bName:\s*([^\s}]+)", line)
-        if m and m.group(1) not in seen:
+    stack: list[str] = []
+    for raw in text.splitlines():
+        line = raw.strip()
+        if line.endswith("{"):
+            stack.append(line[:-1].strip())
+            continue
+        if line == "}":
+            if stack:
+                stack.pop()
+            continue
+        m = re.match(r"Name:\s*(\S+)", line)
+        if m and len(stack) == 1 and stack[0] in ("Import", "DelayImport") \
+                and m.group(1) not in seen:
             seen.append(m.group(1))
     return seen
+
+
+def pe_imports(path: Path, readobj: str) -> list[str]:
+    return parse_coff_imports(_run([readobj, "--coff-imports", str(path)]))
 
 
 def dependency_findings(root: Path, platform: str, readobj: str | None,
