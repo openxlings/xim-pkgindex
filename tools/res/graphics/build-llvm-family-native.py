@@ -180,6 +180,27 @@ def cmake_args(platform: str, arch: str, version: str, src: Path, build: Path,
     return args
 
 
+def find_apple_clang(env: dict[str, str]) -> tuple[str, str]:
+    """The Xcode toolchain's clang/clang++, never whichever `clang` is first on PATH.
+
+    A hosted macOS image can carry another LLVM first on PATH (Homebrew). Its newer
+    libc++ headers reference symbols the system libc++ does not export (for example
+    std::__1::__hash_memory), so the tools fail to link. The bootstrap compiler is
+    Apple Clang with the Xcode SDK's libc++, as designed."""
+    found = []
+    for name in ("clang", "clang++"):
+        done = subprocess.run(["xcrun", "--find", name], text=True, capture_output=True,
+                              timeout=60, env=env)
+        path = done.stdout.strip()
+        if done.returncode != 0 or not path:
+            raise PrereqError(f"xcrun cannot find {name}: Xcode command line tools are required")
+        found.append(path)
+    version = output([found[0], "--version"], env=env).splitlines()[0]
+    if "Apple clang" not in version:
+        raise PrereqError("the macOS bootstrap compiler must be Apple Clang, found: " + version)
+    return found[0], found[1]
+
+
 def capture_vcvars(vcvars: Path, env: dict[str, str]) -> dict[str, str]:
     """The environment `vcvars64.bat` sets up, read back through a batch file.
 
@@ -213,10 +234,7 @@ def prepare_toolchain(platform: str) -> tuple[dict[str, str], str, str, str, str
     if not cmake or not ninja:
         raise PrereqError("cmake and ninja must be on PATH (the runner images provide both)")
     if platform == "macosx":
-        cc = shutil.which("clang", path=env.get("PATH"))
-        cxx = shutil.which("clang++", path=env.get("PATH"))
-        if not cc or not cxx:
-            raise PrereqError("Apple clang/clang++ are required on macOS")
+        cc, cxx = find_apple_clang(env)
         return env, cc, cxx, cmake, ninja
 
     # Windows: get the MSVC toolset/SDK environment and locate clang-cl.

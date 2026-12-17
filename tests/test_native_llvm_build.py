@@ -235,3 +235,18 @@ def test_parse_set_output_reads_the_vcvars_environment():
     env = native.parse_set_output("PATH=C:\\a;C:\\b\r\nINCLUDE=C:\\inc\r\n=C:=C:\\x\r\n")
     assert env["PATH"] == "C:\\a;C:\\b" and env["INCLUDE"] == "C:\\inc"
     assert "" not in env
+
+
+def test_find_apple_clang_rejects_a_non_apple_compiler(monkeypatch):
+    import pytest
+    import subprocess as sp
+
+    def fake_run(cmd, **kw):
+        return sp.CompletedProcess(cmd, 0, stdout="/opt/llvm/bin/" + cmd[-1] + "\n", stderr="")
+
+    monkeypatch.setattr(native.subprocess, "run", fake_run)
+    monkeypatch.setattr(native, "output", lambda cmd, **kw: "clang version 21.1.0")
+    with pytest.raises(native.PrereqError):
+        native.find_apple_clang({})
+    monkeypatch.setattr(native, "output", lambda cmd, **kw: "Apple clang version 17.0.0")
+    assert native.find_apple_clang({}) == ("/opt/llvm/bin/clang", "/opt/llvm/bin/clang++")
