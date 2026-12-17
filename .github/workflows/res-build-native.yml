@@ -177,6 +177,7 @@ jobs:
           set -euo pipefail
           if [ "$PLATFORM" = windows ]; then PY=python; else PY=python3; fi
           mkdir -p out logs
+          # `${extra[@]+...}`: an empty array is "unbound" under `set -u` in bash 3.2 (macOS).
           extra=()
           if [ "$DRY_RUN" = true ]; then extra+=(--dry-run); fi
           "$PY" "$SCRIPT" \
@@ -184,7 +185,7 @@ jobs:
             --platform "$PLATFORM" --arch "$ARCH" --shape "$SHAPE" \
             --consumer-cxx "$CONSUMER_CXX" \
             --out out --log-out logs --work "$RUNNER_TEMP/llvm-family-work" \
-            "${extra[@]}"
+            ${extra[@]+"${extra[@]}"}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: res-${{ inputs.what }}-${{ inputs.version }}-${{ matrix.platform }}-${{ matrix.arch }}-${{ matrix.shape }}
