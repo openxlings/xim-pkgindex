@@ -1,3 +1,12 @@
+-- One coordinate, two uses: the declared build dependency below and the
+-- lookup in config(). They must agree on the version: a client before libxpkg
+-- 0.0.76 answers a name-only lookup in config() with nothing (the installer's
+-- build-dependency environment surrounds install() only), and an exact
+-- coordinate resolves on every client (xim-pkgindex#2097; graphics.lua does
+-- the same).
+local PATCHELF = "xim:patchelf@0.18.0"
+local PATCHELF_NAME, PATCHELF_VERSION = PATCHELF:match("^(.+)@([^@]+)$")
+
 package = {
     spec = "2",
 
@@ -25,7 +34,7 @@ package = {
                 -- config() rewrites libGLX.so.0's RPATH so glvnd's vendor
                 -- dlopen can reach the vendor directory. patchelf is the only
                 -- way to do that to an already-built payload.
-                build = { "xim:patchelf@0.18.0" },
+                build = { PATCHELF },
             },
             -- elfpatch reads this from each dependency and writes the consumer's
             -- RPATH, which is what makes the stack resolve without anyone
@@ -58,6 +67,9 @@ package = {
                     },
                     sha256 = "4e629e6344ad6075df269ee2748c7ab5e6c5ad26053cb04dd95bab0fc6d1c9c6",
                 },
+                -- 1: config() resolves patchelf by its declared coordinate and
+                -- runs it through system.run (xim-pkgindex#2097).
+                revision = 1,
             },
             ["1.7.0"] = {
                 x86_64 = {
@@ -156,32 +168,26 @@ function __wire_glx_vendor_search_path()
 
     -- --print-rpath prints DT_RUNPATH too, so this reads whatever tag is
     -- actually there.
-    -- patchelf by ABSOLUTE PATH. It is a BUILD dep, so xlings places it in the
-    -- store WITHOUT activating it in the subos workspace -- it is not on PATH
-    -- here. `os.iorun` returns "" on failure and swallows stderr, so a bare
-    -- name fails silently and looks exactly like "nothing to do". CI caught
-    -- this: the install aborted with "patchelf missing or refused" on a runner
-    -- where patchelf was installed the whole time.
-    -- Asked for BY THE COORDINATE AS DECLARED (`xim:patchelf@0.18.0` above),
-    -- with the bare name as a fallback for clients older than libxpkg 0.0.57.
-    -- That version refuses a bare name against explicit dependency stores --
-    -- it does not say which namespace -- and the refusal reaches this recipe
-    -- as a config hook that returns false, which is the same "looks like
-    -- nothing to do" shape the comment above already warns about, one layer up.
-    local pe = "patchelf"
-    local bd = nil
-    if pkginfo.build_dep then
-        bd = try { function() return pkginfo.build_dep("xim:patchelf") end }
-        if not (bd and bd.bin) then
-            bd = try { function() return pkginfo.build_dep("patchelf") end }
-        end
+    -- patchelf by ABSOLUTE PATH, from the build dependency declared above: it
+    -- is placed in the store, not on PATH, and the host's own patchelf is not
+    -- this package's to use. Asked for by the declared coordinate WITH its
+    -- version, which resolves in config() on every client (xim-pkgindex#2097:
+    -- the name-only forms answered nil there and printed `dep_install_dir`
+    -- errors, and the rewrite happened only where the host had a patchelf).
+    local bd = pkginfo.build_dep(PATCHELF_NAME, PATCHELF_VERSION)
+    if not (bd and bd.bin and os.isfile(path.join(bd.bin, "patchelf"))) then
+        log.error("%s is not in this home's store; `xlings install %s "
+                  .. "--reconfig` installs it and wires libGLX.so.0's vendor "
+                  .. "search path", PATCHELF, package.name)
+        return false
     end
-    if bd and bd.bin and os.isfile(path.join(bd.bin, "patchelf")) then
-        pe = path.join(bd.bin, "patchelf")
-    end
+    local pe = path.join(bd.bin, "patchelf")
 
-    local current = os.iorun(string.format(
-        [[%s --print-rpath "%s"]], pe, dispatch))
+    -- Through system.run, not os.iorun/os.exec: "" is the only signal that the
+    -- tool did not run, and the sandbox a released client gives a hook has no
+    -- os.exec (measured 2026-12-10; graphics.wire_host_bridge).
+    local current = system.run(string.format(
+        [["%s" --print-rpath "%s"]], pe, dispatch)).out
     current = current and current:gsub("%s+$", "") or ""
 
     if current:find(want, 1, true) then return true end
@@ -203,22 +209,23 @@ function __wire_glx_vendor_search_path()
     table.insert(kept, want)
     local merged = table.concat(kept, ":")
 
-    -- SINGLE quotes. `$ORIGIN` must reach patchelf literally, and `os.exec`
+    -- SINGLE quotes. `$ORIGIN` must reach patchelf literally, and the command
     -- goes through a shell. `__shq` handles a path containing a quote, which
-    -- would otherwise turn the command into something unparseable.
+    -- would otherwise turn the command into something unparseable. The exit
+    -- status is not consulted: the read-back below is the gate.
     -- exec-quoting-ok: the two paths go through __shq
-    os.exec(string.format([["%s" --force-rpath --set-rpath %s %s]],
-                          pe, __shq(merged), __shq(dispatch)))
+    system.run(string.format([["%s" --force-rpath --set-rpath %s %s]],
+                             pe, __shq(merged), __shq(dispatch)))
 
     -- Assert the result, do not assume it. patchelf may be absent, and a
     -- skipped rewrite here is indistinguishable from a working one until a GL
     -- program fails two layers away with a message about FBConfigs.
-    local after = os.iorun(string.format(
-        [[%s --print-rpath "%s"]], pe, dispatch))
+    local after = system.run(string.format(
+        [["%s" --print-rpath "%s"]], pe, dispatch)).out
     if not (after and after:find(want, 1, true)) then
-        log.error("failed to add %s to libGLX.so.0's RPATH (patchelf missing "
-                  .. "or refused). GLX programs would find no vendor and "
-                  .. "render on llvmpipe.", want)
+        log.error("failed to add %s to libGLX.so.0's RPATH (patchelf at %s "
+                  .. "did not run or refused). GLX programs would find no vendor and "
+                  .. "render on llvmpipe.", want, pe)
         return false
     end
     log.info("GLX vendor search path: %s", want)
