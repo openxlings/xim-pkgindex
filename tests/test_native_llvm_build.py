@@ -166,3 +166,63 @@ def test_logs_are_copied_scrubbed(tmp_path):
     native.copy_logs(work, tmp_path / "keep", [str(work)])
     text = (tmp_path / "keep/build.log").read_text(encoding="utf-8")
     assert str(work) not in text and "<path>" in text
+
+
+def _make_source_tar(path, with_link=True):
+    import io, tarfile
+    with tarfile.open(path, "w:xz") as t:
+        data = b"int main() {}\n"
+        info = tarfile.TarInfo("llvm-project-1.src/llvm/a.cpp")
+        info.size = len(data)
+        t.addfile(info, io.BytesIO(data))
+        if with_link:
+            link = tarfile.TarInfo("llvm-project-1.src/llvm/link")
+            link.type = tarfile.SYMTYPE
+            link.linkname = "a.cpp"
+            t.addfile(link)
+
+
+def test_extract_source_uses_tarfile_and_unpacks_regular_files(tmp_path):
+    tar = tmp_path / "src.tar.xz"
+    _make_source_tar(tar)
+    dest = tmp_path / "out"
+    dest.mkdir()
+    native.extract_source(tar, dest)
+    assert (dest / "llvm-project-1.src/llvm/a.cpp").read_text() == "int main() {}\n"
+
+
+def test_extract_source_skips_a_refused_link_but_not_a_regular_file(tmp_path, monkeypatch):
+    import pytest, tarfile
+    tar = tmp_path / "src.tar.xz"
+    _make_source_tar(tar)
+    real = tarfile.TarFile.extract
+
+    def refuse_links(self, member, *a, **k):
+        if member.issym():
+            raise PermissionError("no link privilege")
+        return real(self, member, *a, **k)
+
+    monkeypatch.setattr(tarfile.TarFile, "extract", refuse_links)
+    dest = tmp_path / "out"
+    dest.mkdir()
+    assert native.extract_source(tar, dest) == 1
+
+    def refuse_all(self, member, *a, **k):
+        raise PermissionError("disk")
+
+    monkeypatch.setattr(tarfile.TarFile, "extract", refuse_all)
+    with pytest.raises(PermissionError):
+        native.extract_source(tar, dest)
+
+
+def test_extract_source_rejects_a_member_outside_the_target(tmp_path):
+    import io, pytest, tarfile
+    tar = tmp_path / "evil.tar.xz"
+    with tarfile.open(tar, "w:xz") as t:
+        info = tarfile.TarInfo("../escape.txt")
+        info.size = 1
+        t.addfile(info, io.BytesIO(b"x"))
+    dest = tmp_path / "out"
+    dest.mkdir()
+    with pytest.raises(native.BuildError):
+        native.extract_source(tar, dest)

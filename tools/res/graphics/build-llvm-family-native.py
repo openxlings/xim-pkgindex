@@ -220,6 +220,29 @@ def prepare_toolchain(platform: str) -> tuple[dict[str, str], str, str, str, str
     return env, cc, cxx, cmake, ninja
 
 
+def extract_source(tarball: Path, dest: Path) -> int:
+    """Extract with Python's tarfile: GNU tar reads `D:\\work\\x.tar` as host:path on
+    Windows, and the source archive must unpack the same way on every host.
+
+    Symbolic/hard links that the host refuses to create (no privilege on Windows)
+    are skipped and counted; a regular file never is. Members outside `dest` are
+    rejected."""
+    skipped = 0
+    root = dest.resolve()
+    with tarfile.open(tarball, "r:xz") as t:
+        for m in t:
+            target = (root / m.name).resolve()
+            if root != target and root not in target.parents:
+                raise BuildError("source archive has a member outside the target directory")
+            try:
+                t.extract(m, root, **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))
+            except OSError:
+                if not (m.issym() or m.islnk()):
+                    raise
+                skipped += 1
+    return skipped
+
+
 def fetch_source(version: str, work: Path, needles: list[str]) -> tuple[Path, str]:
     digest = read_input_digest(INPUTS, version)
     src_parent = work / "src"
@@ -239,15 +262,16 @@ def fetch_source(version: str, work: Path, needles: list[str]) -> tuple[Path, st
         except OSError as exc:
             raise PrereqError(f"source download failed: {exc}") from exc
         tmp.replace(tarball)
-    got = hashlib.sha256(tarball.read_bytes()).hexdigest()
-    if got != digest:
+    h = hashlib.sha256()
+    with tarball.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    if h.hexdigest() != digest:
         raise BuildError("llvm-project source digest does not match tools/res/inputs.txt")
-    tar = shutil.which("tar")
-    if not tar:
-        raise PrereqError("tar is required to extract the source archive")
     log("extracting source")
-    run_logged([tar, "-xf", str(tarball), "-C", str(src_parent)], env=None, cwd=None,
-               log_path=work / "logs/extract.log", needles=needles, what="source extract")
+    skipped = extract_source(tarball, src_parent)
+    if skipped:
+        log(f"extracted; {skipped} link entries skipped (no link privilege on this host)")
     top = src_parent / f"llvm-project-{version}.src"
     if not top.is_dir():
         dirs = [d for d in src_parent.iterdir() if d.is_dir()]
