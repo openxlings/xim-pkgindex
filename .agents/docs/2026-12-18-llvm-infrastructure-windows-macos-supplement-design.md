@@ -1763,3 +1763,26 @@ fix.
 | VC-runtime allowance tied to a recipe declaration | `tools/res/graphics/check-asset-hygiene.py` and its test | D11 |
 | Consumer probe compiled by the packaged `xim:llvm@23.1.3` | workflow step + `--consumer-cxx` | D13 |
 | Dry-run mode (configure-only, X86-only) | script and workflow input | D9 |
+
+### 8.9 Findings of the first native dry runs
+
+The D9 dry run (configure plus the shape's link targets, hosted runners) exposed
+host-specific defects that no Linux test can show. Each is fixed in the script
+with a test; they are recorded because they change the build contract.
+
+| Finding | Evidence | Resolution |
+|---|---|---|
+| GNU tar on Windows reads `D:\work\x.tar` as `host:path` | `Cannot connect to D: resolve failed` while extracting the source | the source is extracted with Python's `tarfile` on every host (digest-checked first; links a host refuses to create are skipped and counted; members outside the target are rejected) |
+| `LLVM_LINK_LLVM_DYLIB` is rejected together with `LLVM_EXPORT_SYMBOLS_FOR_PLUGINS` | CMake error at `HandleLLVMOptions.cmake:1500` (LLVM 23.1.3) | the shared shape does not set the export flag; a plugin links the shared DLL |
+| MSVC environment not applied; `ml64` missing | CMake "Found assembler: ml64" with an unknown identification, then the BLAKE3 `.asm` step failed | `vcvars64.bat` is read back through a batch file (not `cmd /c "call ..."`), and the run fails early when `ml64` is not on `PATH` |
+| `LLVM_ENABLE_PLUGINS=ON` makes `LLVM_ABI` a `dllimport` annotation (`CMakeLists.txt:1133-1137`); only a DLL build defines `LLVM_EXPORTS` | `FileCheck.cpp: definition of dllimport static field not allowed` in the static shape | the **static Windows shape has plugins off**, as the upstream archive and vcpkg; plugin support belongs to the shared shape only. D1/D3/D4 text that says "plugins on" for the static shape is superseded |
+| The first `clang` on a hosted macOS image's `PATH` is Homebrew LLVM, not Apple Clang | `ld64.lld: undefined symbol std::__1::__hash_memory` (a newer libc++ header against the system dylib) | the bootstrap compiler is `xcrun --find clang`, checked to be Apple Clang; this is the same header/dylib mismatch D13 guards against on the consumer side |
+| The first `build()` shadowed the `platform` module with its argument; an empty array under `set -u` fails in bash 3.2 | found in review before any native run | fixed with tests |
+
+Consequences for the plan: (a) the static Windows kit cannot load Clang
+plugins, so the `llvm-libclang` plugin acceptance (D4) applies to the shared
+shape only and is recorded as a documented reduction for the static shape;
+(b) native defects are found per run, so every change to the script is exercised
+by a branch dry run (`workflow_dispatch` on the branch: the build jobs hold no
+secret and `review-draft` is skipped for any non-`main` ref) before it merges.
+
