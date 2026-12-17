@@ -115,6 +115,13 @@ def cmake_args(platform: str, arch: str, version: str, src: Path, build: Path,
     """The configuration for one platform; pure so the policy can be tested."""
     if platform not in ("macosx", "windows"):
         raise ValueError(f"unsupported native platform: {platform}")
+    # LLVM 23 turns on its export annotations (LLVM_ABI = dllimport on Windows)
+    # whenever plugins are enabled, and only a DLL build defines LLVM_EXPORTS; a
+    # static Windows build with plugins therefore cannot compile (FileCheck.cpp:
+    # "definition of dllimport static field"). The static Windows shape has no
+    # plugin support, as in the upstream archive and vcpkg; plugins come with the
+    # shared shape.
+    plugins = "OFF" if (platform == "windows" and not shared) else "ON"
     args = [
         "-G", "Ninja",
         "-S", str(src / "llvm"),
@@ -127,7 +134,7 @@ def cmake_args(platform: str, arch: str, version: str, src: Path, build: Path,
         "-DLLVM_TARGETS_TO_BUILD=" + targets,
         "-DLLVM_ENABLE_RTTI=ON",
         "-DLLVM_ENABLE_EH=OFF",
-        "-DLLVM_ENABLE_PLUGINS=ON",
+        "-DLLVM_ENABLE_PLUGINS=" + plugins,
         "-DLLVM_ENABLE_TERMINFO=OFF",
         "-DLLVM_ENABLE_LIBEDIT=OFF",
         "-DLLVM_ENABLE_LIBXML2=OFF",
@@ -169,8 +176,7 @@ def cmake_args(platform: str, arch: str, version: str, src: Path, build: Path,
                 "-DCLANG_LINK_CLANG_DYLIB=ON",
             ]
         else:
-            args += ["-DLLVM_BUILD_LLVM_C_DYLIB=ON",
-                     "-DLLVM_EXPORT_SYMBOLS_FOR_PLUGINS=ON"]
+            args += ["-DLLVM_BUILD_LLVM_C_DYLIB=ON"]
     return args
 
 
@@ -522,7 +528,7 @@ def make_provenance(platform: str, arch: str, version: str, source_digest: str,
                     shape: str, compiler: str, cmake: str, ninja: str,
                     python: str) -> str:
     config = ("Release; LLVM_ENABLE_PROJECTS=clang; LLVM_TARGETS_TO_BUILD=X86;AMDGPU;SPIRV; "
-              "RTTI on; plugins on; optional terminfo/libedit/libxml2/zlib/zstd/libpfm/curl/"
+              "RTTI on; plugins " + ("off" if (platform == "windows" and shape != "shared") else "on") + "; optional terminfo/libedit/libxml2/zlib/zstd/libpfm/curl/"
               "httplib/z3 off; tests/examples/benchmarks/docs off")
     if platform == "macosx":
         config += "; shared libLLVM + libclang-cpp + libclang; deployment target 14.0"

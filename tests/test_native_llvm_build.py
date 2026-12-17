@@ -50,18 +50,20 @@ def test_windows_shared_superset_config():
     assert "-DCLANG_LINK_CLANG_DYLIB=ON" in args
     # LLVM 23 rejects LLVM_LINK_LLVM_DYLIB with LLVM_EXPORT_SYMBOLS_FOR_PLUGINS
     assert "-DLLVM_EXPORT_SYMBOLS_FOR_PLUGINS=ON" not in args
+    assert "-DLLVM_ENABLE_PLUGINS=ON" in args
     assert "-DLLVM_ENABLE_RTTI=ON" in args
 
 
 def test_windows_static_baseline_does_not_request_the_shared_dll():
     args = _args("windows", shared=False)
     assert "-DLLVM_BUILD_LLVM_C_DYLIB=ON" in args
-    assert "-DLLVM_EXPORT_SYMBOLS_FOR_PLUGINS=ON" in args
     assert "-DLLVM_BUILD_LLVM_DYLIB=ON" not in args
     assert "-DLLVM_BUILD_LLVM_DYLIB_VIS=ON" not in args
     assert "-DLLVM_LINK_LLVM_DYLIB=ON" not in args
     assert "-DCLANG_LINK_CLANG_DYLIB=ON" not in args
-    assert "-DLLVM_ENABLE_PLUGINS=ON" in args
+    # plugins force dllimport annotations that a static Windows build cannot compile
+    assert "-DLLVM_ENABLE_PLUGINS=OFF" in args
+    assert "-DLLVM_EXPORT_SYMBOLS_FOR_PLUGINS=ON" not in args
     assert "-DLLVM_ENABLE_RTTI=ON" in args
 
 
