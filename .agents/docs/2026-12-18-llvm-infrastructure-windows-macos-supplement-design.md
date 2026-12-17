@@ -216,7 +216,7 @@ Related records:
 | `xim:llvm@23.1.3` | x86_64, aarch64 | arm64 | x86_64 | already complete; unchanged |
 | `xim:llvm-tools@23.1.3` | x86_64, aarch64 | arm64 | x86_64 | already complete; unchanged |
 | `xim:llvm-dev@23.1.3` | x86_64, aarch64 | **missing** | **missing** | add macOS arm64 + Windows x86_64 assets/entries |
-| `xim:libllvm@23.1.3` | x86_64, aarch64 | **missing** | **missing** | add macOS arm64 + Windows x86_64 runtime assets/entries |
+| `xim:libllvm@23.1.3` | x86_64, aarch64 | **missing** | **missing** | add macOS arm64 runtime asset/entry; Windows x86_64 **N/A** (no shared libLLVM on 23.1.3, §8.10) |
 | `xim:libcxx-headers@23.1.3` | all platforms (one text archive) | yes | yes | already complete; unchanged |
 | `llvm.dev@23.1.3` | linux only | **missing** | **missing** | add `macosx`/`windows`, cross-platform hook/manifest/skill |
 | `llvm.libclang@23.1.3` | linux only | **missing** | **missing** | add `macosx`/`windows`, cross-platform hook/manifest/skill |
@@ -1450,7 +1450,7 @@ recipes has been changed yet.
 | `xim:llvm@23.1.3` | x86_64/aarch64 | yes | yes | existing upstream carve |
 | `xim:llvm-tools@23.1.3` | x86_64/aarch64 | yes | yes | existing upstream carve |
 | `xim:llvm-dev@23.1.3` | x86_64/aarch64 (existing) | **new** | **new** | source build of `llvm-project-23.1.3`; reusable native CI |
-| `xim:libllvm@23.1.3` | x86_64/aarch64 (existing) | **new** | **new if the shared shape passes, else N/A** (D10) | same build as kit |
+| `xim:libllvm@23.1.3` | x86_64/aarch64 (existing) | **new** | **N/A**: no shared libLLVM on 23.1.3 (D10, §8.10) | same build as kit |
 | `xim:libcxx-headers@23.1.3` | yes | yes | yes | text archive, unchanged |
 | `llvm.dev@23.1.3` | yes | **new** | **new** | binding of `xim:llvm-dev@23.1.3` |
 | `llvm.libclang@23.1.3` | yes | **new** | **new** | binding of same kit; depends `llvm.dev` |
@@ -1763,3 +1763,61 @@ fix.
 | VC-runtime allowance tied to a recipe declaration | `tools/res/graphics/check-asset-hygiene.py` and its test | D11 |
 | Consumer probe compiled by the packaged `xim:llvm@23.1.3` | workflow step + `--consumer-cxx` | D13 |
 | Dry-run mode (configure-only, X86-only) | script and workflow input | D9 |
+
+### 8.9 Findings of the first native dry runs
+
+The D9 dry run (configure plus the shape's link targets, hosted runners) exposed
+host-specific defects that no Linux test can show. Each is fixed in the script
+with a test; they are recorded because they change the build contract.
+
+| Finding | Evidence | Resolution |
+|---|---|---|
+| GNU tar on Windows reads `D:\work\x.tar` as `host:path` | `Cannot connect to D: resolve failed` while extracting the source | the source is extracted with Python's `tarfile` on every host (digest-checked first; links a host refuses to create are skipped and counted; members outside the target are rejected) |
+| `LLVM_LINK_LLVM_DYLIB` is rejected together with `LLVM_EXPORT_SYMBOLS_FOR_PLUGINS` | CMake error at `HandleLLVMOptions.cmake:1500` (LLVM 23.1.3) | the shared shape does not set the export flag; a plugin links the shared DLL |
+| MSVC environment not applied; `ml64` missing | CMake "Found assembler: ml64" with an unknown identification, then the BLAKE3 `.asm` step failed | `vcvars64.bat` is read back through a batch file (not `cmd /c "call ..."`), and the run fails early when `ml64` is not on `PATH` |
+| `LLVM_ENABLE_PLUGINS=ON` makes `LLVM_ABI` a `dllimport` annotation (`CMakeLists.txt:1133-1137`); only a DLL build defines `LLVM_EXPORTS` | `FileCheck.cpp: definition of dllimport static field not allowed` in the static shape | the **static Windows shape has plugins off**, as the upstream archive and vcpkg; plugin support belongs to the shared shape only. D1/D3/D4 text that says "plugins on" for the static shape is superseded |
+| The first `clang` on a hosted macOS image's `PATH` is Homebrew LLVM, not Apple Clang | `ld64.lld: undefined symbol std::__1::__hash_memory` (a newer libc++ header against the system dylib) | the bootstrap compiler is `xcrun --find clang`, checked to be Apple Clang; this is the same header/dylib mismatch D13 guards against on the consumer side |
+| The first `build()` shadowed the `platform` module with its argument; an empty array under `set -u` fails in bash 3.2 | found in review before any native run | fixed with tests |
+
+Consequences for the plan: (a) the static Windows kit cannot load Clang
+plugins, so the `llvm-libclang` plugin acceptance (D4) applies to the shared
+shape only and is recorded as a documented reduction for the static shape;
+(b) native defects are found per run, so every change to the script is exercised
+by a branch dry run (`workflow_dispatch` on the branch: the build jobs hold no
+secret and `review-draft` is skipped for any non-`main` ref) before it merges.
+
+### 8.10 Outcome of the shared Windows shape: no-go on 23.1.3
+
+The shared clang-cl superset configured (after dropping the plugin-export flag)
+and compiled more than two thousand steps, then failed in LLVM's own headers:
+
+```text
+llvm/lib/Transforms/Vectorize/VPlan.h(3851,3): error: attribute 'dllexport'
+cannot be applied to member of 'dllexport' class      (LLVM_ABI expands to dllexport)
+```
+
+`LLVM_BUILD_LLVM_DYLIB_VIS` is the test-oriented option the survey already
+flagged (§1.3); with 23.1.3 sources and clang-cl it does not build, and clang
+reports this as a hard error, not a warning. Fixing it would mean patching LLVM
+sources, which the kit does not do (the payload is upstream-pure
+`llvmorg-23.1.3`).
+
+Decision (the go/no-go that D9 reserved):
+
+- **The Windows kit is the static shape** (RTTI on, `X86;AMDGPU;SPIRV`,
+  `LLVM*.lib` + clang `.lib`s, `LLVM-C.dll`/`libclang.dll`, plugins off per 8.9).
+  It is the industry-standard shape (§1.3) and the one the recipes and bindings
+  assert.
+- **Windows `xim:libllvm@23.1.3` is not published** (D10): there is no shared
+  `LLVM.dll` to be the runtime of. It is recorded as N/A, not as a gap.
+- `llvm.dev` / `llvm.libclang` Windows consume the static kit: the link
+  interface comes from `llvm-config --libs --system-libs` and the CMake
+  components (D4's static-baseline branch is the Windows contract). Clang plugin
+  loading is not offered on Windows; the plugin acceptance of the `llvm-libclang`
+  member is gated to Linux/macOS with the reduction stated in the skill and docs.
+- The `shared` leg stays in the workflow as an explicit opt-in
+  (`windows-x86_64-shared`) so the option can be retried against a later LLVM; the
+  default `windows-x86_64` is the static leg only.
+- D3's Windows branch for `llvm-dev` asserts the static file set only;
+  `required_kit_files` keeps the shared set for the opt-in leg.
+

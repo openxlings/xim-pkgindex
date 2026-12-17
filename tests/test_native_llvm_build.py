@@ -43,13 +43,14 @@ def test_macos_config_is_the_shared_rtti_contract():
 def test_windows_shared_superset_config():
     args = _args("windows", shared=True)
     assert "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL" in args
-    assert "-DLLVM_USE_CRT_RELEASE=MD" in args
     assert "-DLLVM_BUILD_LLVM_DYLIB=ON" in args
     assert "-DLLVM_BUILD_LLVM_DYLIB_VIS=ON" in args
     assert "-DLLVM_DYLIB_EXPORT_INLINES=ON" in args
     assert "-DLLVM_LINK_LLVM_DYLIB=ON" in args
     assert "-DCLANG_LINK_CLANG_DYLIB=ON" in args
-    assert "-DLLVM_EXPORT_SYMBOLS_FOR_PLUGINS=ON" in args
+    # LLVM 23 rejects LLVM_LINK_LLVM_DYLIB with LLVM_EXPORT_SYMBOLS_FOR_PLUGINS
+    assert "-DLLVM_EXPORT_SYMBOLS_FOR_PLUGINS=ON" not in args
+    assert "-DLLVM_ENABLE_PLUGINS=ON" in args
     assert "-DLLVM_ENABLE_RTTI=ON" in args
 
 
@@ -60,7 +61,9 @@ def test_windows_static_baseline_does_not_request_the_shared_dll():
     assert "-DLLVM_BUILD_LLVM_DYLIB_VIS=ON" not in args
     assert "-DLLVM_LINK_LLVM_DYLIB=ON" not in args
     assert "-DCLANG_LINK_CLANG_DYLIB=ON" not in args
-    assert "-DLLVM_ENABLE_PLUGINS=ON" in args
+    # plugins force dllimport annotations that a static Windows build cannot compile
+    assert "-DLLVM_ENABLE_PLUGINS=OFF" in args
+    assert "-DLLVM_EXPORT_SYMBOLS_FOR_PLUGINS=ON" not in args
     assert "-DLLVM_ENABLE_RTTI=ON" in args
 
 
@@ -166,3 +169,84 @@ def test_logs_are_copied_scrubbed(tmp_path):
     native.copy_logs(work, tmp_path / "keep", [str(work)])
     text = (tmp_path / "keep/build.log").read_text(encoding="utf-8")
     assert str(work) not in text and "<path>" in text
+
+
+def _make_source_tar(path, with_link=True):
+    import io, tarfile
+    with tarfile.open(path, "w:xz") as t:
+        data = b"int main() {}\n"
+        info = tarfile.TarInfo("llvm-project-1.src/llvm/a.cpp")
+        info.size = len(data)
+        t.addfile(info, io.BytesIO(data))
+        if with_link:
+            link = tarfile.TarInfo("llvm-project-1.src/llvm/link")
+            link.type = tarfile.SYMTYPE
+            link.linkname = "a.cpp"
+            t.addfile(link)
+
+
+def test_extract_source_uses_tarfile_and_unpacks_regular_files(tmp_path):
+    tar = tmp_path / "src.tar.xz"
+    _make_source_tar(tar)
+    dest = tmp_path / "out"
+    dest.mkdir()
+    native.extract_source(tar, dest)
+    assert (dest / "llvm-project-1.src/llvm/a.cpp").read_text() == "int main() {}\n"
+
+
+def test_extract_source_skips_a_refused_link_but_not_a_regular_file(tmp_path, monkeypatch):
+    import pytest, tarfile
+    tar = tmp_path / "src.tar.xz"
+    _make_source_tar(tar)
+    real = tarfile.TarFile.extract
+
+    def refuse_links(self, member, *a, **k):
+        if member.issym():
+            raise PermissionError("no link privilege")
+        return real(self, member, *a, **k)
+
+    monkeypatch.setattr(tarfile.TarFile, "extract", refuse_links)
+    dest = tmp_path / "out"
+    dest.mkdir()
+    assert native.extract_source(tar, dest) == 1
+
+    def refuse_all(self, member, *a, **k):
+        raise PermissionError("disk")
+
+    monkeypatch.setattr(tarfile.TarFile, "extract", refuse_all)
+    with pytest.raises(PermissionError):
+        native.extract_source(tar, dest)
+
+
+def test_extract_source_rejects_a_member_outside_the_target(tmp_path):
+    import io, pytest, tarfile
+    tar = tmp_path / "evil.tar.xz"
+    with tarfile.open(tar, "w:xz") as t:
+        info = tarfile.TarInfo("../escape.txt")
+        info.size = 1
+        t.addfile(info, io.BytesIO(b"x"))
+    dest = tmp_path / "out"
+    dest.mkdir()
+    with pytest.raises(native.BuildError):
+        native.extract_source(tar, dest)
+
+
+def test_parse_set_output_reads_the_vcvars_environment():
+    env = native.parse_set_output("PATH=C:\\a;C:\\b\r\nINCLUDE=C:\\inc\r\n=C:=C:\\x\r\n")
+    assert env["PATH"] == "C:\\a;C:\\b" and env["INCLUDE"] == "C:\\inc"
+    assert "" not in env
+
+
+def test_find_apple_clang_rejects_a_non_apple_compiler(monkeypatch):
+    import pytest
+    import subprocess as sp
+
+    def fake_run(cmd, **kw):
+        return sp.CompletedProcess(cmd, 0, stdout="/opt/llvm/bin/" + cmd[-1] + "\n", stderr="")
+
+    monkeypatch.setattr(native.subprocess, "run", fake_run)
+    monkeypatch.setattr(native, "output", lambda cmd, **kw: "clang version 21.1.0")
+    with pytest.raises(native.PrereqError):
+        native.find_apple_clang({})
+    monkeypatch.setattr(native, "output", lambda cmd, **kw: "Apple clang version 17.0.0")
+    assert native.find_apple_clang({}) == ("/opt/llvm/bin/clang", "/opt/llvm/bin/clang++")

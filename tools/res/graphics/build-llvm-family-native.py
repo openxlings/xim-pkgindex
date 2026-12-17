@@ -115,6 +115,13 @@ def cmake_args(platform: str, arch: str, version: str, src: Path, build: Path,
     """The configuration for one platform; pure so the policy can be tested."""
     if platform not in ("macosx", "windows"):
         raise ValueError(f"unsupported native platform: {platform}")
+    # LLVM 23 turns on its export annotations (LLVM_ABI = dllimport on Windows)
+    # whenever plugins are enabled, and only a DLL build defines LLVM_EXPORTS; a
+    # static Windows build with plugins therefore cannot compile (FileCheck.cpp:
+    # "definition of dllimport static field"). The static Windows shape has no
+    # plugin support, as in the upstream archive and vcpkg; plugins come with the
+    # shared shape.
+    plugins = "OFF" if (platform == "windows" and not shared) else "ON"
     args = [
         "-G", "Ninja",
         "-S", str(src / "llvm"),
@@ -127,7 +134,7 @@ def cmake_args(platform: str, arch: str, version: str, src: Path, build: Path,
         "-DLLVM_TARGETS_TO_BUILD=" + targets,
         "-DLLVM_ENABLE_RTTI=ON",
         "-DLLVM_ENABLE_EH=OFF",
-        "-DLLVM_ENABLE_PLUGINS=ON",
+        "-DLLVM_ENABLE_PLUGINS=" + plugins,
         "-DLLVM_ENABLE_TERMINFO=OFF",
         "-DLLVM_ENABLE_LIBEDIT=OFF",
         "-DLLVM_ENABLE_LIBXML2=OFF",
@@ -156,10 +163,11 @@ def cmake_args(platform: str, arch: str, version: str, src: Path, build: Path,
     else:
         args += [
             "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL",
-            "-DLLVM_USE_CRT_RELEASE=MD",
-            "-DLLVM_EXPORT_SYMBOLS_FOR_PLUGINS=ON",
         ]
         if shared:
+            # LLVM 23 refuses LLVM_LINK_LLVM_DYLIB together with
+            # LLVM_EXPORT_SYMBOLS_FOR_PLUGINS (HandleLLVMOptions.cmake): with the
+            # shared LLVM.dll a plugin links the DLL and needs no executable export.
             args += [
                 "-DLLVM_BUILD_LLVM_DYLIB=ON",
                 "-DLLVM_BUILD_LLVM_DYLIB_VIS=ON",
@@ -172,6 +180,52 @@ def cmake_args(platform: str, arch: str, version: str, src: Path, build: Path,
     return args
 
 
+def find_apple_clang(env: dict[str, str]) -> tuple[str, str]:
+    """The Xcode toolchain's clang/clang++, never whichever `clang` is first on PATH.
+
+    A hosted macOS image can carry another LLVM first on PATH (Homebrew). Its newer
+    libc++ headers reference symbols the system libc++ does not export (for example
+    std::__1::__hash_memory), so the tools fail to link. The bootstrap compiler is
+    Apple Clang with the Xcode SDK's libc++, as designed."""
+    found = []
+    for name in ("clang", "clang++"):
+        done = subprocess.run(["xcrun", "--find", name], text=True, capture_output=True,
+                              timeout=60, env=env)
+        path = done.stdout.strip()
+        if done.returncode != 0 or not path:
+            raise PrereqError(f"xcrun cannot find {name}: Xcode command line tools are required")
+        found.append(path)
+    version = output([found[0], "--version"], env=env).splitlines()[0]
+    if "Apple clang" not in version:
+        raise PrereqError("the macOS bootstrap compiler must be Apple Clang, found: " + version)
+    return found[0], found[1]
+
+
+def capture_vcvars(vcvars: Path, env: dict[str, str]) -> dict[str, str]:
+    """The environment `vcvars64.bat` sets up, read back through a batch file.
+
+    A batch file, not `cmd /c "call ..."` on the command line: Python's argument
+    quoting and cmd's disagree on the embedded quotes."""
+    with tempfile.TemporaryDirectory() as tmp:
+        bat = Path(tmp) / "env.bat"
+        bat.write_text(f'@call "{vcvars}" >nul\r\n@if errorlevel 1 exit /b 1\r\n@set\r\n',
+                       encoding="utf-8")
+        done = subprocess.run(["cmd", "/d", "/c", str(bat)], text=True, capture_output=True,
+                              timeout=120, env=env)
+    if done.returncode != 0:
+        raise PrereqError("vcvars64.bat failed")
+    return parse_set_output(done.stdout)
+
+
+def parse_set_output(text: str) -> dict[str, str]:
+    result: dict[str, str] = {}
+    for line in text.splitlines():
+        if "=" in line and not line.startswith("="):
+            k, v = line.split("=", 1)
+            result[k] = v
+    return result
+
+
 def prepare_toolchain(platform: str) -> tuple[dict[str, str], str, str, str, str]:
     """Return env, cc, cxx, cmake, ninja; sets up vcvars on Windows."""
     env = os.environ.copy()
@@ -180,10 +234,7 @@ def prepare_toolchain(platform: str) -> tuple[dict[str, str], str, str, str, str
     if not cmake or not ninja:
         raise PrereqError("cmake and ninja must be on PATH (the runner images provide both)")
     if platform == "macosx":
-        cc = shutil.which("clang", path=env.get("PATH"))
-        cxx = shutil.which("clang++", path=env.get("PATH"))
-        if not cc or not cxx:
-            raise PrereqError("Apple clang/clang++ are required on macOS")
+        cc, cxx = find_apple_clang(env)
         return env, cc, cxx, cmake, ninja
 
     # Windows: get the MSVC toolset/SDK environment and locate clang-cl.
@@ -200,13 +251,11 @@ def prepare_toolchain(platform: str) -> tuple[dict[str, str], str, str, str, str
             install = ""
         vcvars = Path(install) / "VC/Auxiliary/Build/vcvars64.bat"
         if install and vcvars.is_file():
-            captured = subprocess.run(
-                ["cmd", "/c", f'call "{vcvars}" >nul && set'],
-                text=True, capture_output=True, timeout=120, env=env).stdout
-            for line in captured.splitlines():
-                if "=" in line:
-                    k, v = line.split("=", 1)
-                    env[k] = v
+            env.update(capture_vcvars(vcvars, env))
+    if not shutil.which("ml64", path=env.get("PATH")):
+        # The MSVC assembler (LLVM's BLAKE3 uses MASM); without the vcvars
+        # environment CMake only reports "Found assembler: ml64" and the build fails.
+        raise PrereqError("ml64 is not on PATH: the MSVC x64 toolset environment was not applied")
     candidates = [
         shutil.which("clang-cl", path=env.get("PATH")),
         shutil.which("clang-cl.exe", path=env.get("PATH")),
@@ -218,6 +267,29 @@ def prepare_toolchain(platform: str) -> tuple[dict[str, str], str, str, str, str
         raise PrereqError("clang-cl is required for the Windows kit (VS LLVM or LLVM install)")
     cxx = cc
     return env, cc, cxx, cmake, ninja
+
+
+def extract_source(tarball: Path, dest: Path) -> int:
+    """Extract with Python's tarfile: GNU tar reads `D:\\work\\x.tar` as host:path on
+    Windows, and the source archive must unpack the same way on every host.
+
+    Symbolic/hard links that the host refuses to create (no privilege on Windows)
+    are skipped and counted; a regular file never is. Members outside `dest` are
+    rejected."""
+    skipped = 0
+    root = dest.resolve()
+    with tarfile.open(tarball, "r:xz") as t:
+        for m in t:
+            target = (root / m.name).resolve()
+            if root != target and root not in target.parents:
+                raise BuildError("source archive has a member outside the target directory")
+            try:
+                t.extract(m, root, **({"filter": "data"} if hasattr(tarfile, "data_filter") else {}))
+            except OSError:
+                if not (m.issym() or m.islnk()):
+                    raise
+                skipped += 1
+    return skipped
 
 
 def fetch_source(version: str, work: Path, needles: list[str]) -> tuple[Path, str]:
@@ -239,15 +311,16 @@ def fetch_source(version: str, work: Path, needles: list[str]) -> tuple[Path, st
         except OSError as exc:
             raise PrereqError(f"source download failed: {exc}") from exc
         tmp.replace(tarball)
-    got = hashlib.sha256(tarball.read_bytes()).hexdigest()
-    if got != digest:
+    h = hashlib.sha256()
+    with tarball.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    if h.hexdigest() != digest:
         raise BuildError("llvm-project source digest does not match tools/res/inputs.txt")
-    tar = shutil.which("tar")
-    if not tar:
-        raise PrereqError("tar is required to extract the source archive")
     log("extracting source")
-    run_logged([tar, "-xf", str(tarball), "-C", str(src_parent)], env=None, cwd=None,
-               log_path=work / "logs/extract.log", needles=needles, what="source extract")
+    skipped = extract_source(tarball, src_parent)
+    if skipped:
+        log(f"extracted; {skipped} link entries skipped (no link privilege on this host)")
     top = src_parent / f"llvm-project-{version}.src"
     if not top.is_dir():
         dirs = [d for d in src_parent.iterdir() if d.is_dir()]
@@ -473,7 +546,7 @@ def make_provenance(platform: str, arch: str, version: str, source_digest: str,
                     shape: str, compiler: str, cmake: str, ninja: str,
                     python: str) -> str:
     config = ("Release; LLVM_ENABLE_PROJECTS=clang; LLVM_TARGETS_TO_BUILD=X86;AMDGPU;SPIRV; "
-              "RTTI on; plugins on; optional terminfo/libedit/libxml2/zlib/zstd/libpfm/curl/"
+              "RTTI on; plugins " + ("off" if (platform == "windows" and shape != "shared") else "on") + "; optional terminfo/libedit/libxml2/zlib/zstd/libpfm/curl/"
               "httplib/z3 off; tests/examples/benchmarks/docs off")
     if platform == "macosx":
         config += "; shared libLLVM + libclang-cpp + libclang; deployment target 14.0"

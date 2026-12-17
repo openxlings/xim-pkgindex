@@ -20,8 +20,8 @@ name: res-build-native
 #
 # Windows runs as two independent legs, `shared` (experimental clang-cl DLL
 # superset) and `static` (industry-standard shape); one failing never replaces
-# the other (design D9). `platforms` takes macosx-arm64, windows-x86_64 (both
-# shapes), windows-x86_64-shared or windows-x86_64-static. A dry run configures
+# the other (design D9). `platforms` takes macosx-arm64, windows-x86_64 (the
+# static shape), or windows-x86_64-static / windows-x86_64-shared by name. A dry run configures
 # X86 only, builds the shape's link targets and uploads a timing/disk report; it
 # never reaches the draft release.
 #
@@ -119,9 +119,11 @@ jobs:
               if len(parts) not in (2, 3) or tuple(parts[:2]) not in runners:
                   sys.exit(f"unsupported platform entry: {item}")
               platform, arch = parts[0], parts[1]
-              shapes = ["shared"] if platform == "macosx" else ["shared", "static"]
+              # Windows: `static` is the published shape. The `shared` clang-cl
+              # superset is no-go on 23.1.3 (design 8.10) and runs only when named.
+              shapes = ["shared"] if platform == "macosx" else ["static"]
               if len(parts) == 3:
-                  if parts[2] not in shapes:
+                  if parts[2] not in (["shared"] if platform == "macosx" else ["shared", "static"]):
                       sys.exit(f"unsupported shape for {platform}: {parts[2]}")
                   shapes = [parts[2]]
               for shape in shapes:
