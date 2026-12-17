@@ -75,16 +75,16 @@ assert(package.programs and #package.programs == 1 and package.programs[1] == "s
 
 local expected_assets = {
     linux = {
-        x86_64  = "sccache-v0.20.1-x86_64-unknown-linux-musl.tar.gz",
-        aarch64 = "sccache-v0.20.1-aarch64-unknown-linux-musl.tar.gz",
+        x86_64  = "sccache-v0.21.0-x86_64-unknown-linux-musl.tar.gz",
+        aarch64 = "sccache-v0.21.0-aarch64-unknown-linux-musl.tar.gz",
     },
     macosx = {
-        x86_64  = "sccache-v0.20.1-x86_64-apple-darwin.tar.gz",
-        aarch64 = "sccache-v0.20.1-aarch64-apple-darwin.tar.gz",
+        x86_64  = "sccache-v0.21.0-x86_64-apple-darwin.tar.gz",
+        aarch64 = "sccache-v0.21.0-aarch64-apple-darwin.tar.gz",
     },
     windows = {
-        x86_64  = "sccache-v0.20.1-x86_64-pc-windows-msvc.zip",
-        aarch64 = "sccache-v0.20.1-aarch64-pc-windows-msvc.zip",
+        x86_64  = "sccache-v0.21.0-x86_64-pc-windows-msvc.zip",
+        aarch64 = "sccache-v0.21.0-aarch64-pc-windows-msvc.zip",
     },
 }
 
@@ -96,16 +96,16 @@ assert(au.resources.GLOBAL.required == true)
 for plat, arches in pairs(expected_assets) do
     local p = assert(package.xpm[plat], "missing platform: " .. plat)
     local ref = assert(p.latest and p.latest.ref, "missing latest ref for " .. plat)
-    assert(ref == "0.20.1", plat .. " latest should be 0.20.1")
+    assert(ref == "0.21.0", plat .. " latest should be 0.21.0")
     for arch, asset in pairs(arches) do
         local entry = assert(p[ref] and p[ref][arch], "missing arch " .. arch .. " for " .. plat)
-        local expected_url = "https://github.com/mozilla/sccache/releases/download/v0.20.1/" .. asset
+        local expected_url = "https://github.com/mozilla/sccache/releases/download/v0.21.0/" .. asset
         assert(entry.url == expected_url, plat .. "/" .. arch .. " url mismatch: " .. tostring(entry.url))
         assert(type(entry.sha256) == "string" and #entry.sha256 == 64 and entry.sha256:match("^%x+$"),
                plat .. "/" .. arch .. " invalid sha256")
         local tmpl = assert(global_au[plat] and global_au[plat][arch],
                             "missing autoupdate template for " .. plat .. "/" .. arch)
-        local expanded = tmpl:gsub("${tag}", "v0.20.1"):gsub("${version}", "0.20.1")
+        local expanded = tmpl:gsub("${tag}", "v0.21.0"):gsub("${version}", "0.21.0")
         assert(expanded == expected_url,
                "autoupdate template mismatch for " .. plat .. "/" .. arch)
     end
@@ -121,12 +121,12 @@ dofile(arg[1])
 -- Stub payload module (as when local overlay lacks libs/)
 payload = setmetatable({}, { __call = function() return {} end })
 pkginfo = {
-    install_file = function() return "/cache/sccache-v0.20.1-x86_64-unknown-linux-musl.tar.gz" end,
-    install_dir = function() return "/xpkgs/sccache/0.20.1" end,
+    install_file = function() return "/cache/sccache-v0.21.0-x86_64-unknown-linux-musl.tar.gz" end,
+    install_dir = function() return "/xpkgs/sccache/0.21.0" end,
 }
 
 local dirs, files, chmods = {}, {}, {}
-dirs["/cache/sccache-v0.20.1-x86_64-unknown-linux-musl"] = true
+dirs["/cache/sccache-v0.21.0-x86_64-unknown-linux-musl"] = true
 fs = { mkdir_p = function() end }
 os.tryrm = function() end
 os.isdir = function(p) return dirs[p] == true end
@@ -148,7 +148,7 @@ local unpack_opts, required_list
 payload = {
     present = function(list)
         for _, f in ipairs(list) do
-            if not files["/xpkgs/sccache/0.20.1/" .. f] then return false end
+            if not files["/xpkgs/sccache/0.21.0/" .. f] then return false end
         end
         return true
     end,
@@ -156,7 +156,7 @@ payload = {
     require = function(list) required_list = list end,
 }
 assert(install())
-assert(unpack_opts.extracted == "sccache-v0.20.1-x86_64-unknown-linux-musl")
+assert(unpack_opts.extracted == "sccache-v0.21.0-x86_64-unknown-linux-musl")
 assert(unpack_opts.strip == 1)
 assert(#required_list == 1 and required_list[1] == "sccache")
 
@@ -239,7 +239,7 @@ class TestVerify:
     @pytest.mark.verify
     @skip_if_not("linux")
     def test_version(self):
-        assert_command_output("sccache --version", contains="sccache 0.20.1")
+        assert_command_output("sccache --version", contains="sccache 0.21.0")
 
     @pytest.mark.verify
     @skip_if_not("linux")

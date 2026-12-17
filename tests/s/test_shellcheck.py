@@ -29,7 +29,7 @@ from tests.lib.platform_utils import skip_if_not, under_test
 
 PKG = "shellcheck"
 PKG_FILE = "pkgs/s/shellcheck.lua"
-VERSION = "0.11.0"
+VERSION = "0.12.0"
 REPO = Path(__file__).resolve().parents[2]
 
 
@@ -99,19 +99,13 @@ local count = 0
 for platform, arches in pairs(expected) do
     local p = assert(package.xpm[platform], "missing platform: " .. platform)
     local version = assert(p.latest and p.latest.ref, "missing latest ref: " .. platform)
-    assert(version == "0.11.0")
+    assert(version == "0.12.0")
     local entry = assert(p[version], "missing version entry: " .. platform)
     local tag = "v" .. version
     for _, arch in ipairs(arches) do
-        local sha, resolved
-        if platform == "windows" then
-            local item = assert(entry[arch], "missing arch entry: " .. platform .. "/" .. arch)
-            sha = assert(item.sha256, "missing sha256: " .. platform .. "/" .. arch)
-            resolved = assert(item.url, "missing url: " .. platform .. "/" .. arch)
-        else
-            sha = assert(entry.sha256[arch], "missing sha256: " .. platform .. "/" .. arch)
-            resolved = p.source.GLOBAL:gsub("%${version}", version):gsub("%${arch}", arch)
-        end
+        local item = assert(entry[arch], "missing arch entry: " .. platform .. "/" .. arch)
+        local sha = assert(item.sha256, "missing sha256: " .. platform .. "/" .. arch)
+        local resolved = assert(item.url, "missing url: " .. platform .. "/" .. arch)
         assert(type(sha) == "string" and #sha == 64 and sha:match("^%x+$"), platform .. "/" .. arch)
         local auto = assert(package.extensions.autoupdate.resources.GLOBAL.url[platform][arch],
                             "missing autoupdate url: " .. platform .. "/" .. arch)
@@ -131,13 +125,13 @@ winpath = assert(loadfile("libs/winpath.lua"))()
 payload = assert(loadfile("libs/payload.lua"))()
 dofile(arg[1])
 
--- POSIX install: shellcheck-v0.11.0/ extracted beside .tar.xz
+-- POSIX install: shellcheck-v0.12.0/ extracted beside .tar.xz
 local files, dirs, mvs, execs, adds, rms = {}, {}, {}, {}, {}, {}
 pkginfo = {
     name = function() return "shellcheck" end,
-    version = function() return "0.11.0" end,
-    install_file = function() return "/cache/shellcheck-v0.11.0.linux.x86_64.tar.xz" end,
-    install_dir = function() return "/xpkgs/shellcheck/0.11.0" end,
+    version = function() return "0.12.0" end,
+    install_file = function() return "/cache/shellcheck-v0.12.0.linux.x86_64.tar.xz" end,
+    install_dir = function() return "/xpkgs/shellcheck/0.12.0" end,
 }
 os.host = function() return "linux" end
 os.getenv = function() return nil end
@@ -166,14 +160,14 @@ xvm = {
 }
 
 assert(not installed())
-dirs["/cache/shellcheck-v0.11.0"] = true
-files["/cache/shellcheck-v0.11.0/shellcheck"] = true
+dirs["/cache/shellcheck-v0.12.0"] = true
+files["/cache/shellcheck-v0.12.0/shellcheck"] = true
 assert(install())
 assert(installed())
-assert(#mvs == 1 and mvs[1][1] == "/cache/shellcheck-v0.11.0" and mvs[1][2] == "/xpkgs/shellcheck/0.11.0")
-assert(#execs == 1 and execs[1] == 'chmod +x "/xpkgs/shellcheck/0.11.0/shellcheck"')
+assert(#mvs == 1 and mvs[1][1] == "/cache/shellcheck-v0.12.0" and mvs[1][2] == "/xpkgs/shellcheck/0.12.0")
+assert(#execs == 1 and execs[1] == 'chmod +x "/xpkgs/shellcheck/0.12.0/shellcheck"')
 assert(config())
-assert(#adds == 1 and adds[1][1] == "shellcheck" and adds[1][2].bindir == "/xpkgs/shellcheck/0.11.0")
+assert(#adds == 1 and adds[1][1] == "shellcheck" and adds[1][2].bindir == "/xpkgs/shellcheck/0.12.0")
 assert(uninstall())
 assert(#rms == 1 and rms[1] == "shellcheck")
 
@@ -181,16 +175,16 @@ assert(#rms == 1 and rms[1] == "shellcheck")
 files, dirs, mvs, execs, adds, rms = {}, {}, {}, {}, {}, {}
 pkginfo = {
     name = function() return "shellcheck" end,
-    version = function() return "0.11.0" end,
-    install_file = function() return "C:/cache/shellcheck-v0.11.0.zip" end,
-    install_dir = function() return "C:/xpkgs/shellcheck/0.11.0" end,
+    version = function() return "0.12.0" end,
+    install_file = function() return "C:/cache/shellcheck-v0.12.0.zip" end,
+    install_dir = function() return "C:/xpkgs/shellcheck/0.12.0" end,
 }
 os.host = function() return "windows" end
 os.getenv = function(k) return k == "SystemRoot" and "C:\\\\Windows" or nil end
 system = {
     exec = function(cmd)
         table.insert(execs, cmd)
-        files["C:/xpkgs/shellcheck/0.11.0/shellcheck.exe"] = true
+        files["C:/xpkgs/shellcheck/0.12.0/shellcheck.exe"] = true
     end,
 }
 
@@ -198,7 +192,7 @@ assert(not installed())
 assert(install())
 assert(installed())
 assert(#execs == 1)
-assert(execs[1] == 'C:\\\\Windows\\\\System32\\\\tar.exe -xf "C:\\\\cache\\\\shellcheck-v0.11.0.zip" -C "C:\\\\xpkgs\\\\shellcheck\\\\0.11.0"')
+assert(execs[1] == 'C:\\\\Windows\\\\System32\\\\tar.exe -xf "C:\\\\cache\\\\shellcheck-v0.12.0.zip" -C "C:\\\\xpkgs\\\\shellcheck\\\\0.12.0"')
 ''', PKG_FILE)
 
 

@@ -64,13 +64,23 @@ package = {
                 GLOBAL = "https://github.com/koalaman/shellcheck/releases/download/v${version}/shellcheck-v${version}.linux.${arch}.tar.xz",
                 CN = "https://gitcode.com/xlings-res/shellcheck/releases/download/${version}/shellcheck-v${version}.linux.${arch}.tar.xz",
             },
-            ["latest"] = { ref = "0.11.0" },
+            ["latest"] = { ref = "0.12.0" },
             ["0.11.0"] = {
                 sha256 = {
                     x86_64 = "8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198",
                     aarch64 = "12b331c1d2db6b9eb13cfca64306b1b157a86eb69db83023e261eaa7e7c14588",
                 },
                 revision = 1,
+            },
+            ["0.12.0"] = {
+                x86_64 = {
+                    url = "https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.linux.x86_64.tar.xz",
+                    sha256 = "28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754",
+                },
+                aarch64 = {
+                    url = "https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.linux.aarch64.tar.xz",
+                    sha256 = "ce1d8583a588c1065afc6808ee2d80746d463228323281e625300b3c5df35491",
+                },
             },
         },
         macosx = {
@@ -79,7 +89,7 @@ package = {
                 GLOBAL = "https://github.com/koalaman/shellcheck/releases/download/v${version}/shellcheck-v${version}.darwin.${arch}.tar.xz",
                 CN = "https://gitcode.com/xlings-res/shellcheck/releases/download/${version}/shellcheck-v${version}.darwin.${arch}.tar.xz",
             },
-            ["latest"] = { ref = "0.11.0" },
+            ["latest"] = { ref = "0.12.0" },
             ["0.11.0"] = {
                 sha256 = {
                     x86_64 = "3c89db4edcab7cf1c27bff178882e0f6f27f7afdf54e859fa041fca10febe4c6",
@@ -87,15 +97,31 @@ package = {
                 },
                 revision = 1,
             },
+            ["0.12.0"] = {
+                x86_64 = {
+                    url = "https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.darwin.x86_64.tar.xz",
+                    sha256 = "31b90f7479ff233e612e5a30b8120bd16194bc7453e9dfdbec40328ad791850a",
+                },
+                aarch64 = {
+                    url = "https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.darwin.aarch64.tar.xz",
+                    sha256 = "4ea9ce683eb2a3350fb87940161b0c2c15e5d98dff3f410860401c9c9664c11a",
+                },
+            },
         },
         windows = {
-            ["latest"] = { ref = "0.11.0" },
+            ["latest"] = { ref = "0.12.0" },
             ["0.11.0"] = {
                 x86_64 = {
                     url = "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.zip",
                     sha256 = "8a4e35ab0b331c85d73567b12f2a444df187f483e5079ceffa6bda1faa2e740e",
                 },
                 revision = 1,
+            },
+            ["0.12.0"] = {
+                x86_64 = {
+                    url = "https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.zip",
+                    sha256 = "42c9b96f4fe8a066c2895af28eb6ddfc95cc90ec17d0b7ddb8ced40237418507",
+                },
             },
         },
     },

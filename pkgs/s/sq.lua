@@ -42,7 +42,7 @@ package = {
     xpm = {
         linux = {
             source = "https://github.com/neilotoole/sq/releases/download/v${version}/sq-${version}-linux-${arch_alias}.tar.gz",
-            ["latest"] = { ref = "0.55.0" },
+            ["latest"] = { ref = "0.56.0" },
             ["0.55.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
@@ -50,10 +50,20 @@ package = {
                     aarch64 = "3a99e6b1ac6f2802ce620de453259b5fc9946f52c4b8ae13e93e0c9f2722dfcc",
                 },
             },
+            ["0.56.0"] = {
+                arch_alias = {
+                    x86_64 = "amd64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "d0fce0a2de2148bed16d9b82cb23b100ed6d36fb8ccb2d46629d9b8889df31b8",
+                    aarch64 = "144207822ab59383d084319597e52daef7e7bf232ef6c624b4b25b068fefafcf",
+                },
+            },
         },
         macosx = {
             source = "https://github.com/neilotoole/sq/releases/download/v${version}/sq-${version}-macos-${arch_alias}.tar.gz",
-            ["latest"] = { ref = "0.55.0" },
+            ["latest"] = { ref = "0.56.0" },
             ["0.55.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
                 sha256 = {
@@ -61,14 +71,32 @@ package = {
                     aarch64 = "2fefea08a0005146cf85ed59c6625a9561b4ad85b25e06d6c63fbd2be1137e41",
                 },
             },
+            ["0.56.0"] = {
+                arch_alias = {
+                    x86_64 = "amd64",
+                    aarch64 = "arm64",
+                },
+                sha256 = {
+                    x86_64 = "acbe7107167c94cc4a4a64dc2de8817cb808f5e2e81c65e486c2dea3b750c868",
+                    aarch64 = "6404f145f71c06bf00cb861b82ab66c5ec6b1a4cf26631460c8caa0bda7717ee",
+                },
+            },
         },
         windows = {
             source = "https://github.com/neilotoole/sq/releases/download/v${version}/sq-${version}-windows-${arch_alias}.zip",
-            ["latest"] = { ref = "0.55.0" },
+            ["latest"] = { ref = "0.56.0" },
             ["0.55.0"] = {
                 arch_alias = { x86_64 = "amd64" },
                 sha256 = {
                     x86_64 = "306e386aad133151ea6b3c8472673bcab69f008fd8a3d0d528353210a47f6de1",
+                },
+            },
+            ["0.56.0"] = {
+                arch_alias = {
+                    x86_64 = "amd64",
+                },
+                sha256 = {
+                    x86_64 = "344250d6224d72599b3a8cd3c25c04136822ba5ea2bf1f9608525f03ee9f07db",
                 },
             },
         },

@@ -59,7 +59,7 @@ package = {
 
     xpm = {
         linux = {
-            ["latest"] = { ref = "1.27.0" },
+            ["latest"] = { ref = "1.28.0" },
             ["1.27.0"] = {
                 x86_64 = {
                     url = "https://github.com/starship/starship/releases/download/v1.27.0/starship-x86_64-unknown-linux-musl.tar.gz",
@@ -70,9 +70,19 @@ package = {
                     sha256 = "341f5cbf24699fa0b27ec88965ad25f862ea09e15d35a543fd6ffdff1d2aa00d",
                 },
             },
+            ["1.28.0"] = {
+                x86_64 = {
+                    url = "https://github.com/starship/starship/releases/download/v1.28.0/starship-x86_64-unknown-linux-musl.tar.gz",
+                    sha256 = "fbb1a6b10f148b0cc7a174601430d0f29b80df2a115f2ab2cfc3b1c744df0e04",
+                },
+                aarch64 = {
+                    url = "https://github.com/starship/starship/releases/download/v1.28.0/starship-aarch64-unknown-linux-musl.tar.gz",
+                    sha256 = "d29296faadd11db877086492dca0a3e8bb042ddaf9c3501323102a35ea20a499",
+                },
+            },
         },
         macosx = {
-            ["latest"] = { ref = "1.27.0" },
+            ["latest"] = { ref = "1.28.0" },
             ["1.27.0"] = {
                 x86_64 = {
                     url = "https://github.com/starship/starship/releases/download/v1.27.0/starship-x86_64-apple-darwin.tar.gz",
@@ -83,9 +93,19 @@ package = {
                     sha256 = "5362da8cb2928f98f3ce0ffda697cf0f8de70081db000dae316d6d3a404f6cf0",
                 },
             },
+            ["1.28.0"] = {
+                x86_64 = {
+                    url = "https://github.com/starship/starship/releases/download/v1.28.0/starship-x86_64-apple-darwin.tar.gz",
+                    sha256 = "bd4eca9c15938f848002e8c87b33d5a6eb15d4126e20049482bbd1186623a55c",
+                },
+                aarch64 = {
+                    url = "https://github.com/starship/starship/releases/download/v1.28.0/starship-aarch64-apple-darwin.tar.gz",
+                    sha256 = "216b41285a4e07ba8029ecc3e084f7c695186c274f4ae157d8787de25d93498e",
+                },
+            },
         },
         windows = {
-            ["latest"] = { ref = "1.27.0" },
+            ["latest"] = { ref = "1.28.0" },
             ["1.27.0"] = {
                 x86_64 = {
                     url = "https://github.com/starship/starship/releases/download/v1.27.0/starship-x86_64-pc-windows-msvc.zip",
@@ -94,6 +114,16 @@ package = {
                 aarch64 = {
                     url = "https://github.com/starship/starship/releases/download/v1.27.0/starship-aarch64-pc-windows-msvc.zip",
                     sha256 = "1822b6cf1af28071b056976d3f445359d61df324918ffe76c6d0f851eef9366f",
+                },
+            },
+            ["1.28.0"] = {
+                x86_64 = {
+                    url = "https://github.com/starship/starship/releases/download/v1.28.0/starship-x86_64-pc-windows-msvc.zip",
+                    sha256 = "072c2829e53d009b32bfa11a176900c2e7ee8348245bcc5b48e4f283519be227",
+                },
+                aarch64 = {
+                    url = "https://github.com/starship/starship/releases/download/v1.28.0/starship-aarch64-pc-windows-msvc.zip",
+                    sha256 = "79d95a4bc7158974e014000c5eaf9e8ec8b0d8747f412e75490c563d8bc5eb27",
                 },
             },
         },

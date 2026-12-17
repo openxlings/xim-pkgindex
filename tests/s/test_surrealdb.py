@@ -72,10 +72,10 @@ local expected = {
 }
 for plat, arches in pairs(expected) do
     local p = assert(package.xpm[plat], "missing platform: " .. plat)
-    assert(p.latest and p.latest.ref == "4.0.1", plat .. " latest must ref 4.0.1")
+    assert(p.latest and p.latest.ref == "4.0.2", plat .. " latest must ref 4.0.2")
     assert(type(p.source) == "string" and p.source:find("${version}", 1, true),
            plat .. " source must template ${version}")
-    local v = assert(p["4.0.1"], "missing 4.0.1 on " .. plat)
+    local v = assert(p["4.0.2"], "missing 4.0.2 on " .. plat)
     assert(v.arch_alias and v.arch_alias.x86_64 == "amd64", plat .. " missing x86_64 arch_alias")
     for _, arch in ipairs(arches) do
         local h = assert(v.sha256 and v.sha256[arch], "missing sha256 for " .. plat .. "/" .. arch)
@@ -95,8 +95,8 @@ dofile(arg[1])
 
 -- Case 1: POSIX pre-extracted binary beside archive
 local files, execs, xvm_adds, xvm_removes = {}, {}, {}, {}
-local install_file = "/tmp/cache/surreal-v4.0.1.linux-amd64.tgz"
-local install_dir = "/tmp/xpkgs/surrealdb/4.0.1"
+local install_file = "/tmp/cache/surreal-v4.0.2.linux-amd64.tgz"
+local install_dir = "/tmp/xpkgs/surrealdb/4.0.2"
 os.isfile = function(p) return files[p] == true end
 os.isdir = function() return false end
 os.tryrm = function() end
@@ -113,7 +113,7 @@ xvm = {
 }
 pkginfo = {
     name = function() return "surrealdb" end,
-    version = function() return "4.0.1" end,
+    version = function() return "4.0.2" end,
     install_file = function() return install_file end,
     install_dir = function() return install_dir end,
 }
@@ -122,7 +122,7 @@ files["/tmp/cache/surreal"] = true
 assert(not installed())
 assert(install())
 assert(installed())
-assert(files["/tmp/xpkgs/surrealdb/4.0.1/surreal"])
+assert(files["/tmp/xpkgs/surrealdb/4.0.2/surreal"])
 assert(#execs == 1 and execs[1]:find("chmod +x", 1, true))
 assert(config())
 assert(xvm_adds["surreal"] and xvm_adds["surreal"].bindir == install_dir and not xvm_adds["surreal"].alias)
@@ -146,8 +146,8 @@ assert(#execs == 2 and execs[1]:find("tar -xzf", 1, true) and execs[2]:find("chm
 
 -- Case 3: Windows raw .exe binary
 files, execs, xvm_adds, xvm_removes = {}, {}, {}, {}
-install_file = "C:/cache/surreal-v4.0.1.windows-amd64.exe"
-install_dir = "C:/xpkgs/surrealdb/4.0.1"
+install_file = "C:/cache/surreal-v4.0.2.windows-amd64.exe"
+install_dir = "C:/xpkgs/surrealdb/4.0.2"
 files[install_file] = true
 assert(not installed())
 assert(install())
@@ -207,7 +207,7 @@ class TestVerify:
     @pytest.mark.verify
     @skip_if_not("linux")
     def test_surreal_version(self):
-        expected = os.environ.get("XLINGS_TEST_VERSION", "4.0.1")
+        expected = os.environ.get("XLINGS_TEST_VERSION", "4.0.2")
         assert_command_output("surreal --version", contains=expected)
 
     @pytest.mark.verify

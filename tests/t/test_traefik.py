@@ -100,15 +100,15 @@ local expected = {
 local count = 0
 for plat, arches in pairs(expected) do
     local section = assert(package.xpm[plat], "missing xpm." .. plat)
-    assert(section.latest and section.latest.ref == "3.8.0")
-    local ver = assert(section["3.8.0"], "missing 3.8.0 in " .. plat)
+    assert(section.latest and section.latest.ref == "3.8.1")
+    local ver = assert(section["3.8.1"], "missing 3.8.1 in " .. plat)
     for arch, alias in pairs(arches) do
         assert(ver.arch_alias[arch] == alias, plat .. "/" .. arch .. " alias mismatch")
         local h = assert(ver.sha256[arch], "missing sha256 for " .. plat .. "/" .. arch)
         assert(#h == 64 and h:match("^%x+$"), "invalid sha256 for " .. plat .. "/" .. arch)
         local tmpl = assert(global_url[plat] and global_url[plat][arch])
-        local resolved_au = tmpl:gsub("%${tag}", "v3.8.0"):gsub("%${version}", "3.8.0")
-        local resolved_xpm = section.source.GLOBAL:gsub("%${version}", "3.8.0"):gsub("%${arch_alias}", alias)
+        local resolved_au = tmpl:gsub("%${tag}", "v3.8.1"):gsub("%${version}", "3.8.1")
+        local resolved_xpm = section.source.GLOBAL:gsub("%${version}", "3.8.1"):gsub("%${arch_alias}", alias)
         assert(resolved_au == resolved_xpm, "autoupdate/xpm URL mismatch for " .. plat .. "/" .. arch)
         count = count + 1
     end
@@ -146,11 +146,11 @@ end
 
 pkginfo = {
     name = function() return "traefik" end,
-    version = function() return "3.8.0" end,
-    install_file = function() return "/cache/traefik_v3.8.0_linux_amd64.tar.gz" end,
-    install_dir = function() return "/xpkgs/traefik/3.8.0" end,
+    version = function() return "3.8.1" end,
+    install_file = function() return "/cache/traefik_v3.8.1_linux_amd64.tar.gz" end,
+    install_dir = function() return "/xpkgs/traefik/3.8.1" end,
 }
-files["/cache/traefik_v3.8.0_linux_amd64.tar.gz"] = true
+files["/cache/traefik_v3.8.1_linux_amd64.tar.gz"] = true
 os.host = function() return "linux" end
 os.getenv = function() return nil end
 os.isfile = function(p) return files[p] == true end
@@ -162,7 +162,7 @@ system = {
     exec = function(cmd)
         table.insert(execs, cmd)
         if cmd:match("^tar %-xzf") then
-            populate("/xpkgs/traefik/3.8.0", "traefik")
+            populate("/xpkgs/traefik/3.8.1", "traefik")
         end
     end,
 }
@@ -174,16 +174,16 @@ xvm = {
 assert(not installed())
 assert(install())
 assert(#execs == 2)
-assert(execs[1] == 'tar -xzf "/cache/traefik_v3.8.0_linux_amd64.tar.gz" -C "/xpkgs/traefik/3.8.0"')
-assert(execs[2] == 'chmod +x "/xpkgs/traefik/3.8.0/traefik"')
+assert(execs[1] == 'tar -xzf "/cache/traefik_v3.8.1_linux_amd64.tar.gz" -C "/xpkgs/traefik/3.8.1"')
+assert(execs[2] == 'chmod +x "/xpkgs/traefik/3.8.1/traefik"')
 assert(installed())
 
-files["/xpkgs/traefik/3.8.0/LICENSE.md"] = nil
+files["/xpkgs/traefik/3.8.1/LICENSE.md"] = nil
 assert(not installed(), "accepted missing LICENSE.md")
-files["/xpkgs/traefik/3.8.0/LICENSE.md"] = true
+files["/xpkgs/traefik/3.8.1/LICENSE.md"] = true
 
 assert(config())
-assert(#adds == 1 and adds[1][1] == "traefik" and adds[1][2].bindir == "/xpkgs/traefik/3.8.0")
+assert(#adds == 1 and adds[1][1] == "traefik" and adds[1][2].bindir == "/xpkgs/traefik/3.8.1")
 assert(uninstall())
 assert(#rms == 1 and rms[1] == "traefik")
 
@@ -191,26 +191,26 @@ assert(#rms == 1 and rms[1] == "traefik")
 files, dirs, execs, adds, rms = {}, {}, {}, {}, {}
 pkginfo = {
     name = function() return "traefik" end,
-    version = function() return "3.8.0" end,
-    install_file = function() return "C:/cache/traefik_v3.8.0_windows_amd64.zip" end,
-    install_dir = function() return "C:/xpkgs/traefik/3.8.0" end,
+    version = function() return "3.8.1" end,
+    install_file = function() return "C:/cache/traefik_v3.8.1_windows_amd64.zip" end,
+    install_dir = function() return "C:/xpkgs/traefik/3.8.1" end,
 }
 os.host = function() return "windows" end
 os.getenv = function(k) return k == "SystemRoot" and "C:\\\\Windows" or nil end
 system = {
     exec = function(cmd)
         table.insert(execs, cmd)
-        populate("C:/xpkgs/traefik/3.8.0", "traefik.exe")
+        populate("C:/xpkgs/traefik/3.8.1", "traefik.exe")
     end,
 }
 
 assert(not installed())
 assert(install())
 assert(#execs == 1)
-assert(execs[1] == 'C:\\\\Windows\\\\System32\\\\tar.exe -xf "C:\\\\cache\\\\traefik_v3.8.0_windows_amd64.zip" -C "C:\\\\xpkgs\\\\traefik\\\\3.8.0"')
+assert(execs[1] == 'C:\\\\Windows\\\\System32\\\\tar.exe -xf "C:\\\\cache\\\\traefik_v3.8.1_windows_amd64.zip" -C "C:\\\\xpkgs\\\\traefik\\\\3.8.1"')
 assert(installed())
 assert(config())
-assert(#adds == 1 and adds[1][1] == "traefik" and adds[1][2].bindir == "C:/xpkgs/traefik/3.8.0")
+assert(#adds == 1 and adds[1][1] == "traefik" and adds[1][2].bindir == "C:/xpkgs/traefik/3.8.1")
 assert(uninstall())
 assert(#rms == 1 and rms[1] == "traefik")
 ''',
@@ -287,7 +287,7 @@ class TestVerify:
     @skip_if_not("linux")
     def test_version(self):
         out = self._run_traefik("version")
-        expected = os.environ.get("XLINGS_TEST_VERSION", "3.8.0")
+        expected = os.environ.get("XLINGS_TEST_VERSION", "3.8.1")
         assert expected in out, out
 
     @pytest.mark.verify

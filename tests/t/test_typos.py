@@ -31,7 +31,7 @@ from tests.lib.platform_utils import skip_if_not, under_test, xlings_home
 
 PKG = "typos"
 PKG_FILE = "pkgs/t/typos.lua"
-VERSION = "1.52.2"
+VERSION = "1.53.0"
 REPO = Path(__file__).resolve().parents[2]
 
 
@@ -144,10 +144,10 @@ dofile(arg[1])
 local files, dirs, execs, mvs, adds, rms = {}, {}, {}, {}, {}, {}
 pkginfo = {
     name = function() return "typos" end,
-    install_file = function() return "/cache/typos-v1.52.2-x86_64-unknown-linux-musl.tar.gz" end,
-    install_dir  = function() return "/xpkgs/typos/1.52.2" end,
+    install_file = function() return "/cache/typos-v1.53.0-x86_64-unknown-linux-musl.tar.gz" end,
+    install_dir  = function() return "/xpkgs/typos/1.53.0" end,
 }
-files["/cache/typos-v1.52.2-x86_64-unknown-linux-musl.tar.gz"] = true
+files["/cache/typos-v1.53.0-x86_64-unknown-linux-musl.tar.gz"] = true
 os.isfile = function(p) return files[p] == true end
 os.isdir = function() return false end
 os.tryrm = function(p) dirs[p] = nil end
@@ -162,8 +162,8 @@ system = {
     exec = function(cmd)
         table.insert(execs, cmd)
         if cmd:match("^tar %-xzf") then
-            files["/xpkgs/typos/1.52.2/typos"] = true
-            files["/xpkgs/typos/1.52.2/README.md"] = true
+            files["/xpkgs/typos/1.53.0/typos"] = true
+            files["/xpkgs/typos/1.53.0/README.md"] = true
         end
     end,
 }
@@ -176,10 +176,10 @@ assert(not installed())
 assert(install())
 assert(installed())
 assert(#execs == 2)
-assert(execs[1] == 'tar -xzf "/cache/typos-v1.52.2-x86_64-unknown-linux-musl.tar.gz" -C "/xpkgs/typos/1.52.2"')
-assert(execs[2] == 'chmod +x "/xpkgs/typos/1.52.2/typos"')
+assert(execs[1] == 'tar -xzf "/cache/typos-v1.53.0-x86_64-unknown-linux-musl.tar.gz" -C "/xpkgs/typos/1.53.0"')
+assert(execs[2] == 'chmod +x "/xpkgs/typos/1.53.0/typos"')
 assert(config())
-assert(#adds == 1 and adds[1][1] == "typos" and adds[1][2].bindir == "/xpkgs/typos/1.52.2")
+assert(#adds == 1 and adds[1][1] == "typos" and adds[1][2].bindir == "/xpkgs/typos/1.53.0")
 assert(uninstall())
 assert(#rms == 1 and rms[1] == "typos")
 
@@ -187,15 +187,15 @@ assert(#rms == 1 and rms[1] == "typos")
 files, dirs, execs, mvs, adds, rms = {}, {}, {}, {}, {}, {}
 pkginfo = {
     name = function() return "typos" end,
-    install_file = function() return "C:/cache/typos-v1.52.2-x86_64-pc-windows-msvc.zip" end,
-    install_dir  = function() return "C:/xpkgs/typos/1.52.2" end,
+    install_file = function() return "C:/cache/typos-v1.53.0-x86_64-pc-windows-msvc.zip" end,
+    install_dir  = function() return "C:/xpkgs/typos/1.53.0" end,
 }
-files["C:/cache/typos-v1.52.2-x86_64-pc-windows-msvc.zip"] = true
+files["C:/cache/typos-v1.53.0-x86_64-pc-windows-msvc.zip"] = true
 os.getenv = function(k) return k == "SystemRoot" and "C:\\\\Windows" or nil end
 system = {
     exec = function(cmd)
         table.insert(execs, cmd)
-        files["C:/xpkgs/typos/1.52.2/typos.exe"] = true
+        files["C:/xpkgs/typos/1.53.0/typos.exe"] = true
     end,
 }
 
@@ -203,21 +203,21 @@ assert(not installed())
 assert(install())
 assert(installed())
 assert(#execs == 1)
-assert(execs[1] == 'C:\\\\Windows\\\\System32\\\\tar.exe -xf "C:\\\\cache\\\\typos-v1.52.2-x86_64-pc-windows-msvc.zip" -C "C:\\\\xpkgs\\\\typos\\\\1.52.2"')
+assert(execs[1] == 'C:\\\\Windows\\\\System32\\\\tar.exe -xf "C:\\\\cache\\\\typos-v1.53.0-x86_64-pc-windows-msvc.zip" -C "C:\\\\xpkgs\\\\typos\\\\1.53.0"')
 
 -- 3. Pre-extracted fallback without archive file
 files, dirs, execs, mvs = {}, {}, {}, {}
 pkginfo = {
     name = function() return "typos" end,
-    install_file = function() return "/cache/typos-v1.52.2-x86_64-unknown-linux-musl.tar.gz" end,
-    install_dir  = function() return "/xpkgs/typos/1.52.2" end,
+    install_file = function() return "/cache/typos-v1.53.0-x86_64-unknown-linux-musl.tar.gz" end,
+    install_dir  = function() return "/xpkgs/typos/1.53.0" end,
 }
 files["/cache/typos"] = true
 files["/cache/LICENSE-MIT"] = true
 assert(install())
 assert(installed())
 assert(#mvs == 2)
-assert(#execs == 1 and execs[1] == 'chmod +x "/xpkgs/typos/1.52.2/typos"')
+assert(#execs == 1 and execs[1] == 'chmod +x "/xpkgs/typos/1.53.0/typos"')
 
 -- 4. Missing both archive and pre-extracted binary must fail
 files = {}

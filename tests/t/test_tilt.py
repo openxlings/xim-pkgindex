@@ -107,7 +107,7 @@ local count = 0
 for plat, arches in pairs(expected) do
     local p = assert(package.xpm[plat], "missing xpm." .. plat)
     local ver = assert(p.latest and p.latest.ref, "missing latest.ref in " .. plat)
-    assert(ver == "0.37.9")
+    assert(ver == "0.38.0")
     local entry = assert(p[ver], "missing " .. ver .. " in " .. plat)
     for arch, alias in pairs(arches) do
         assert(entry.arch_alias and entry.arch_alias[arch] == alias, plat .. "/" .. arch)
@@ -155,9 +155,9 @@ end
 
 pkginfo = {
     name = function() return "tilt" end,
-    version = function() return "0.37.9" end,
-    install_file = function() return "/cache/tilt.0.37.9.linux-alpine.x86_64.tar.gz" end,
-    install_dir = function() return "/xpkgs/tilt/0.37.9" end,
+    version = function() return "0.38.0" end,
+    install_file = function() return "/cache/tilt.0.38.0.linux-alpine.x86_64.tar.gz" end,
+    install_dir = function() return "/xpkgs/tilt/0.38.0" end,
 }
 os.host = function() return "linux" end
 os.getenv = function() return nil end
@@ -179,7 +179,7 @@ system = {
     exec = function(cmd)
         table.insert(execs, cmd)
         if cmd:match("^tar %-xzf") then
-            populate("/xpkgs/tilt/0.37.9", "tilt")
+            populate("/xpkgs/tilt/0.38.0", "tilt")
         end
     end,
 }
@@ -188,20 +188,20 @@ xvm = {
     remove = function(name) table.insert(rms, name) end,
 }
 
-files["/cache/tilt.0.37.9.linux-alpine.x86_64.tar.gz"] = true
+files["/cache/tilt.0.38.0.linux-alpine.x86_64.tar.gz"] = true
 assert(not installed())
 assert(install())
 assert(installed())
 assert(#execs == 2)
-assert(execs[1] == 'tar -xzf "/cache/tilt.0.37.9.linux-alpine.x86_64.tar.gz" -C "/xpkgs/tilt/0.37.9"')
-assert(execs[2] == 'chmod +x "/xpkgs/tilt/0.37.9/tilt"')
+assert(execs[1] == 'tar -xzf "/cache/tilt.0.38.0.linux-alpine.x86_64.tar.gz" -C "/xpkgs/tilt/0.38.0"')
+assert(execs[2] == 'chmod +x "/xpkgs/tilt/0.38.0/tilt"')
 
-files["/xpkgs/tilt/0.37.9/LICENSE"] = nil
+files["/xpkgs/tilt/0.38.0/LICENSE"] = nil
 assert(not installed(), "accepted missing LICENSE")
-files["/xpkgs/tilt/0.37.9/LICENSE"] = true
+files["/xpkgs/tilt/0.38.0/LICENSE"] = true
 
 assert(config())
-assert(#adds == 1 and adds[1][1] == "tilt" and adds[1][2].bindir == "/xpkgs/tilt/0.37.9")
+assert(#adds == 1 and adds[1][1] == "tilt" and adds[1][2].bindir == "/xpkgs/tilt/0.38.0")
 assert(uninstall())
 assert(#rms == 1 and rms[1] == "tilt")
 
@@ -209,27 +209,27 @@ assert(#rms == 1 and rms[1] == "tilt")
 files, dirs, execs, adds, rms = {}, {}, {}, {}, {}
 pkginfo = {
     name = function() return "tilt" end,
-    version = function() return "0.37.9" end,
-    install_file = function() return "C:/cache/tilt.0.37.9.windows.x86_64.zip" end,
-    install_dir = function() return "C:/xpkgs/tilt/0.37.9" end,
+    version = function() return "0.38.0" end,
+    install_file = function() return "C:/cache/tilt.0.38.0.windows.x86_64.zip" end,
+    install_dir = function() return "C:/xpkgs/tilt/0.38.0" end,
 }
 os.host = function() return "windows" end
 os.getenv = function(k) return k == "SystemRoot" and "C:\\\\Windows" or nil end
 system = {
     exec = function(cmd)
         table.insert(execs, cmd)
-        populate("C:/xpkgs/tilt/0.37.9", "tilt.exe")
+        populate("C:/xpkgs/tilt/0.38.0", "tilt.exe")
     end,
 }
 
-files["C:/cache/tilt.0.37.9.windows.x86_64.zip"] = true
+files["C:/cache/tilt.0.38.0.windows.x86_64.zip"] = true
 assert(not installed())
 assert(install())
 assert(installed())
 assert(#execs == 1)
-assert(execs[1] == 'C:\\\\Windows\\\\System32\\\\tar.exe -xf "C:\\\\cache\\\\tilt.0.37.9.windows.x86_64.zip" -C "C:\\\\xpkgs\\\\tilt\\\\0.37.9"')
+assert(execs[1] == 'C:\\\\Windows\\\\System32\\\\tar.exe -xf "C:\\\\cache\\\\tilt.0.38.0.windows.x86_64.zip" -C "C:\\\\xpkgs\\\\tilt\\\\0.38.0"')
 assert(config())
-assert(#adds == 1 and adds[1][1] == "tilt" and adds[1][2].bindir == "C:/xpkgs/tilt/0.37.9")
+assert(#adds == 1 and adds[1][1] == "tilt" and adds[1][2].bindir == "C:/xpkgs/tilt/0.38.0")
 assert(uninstall())
 assert(#rms == 1 and rms[1] == "tilt")
 
@@ -312,7 +312,7 @@ class TestVerify:
     @skip_if_not("linux")
     def test_version(self):
         out = self._run_tilt("version")
-        expected = os.environ.get("XLINGS_TEST_VERSION", "0.37.9")
+        expected = os.environ.get("XLINGS_TEST_VERSION", "0.38.0")
         assert f"v{expected}" in out, out
 
     @pytest.mark.verify

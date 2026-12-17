@@ -104,8 +104,8 @@ local expected = {
 local count = 0
 for plat, arches in pairs(expected) do
     local p = assert(package.xpm[plat], "missing xpm." .. plat)
-    assert(p.latest and p.latest.ref == "1.2.3")
-    local ver = assert(p["1.2.3"])
+    assert(p.latest and p.latest.ref == "1.2.4")
+    local ver = assert(p["1.2.4"])
     local ap = assert(global_url[plat], "missing autoupdate url for " .. plat)
     for arch, alias in pairs(arches) do
         assert(ver.arch_alias[arch] == alias)
@@ -142,27 +142,46 @@ class TestIsolation:
         assert_no_exec_xvm(PKG_FILE)
 
 
-class TestInstall:
-    @pytest.mark.install
-    @skip_if_not("linux")
-    def test_install_from_file(self):
-        if not under_test(PKG):
-            pytest.skip("Not under test")
-
-        home = xlings_home()
+class TestIndex:
+    @pytest.mark.index
+    def test_xim_add(self):
         assert_xim_add_succeeds(PKG_FILE)
-        assert_install_succeeds(PKG)
+
+
+class TestLifecycle:
+    @pytest.mark.lifecycle
+    @skip_if_not("linux")
+    def test_install(self):
+        assert_install_succeeds(under_test(PKG))
         assert_xvm_registered("terragrunt")
 
-        shim_bin = os.path.join(home, "subos", "current", "bin", "terragrunt")
-        assert os.path.exists(shim_bin)
 
-        res = subprocess.run(
-            [shim_bin, "--version"],
+class TestVerify:
+    def _run(self, *args):
+        suffix = ".exe" if os.name == "nt" else ""
+        bindir = Path(xlings_home()) / "subos" / os.environ.get("XLINGS_TEST_SUBOS", "current") / "bin"
+        if not bindir.is_dir():
+            bindir = Path(xlings_home()) / "subos" / os.environ.get("XLINGS_TEST_SUBOS", "default") / "bin"
+        shim = bindir / ("terragrunt" + suffix)
+        assert shim.is_file(), f"Missing installed shim: {shim}"
+        result = subprocess.run(
+            [str(shim), *args],
             capture_output=True,
             text=True,
-            timeout=15,
-            check=True,
-            env={**os.environ, "HOME": home, "XLINGS_HOME": home},
+            encoding="utf-8",
+            timeout=30,
         )
-        assert re.search(r"terragrunt version v?1\.2\.3", res.stdout)
+        assert result.returncode == 0, result.stdout + result.stderr
+        return result.stdout + result.stderr
+
+    @pytest.mark.verify
+    @skip_if_not("linux")
+    def test_version(self):
+        out = self._run("--version")
+        expected = os.environ.get("XLINGS_TEST_VERSION", "1.2.4")
+        assert re.search(rf"terragrunt version v?{re.escape(expected)}", out), out
+
+    @pytest.mark.verify
+    @skip_if_not("linux")
+    def test_xvm_registered(self):
+        assert_xvm_registered("terragrunt")

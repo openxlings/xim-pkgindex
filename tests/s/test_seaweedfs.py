@@ -28,7 +28,7 @@ from tests.lib.xvm_client import XvmClient
 
 PKG = "seaweedfs"
 PKG_FILE = "pkgs/s/seaweedfs.lua"
-VERSION = "4.55"
+VERSION = "4.56"
 REPO = Path(__file__).resolve().parents[2]
 
 
