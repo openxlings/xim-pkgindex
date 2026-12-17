@@ -156,10 +156,11 @@ def cmake_args(platform: str, arch: str, version: str, src: Path, build: Path,
     else:
         args += [
             "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL",
-            "-DLLVM_USE_CRT_RELEASE=MD",
-            "-DLLVM_EXPORT_SYMBOLS_FOR_PLUGINS=ON",
         ]
         if shared:
+            # LLVM 23 refuses LLVM_LINK_LLVM_DYLIB together with
+            # LLVM_EXPORT_SYMBOLS_FOR_PLUGINS (HandleLLVMOptions.cmake): with the
+            # shared LLVM.dll a plugin links the DLL and needs no executable export.
             args += [
                 "-DLLVM_BUILD_LLVM_DYLIB=ON",
                 "-DLLVM_BUILD_LLVM_DYLIB_VIS=ON",
@@ -168,8 +169,34 @@ def cmake_args(platform: str, arch: str, version: str, src: Path, build: Path,
                 "-DCLANG_LINK_CLANG_DYLIB=ON",
             ]
         else:
-            args += ["-DLLVM_BUILD_LLVM_C_DYLIB=ON"]
+            args += ["-DLLVM_BUILD_LLVM_C_DYLIB=ON",
+                     "-DLLVM_EXPORT_SYMBOLS_FOR_PLUGINS=ON"]
     return args
+
+
+def capture_vcvars(vcvars: Path, env: dict[str, str]) -> dict[str, str]:
+    """The environment `vcvars64.bat` sets up, read back through a batch file.
+
+    A batch file, not `cmd /c "call ..."` on the command line: Python's argument
+    quoting and cmd's disagree on the embedded quotes."""
+    with tempfile.TemporaryDirectory() as tmp:
+        bat = Path(tmp) / "env.bat"
+        bat.write_text(f'@call "{vcvars}" >nul\r\n@if errorlevel 1 exit /b 1\r\n@set\r\n',
+                       encoding="utf-8")
+        done = subprocess.run(["cmd", "/d", "/c", str(bat)], text=True, capture_output=True,
+                              timeout=120, env=env)
+    if done.returncode != 0:
+        raise PrereqError("vcvars64.bat failed")
+    return parse_set_output(done.stdout)
+
+
+def parse_set_output(text: str) -> dict[str, str]:
+    result: dict[str, str] = {}
+    for line in text.splitlines():
+        if "=" in line and not line.startswith("="):
+            k, v = line.split("=", 1)
+            result[k] = v
+    return result
 
 
 def prepare_toolchain(platform: str) -> tuple[dict[str, str], str, str, str, str]:
@@ -200,13 +227,11 @@ def prepare_toolchain(platform: str) -> tuple[dict[str, str], str, str, str, str
             install = ""
         vcvars = Path(install) / "VC/Auxiliary/Build/vcvars64.bat"
         if install and vcvars.is_file():
-            captured = subprocess.run(
-                ["cmd", "/c", f'call "{vcvars}" >nul && set'],
-                text=True, capture_output=True, timeout=120, env=env).stdout
-            for line in captured.splitlines():
-                if "=" in line:
-                    k, v = line.split("=", 1)
-                    env[k] = v
+            env.update(capture_vcvars(vcvars, env))
+    if not shutil.which("ml64", path=env.get("PATH")):
+        # The MSVC assembler (LLVM's BLAKE3 uses MASM); without the vcvars
+        # environment CMake only reports "Found assembler: ml64" and the build fails.
+        raise PrereqError("ml64 is not on PATH: the MSVC x64 toolset environment was not applied")
     candidates = [
         shutil.which("clang-cl", path=env.get("PATH")),
         shutil.which("clang-cl.exe", path=env.get("PATH")),

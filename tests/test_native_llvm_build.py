@@ -43,19 +43,20 @@ def test_macos_config_is_the_shared_rtti_contract():
 def test_windows_shared_superset_config():
     args = _args("windows", shared=True)
     assert "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL" in args
-    assert "-DLLVM_USE_CRT_RELEASE=MD" in args
     assert "-DLLVM_BUILD_LLVM_DYLIB=ON" in args
     assert "-DLLVM_BUILD_LLVM_DYLIB_VIS=ON" in args
     assert "-DLLVM_DYLIB_EXPORT_INLINES=ON" in args
     assert "-DLLVM_LINK_LLVM_DYLIB=ON" in args
     assert "-DCLANG_LINK_CLANG_DYLIB=ON" in args
-    assert "-DLLVM_EXPORT_SYMBOLS_FOR_PLUGINS=ON" in args
+    # LLVM 23 rejects LLVM_LINK_LLVM_DYLIB with LLVM_EXPORT_SYMBOLS_FOR_PLUGINS
+    assert "-DLLVM_EXPORT_SYMBOLS_FOR_PLUGINS=ON" not in args
     assert "-DLLVM_ENABLE_RTTI=ON" in args
 
 
 def test_windows_static_baseline_does_not_request_the_shared_dll():
     args = _args("windows", shared=False)
     assert "-DLLVM_BUILD_LLVM_C_DYLIB=ON" in args
+    assert "-DLLVM_EXPORT_SYMBOLS_FOR_PLUGINS=ON" in args
     assert "-DLLVM_BUILD_LLVM_DYLIB=ON" not in args
     assert "-DLLVM_BUILD_LLVM_DYLIB_VIS=ON" not in args
     assert "-DLLVM_LINK_LLVM_DYLIB=ON" not in args
@@ -226,3 +227,9 @@ def test_extract_source_rejects_a_member_outside_the_target(tmp_path):
     dest.mkdir()
     with pytest.raises(native.BuildError):
         native.extract_source(tar, dest)
+
+
+def test_parse_set_output_reads_the_vcvars_environment():
+    env = native.parse_set_output("PATH=C:\\a;C:\\b\r\nINCLUDE=C:\\inc\r\n=C:=C:\\x\r\n")
+    assert env["PATH"] == "C:\\a;C:\\b" and env["INCLUDE"] == "C:\\inc"
+    assert "" not in env
