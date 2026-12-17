@@ -65,7 +65,7 @@ package = {
                 },
             },
             source = "https://github.com/clice-io/clice/releases/download/v${version}/clice-${version}.${arch_alias}-unknown-linux-gnu.${ext}",
-            ["latest"] = { ref = "1.0.0" },
+            ["latest"] = { ref = "1.2.0" },
             ["1.0.0"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "aarch64" },
                 sha256 = {
@@ -73,11 +73,21 @@ package = {
                     aarch64 = "b7eb6ce65afb9cdc5229dadf1b1a561485dcdb292a06d68857cd6097716f08ba",
                 },
             },
+            ["1.2.0"] = {
+                x86_64 = {
+                    url = "https://github.com/clice-io/clice/releases/download/v1.2.0/clice-1.2.0.x86_64-unknown-linux-gnu.tar.gz",
+                    sha256 = "a85066b2161cbbb254bb2ee1caf457b595328d8f6c99981b29a1484844503c3d",
+                },
+                aarch64 = {
+                    url = "https://github.com/clice-io/clice/releases/download/v1.2.0/clice-1.2.0.aarch64-unknown-linux-gnu.tar.gz",
+                    sha256 = "0001e2d8b520b88d5cf6fcadaacae8a8a4a10884d4ad542d3eac20a773460267",
+                },
+            },
         },
         macosx = {
             strip = 1,
             source = "https://github.com/clice-io/clice/releases/download/v${version}/clice-${version}.${arch_alias}-apple-darwin.${ext}",
-            ["latest"] = { ref = "1.0.0" },
+            ["latest"] = { ref = "1.2.0" },
             ["1.0.0"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "aarch64" },
                 sha256 = {
@@ -85,16 +95,36 @@ package = {
                     aarch64 = "941acd6ec4c746444a54006452209cd0ef98f5a34eee5089520016c40a41f82c",
                 },
             },
+            ["1.2.0"] = {
+                x86_64 = {
+                    url = "https://github.com/clice-io/clice/releases/download/v1.2.0/clice-1.2.0.x86_64-apple-darwin.tar.gz",
+                    sha256 = "e16ae5a8b5c1bcc6726a3c5f1e86cc5bfdd09f63f54c59e5f9ca074bdd333750",
+                },
+                aarch64 = {
+                    url = "https://github.com/clice-io/clice/releases/download/v1.2.0/clice-1.2.0.aarch64-apple-darwin.tar.gz",
+                    sha256 = "123fcc3c3375ca4c8694fb8014dd5cbbdb0b54512a9cb912e3080fd2e3d9d84b",
+                },
+            },
         },
         windows = {
             strip = 1,
             source = "https://github.com/clice-io/clice/releases/download/v${version}/clice-${version}.${arch_alias}-w64-mingw32.${ext}",
-            ["latest"] = { ref = "1.0.0" },
+            ["latest"] = { ref = "1.2.0" },
             ["1.0.0"] = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "aarch64" },
                 sha256 = {
                     x86_64 = "4c236c9aa107f52ecfe958a141690364bb225feb23c9b9d967cfa1911b47dedb",
                     aarch64 = "0893adddb2969916a8a9bfdcb1957eda1687d2d989f6241d99dd74e29394d9e5",
+                },
+            },
+            ["1.2.0"] = {
+                x86_64 = {
+                    url = "https://github.com/clice-io/clice/releases/download/v1.2.0/clice-1.2.0.x86_64-w64-mingw32.zip",
+                    sha256 = "cdd986c7b9fa0bc7aec42a5b4138c7c8b9a60d0899d1a597814521b168efc302",
+                },
+                aarch64 = {
+                    url = "https://github.com/clice-io/clice/releases/download/v1.2.0/clice-1.2.0.aarch64-w64-mingw32.zip",
+                    sha256 = "29668990dcc1b28e1343dc0f7af99f4f05d8c49f3e8076a0ae33a1e35ffa5ae3",
                 },
             },
         },
