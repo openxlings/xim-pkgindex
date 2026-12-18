@@ -737,32 +737,35 @@ function __rewrite_specs_linux(rpath, dynamic_linker)
             .. "runnable binary -- rewriting to repair it.")
     end
 
-    -- THE SCRIPT ITSELF, NOT ITS SHIM, when its payload can be found. The
-    -- shim runs the alias xlings recorded for a script package,
-    -- `xlings script <path>`, and xlings releases before the alias was quoted
-    -- split that path at a space: a home under `/tmp/mc probe` failed here
-    -- with `package file not found: /tmp/mc` (mcpp#832). Running the script
-    -- through `xlings script` as an argument vector reaches it on every
-    -- client; the shim stays the fallback for a layout this does not know.
-    local specs_config = { path.join(system.bindir(), "gcc-specs-config") }
-    local specs_dir = pkginfo.dep_install_dir("xim:gcc-specs-config")
-    if specs_dir and os.isfile(path.join(specs_dir, "gcc-specs-config.lua")) then
-        specs_config = { path.join(system.bindir(), "xlings"), "script",
-                         path.join(specs_dir, "gcc-specs-config.lua") }
-    end
-
     log.info("Rewriting gcc specs to payload-direct paths via gcc-specs-config...")
-    -- AN ARGUMENT VECTOR, NOT A FORMATTED STRING (mcpp#832). Every value
-    -- here is a path under the home, and a home under `/tmp/mc probe` split
-    -- each one at the space: the rewrite named `/tmp/mc` and the install
-    -- failed in a step that has nothing to do with the user's project.
-    local argv = {}
-    for _, a in ipairs(specs_config) do argv[#argv + 1] = a end
-    for _, a in ipairs({gcc_bin, "--dynamic-linker", dynamic_linker,
-                        "--rpath", rpath, "--linker-type", "gnu"}) do
-        argv[#argv + 1] = a
+    local args = {gcc_bin, "--dynamic-linker", dynamic_linker,
+                  "--rpath", rpath, "--linker-type", "gnu"}
+    -- THE SCRIPT'S OWN CODE, IN THIS HOOK, when its payload can be found. A
+    -- client is not always a program named xlings: a program that links the
+    -- client as a library (mcpp) has no `xlings` beside its
+    -- shims to run `xlings script` with. The script is a recipe of the same
+    -- interface: it is read into an environment of its own over this hook's
+    -- globals (its `package` and `xpkg_main` stay its own) and its
+    -- `xpkg_main` is called with the arguments a command line gives it.
+    local specs_dir = pkginfo.dep_install_dir("xim:gcc-specs-config")
+    local script = specs_dir and path.join(specs_dir, "gcc-specs-config.lua")
+    if script and os.isfile(script) then
+        local env = setmetatable({}, {__index = _G})
+        local chunk, why = loadfile(script, "t", env)
+        if not chunk then
+            log.error("gcc-specs-config cannot be read: %s", tostring(why))
+            return false
+        end
+        chunk()
+        env.xpkg_main(table.unpack(args))
+    else
+        -- The shim, for a layout this does not know. AN ARGUMENT VECTOR, NOT A
+        -- FORMATTED STRING (mcpp#832): every value is a path under the home,
+        -- and a home under `/tmp/mc probe` split each one at the space.
+        local argv = { path.join(system.bindir(), "gcc-specs-config") }
+        for _, a in ipairs(args) do argv[#argv + 1] = a end
+        shell.exec(argv)
     end
-    shell.exec(argv)
 
     -- Fail, do not warn and continue -- the same reasoning as the missing-glibc
     -- branch in __config_linux. A gcc that installs "successfully" and cannot

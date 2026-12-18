@@ -19,6 +19,7 @@ PKG_FILE = "pkgs/g/gcc.lua"
 
 REPO = Path(__file__).resolve().parent.parent.parent
 PRUNE_HARNESS = REPO / "tests" / "lua" / "gcc_prune_fixincludes_harness.lua"
+SPECS_HARNESS = REPO / "tests" / "lua" / "gcc_specs_rewrite_harness.lua"
 FIXINCLUDES_BANNER = "auto-edited by fixincludes"
 
 
@@ -285,3 +286,71 @@ class TestBorrowedPayload:
         guard = rewrite.index('not __writable(specs_file)')
         assert guard < rewrite.index('gcc-specs-config'), "只读判断必须在改写之前"
         assert '__builds_a_program_that_runs(gcc_bin, ' in rewrite
+
+
+def _fake_gcc(install_dir: Path) -> Path:
+    """<install_dir>/bin/gcc answering -dumpspecs and -print-libgcc-file-name as
+    a gcc whose specs still name the build machine's loader."""
+    libgcc_dir = install_dir / "lib" / "gcc" / "x86_64-linux-gnu" / "16.1.0"
+    libgcc_dir.mkdir(parents=True)
+    gcc = install_dir / "bin" / "gcc"
+    gcc.parent.mkdir(parents=True)
+    gcc.write_text(
+        "#!/bin/sh\n"
+        'case "$1" in\n'
+        "  -dumpspecs) printf '*link:\\n%%{!static:--eh-frame-hdr} -dynamic-linker /lib64/ld-linux-x86-64.so.2\\n\\n' ;;\n"
+        f"  -print-libgcc-file-name) echo '{libgcc_dir}/libgcc.a' ;;\n"
+        "esac\n"
+    )
+    gcc.chmod(0o755)
+    return libgcc_dir / "specs"
+
+
+def _run_rewrite(install_dir: Path, specs_dir, bindir: Path) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [_lua_interpreter(), str(SPECS_HARNESS), str(REPO / PKG_FILE), str(install_dir),
+         str(specs_dir) if specs_dir else "-", str(bindir)],
+        cwd=str(install_dir), capture_output=True, text=True,
+    )
+
+
+class TestSpecsRewriteInTheHook:
+    """gcc-specs-config 的代码在 config hook 里运行，不经 `xlings script`。
+
+    把 xlings 作为库链接的程序（mcpp）在 bin 目录里没有 `xlings` 可启动：
+    旧的写法以 `<bindir>/xlings script <file>` 运行脚本，在那里配置失败。脚本是同一接口的
+    recipe，读入它自己的环境（以 hook 的全局表为后备），以命令行会给的参数调用 `xpkg_main`。
+    """
+
+    @needs_lua
+    @skip_if_not('linux')
+    @pytest.mark.static
+    def test_the_script_runs_in_the_hook_and_writes_the_specs(self, tmp_path):
+        install_dir = tmp_path / "gcc"
+        specs = _fake_gcc(install_dir)
+        bindir = tmp_path / "bin"
+        bindir.mkdir()
+
+        r = _run_rewrite(install_dir, REPO / "pkgs" / "g", bindir)
+
+        assert "REWRITE true" in r.stdout, r.stdout + r.stderr
+        assert "EXEC" not in r.stdout, "the script ran as a command: " + r.stdout
+        text = specs.read_text()
+        assert "/payload/glibc/lib64/ld-linux-x86-64.so.2" in text, text
+        assert "/lib64/ld-linux-x86-64.so.2 " not in text.replace("/payload/glibc/lib64/ld-linux-x86-64.so.2", ""), text
+        assert "-rpath /payload/glibc/lib64" in text, text
+        assert (install_dir / ".specs-rewritten-16.1.0-payload.stamp").exists()
+
+    @needs_lua
+    @skip_if_not('linux')
+    @pytest.mark.static
+    def test_without_the_script_the_shim_runs_with_an_argument_vector(self, tmp_path):
+        install_dir = tmp_path / "gcc"
+        _fake_gcc(install_dir)
+        bindir = tmp_path / "bin dir"
+        bindir.mkdir()
+
+        r = _run_rewrite(install_dir, None, bindir)
+
+        assert f"EXEC {bindir}/gcc-specs-config {install_dir}/bin/gcc --dynamic-linker" in r.stdout, r.stdout + r.stderr
+        assert "xlings" not in r.stdout.split("EXEC", 1)[1].split("\n", 1)[0], r.stdout
