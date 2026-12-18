@@ -21,6 +21,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 
@@ -105,22 +106,49 @@ def api_digest(asset: dict) -> str:
     return str(asset.get("digest") or "").removeprefix("sha256:")
 
 
-def find_release(target: str, tag: str) -> dict | None:
-    """The release at `tag`, including a draft the by-tag endpoint may hide."""
-    done = run_gitany(["-R", target, "release", "get", tag], check=False)
-    if done.returncode == 0:
-        data = (parse_json(done.stdout) or {}).get("data")
-        if isinstance(data, dict) and data:
-            return data
-    listed = run_gitany(["-R", target, "release", "list", "-L", "0"], check=False)
-    if listed.returncode == 0:
-        payload = parse_json(listed.stdout) or {}
-        rows = payload.get("data") if isinstance(payload, dict) else payload
-        if isinstance(rows, list):
-            for row in rows:
-                if isinstance(row, dict) and row.get("tag_name", row.get("tag")) == tag:
-                    return row
-    return None
+def list_releases(target: str) -> list[dict]:
+    done = run_gitany(["-R", target, "release", "list", "-L", "0"])
+    payload = parse_json(done.stdout) or {}
+    rows = payload.get("data") if isinstance(payload, dict) else payload
+    if not isinstance(rows, list):
+        raise GitanyFailure("release list returned no list")
+    return [r for r in rows if isinstance(r, dict)]
+
+
+def find_draft(target: str, review_tag: str) -> dict | None:
+    """The draft named `review_tag`, by NAME.
+
+    GitHub rewrites the tag of a draft whose tag does not exist yet to
+    `untagged-<hash>` (the API answers `tag_name: untagged-...`), so a lookup by the
+    review tag can never find it again: every run created another draft and an
+    upload could not resolve the release. The name stays what we gave it. The
+    draft's real `tag` is what every later `-T` must carry.
+
+    Refuses when a published release already uses the review tag, and when the name
+    is ambiguous (two drafts)."""
+    rows = list_releases(target)
+    published = [r for r in rows if not r.get("draft")
+                 and review_tag in (r.get("tag"), r.get("name"))]
+    if published:
+        raise GitanyFailure("a published release already uses the review tag; refusing")
+    drafts = [r for r in rows if r.get("draft")
+              and review_tag in (r.get("name"), r.get("tag"))]
+    if len(drafts) > 1:
+        raise GitanyFailure(f"{len(drafts)} draft releases are named {review_tag}: delete "
+                            "the duplicates (a draft is deleted by its id through the API)")
+    return drafts[0] if drafts else None
+
+
+def wait_for_draft(target: str, review_tag: str, *, tries: int = 10,
+                   delay: float = 3.0) -> dict:
+    """A draft that was just created is listed a moment later, not at once."""
+    for attempt in range(tries):
+        found = find_draft(target, review_tag)
+        if found is not None:
+            return found
+        if attempt + 1 < tries:
+            time.sleep(delay)
+    raise GitanyFailure(f"the draft {review_tag} is not listed after creating it")
 
 
 def verify_uploaded(repo: str, tag: str, local: dict[str, str]) -> None:
@@ -186,19 +214,21 @@ def main(argv: list[str]) -> int:
             + run_line +
             "Assets are not published until review and both-host read-back."
         )
-        existing = find_release(target, args.tag)
-        if existing is not None:
-            if existing.get("draft") is False:
-                raise GitanyFailure("release exists and is not a draft; refusing to modify it")
-            run_gitany(["-R", target, "release", "edit", args.tag, "--draft", "true",
-                        "-n", args.tag, "-b", body])
-        else:
+        existing = find_draft(target, args.tag)
+        if existing is None:
             run_gitany(["-R", target, "release", "create", args.tag, "--draft", "true",
-                        "-n", args.tag, "-b", body, "--on-exists", "skip",
-                        "--target", "main"])
+                        "-n", args.tag, "-b", body, "--target", "main"])
+            existing = wait_for_draft(target, args.tag)
+        else:
+            # Only the body moves; the name and the tag stay what they are.
+            run_gitany(["-R", target, "release", "edit", str(existing.get("tag")), "-b", body])
+            existing = wait_for_draft(target, args.tag)
+        api_tag = str(existing.get("tag") or "")
+        if not api_tag:
+            raise GitanyFailure("the draft has no tag to address it by")
         for p in files:
-            run_gitany(["-R", target, "asset", "upload", str(p), "-T", args.tag])
-        verify_uploaded(args.repo, args.tag, local)
+            run_gitany(["-R", target, "asset", "upload", str(p), "-T", api_tag])
+        verify_uploaded(args.repo, api_tag, local)
         for name, digest in sorted(local.items()):
             print(f"draft-asset {name} {digest}")
         return 0
