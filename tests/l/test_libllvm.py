@@ -63,6 +63,31 @@ class TestStatic:
                 f"23.1.3/{arch}: no 64-hex sha256"
 
     @pytest.mark.static
+    def test_macosx_has_only_23_1_3_with_both_regions_and_the_reviewed_digest(self, text):
+        block = text.split("        macosx = {", 1)[1]
+        assert '["latest"] = { ref = "23.1.3" }' in block
+        assert block.count('["') == 2, "macOS carries 23.1.3 and `latest` only"
+        asset = "libllvm-23.1.3-macosx-arm64.tar.gz"
+        for host in ("github.com", "gitcode.com"):
+            assert f"https://{host}/xlings-res/libllvm/releases/download/23.1.3/{asset}" in block
+        assert 'sha256 = "f09825095b9fc0405cf74deeb7b424680bd3ed31d74a37ba634c87a0c676aead"' in block
+        assert "deps =" not in block
+
+    @pytest.mark.static
+    def test_there_is_no_windows_entry(self, text):
+        # The Windows kit is static: no shared libLLVM to be a runtime of.
+        assert "        windows = {" not in text
+        assert "platform_versions_diverge = true," in text
+
+    @pytest.mark.static
+    def test_macosx_hook_checks_the_dylib_and_does_not_seal(self, text):
+        hook = text.split("function install()", 1)[1].split("function config()", 1)[0]
+        mac = hook.split('if os.host() == "macosx" then', 1)[1].split("return true", 1)[0]
+        assert '"libLLVM." .. tostring(series) .. ".dylib"' in mac
+        assert "selfcontain.seal" not in mac
+        assert 'if os.host() ~= "macosx" then\n        sysroot.declare_libs' in text
+
+    @pytest.mark.static
     def test_20_1_7_entry_is_unchanged(self, text):
         assert "1de66726fb14ed043e1f6a17ffb80e03578c2e01da85f024c46689140d31246f" in text
         assert "a8d79cb8d1a4ebd75ae4d75850056a2cec6f42f7b447441947ff42b786b96e80" in text
@@ -84,6 +109,8 @@ class TestStatic:
         for host in ("github.com", "gitcode.com"):
             for arch in ("x86_64", "aarch64"):
                 assert f"https://{host}/xlings-res/libllvm/releases/download/${{version}}/libllvm-${{version}}-linux-{arch}.tar.gz" in text
+            assert (f'macosx = "https://{host}/xlings-res/libllvm/releases/download/'
+                    f'${{version}}/libllvm-${{version}}-macosx-arm64.tar.gz"') in text
         assert 'verify = "sha256-sidecar"' in text
 
 
@@ -115,6 +142,11 @@ class TestLifecycle:
     @pytest.mark.lifecycle
     @skip_if_not("linux")
     def test_install(self):
+        assert_install_succeeds(PKG, timeout=600)
+
+    @pytest.mark.lifecycle
+    @skip_if_not("macosx")
+    def test_install_macosx(self):
         assert_install_succeeds(PKG, timeout=600)
 
 
@@ -197,8 +229,57 @@ class TestVerify:
         assert a == b, "libllvm's exported dynamic symbols differ from the llvm-dev kit's"
 
 
+class TestVerifyMacosx:
+    @pytest.mark.verify
+    @skip_if_not("macosx")
+    def test_xvm_registered(self):
+        assert_xvm_registered(PKG)
+
+    @pytest.mark.verify
+    @skip_if_not("macosx")
+    def test_the_dylib_and_its_symlinks(self):
+        root = _payload()
+        lib = os.path.join(root, "lib")
+        real = os.path.join(lib, "libLLVM.23.1.dylib")
+        assert os.path.isfile(real) and not os.path.islink(real), os.listdir(lib)
+        for link in ("libLLVM.dylib", "libLLVM-23.dylib"):
+            assert os.path.islink(os.path.join(lib, link)), link
+            assert os.path.realpath(os.path.join(lib, link)) == os.path.realpath(real)
+
+    @pytest.mark.verify
+    @skip_if_not("macosx")
+    def test_install_name_and_dependencies_are_the_kits(self):
+        root = _payload()
+        so = os.path.join(root, "lib", "libLLVM.23.1.dylib")
+        ident = subprocess.run(["otool", "-D", so], capture_output=True, text=True,
+                               check=True).stdout.split()[-1]
+        assert ident == "@rpath/libLLVM.23.1.dylib"
+        out = subprocess.run(["otool", "-L", so], capture_output=True, text=True, check=True).stdout
+        for line in out.splitlines()[1:]:
+            dep = line.split(" (", 1)[0].strip()
+            assert dep.startswith(("/usr/lib/", "/System/", "@rpath/")), dep
+
+    @pytest.mark.verify
+    @skip_if_not("macosx")
+    def test_it_is_the_same_library_as_the_kits_when_both_are_installed(self):
+        root = _payload()
+        kits = sorted(glob.glob(os.path.join(xpkgs_dir(), "*-x-llvm-dev", "23.1.3")))
+        if not kits:
+            pytest.skip("llvm-dev 23.1.3 is not installed in this home")
+        a = os.path.join(root, "lib", "libLLVM.23.1.dylib")
+        b = os.path.join(kits[-1], "lib", "libLLVM.23.1.dylib")
+        assert os.path.getsize(a) == os.path.getsize(b)
+        with open(a, "rb") as fa, open(b, "rb") as fb:
+            assert fa.read() == fb.read(), "libllvm's dylib differs from the kit's"
+
+
 class TestUninstall:
     @pytest.mark.lifecycle
     @skip_if_not("linux")
     def test_uninstall(self):
+        assert_uninstall_succeeds(PKG)
+
+    @pytest.mark.lifecycle
+    @skip_if_not("macosx")
+    def test_uninstall_macosx(self):
         assert_uninstall_succeeds(PKG)

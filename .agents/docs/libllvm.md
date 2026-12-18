@@ -7,7 +7,9 @@ consumer's RPATH find it without `LD_LIBRARY_PATH`.
 
 - Upstream: https://github.com/llvm/llvm-project (Apache-2.0 WITH LLVM-exception)
 - Namespace: `xim`
-- Platforms: linux x86_64 and aarch64
+- Platforms: linux x86_64 and aarch64; macOS arm64 for 23.1.3 (versions differ by platform on
+  purpose: `platform_versions_diverge = true`). **No Windows entry**: the Windows kit is static, so
+  it has no shared `LLVM` library to be a runtime of (a shared Windows build fails to compile on 23.1.3).
 
 ## Source
 
@@ -23,6 +25,12 @@ consumer's RPATH find it without `LD_LIBRARY_PATH`.
   symbol table match. The build produces both, so `llvm-dev@23.1.3` and `libllvm@23.1.3` are
   the ABI-locked pair (`libLLVM.so.23.1`, symbols `@LLVM_23.1`).
 - GLOBAL: `https://github.com/xlings-res/libllvm/releases/download/<v>/libllvm-<v>-linux-<arch>.tar.gz`
+- macOS GLOBAL: `https://github.com/xlings-res/libllvm/releases/download/23.1.3/libllvm-23.1.3-macosx-arm64.tar.gz`
+  (29 MiB, sha256 `f09825095b9fc0405cf74deeb7b424680bd3ed31d74a37ba634c87a0c676aead`), built
+  natively with the macOS kit (`build-llvm-family-native.py`), carrying `lib/libLLVM.23.1.dylib`
+  and its symlinks; install name `@rpath/libLLVM.23.1.dylib`, dependencies only `/usr/lib` and
+  `/System`. The hook asserts the dylib and does not seal (ELF only); `sysroot.declare_libs` is
+  not called on macOS.
 - CN: the same path on `gitcode.com/xlings-res/libllvm`, byte-identical (read back and compared).
 - Checksums: the `.sha256` sidecars on both hosts; the xpkg's `sha256` equals both.
 - Auto-update: yes (`extensions.autoupdate`, `sha256-sidecar`), though a new upstream release
