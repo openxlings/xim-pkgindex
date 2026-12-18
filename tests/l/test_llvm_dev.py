@@ -77,7 +77,7 @@ class TestStatic:
     def test_macosx_has_only_23_1_3_with_both_regions_and_the_reviewed_digest(self, text):
         # The macOS kit was built natively and reviewed from its draft release;
         # the digest is that of the bytes read back from both hosts.
-        block = text.split("        macosx = {", 1)[1]
+        block = text.split("        macosx = {", 1)[1].split("        windows = {", 1)[0]
         assert '["latest"] = { ref = "23.1.3" }' in block
         assert block.count('["') == 2, "macOS carries 23.1.3 and `latest` only"
         asset = "llvm-dev-23.1.3-macosx-arm64.tar.gz"
@@ -85,6 +85,42 @@ class TestStatic:
             assert f"https://{host}/xlings-res/llvm-dev/releases/download/23.1.3/{asset}" in block
         assert 'sha256 = "452ba92aaea4fedd42199de9a67395233bcbf04118b8336b999ee88da10e1017"' in block
         assert "deps =" not in block, "a Mach-O kit loads only system and @rpath libraries"
+
+    @pytest.mark.static
+    def test_windows_has_only_the_static_23_1_3_kit_with_both_regions_and_the_reviewed_digest(self, text):
+        block = text.split("        windows = {", 1)[1]
+        assert '["latest"] = { ref = "23.1.3" }' in block
+        assert block.count('["') == 2, "Windows carries 23.1.3 and `latest` only"
+        asset = "llvm-dev-23.1.3-windows-x86_64-static.zip"
+        for host in ("github.com", "gitcode.com"):
+            assert f"https://{host}/xlings-res/llvm-dev/releases/download/23.1.3/{asset}" in block
+        assert 'sha256 = "d5d3b8fe2b1856d8bfae30974db4331153004f8fbf68f5f66340692449650271"' in block
+
+    @pytest.mark.static
+    def test_windows_declares_the_vc_runtime_and_places_it_app_local(self, text):
+        # The binaries import the VC runtime (/MD). It is a declared xim dependency
+        # copied beside them by the hook, never part of the archive.
+        block = text.split("        windows = {", 1)[1]
+        assert 'runtime = { "xim:vcruntime" }' in block
+        hook = text.split("function install()", 1)[1].split("function config()", 1)[0]
+        assert 'pkginfo.dep_install_dir("xim:vcruntime")' in hook
+        assert 'os.cp(dll, path.join(pkginfo.install_dir(), "bin"))' in hook
+
+    @pytest.mark.static
+    def test_autoupdate_names_the_windows_asset(self, text):
+        for host in ("github.com", "gitcode.com"):
+            assert (f'windows = "https://{host}/xlings-res/llvm-dev/releases/download/'
+                    f'${{version}}/llvm-dev-${{version}}-windows-x86_64-static.zip"') in text
+
+    @pytest.mark.static
+    def test_windows_contract_is_the_static_kits(self, text):
+        hook = text.split("function install()", 1)[1].split("function config()", 1)[0]
+        win = hook.split('elseif os.host() == "windows" then', 1)[1].split("else\n", 1)[0]
+        for need in ("bin/llvm-config.exe", "bin/clang.exe", "bin/LLVM-C.dll", "lib/LLVM-C.lib",
+                     "bin/libclang.dll", "lib/LLVMCore.lib", "lib/cmake/llvm/LLVMConfig.cmake",
+                     "lib/cmake/clang/ClangConfig.cmake"):
+            assert need in win, need
+        assert "libLLVM" not in win and "clang-cpp" not in win, "no shared C++ library on Windows"
 
     @pytest.mark.static
     def test_versions_diverge_by_platform_on_purpose(self, text):
@@ -103,8 +139,8 @@ class TestStatic:
         # looked up by this platform's library names.
         hook = text.split("function install()", 1)[1].split("function config()", 1)[0]
         assert 'if os.host() == "linux" then\n        selfcontain.seal' in hook
-        assert "__clang_cpp()" in hook
-        assert '"libclang-cpp.dylib" or "libclang-cpp.so"' in text
+        assert "__root_marker()" in hook
+        assert 'os.host() == "macosx" and "libclang-cpp.dylib" or "libclang-cpp.so"' in text
         assert '"libLLVM.dylib" or "libLLVM.so"' in text
 
     @pytest.mark.static
@@ -185,6 +221,11 @@ class TestLifecycle:
     @skip_if_not('macosx')
     def test_install_macosx(self):
         assert_install_succeeds(PKG, timeout=900)
+
+    @pytest.mark.lifecycle
+    @skip_if_not('windows')
+    def test_install_windows(self):
+        assert_install_succeeds(PKG, timeout=1200)
 
 
 def _payload():
@@ -306,6 +347,72 @@ class TestVerifyMacosx:
                 assert not bad.search(f.read()), f"{rel} names the build machine"
 
 
+class TestVerifyWindows:
+    """The static Windows kit: the tools and libraries a consumer asks for, an
+    install tree that lists only what is there, and the runtime beside the binaries."""
+
+    @pytest.mark.verify
+    @skip_if_not('windows')
+    def test_xvm_registered(self):
+        assert_xvm_registered(PKG)
+
+    @pytest.mark.verify
+    @skip_if_not('windows')
+    def test_consumer_files_are_in_the_payload(self):
+        root, version = _payload()
+        want = ["bin/llvm-config.exe", "bin/llvm-tblgen.exe", "bin/clang.exe", "bin/clang++.exe",
+                "bin/LLVM-C.dll", "lib/LLVM-C.lib", "bin/libclang.dll", "lib/libclang.lib",
+                "lib/LLVMCore.lib", "lib/clangAST.lib",
+                "lib/cmake/llvm/LLVMConfig.cmake", "lib/cmake/clang/ClangConfig.cmake",
+                "include/llvm/IR/Module.h", "include/llvm-c/Core.h",
+                "include/clang/Basic/Version.h", "include/clang-c/Index.h",
+                "lib/clang/23/include/stddef.h", "README.provenance"]
+        missing = [f for f in want if not os.path.exists(os.path.join(root, f))]
+        assert not missing, f"{version}: the payload lacks {missing}"
+
+    @pytest.mark.verify
+    @skip_if_not('windows')
+    def test_the_install_tree_lists_exactly_the_installed_tools(self):
+        # find_package(LLVM)/find_package(Clang) check the exported tools exist.
+        root, _ = _payload()
+        def tools(rel):
+            with open(os.path.join(root, rel), encoding="utf-8") as f:
+                return sorted(re.findall(r"add_executable\((\S+) IMPORTED", f.read()))
+        assert tools("lib/cmake/llvm/LLVMExports.cmake") == ["llvm-config", "llvm-tblgen"]
+        assert tools("lib/cmake/clang/ClangTargets.cmake") == ["clang"]
+        exes = sorted(f for f in os.listdir(os.path.join(root, "bin")) if f.endswith(".exe"))
+        assert exes == ["clang++.exe", "clang-cl.exe", "clang-cpp.exe", "clang.exe",
+                        "llvm-config.exe", "llvm-tblgen.exe"], exes
+
+    @pytest.mark.verify
+    @skip_if_not('windows')
+    def test_llvm_config_describes_the_static_kit(self):
+        root, version = _payload()
+        def run(*args):
+            return subprocess.run([os.path.join(root, "bin", "llvm-config.exe"), *args],
+                                  capture_output=True, text=True, timeout=60)
+        r = run("--version")
+        assert r.returncode == 0 and r.stdout.strip() == version, r.stderr[-300:]
+        assert run("--shared-mode").stdout.strip() == "static"
+        assert run("--has-rtti").stdout.strip() == "YES"
+        assert {"X86", "AMDGPU", "SPIRV"} <= set(run("--targets-built").stdout.split())
+
+    @pytest.mark.verify
+    @skip_if_not('windows')
+    def test_the_vc_runtime_is_placed_beside_the_binaries(self):
+        root, _ = _payload()
+        names = {n.lower() for n in os.listdir(os.path.join(root, "bin"))}
+        assert {"vcruntime140.dll", "msvcp140.dll"} <= names, sorted(names)
+
+    @pytest.mark.verify
+    @skip_if_not('windows')
+    def test_clang_runs(self):
+        root, version = _payload()
+        r = subprocess.run([os.path.join(root, "bin", "clang.exe"), "--version"],
+                           capture_output=True, text=True, timeout=60)
+        assert r.returncode == 0 and version in r.stdout, (r.stdout + r.stderr)[-300:]
+
+
 class TestUninstall:
     @pytest.mark.lifecycle
     @skip_if_not('linux')
@@ -315,4 +422,9 @@ class TestUninstall:
     @pytest.mark.lifecycle
     @skip_if_not('macosx')
     def test_uninstall_macosx(self):
+        assert_uninstall_succeeds(PKG)
+
+    @pytest.mark.lifecycle
+    @skip_if_not('windows')
+    def test_uninstall_windows(self):
         assert_uninstall_succeeds(PKG)

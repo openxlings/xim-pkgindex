@@ -3,8 +3,8 @@ package = {
     homepage = "https://llvm.org",
 
     -- Platform version sets differ ON PURPOSE: Linux lists the mesa bundle
-    -- (20.1.7.1), 22.1.8 and 23.1.3; macOS starts at 23.1.3 (there is no macOS
-    -- 22.1.8 kit, and 20.1.7.1 is mesa's Linux-only clc bundle).
+    -- (20.1.7.1), 22.1.8 and 23.1.3; macOS and Windows start at 23.1.3 (there is
+    -- no macOS/Windows 22.1.8 kit, and 20.1.7.1 is mesa's Linux-only clc bundle).
     platform_versions_diverge = true,
 
     name = "llvm-dev",
@@ -66,6 +66,7 @@ package = {
                             aarch64 = "https://github.com/xlings-res/llvm-dev/releases/download/${version}/llvm-dev-${version}-linux-aarch64.tar.gz",
                         },
                         macosx = "https://github.com/xlings-res/llvm-dev/releases/download/${version}/llvm-dev-${version}-macosx-arm64.tar.gz",
+                        windows = "https://github.com/xlings-res/llvm-dev/releases/download/${version}/llvm-dev-${version}-windows-x86_64-static.zip",
                     },
                     required = true,
                 },
@@ -76,6 +77,7 @@ package = {
                             aarch64 = "https://gitcode.com/xlings-res/llvm-dev/releases/download/${version}/llvm-dev-${version}-linux-aarch64.tar.gz",
                         },
                         macosx = "https://gitcode.com/xlings-res/llvm-dev/releases/download/${version}/llvm-dev-${version}-macosx-arm64.tar.gz",
+                        windows = "https://gitcode.com/xlings-res/llvm-dev/releases/download/${version}/llvm-dev-${version}-windows-x86_64-static.zip",
                     },
                     required = true,
                 },
@@ -210,16 +212,43 @@ package = {
                 sha256 = "452ba92aaea4fedd42199de9a67395233bcbf04118b8336b999ee88da10e1017",
             },
         },
+
+        -- Windows x86_64: the STATIC kit, built natively on a hosted
+        -- windows-2022 runner by the same script and reviewed from its draft
+        -- release before publication. clang-cl /MD; LLVM*.lib and clang*.lib
+        -- component libraries, LLVM-C.dll + LLVM-C.lib and libclang.dll +
+        -- libclang.lib (the C APIs), RTTI on, X86;AMDGPU;SPIRV, plugins off.
+        -- A shared (C++ DLL) Windows kit is not published: it does not
+        -- compile on 23.1.3. Only the tools a consumer asks for are installed
+        -- (clang, llvm-config, llvm-tblgen; 1.3 GiB instead of 3.4 GiB), and
+        -- the installed CMake packages list exactly those.
+        -- The binaries import the Visual C++ runtime (/MD): it is declared as
+        -- `xim:vcruntime` and placed app-local beside them by install(); it
+        -- is never in the archive.
+        windows = {
+            deps = {
+                runtime = { "xim:vcruntime" },
+            },
+            ["latest"] = { ref = "23.1.3" },
+            ["23.1.3"] = {
+                url = {
+                    GLOBAL = "https://github.com/xlings-res/llvm-dev/releases/download/23.1.3/llvm-dev-23.1.3-windows-x86_64-static.zip",
+                    CN     = "https://gitcode.com/xlings-res/llvm-dev/releases/download/23.1.3/llvm-dev-23.1.3-windows-x86_64-static.zip",
+                },
+                sha256 = "d5d3b8fe2b1856d8bfae30974db4331153004f8fbf68f5f66340692449650271",
+            },
+        },
     },
 }
 
+import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.log")
 import("xim.pkgindex.selfcontain")
 
 function install()
-    local src = pkginfo.install_file():replace(".tar.gz", "")
+    local src = pkginfo.install_file():replace(".tar.gz", ""):replace(".zip", "")
     if not os.isdir(src) then
         -- Identified by content, not by name: the extraction directory is
         -- shared, so "the only directory there" is not a usable rule. What
@@ -228,11 +257,11 @@ function install()
         local base = path.directory(src)
         local found = nil
         for _, d in ipairs(os.dirs(path.join(base, "*"))) do
-            if os.isfile(path.join(d, "lib", __clang_cpp())) then found = d; break end
+            if os.isfile(path.join(d, "lib", __root_marker())) then found = d; break end
         end
         if not found then
             raise("cannot find the payload root under '" .. base
-                  .. "': no extracted directory contains lib/" .. __clang_cpp())
+                  .. "': no extracted directory contains lib/" .. __root_marker())
         end
         src = found
     end
@@ -256,12 +285,25 @@ function install()
     -- file provided by "LLVM"`, and the error names the consumer rather than
     -- this package.
     local want = {
-        { "lib/" .. __clang_cpp(), "cpp.find_library('clang-cpp')  meson.build:1900; find_package(Clang)" },
+        { "lib/" .. __root_marker(), "cpp.find_library('clang-cpp')  meson.build:1900; find_package(Clang)" },
     }
     if mesa_bundle then
         -- mesa's clc chain (20.x only: the translator and libclc are not in the kit)
         want[#want + 1] = { "lib/libLLVMSPIRVLib.so",    "dependency('LLVMSPIRVLib')     meson.build:1882" }
         want[#want + 1] = { "share/pkgconfig/libclc.pc", "dependency('libclc')           meson.build:850"  }
+    elseif os.host() == "windows" then
+        -- The static kit: no shared C++ library; the C API DLLs and the
+        -- component libraries are what a consumer links.
+        want[#want + 1] = { "bin/llvm-config.exe",                   "llvm-config --libs --system-libs" }
+        want[#want + 1] = { "bin/clang.exe",                         "the kit's compiler" }
+        want[#want + 1] = { "bin/LLVM-C.dll",                        "the LLVM C API runtime" }
+        want[#want + 1] = { "lib/LLVM-C.lib",                        "the LLVM C API import library" }
+        want[#want + 1] = { "bin/libclang.dll",                      "the libclang C API runtime" }
+        want[#want + 1] = { "lib/LLVMCore.lib",                      "find_package(LLVM) component libraries" }
+        want[#want + 1] = { "lib/cmake/llvm/LLVMConfig.cmake",       "find_package(LLVM CONFIG)" }
+        want[#want + 1] = { "lib/cmake/clang/ClangConfig.cmake",     "find_package(Clang CONFIG)" }
+        want[#want + 1] = { "include/llvm/IR/Module.h",              "#include <llvm/IR/Module.h>" }
+        want[#want + 1] = { "include/clang/Basic/Version.h",         "#include <clang/Basic/Version.h>" }
     else
         want[#want + 1] = { "bin/llvm-config",                       "dependency('llvm', method: 'config-tool')" }
         want[#want + 1] = { "lib/" .. __libllvm(),                   "find_package(LLVM); llvm-config --link-shared" }
@@ -273,6 +315,23 @@ function install()
     for _, w in ipairs(want) do
         if not os.isfile(path.join(pkginfo.install_dir(), w[1])) then
             raise("llvm-dev payload is missing " .. w[1] .. " -- " .. w[2])
+        end
+    end
+
+    if os.host() == "windows" then
+        -- App-local Visual C++ runtime: the loader looks beside the executable
+        -- first, so clang.exe, llvm-config.exe, LLVM-C.dll and libclang.dll
+        -- (all in bin/) find it however the process was started.
+        local crt = pkginfo.dep_install_dir("xim:vcruntime")
+        if not crt then
+            raise("llvm-dev: the xim:vcruntime payload directory is missing")
+        end
+        local dlls = fs.files(crt .. "/bin") or {}
+        if #dlls == 0 then
+            raise("llvm-dev: xim:vcruntime/bin holds no DLLs at " .. crt)
+        end
+        for _, dll in ipairs(dlls) do
+            os.cp(dll, path.join(pkginfo.install_dir(), "bin"))
         end
     end
 
@@ -311,6 +370,13 @@ end
 -- unversioned `.dylib` symlinks on macOS.
 function __clang_cpp()
     return os.host() == "macosx" and "libclang-cpp.dylib" or "libclang-cpp.so"
+end
+
+-- The file that identifies the payload root: the shared clang-cpp of the
+-- shared kits, libclang's import library for the static Windows kit.
+function __root_marker()
+    if os.host() == "windows" then return "libclang.lib" end
+    return __clang_cpp()
 end
 
 function __libllvm()
