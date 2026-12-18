@@ -70,6 +70,8 @@ def test_pe_dependency_verdicts():
     assert hygiene.pe_dependency_verdict("KERNEL32.dll", local) == (True, "system")
     assert hygiene.pe_dependency_verdict("api-ms-win-crt-runtime-l1-1-0.dll", local) == (True, "system")
     assert hygiene.pe_dependency_verdict("LLVM.dll", local) == (True, "payload")
+    # llvm-debuginfod's HTTP client on Windows
+    assert hygiene.pe_dependency_verdict("WINHTTP.dll", local) == (True, "system")
     assert hygiene.pe_dependency_verdict("VCRUNTIME140.dll", local) == (True, "vc-runtime")
     assert hygiene.pe_dependency_verdict("python313.dll", local) == (False, "external")
 

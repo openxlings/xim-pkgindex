@@ -55,7 +55,7 @@ WINDOWS_SYSTEM_DLLS = frozenset({
     "advapi32.dll", "bcrypt.dll", "comdlg32.dll", "crypt32.dll", "dbghelp.dll",
     "gdi32.dll", "imagehlp.dll", "iphlpapi.dll", "kernel32.dll", "ole32.dll",
     "oleaut32.dll", "psapi.dll", "rpcrt4.dll", "secur32.dll", "shell32.dll",
-    "shlwapi.dll", "user32.dll", "version.dll", "winmm.dll", "ws2_32.dll",
+    "shlwapi.dll", "user32.dll", "version.dll", "winhttp.dll", "winmm.dll", "ws2_32.dll",
     "ntdll.dll", "ucrtbase.dll",
 })
 WINDOWS_VC_RUNTIME_DLLS = frozenset({
