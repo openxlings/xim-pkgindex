@@ -17,6 +17,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -31,11 +32,23 @@ def gitany_bin() -> str:
     return os.environ.get("GITANY", "gitany")
 
 
+TOKEN_RX = re.compile(r"(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|"
+                      r"glpat-[A-Za-z0-9_-]{20,}|Bearer\s+\S+)")
+
+
+def failure_detail(stderr: str) -> str:
+    """The last non-empty stderr line of gitany, one line, token-shaped text removed."""
+    lines = [ln.strip() for ln in (stderr or "").splitlines() if ln.strip()]
+    return TOKEN_RX.sub("<redacted>", lines[-1])[:300] if lines else ""
+
+
 def run_gitany(args: list[str], *, check: bool = True) -> subprocess.CompletedProcess[str]:
     cmd = [gitany_bin(), "--json", *args]
     done = subprocess.run(cmd, text=True, capture_output=True, timeout=3600)
     if check and done.returncode != 0:
-        raise GitanyFailure(f"gitany {' '.join(args[:3])} failed (rc={done.returncode})")
+        detail = failure_detail(done.stderr)
+        raise GitanyFailure(f"gitany {' '.join(args[:5])} failed (rc={done.returncode})"
+                            + (f": {detail}" if detail else ""))
     return done
 
 

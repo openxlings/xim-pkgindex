@@ -68,3 +68,10 @@ def test_main_rejects_non_review_or_final_tag():
 def test_api_digest_strips_sha256_prefix():
     assert draft.api_digest({"digest": "sha256:abc"}) == "abc"
     assert draft.api_digest({}) == ""
+
+
+def test_failure_detail_is_the_last_line_without_tokens():
+    text = "gitany: step one\ngitany: GET https://api.github.com/x -> 404: Not Found with ghp_" + "a" * 30 + "\n\n"
+    got = draft.failure_detail(text)
+    assert "404: Not Found" in got and "ghp_" not in got and "\n" not in got
+    assert draft.failure_detail("") == ""
