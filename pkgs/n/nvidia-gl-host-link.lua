@@ -1,3 +1,12 @@
+-- One coordinate, two uses: the declared build dependency below and the
+-- lookups in install() and config(). They must agree on the version: a client
+-- before libxpkg 0.0.76 answers a name-only lookup in config() with nothing
+-- (the installer's build-dependency environment surrounds install() only), and
+-- an exact coordinate resolves on every client (xim-pkgindex#2097; graphics.lua
+-- does the same).
+local PATCHELF = "xim:patchelf@0.18.0"
+local PATCHELF_NAME, PATCHELF_VERSION = PATCHELF:match("^(.+)@([^@]+)$")
+
 package = {
     spec = "2",
 
@@ -114,7 +123,7 @@ package = {
                 -- otherwise it falls back to the host's and says so.
                 -- Declaring it is what makes the fallback unnecessary rather
                 -- than merely reported.
-                build = { "xim:patchelf@0.18.0" },
+                build = { PATCHELF },
             },
             exports = {
                 runtime = { libdirs = { "lib" } },
@@ -171,7 +180,9 @@ package = {
             -- GBM on an NVIDIA render node finds the driver -- a Luban
             -- machine's GL qemu draws there with egl-headless (xlings WuXian
             -- §7.5; xim:qemu-system-gl). See install().
-            ["0.1.4"] = { },
+            -- 1: install() and config() resolve patchelf by its declared
+            -- coordinate and run it through system.run (xim-pkgindex#2097).
+            ["0.1.4"] = { revision = 1 },
             ["0.1.3"] = { },
             ["0.1.2"] = { },
             ["0.1.1"] = { },
@@ -549,23 +560,21 @@ function install()
                 -- clients older than that change too, and those resolve the
                 -- bare name and nothing else. Order matters: qualified first,
                 -- so a current client never depends on the legacy path.
+                --
+                -- Asked for by the declared coordinate WITH its version, which
+                -- resolves in every hook on every client (xim-pkgindex#2097),
+                -- and run through system.run: "" is the only signal that the
+                -- tool did not run, and the sandbox a released client gives a
+                -- hook has no os.exec.
                 local pe = "patchelf"
-                local bd = nil
-                if pkginfo.build_dep then
-                    bd = try { function() return pkginfo.build_dep("xim:patchelf") end }
-                    if not (bd and bd.bin) then
-                        bd = try { function() return pkginfo.build_dep("patchelf") end }
-                    end
-                end
+                local bd = pkginfo.build_dep(PATCHELF_NAME, PATCHELF_VERSION)
                 if bd and bd.bin then pe = path.join(bd.bin, "patchelf") end
 
-                local rp = try { function()
-                    return os.iorun(string.format(
-                        [[%s --print-rpath "%s"]], pe, out))
-                end }
+                local rp = system.run(string.format(
+                    [["%s" --print-rpath "%s"]], pe, out)).out
                 rp = rp and rp:trim() or ""
                 if #rp > 0 then
-                    os.exec(string.format(  -- exec-quoting-ok: %q quotes the two paths
+                    system.run(string.format(  -- exec-quoting-ok: %q quotes the two paths
                         [["%s" --force-rpath --set-rpath %q %q]], pe, rp, out))
                 else
                     -- Do not continue. Without the rewrite this file is a
@@ -585,10 +594,8 @@ function install()
                 -- with nothing in the log to distinguish it from success. The
                 -- symptom is three layers away by then (`GLX: No GLXFBConfigs
                 -- returned`, from glvnd, which swallows the dlopen error).
-                local tag = try { function()
-                    return os.iorun(string.format(
-                        [[readelf -d "%s"]], out))
-                end }
+                local tag = system.run(string.format([[readelf -d "%s"]], out)).out
+                if tag == "" then tag = nil end
                 -- FAIL, do not warn.
                 --
                 -- This used to warn and continue, and a warning in a
@@ -751,11 +758,17 @@ end
 --
 -- Idempotent: a file already carrying DT_RPATH is left alone.
 function __force_rpath_on_interposers(dir)
-    local pe = "patchelf"
-    local bd = pkginfo.build_dep and pkginfo.build_dep("patchelf")
-    if bd and bd.bin and os.isfile(path.join(bd.bin, "patchelf")) then
-        pe = path.join(bd.bin, "patchelf")
+    -- By the declared coordinate WITH its version: config() of a client before
+    -- libxpkg 0.0.76 answers a name-only lookup with nothing and printed a
+    -- `dep_install_dir` error (xim-pkgindex#2097).
+    local bd = pkginfo.build_dep(PATCHELF_NAME, PATCHELF_VERSION)
+    if not (bd and bd.bin and os.isfile(path.join(bd.bin, "patchelf"))) then
+        log.error("%s is not in this home's store; `xlings install %s "
+                  .. "--reconfig` installs it and tags the interposers",
+                  PATCHELF, package.name)
+        return false
     end
+    local pe = path.join(bd.bin, "patchelf")
 
     -- ONLY the GLX vendor. Measured, three ways, on an NVIDIA 550.144.03 host
     -- with verify-host-link.sh (probes built with DEFAULT dtags):
@@ -782,14 +795,14 @@ function __force_rpath_on_interposers(dir)
     for _, name in ipairs(names) do
         local f = path.join(dir, "lib", name)
         if os.isfile(f) then
-            -- `os.iorun` returns "" on failure, never nil, and hides stderr --
-            -- so an empty result is the ONLY signal that the tool did not run.
-            local before = os.iorun(string.format([[readelf -d "%s"]], f))
+            -- system.run's output is "" on failure -- so an empty result is
+            -- the ONLY signal that the tool did not run.
+            local before = system.run(string.format([[readelf -d "%s"]], f)).out
             if before == "" then
                 log.warn("cannot read %s's dynamic tags; if it kept DT_RUNPATH "
                          .. "GL renders in software", name)
             elseif not before:find("(RPATH)", 1, true) then
-                local rp = os.iorun(string.format([[%s --print-rpath "%s"]], pe, f))
+                local rp = system.run(string.format([["%s" --print-rpath "%s"]], pe, f)).out
                 rp = rp and rp:trim() or ""
                 if rp == "" then
                     log.error("cannot read %s's RPATH (patchelf not usable at "
@@ -797,9 +810,9 @@ function __force_rpath_on_interposers(dir)
                               .. "GL would render in software", name, pe)
                     return false
                 end
-                os.exec(string.format([["%s" --force-rpath --set-rpath %q %q]],
-                                      pe, rp, f))
-                local after = os.iorun(string.format([[readelf -d "%s"]], f))
+                system.run(string.format([["%s" --force-rpath --set-rpath %q %q]],  -- exec-quoting-ok: %q quotes the two paths
+                                         pe, rp, f))
+                local after = system.run(string.format([[readelf -d "%s"]], f)).out
                 if not (after ~= "" and after:find("(RPATH)", 1, true)) then
                     log.error("%s still carries DT_RUNPATH after the rewrite; "
                               .. "the host vendor behind it cannot resolve its "
