@@ -52,6 +52,24 @@ def run_gitany(args: list[str], *, check: bool = True) -> subprocess.CompletedPr
     return done
 
 
+def diagnose(repo: str, tag: str) -> list[str]:
+    """What the credential sees when a draft cannot be found: names and flags only."""
+    lines: list[str] = []
+    ver = subprocess.run([gitany_bin(), "--version"], text=True, capture_output=True, timeout=60)
+    lines.append("gitany " + (ver.stdout.strip() or "?"))
+    done = run_gitany(["-R", f"github.com/{repo}", "release", "list"], check=False)
+    data = parse_json(done.stdout)
+    rows = (data or {}).get("data") if isinstance(data, dict) else None
+    if not isinstance(rows, list):
+        lines.append(f"release list failed (rc={done.returncode}): {failure_detail(done.stderr)}")
+        return lines
+    lines.append(f"release list: {len(rows)} visible, {sum(1 for r in rows if r.get('draft'))} draft")
+    for r in rows:
+        if tag in (r.get("tag"), r.get("name")):
+            lines.append(f"  match: tag={r.get('tag')} name={r.get('name')} draft={r.get('draft')}")
+    return lines
+
+
 def parse_json(text: str):
     if not text.strip():
         return None
@@ -186,6 +204,12 @@ def main(argv: list[str]) -> int:
         return 0
     except (ValueError, GitanyFailure, OSError, subprocess.SubprocessError) as exc:
         print(f"publish-draft: FAIL: {exc}", file=sys.stderr)
+        if isinstance(exc, GitanyFailure):
+            try:
+                for line in diagnose(args.repo, args.tag):
+                    print(f"publish-draft: diagnose: {line}", file=sys.stderr)
+            except (OSError, subprocess.SubprocessError, GitanyFailure):
+                pass
         return 1
 
 
