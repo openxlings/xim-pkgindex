@@ -250,3 +250,43 @@ def test_find_apple_clang_rejects_a_non_apple_compiler(monkeypatch):
         native.find_apple_clang({})
     monkeypatch.setattr(native, "output", lambda cmd, **kw: "Apple clang version 17.0.0")
     assert native.find_apple_clang({}) == ("/opt/llvm/bin/clang", "/opt/llvm/bin/clang++")
+
+
+def test_windows_needles_cover_every_spelling_of_a_directory():
+    got = native.needle_variants("D:\\a\\_temp\\work", "windows")
+    assert {"D:\\a\\_temp\\work", "D:/a/_temp/work", "D:\\\\a\\\\_temp\\\\work",
+            "d:/a/_temp/work", "d:\\a\\_temp\\work"} <= got
+    assert native.needle_variants("/Users/runner/work", "macosx") == {"/Users/runner/work"}
+    assert native.expand_needles(["", "/x"], "macosx") == []
+
+
+def test_windows_probe_runs_the_packaged_clang_in_cl_mode():
+    cmd = native.probe_command("windows", "static", "clang++.exe", Path("p.cpp"),
+                               Path("p.exe"), Path("C:/kit"),
+                               ["-IC:/kit/include", "/EHs-c-", "/GR", "-std:c++17"],
+                               ["-LIBPATH:C:/kit/lib"], ["LLVMCore.lib"], ["psapi.lib"])
+    assert cmd[:4] == ["clang++.exe", "--driver-mode=cl", "/nologo", "/MD"]
+    link = cmd.index("/link")
+    assert "/EHs-c-" in cmd[:link] and "p.cpp" in cmd[:link]
+    assert cmd[link + 1:] == ["-LIBPATH:C:/kit/lib", "LLVMCore.lib", "psapi.lib"]
+    shared = native.probe_command("windows", "shared", "clang++.exe", Path("p.cpp"),
+                                  Path("p.exe"), Path("C:/kit"), [], [], [], [])
+    assert shared[-1] == "clang-cpp.lib"
+
+
+def test_macos_probe_has_an_rpath_to_the_kit_and_links_clang_cpp_when_shared():
+    cmd = native.probe_command("macosx", "shared", "clang++", Path("p.cpp"), Path("p"),
+                               Path("/kit"), ["-I/kit/include"], ["-L/kit/lib"],
+                               ["-lLLVM"], [])
+    assert "-Wl,-rpath,/kit/lib" in cmd and "-lclang-cpp" in cmd
+    assert cmd[-2:] == ["-L/kit/lib", "-lclang-cpp"] or "-lclang-cpp" in cmd[-2:]
+
+
+def test_asset_size_gate(tmp_path, monkeypatch):
+    import pytest
+    small = tmp_path / "a.zip"
+    small.write_bytes(b"x" * 10)
+    native.check_asset_size(small)
+    monkeypatch.setattr(native, "GITHUB_ASSET_LIMIT", 5)
+    with pytest.raises(native.BuildError):
+        native.check_asset_size(small)
