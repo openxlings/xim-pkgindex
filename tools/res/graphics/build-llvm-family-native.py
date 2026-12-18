@@ -475,7 +475,10 @@ def probe_command(platform: str, shape: str, cxx: str, src: Path, exe: Path, pre
         if shape == "shared":
             cmd += ["-L" + str(prefix / "lib"), "-lclang-cpp"]
         return cmd
-    cmd = [cxx, "--driver-mode=cl", "/nologo", "/std:c++17", *cxxflags, str(src),
+    # /MD: the kit is built with the dynamic CRT (CMAKE_MSVC_RUNTIME_LIBRARY) and so is
+    # an mcpp consumer by default; clang-cl would otherwise default to /MT and the
+    # linker rejects the RuntimeLibrary mismatch.
+    cmd = [cxx, "--driver-mode=cl", "/nologo", "/MD", "/std:c++17", *cxxflags, str(src),
            "/Fe:" + str(exe), "/link", *ldflags, *libs, *syslibs]
     if shape == "shared":
         cmd += ["/LIBPATH:" + str(prefix / "lib"), "clang-cpp.lib"]

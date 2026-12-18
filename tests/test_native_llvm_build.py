@@ -265,7 +265,7 @@ def test_windows_probe_runs_the_packaged_clang_in_cl_mode():
                                Path("p.exe"), Path("C:/kit"),
                                ["-IC:/kit/include", "/EHs-c-", "/GR", "-std:c++17"],
                                ["-LIBPATH:C:/kit/lib"], ["LLVMCore.lib"], ["psapi.lib"])
-    assert cmd[:3] == ["clang++.exe", "--driver-mode=cl", "/nologo"]
+    assert cmd[:4] == ["clang++.exe", "--driver-mode=cl", "/nologo", "/MD"]
     link = cmd.index("/link")
     assert "/EHs-c-" in cmd[:link] and "p.cpp" in cmd[:link]
     assert cmd[link + 1:] == ["-LIBPATH:C:/kit/lib", "LLVMCore.lib", "psapi.lib"]
