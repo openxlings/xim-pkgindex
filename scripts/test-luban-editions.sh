@@ -3,7 +3,7 @@
 # part 2 §2; the aarch64 design §5): nano, tiny, tiny-musl and core are made
 # and entered on this machine's architecture -- core builds and runs a C++23
 # program with its own gcc, and mcpp builds one with that gcc -- and on x86_64 the desktop edition is made and
-# runs dsh in its root, and tiny is exported as a live ISO by
+# runs dsh in its root (a client with the host's ELF writer), and tiny is exported as a live ISO by
 # its boot profile (virt: the 6.12 LTS virt kernel and limine from xlings-res)
 # and boots under qemu (xim:qemu-x86, from the index) to its init. The
 # aarch64 image paths are xlings' own CI (they need its newest client).
@@ -72,16 +72,23 @@ if [[ "$arch" != x86_64 ]]; then
     exit 0
 fi
 
-log "luban new e-desktop --edition desktop: its tools run in its root (x86_64: xdesk, dsh)"
-# A desktop logs a user in: the default one (lubanoser), as -y takes it.
-L new e-desktop --edition desktop -y || fail "luban new desktop"
-L run e-desktop -- /bin/sh -c 'gh --version && dsh --version && dsh --profile web --dump-config | grep -q dsh-base' \
-    || fail "desktop: dsh in its root"
+# The graphical systems take libglvnd, whose recipe writes libGLX's run path through
+# the host's ELF writer (libxpkg 0.0.73, xlings 2026.12.17.1). The clients since then
+# ship no luban (luban-os/luban has no release yet), and the one this lane runs has no
+# such writer: the graphical systems are made where a client has both, and are said
+# to be skipped here.
+client="$(L --version | awk '{print $2}')"
+graphical="desktop runs dsh in its root"
+if [[ "$(printf '%s\n' "2026.12.17.1" "$client" | sort -V | head -1)" == 2026.12.17.1 ]]; then
+    log "luban new e-desktop --edition desktop: its tools run in its root (x86_64: xdesk, dsh)"
+    # A desktop logs a user in: the default one (lubanoser), as -y takes it.
+    L new e-desktop --edition desktop -y || fail "luban new desktop"
+    L run e-desktop -- /bin/sh -c 'gh --version && dsh --version && dsh --profile web --dump-config | grep -q dsh-base' \
+        || fail "desktop: dsh in its root"
 
-# The desktops (a client from 2026.10.18.1: --desktop at new, luban: desktops):
-# each drawn in a system, as the Luban OS window receives it (opensal.wire
-# from `luban __desktop <session>`): a picture, and a panel along its bottom.
-if [[ "$(printf '%s\n' "2026.10.18.1" "$(L --version | awk '{print $2}')" | sort -V | head -1)" == 2026.10.18.1 ]]; then
+    # The desktops (--desktop at new, luban: desktops):
+    # each drawn in a system, as the Luban OS window receives it (opensal.wire
+    # from `luban __desktop <session>`): a picture, and a panel along its bottom.
     log "desktops: labwc, LXQt and KDE in one system, each drawn"
     L new e-desk --edition tiny --desktop labwc --xpkg luban:lxqt --xpkg luban:kde -y \
         || fail "luban new --desktop labwc --xpkg luban:lxqt --xpkg luban:kde"
@@ -93,6 +100,9 @@ if [[ "$(printf '%s\n' "2026.10.18.1" "$(L --version | awk '{print $2}')" | sort
         echo "$s: $(cat "$home/desktop-$s.out")"
         grep -q '^PASS' "$home/desktop-$s.out" || { tail -30 "$home/desktop-$s.log"; fail "desktop $s did not draw"; }
     done
+else
+    graphical="desktop and desktops skipped (xlings $client: no ELF writer for libglvnd)"
+    echo "SKIP: desktop, desktops -- xlings $client has no ELF writer for libglvnd's run path (2026.12.17.1), and no client with one ships luban yet"
 fi
 
 log "luban export e-tiny tiny.iso --boot virt"
@@ -118,4 +128,4 @@ done
 kill -- "-$pid" 2>/dev/null || kill "$pid" 2>/dev/null || true
 tr -d '\r' < "$console" | grep -aq "Linux version 6.12.112-virt" || { tail -30 "$console"; fail "not the virt kernel"; }
 tr -d '\r' < "$console" | grep -aq "Please press Enter to activate this console" || { tail -30 "$console"; fail "did not reach its init"; }
-echo "PASS: nano, tiny, tiny-musl, core made and entered; core builds C++23, and mcpp builds with its gcc; desktop runs dsh in its root; tiny's ISO boots the virt kernel to its init"
+echo "PASS: nano, tiny, tiny-musl, core made and entered; core builds C++23, and mcpp builds with its gcc; $graphical; tiny's ISO boots the virt kernel to its init"
