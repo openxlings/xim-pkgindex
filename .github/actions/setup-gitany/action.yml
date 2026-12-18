@@ -6,7 +6,7 @@ description: >-
 inputs:
   version:
     description: The gitany version every job runs; the recipe in this checkout carries it.
-    default: "2026.12.4.1"
+    default: "2026.12.6.2"
 
 runs:
   using: composite
