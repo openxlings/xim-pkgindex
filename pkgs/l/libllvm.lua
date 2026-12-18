@@ -2,6 +2,11 @@ package = {
     spec = "2",
 
     homepage = "https://llvm.org",
+    -- Platform version sets differ ON PURPOSE: Linux lists 20.1.7 (mesa) and
+    -- 23.1.3; macOS has only 23.1.3, the run-time half of the macOS llvm-dev kit.
+    -- There is no Windows entry: the Windows kit is static (no shared libLLVM
+    -- to be the runtime of; the design records it as not applicable).
+    platform_versions_diverge = true,
     name = "libllvm",
     description = "LLVM as a shared library — the code generator mesa's llvmpipe and radeonsi use",
 
@@ -10,7 +15,7 @@ package = {
     repo = "https://github.com/llvm/llvm-project",
 
     type = "package",
-    archs = {"x86_64", "aarch64"},
+    archs = {"x86_64", "aarch64", "arm64"},
     status = "stable",
     categories = {"graphics", "lib"},
     keywords = {"libllvm", "graphics", "gl"},
@@ -20,6 +25,7 @@ package = {
 
         autoupdate = {
             source = "https://github.com/xlings-res/libllvm/releases",
+            divergence = "platform",
             resources = {
                 GLOBAL = {
                     url = {
@@ -27,6 +33,7 @@ package = {
                             aarch64 = "https://github.com/xlings-res/libllvm/releases/download/${version}/libllvm-${version}-linux-aarch64.tar.gz",
                             x86_64 = "https://github.com/xlings-res/libllvm/releases/download/${version}/libllvm-${version}-linux-x86_64.tar.gz",
                         },
+                        macosx = "https://github.com/xlings-res/libllvm/releases/download/${version}/libllvm-${version}-macosx-arm64.tar.gz",
                     },
                     required = true,
                 },
@@ -36,6 +43,7 @@ package = {
                             aarch64 = "https://gitcode.com/xlings-res/libllvm/releases/download/${version}/libllvm-${version}-linux-aarch64.tar.gz",
                             x86_64 = "https://gitcode.com/xlings-res/libllvm/releases/download/${version}/libllvm-${version}-linux-x86_64.tar.gz",
                         },
+                        macosx = "https://gitcode.com/xlings-res/libllvm/releases/download/${version}/libllvm-${version}-macosx-arm64.tar.gz",
                     },
                     required = true,
                 },
@@ -97,6 +105,21 @@ package = {
                 },
             },
         },
+
+        -- macOS arm64: libLLVM.23.1.dylib (and its two symlinks) from the same
+        -- native build as the llvm-dev macOS kit (the kit's `@rpath/libLLVM.23.1.dylib`
+        -- install name resolves to this file's twin). It loads only /usr/lib and
+        -- /System, so nothing is declared and nothing is sealed.
+        macosx = {
+            ["latest"] = { ref = "23.1.3" },
+            ["23.1.3"] = {
+                url = {
+                    GLOBAL = "https://github.com/xlings-res/libllvm/releases/download/23.1.3/libllvm-23.1.3-macosx-arm64.tar.gz",
+                    CN     = "https://gitcode.com/xlings-res/libllvm/releases/download/23.1.3/libllvm-23.1.3-macosx-arm64.tar.gz",
+                },
+                sha256 = "f09825095b9fc0405cf74deeb7b424680bd3ed31d74a37ba634c87a0c676aead",
+            },
+        },
     },
 }
 
@@ -118,6 +141,17 @@ function install()
     end
     os.tryrm(dir)
     os.mv(src, dir)
+
+    if os.host() == "macosx" then
+        -- The Mach-O payload: lib/libLLVM.<major>.<minor>.dylib, <major>.<minor>
+        -- being the version's own first two segments.
+        local series = pkginfo.version():match("^(%d+%.%d+)")
+        local dylib = "libLLVM." .. tostring(series) .. ".dylib"
+        if not os.isfile(path.join(dir, "lib", dylib)) then
+            raise("libllvm " .. pkginfo.version() .. ": payload has no lib/" .. dylib)
+        end
+        return true
+    end
 
     local found = false
     local f = io.popen('ls -1 "' .. path.join(dir, "lib") .. '" 2>/dev/null')
@@ -146,7 +180,11 @@ function config()
 
     xvm.add(package.name)
 
-    sysroot.declare_libs(pkginfo.install_dir(), "lib", binding, pkginfo.version())
+    -- declare_libs registers ELF `.so` names for the dependency closure; a
+    -- Mach-O payload has none to declare.
+    if os.host() ~= "macosx" then
+        sysroot.declare_libs(pkginfo.install_dir(), "lib", binding, pkginfo.version())
+    end
     return true
 end
 

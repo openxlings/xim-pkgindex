@@ -2,6 +2,11 @@ package = {
     spec = "1",
     homepage = "https://llvm.org",
 
+    -- Platform version sets differ ON PURPOSE: Linux lists the mesa bundle
+    -- (20.1.7.1), 22.1.8 and 23.1.3; macOS starts at 23.1.3 (there is no macOS
+    -- 22.1.8 kit, and 20.1.7.1 is mesa's Linux-only clc bundle).
+    platform_versions_diverge = true,
+
     name = "llvm-dev",
     description = "LLVM and Clang development kit: headers, CMake packages, llvm-config, shared libLLVM and libclang-cpp (20.x is mesa's clc bundle; mcpp bindings: llvm.dev, llvm.libclang)",
     authors = {"LLVM Project", "KhronosGroup"},
@@ -9,7 +14,7 @@ package = {
     repo = "https://github.com/llvm/llvm-project",
 
     type = "package",
-    archs = {"x86_64", "aarch64"},
+    archs = {"x86_64", "aarch64", "arm64"},
     -- dev, deliberately. Nothing a user installs should need this: it is what a
     -- program that links LLVM or Clang as a library BUILDS against, so that the
     -- build has reproducible inputs instead of borrowed host ones.
@@ -51,6 +56,8 @@ package = {
     extensions = {
         autoupdate = {
             source = "https://github.com/xlings-res/llvm-dev/releases",
+            -- A version reaches each platform when its kit is built there.
+            divergence = "platform",
             resources = {
                 GLOBAL = {
                     url = {
@@ -58,6 +65,7 @@ package = {
                             x86_64 = "https://github.com/xlings-res/llvm-dev/releases/download/${version}/llvm-dev-${version}-linux-x86_64.tar.gz",
                             aarch64 = "https://github.com/xlings-res/llvm-dev/releases/download/${version}/llvm-dev-${version}-linux-aarch64.tar.gz",
                         },
+                        macosx = "https://github.com/xlings-res/llvm-dev/releases/download/${version}/llvm-dev-${version}-macosx-arm64.tar.gz",
                     },
                     required = true,
                 },
@@ -67,6 +75,7 @@ package = {
                             x86_64 = "https://gitcode.com/xlings-res/llvm-dev/releases/download/${version}/llvm-dev-${version}-linux-x86_64.tar.gz",
                             aarch64 = "https://gitcode.com/xlings-res/llvm-dev/releases/download/${version}/llvm-dev-${version}-linux-aarch64.tar.gz",
                         },
+                        macosx = "https://gitcode.com/xlings-res/llvm-dev/releases/download/${version}/llvm-dev-${version}-macosx-arm64.tar.gz",
                     },
                     required = true,
                 },
@@ -180,6 +189,27 @@ package = {
                 },
             },
         },
+
+        -- macOS arm64: the same development kit, built natively on a hosted
+        -- macos-15 runner by tools/res/graphics/build-llvm-family-native.py
+        -- (.github/workflows/res-build-native.yml) and reviewed from its draft
+        -- release before it was added to the 23.1.3 release. Apple Clang and the
+        -- Xcode SDK's libc++; shared libLLVM.23.1.dylib, libclang-cpp.23.1.dylib
+        -- and libclang.dylib, RTTI on, X86;AMDGPU;SPIRV, plugins on, deployment
+        -- target 14.0. Measured on the archive: every Mach-O loads only
+        -- /usr/lib, /System and its own @rpath libraries (rpath
+        -- @loader_path/../lib), so there is nothing to declare: no deps, and no
+        -- elfpatch-style closure to seal. mcpp:c++-abi=libc++, mcpp:c-abi=libSystem.
+        macosx = {
+            ["latest"] = { ref = "23.1.3" },
+            ["23.1.3"] = {
+                url = {
+                    GLOBAL = "https://github.com/xlings-res/llvm-dev/releases/download/23.1.3/llvm-dev-23.1.3-macosx-arm64.tar.gz",
+                    CN     = "https://gitcode.com/xlings-res/llvm-dev/releases/download/23.1.3/llvm-dev-23.1.3-macosx-arm64.tar.gz",
+                },
+                sha256 = "452ba92aaea4fedd42199de9a67395233bcbf04118b8336b999ee88da10e1017",
+            },
+        },
     },
 }
 
@@ -198,11 +228,11 @@ function install()
         local base = path.directory(src)
         local found = nil
         for _, d in ipairs(os.dirs(path.join(base, "*"))) do
-            if os.isfile(path.join(d, "lib", "libclang-cpp.so")) then found = d; break end
+            if os.isfile(path.join(d, "lib", __clang_cpp())) then found = d; break end
         end
         if not found then
             raise("cannot find the payload root under '" .. base
-                  .. "': no extracted directory contains lib/libclang-cpp.so")
+                  .. "': no extracted directory contains lib/" .. __clang_cpp())
         end
         src = found
     end
@@ -212,7 +242,12 @@ function install()
 
     local mesa_bundle = __is_mesa_bundle()
     if mesa_bundle then __relocate_pc() end
-    selfcontain.seal(pkginfo.install_dir())
+    -- seal() writes an ELF dependency closure (RUNPATH) onto the payload; a
+    -- Mach-O kit already carries @rpath/@loader_path and loads only system
+    -- libraries, so there is nothing to seal there.
+    if os.host() == "linux" then
+        selfcontain.seal(pkginfo.install_dir())
+    end
 
     -- Assert what the consumer will ask for, by the name it asks for it.
     --
@@ -221,7 +256,7 @@ function install()
     -- file provided by "LLVM"`, and the error names the consumer rather than
     -- this package.
     local want = {
-        { "lib/libclang-cpp.so", "cpp.find_library('clang-cpp')  meson.build:1900; find_package(Clang)" },
+        { "lib/" .. __clang_cpp(), "cpp.find_library('clang-cpp')  meson.build:1900; find_package(Clang)" },
     }
     if mesa_bundle then
         -- mesa's clc chain (20.x only: the translator and libclc are not in the kit)
@@ -229,7 +264,7 @@ function install()
         want[#want + 1] = { "share/pkgconfig/libclc.pc", "dependency('libclc')           meson.build:850"  }
     else
         want[#want + 1] = { "bin/llvm-config",                       "dependency('llvm', method: 'config-tool')" }
-        want[#want + 1] = { "lib/libLLVM.so",                        "find_package(LLVM); llvm-config --link-shared" }
+        want[#want + 1] = { "lib/" .. __libllvm(),                   "find_package(LLVM); llvm-config --link-shared" }
         want[#want + 1] = { "lib/cmake/llvm/LLVMConfig.cmake",       "find_package(LLVM CONFIG)" }
         want[#want + 1] = { "lib/cmake/clang/ClangConfig.cmake",     "find_package(Clang CONFIG)" }
         want[#want + 1] = { "include/llvm/IR/Module.h",              "#include <llvm/IR/Module.h>" }
@@ -271,6 +306,16 @@ function uninstall()
 end
 
 -- private
+
+-- The shared-library names of this platform's kit: ELF `.so` on Linux, the
+-- unversioned `.dylib` symlinks on macOS.
+function __clang_cpp()
+    return os.host() == "macosx" and "libclang-cpp.dylib" or "libclang-cpp.so"
+end
+
+function __libllvm()
+    return os.host() == "macosx" and "libLLVM.dylib" or "libLLVM.so"
+end
 
 -- 20.x is mesa's clc bundle (translator and libclc beside LLVM); every later
 -- version is the development kit. The published payloads are keyed by version

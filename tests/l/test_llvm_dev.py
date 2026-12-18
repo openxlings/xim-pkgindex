@@ -71,7 +71,41 @@ class TestStatic:
             assert re.search(r'%s = \{.*?sha256 = "[0-9a-f]{64}"' % arch, body, re.S), \
                 f"23.1.3/{arch}: no 64-hex sha256"
         assert "a164433e3cfef68a2c925f4d1b414803ee94a043da23bcfbf37fb96c7ed9b24f" in body
-        assert 'archs = {"x86_64", "aarch64"}' in text
+        assert 'archs = {"x86_64", "aarch64", "arm64"}' in text
+
+    @pytest.mark.static
+    def test_macosx_has_only_23_1_3_with_both_regions_and_the_reviewed_digest(self, text):
+        # The macOS kit was built natively and reviewed from its draft release;
+        # the digest is that of the bytes read back from both hosts.
+        block = text.split("        macosx = {", 1)[1]
+        assert '["latest"] = { ref = "23.1.3" }' in block
+        assert block.count('["') == 2, "macOS carries 23.1.3 and `latest` only"
+        asset = "llvm-dev-23.1.3-macosx-arm64.tar.gz"
+        for host in ("github.com", "gitcode.com"):
+            assert f"https://{host}/xlings-res/llvm-dev/releases/download/23.1.3/{asset}" in block
+        assert 'sha256 = "452ba92aaea4fedd42199de9a67395233bcbf04118b8336b999ee88da10e1017"' in block
+        assert "deps =" not in block, "a Mach-O kit loads only system and @rpath libraries"
+
+    @pytest.mark.static
+    def test_versions_diverge_by_platform_on_purpose(self, text):
+        assert "platform_versions_diverge = true," in text
+        assert 'divergence = "platform"' in text
+
+    @pytest.mark.static
+    def test_autoupdate_names_the_macosx_asset(self, text):
+        for host in ("github.com", "gitcode.com"):
+            assert (f'macosx = "https://{host}/xlings-res/llvm-dev/releases/download/'
+                    f'${{version}}/llvm-dev-${{version}}-macosx-arm64.tar.gz"') in text
+
+    @pytest.mark.static
+    def test_hook_branches_on_the_host_not_on_the_asset(self, text):
+        # ELF-only sealing stays on Linux; the payload root and the contract are
+        # looked up by this platform's library names.
+        hook = text.split("function install()", 1)[1].split("function config()", 1)[0]
+        assert 'if os.host() == "linux" then\n        selfcontain.seal' in hook
+        assert "__clang_cpp()" in hook
+        assert '"libclang-cpp.dylib" or "libclang-cpp.so"' in text
+        assert '"libLLVM.dylib" or "libLLVM.so"' in text
 
     @pytest.mark.static
     def test_latest_is_23_1_3(self, text):
@@ -147,6 +181,11 @@ class TestLifecycle:
     def test_install(self):
         assert_install_succeeds(PKG, timeout=900)
 
+    @pytest.mark.lifecycle
+    @skip_if_not('macosx')
+    def test_install_macosx(self):
+        assert_install_succeeds(PKG, timeout=900)
+
 
 def _payload():
     """The installed payload under test (XLINGS_TEST_VERSION when the candidate job sets it)."""
@@ -206,8 +245,74 @@ class TestVerify:
         assert {"X86", "AMDGPU", "SPIRV"} <= set(targets)
 
 
+class TestVerifyMacosx:
+    """The macOS kit: what the mcpp bindings and a find_package consumer ask for,
+    and the Mach-O facts the hygiene gate measured on the archive."""
+
+    @pytest.mark.verify
+    @skip_if_not('macosx')
+    def test_xvm_registered(self):
+        assert_xvm_registered(PKG)
+
+    @pytest.mark.verify
+    @skip_if_not('macosx')
+    def test_consumer_files_are_in_the_payload(self):
+        root, version = _payload()
+        want = ["bin/llvm-config", "bin/llvm-tblgen", "bin/clang", "bin/clang++",
+                "lib/libLLVM.23.1.dylib", "lib/libLLVM.dylib",
+                "lib/libclang-cpp.23.1.dylib", "lib/libclang-cpp.dylib", "lib/libclang.dylib",
+                "lib/cmake/llvm/LLVMConfig.cmake", "lib/cmake/clang/ClangConfig.cmake",
+                "include/llvm/IR/Module.h", "include/llvm-c/Core.h",
+                "include/clang/Basic/Version.h", "include/clang-c/Index.h",
+                "lib/clang/23/include/stddef.h", "README.provenance"]
+        missing = [f for f in want if not os.path.exists(os.path.join(root, f))]
+        assert not missing, f"{version}: the payload lacks {missing}"
+
+    @pytest.mark.verify
+    @skip_if_not('macosx')
+    def test_llvm_config_runs_with_an_empty_environment(self):
+        root, version = _payload()
+        def run(*args):
+            return subprocess.run([os.path.join(root, "bin", "llvm-config"), *args], env={},
+                                  capture_output=True, text=True, timeout=60)
+        r = run("--version")
+        assert r.returncode == 0 and r.stdout.strip() == version, r.stderr[-300:]
+        assert run("--shared-mode").stdout.strip() == "shared"
+        assert run("--has-rtti").stdout.strip() == "YES"
+        assert {"X86", "AMDGPU", "SPIRV"} <= set(run("--targets-built").stdout.split())
+
+    @pytest.mark.verify
+    @skip_if_not('macosx')
+    def test_dylibs_load_only_system_and_rpath_libraries(self):
+        root, _ = _payload()
+        for name in ("libLLVM.23.1.dylib", "libclang-cpp.23.1.dylib", "libclang.dylib"):
+            out = subprocess.run(["otool", "-L", os.path.join(root, "lib", name)],
+                                 capture_output=True, text=True, check=True).stdout
+            deps = [line.split(" (", 1)[0].strip() for line in out.splitlines()[1:]]
+            for dep in deps:
+                assert dep.startswith(("/usr/lib/", "/System/", "@rpath/")), f"{name}: {dep}"
+            ident = subprocess.run(["otool", "-D", os.path.join(root, "lib", name)],
+                                   capture_output=True, text=True, check=True).stdout.split()[-1]
+            assert ident == f"@rpath/{name}", f"{name}: install name {ident}"
+
+    @pytest.mark.verify
+    @skip_if_not('macosx')
+    def test_nothing_of_the_build_machine_is_left(self):
+        root, _ = _payload()
+        bad = re.compile(rb"/Users/runner|/private/var/folders|hostedtoolcache|/Applications/Xcode")
+        for rel in ("bin/llvm-config", "lib/cmake/llvm/LLVMConfig.cmake",
+                    "lib/cmake/llvm/LLVMExports.cmake", "README.provenance"):
+            with open(os.path.join(root, rel), "rb") as f:
+                assert not bad.search(f.read()), f"{rel} names the build machine"
+
+
 class TestUninstall:
     @pytest.mark.lifecycle
     @skip_if_not('linux')
     def test_uninstall(self):
+        assert_uninstall_succeeds(PKG)
+
+    @pytest.mark.lifecycle
+    @skip_if_not('macosx')
+    def test_uninstall_macosx(self):
         assert_uninstall_succeeds(PKG)

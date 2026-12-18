@@ -6,8 +6,10 @@ builds against. `status = "dev"`, no programs (it reaches its tools by payload p
 
 - Upstream: https://github.com/llvm/llvm-project (Apache-2.0 WITH LLVM-exception)
 - Namespace: `xim`
-- Platforms: linux x86_64 and aarch64 for 23.1.3; 22.1.8 and the frozen 20.1.7.1 mesa bundle
-  remain x86_64 only (macOS and Windows kits are a documented future gap)
+- Platforms: linux x86_64 and aarch64 and macOS arm64 for 23.1.3; 22.1.8 and the frozen
+  20.1.7.1 mesa bundle remain Linux x86_64 only. The Windows kit is built but not yet published
+  (see "macOS kit"). Versions differ by platform on purpose
+  (`platform_versions_diverge = true`, `divergence = "platform"`).
 - Two kinds of payload live under this name, told apart by version:
   - **22.1.8, 23.1.3**: the kit (below).
   - **20.1.7.1**: mesa's clc bundle, the kit plus SPIRV-LLVM-Translator and libclc. Frozen: mesa
@@ -98,13 +100,37 @@ sheet.
   equals the digest GitHub records for that release asset.
 - GLOBAL: `https://github.com/xlings-res/llvm-dev/releases/download/<v>/llvm-dev-<v>-linux-<arch>.tar.gz`
   (`x86_64`; `aarch64` at 23.1.3)
+- macOS GLOBAL: `https://github.com/xlings-res/llvm-dev/releases/download/23.1.3/llvm-dev-23.1.3-macosx-arm64.tar.gz`
 - CN: the same path on `gitcode.com/xlings-res/llvm-dev`, byte-identical (read back and compared).
 - Checksums: the xpkg's digests equal the `.sha256` sidecars of both hosts.
 - Auto-update: the existing `extensions.autoupdate` (sidecar-verified, GLOBAL and CN required).
 
+## macOS kit
+
+Built natively on a hosted `macos-15` arm64 runner by `res-build-native.yml`
+(`tools/res/graphics/build-llvm-family-native.py`) with Apple Clang (`xcrun --find clang`; the
+first `clang` on that runner's `PATH` is a Homebrew LLVM and must not be used), then reviewed
+from the run's draft release before publication (design `2026-12-18-llvm-infrastructure-windows-macos-supplement-design.md`, §8).
+Same shape as Linux: shared `libLLVM` and `libclang-cpp`, `libclang`, RTTI on, plugins on,
+targets `X86;AMDGPU;SPIRV`. Deployment target 14.0 (`minos 14.0`).
+
+| asset | size | sha256 |
+|---|---|---|
+| `llvm-dev-23.1.3-macosx-arm64.tar.gz` | 167 MiB | `452ba92aaea4fedd42199de9a67395233bcbf04118b8336b999ee88da10e1017` |
+
+Mach-O facts measured on the archive: arm64 only; install names `@rpath/<name>`; the tools
+carry `@loader_path/../lib`; every other dependency is `/usr/lib` or `/System`. There is no
+`deps`: nothing of the host's beyond the system libraries is loaded, and no `selfcontain.seal`
+(an ELF-only step). The hook looks up `libLLVM.dylib` and `libclang-cpp.dylib` where Linux looks up
+the `.so` names.
+
+The Windows kit is static (`LLVM*.lib`, `LLVM-C.dll`, `libclang.dll`, plugins off): a shared
+Windows build fails to compile on 23.1.3. Its 3.3 GiB installed size (mostly statically linked tools)
+is being reduced before it is published; it has no entry in the xpkg yet.
+
 ## Linking
 
-Dynamic glibc. Measured on the payload (`readelf -V`, every ELF file):
+Dynamic glibc (Linux). Measured on the payload (`readelf -V`, every ELF file):
 
 | | 22.1.8 | 23.1.3 |
 |---|---|---|
@@ -186,9 +212,14 @@ downloaded again from both hosts and compared byte for byte with the factory art
 - Repository checks: `check-revision.sh`, `check-dep-namespace.sh`, `check-arch.sh` pass;
   `tests/l/test_llvm_dev.py -m "static or isolation"` passes.
 
+macOS arm64, 2026-12-18: the kit was built and the draft archive reviewed (digest equals its
+sidecar, Mach-O/rpath facts above, `README.provenance` and CMake files free of builder paths);
+published to `xlings-res/llvm-dev` on both hosts and read back byte-identical. Install and
+verify tests for the recipe run in the `install (macosx)` CI job of the pull request.
+
 Not run: executing the aarch64 kit on an aarch64 host (its build-time checks ran inside the
-factory's aarch64 SubOS; local checks were ELF/metadata and byte comparison); macOS and
-Windows kit payloads (documented future gap); a consumer of the 20.1.7.1 bundle (mesa)
+factory's aarch64 SubOS; local checks were ELF/metadata and byte comparison); the macOS kit on
+a machine of ours (only the hosted runner); the Windows kit payload; a consumer of the 20.1.7.1 bundle (mesa)
 against the 2.44 floor.
 
 ## Revision log
@@ -201,3 +232,6 @@ against the 2.44 floor.
   both architectures; `xim:libllvm@23.1.3` is published for both Linux architectures from the
   family build. The aarch64 build uses gcc 16.2.0 (the index's oldest aarch64 gcc; no 15.x
   exists there); x86_64 builds with gcc 15.1.0. macOS and Windows kits remain a future gap.
+- 2026-12-18 — 23.1.3 gains the macOS arm64 kit (`xpm.macosx`, new `archs` entry `arm64`, the
+  hook picks library names by platform and seals only on Linux). The Windows kit is not
+  published yet.
