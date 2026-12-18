@@ -75,3 +75,22 @@ def test_failure_detail_is_the_last_line_without_tokens():
     got = draft.failure_detail(text)
     assert "404: Not Found" in got and "ghp_" not in got and "\n" not in got
     assert draft.failure_detail("") == ""
+
+
+def test_diagnose_reports_what_the_credential_sees(monkeypatch):
+    import json
+    import subprocess as sp
+
+    rows = [{"tag": "untagged-1", "name": "review-x", "draft": True},
+            {"tag": "23.1.3", "name": "23.1.3", "draft": False}]
+
+    def fake_run(cmd, **kw):
+        if "--version" in cmd:
+            return sp.CompletedProcess(cmd, 0, stdout="2026.12.6.2\n", stderr="")
+        return sp.CompletedProcess(cmd, 0, stdout=json.dumps({"data": rows}), stderr="")
+
+    monkeypatch.setattr(draft.subprocess, "run", fake_run)
+    out = draft.diagnose("o/r", "review-x")
+    assert out[0] == "gitany 2026.12.6.2"
+    assert "2 visible, 1 draft" in out[1]
+    assert any("match: tag=untagged-1" in line and "draft=True" in line for line in out)
