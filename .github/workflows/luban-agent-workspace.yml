@@ -54,7 +54,12 @@ jobs:
             mkdir -p "$RUNNER_TEMP/xb/x" && tar -xzf "$RUNNER_TEMP/xb/release.tar.gz" -C "$RUNNER_TEMP/xb/x"
             (cd "$RUNNER_TEMP"/xb/x/*/ && ./bin/xlings self install </dev/null)
           else
-            curl -fsSL https://raw.githubusercontent.com/openxlings/xlings/main/tools/other/quick_install.sh | bash
+            # THE LAST RELEASE THAT SHIPS LUBAN. xlings 2026.12.17.1 left the luban
+            # program out of its archives (the ecosystem split, xlings#768) and no
+            # release of luban-os/luban carries it yet: the published client has no
+            # bin/luban, and the packages this job installs are luban's.
+            curl -fsSL https://raw.githubusercontent.com/openxlings/xlings/v2026.12.5.3/tools/other/quick_install.sh \
+              | XLINGS_VERSION=v2026.12.5.3 bash
           fi
           echo "$HOME/.xlings/bin" >> "$GITHUB_PATH"
       - name: This runner can make a root (the one-time isolation setup)
@@ -103,7 +108,12 @@ jobs:
             mkdir -p "$RUNNER_TEMP/xb/x" && tar -xzf "$RUNNER_TEMP/xb/release.tar.gz" -C "$RUNNER_TEMP/xb/x"
             (cd "$RUNNER_TEMP"/xb/x/*/ && ./bin/xlings self install </dev/null)
           else
-            curl -fsSL https://raw.githubusercontent.com/openxlings/xlings/main/tools/other/quick_install.sh | bash
+            # THE LAST RELEASE THAT SHIPS LUBAN. xlings 2026.12.17.1 left the luban
+            # program out of its archives (the ecosystem split, xlings#768) and no
+            # release of luban-os/luban carries it yet: the published client has no
+            # bin/luban, and the packages this job installs are luban's.
+            curl -fsSL https://raw.githubusercontent.com/openxlings/xlings/v2026.12.5.3/tools/other/quick_install.sh \
+              | XLINGS_VERSION=v2026.12.5.3 bash
           fi
           echo "$HOME/.xlings/bin" >> "$GITHUB_PATH"
       - name: KVM for the boot (the machine's, T0)
