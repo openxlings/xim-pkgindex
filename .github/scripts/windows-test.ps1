@@ -84,6 +84,10 @@ if (-not $files -or $files.Count -eq 0) {
 }
 
 $failures = @()
+# Removals the client refused because another package of this run still needs the package, retried
+# after the loop, dependents first (posix-test.sh does the same: a client from 2026.12.17.1 guards
+# reverse dependencies, and the plan installs a package and its dependents in file order).
+$deferredRemovals = @()
 $tested   = 0
 $skipped  = 0
 
@@ -160,6 +164,7 @@ function Invoke-XlingsWithTimeout {
         [string]$Label = "xlings"
     )
 
+    $script:LastXlingsOutput = ""
     $out = [System.IO.Path]::GetTempFileName()
     $err = [System.IO.Path]::GetTempFileName()
     $proc = Start-Process -FilePath $XlingsCmd -ArgumentList $XlingsArgs `
@@ -206,6 +211,11 @@ function Invoke-XlingsWithTimeout {
         if ($all.Count -gt $shown) { $all[$shown..($all.Count - 1)] | ForEach-Object { Write-Host $_ } }
     } catch { }
     try { Get-Content $err -ErrorAction SilentlyContinue | ForEach-Object { Write-Host $_ } } catch { }
+    # What the run said, for a caller that reads a refusal (the deferred removals below).
+    try {
+        $script:LastXlingsOutput = (@(Get-Content $out -ErrorAction SilentlyContinue) +
+                                    @(Get-Content $err -ErrorAction SilentlyContinue)) -join "`n"
+    } catch { }
     $code = $proc.ExitCode
     Remove-Item $out, $err -ErrorAction SilentlyContinue
     return $code
@@ -656,8 +666,8 @@ foreach ($relFile in $files) {
             Log-Info "  the only installed version (use ``xlings self uninstall``)"
             continue
         }
-        Log-Fail "uninstall failed"
-        $failures += "$relFile (uninstall)"
+        Log-Info "uninstall deferred: another package of this run may still need $removeSpec"
+        $deferredRemovals += [pscustomobject]@{ Spec = $removeSpec; Pkg = $pkg; RelFile = $relFile; Out = $script:LastXlingsOutput }
         continue
     }
 
@@ -683,6 +693,68 @@ foreach ($relFile in $files) {
         $failures += "$relFile (leftover-shim)"
     } else {
         Log-Pass "all shims cleaned"
+    }
+}
+
+# Deferred removals, to a fixed point: each pass removes what no installed package needs any more,
+# the last installed first, and a removal that succeeds unblocks its dependents for the next pass.
+#
+# The terminal state is read the way posix-test.sh reads it. This harness removes only the package
+# under test and leaves its dependencies installed, so a changed library that a resident package
+# still needs (qt, while qt-addons' payload sits in the store after its own removal passed) cannot
+# come out here however many passes run: the client's reverse-dependency guard is right, and the
+# refusal is not a defect of the recipe under test. A removal is a failure when it is refused by
+# another removal of this run that is itself still pending and not stuck -- an ordering bug or a
+# cycle in the change set -- or when it fails for another reason.
+function Get-Blockers([string]$text) {
+    @([regex]::Matches($text, '(?m)^\s+(?:[^:\s@]+:)?([^@\s]+)@') |
+        ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique)
+}
+if ($deferredRemovals.Count -gt 0) {
+    Log-Step "deferred uninstalls (dependents first)"
+    $pending = @($deferredRemovals)
+    while ($pending.Count -gt 0) {
+        $still = @()
+        for ($i = $pending.Count - 1; $i -ge 0; $i--) {
+            $d = $pending[$i]
+            $rc = Invoke-XlingsWithTimeout -XlingsCmd $xlingsCmd `
+                      -XlingsArgs @("remove", $d.Spec, "-y") -Label "[$($d.Pkg)] deferred uninstall"
+            if ($rc -eq 0) {
+                Log-Pass "[$($d.Pkg)] uninstalled ($($d.Spec))"
+            } else {
+                $d.Out = $script:LastXlingsOutput
+                $still = @($d) + $still
+            }
+        }
+        if ($still.Count -eq $pending.Count) { break }
+        $pending = $still
+    }
+
+    # Structural immovability is transitive: a removal refused only by packages that are not pending,
+    # or by pending ones that are stuck themselves, is stuck for a reason no ordering changes.
+    $stuck = @{}
+    do {
+        $added = $false
+        foreach ($d in $pending) {
+            if ($stuck.ContainsKey($d.Pkg) -or $d.Out -notmatch 'is required by .* installed package') { continue }
+            $open = @(Get-Blockers $d.Out | Where-Object {
+                $_ -ne $d.Pkg -and ($pending.Pkg -contains $_) -and -not $stuck.ContainsKey($_) })
+            if ($open.Count -eq 0) { $stuck[$d.Pkg] = $true; $added = $true }
+        }
+    } while ($added)
+
+    foreach ($d in $pending) {
+        if ($stuck.ContainsKey($d.Pkg)) {
+            Log-Info "[$($d.Pkg)] uninstall not asserted: still required by installed package(s) ($((Get-Blockers $d.Out) -join ' '))"
+            Log-Info "  outside the change set, or removed already and left in the store as a dependency of a later"
+            Log-Info "  package: the reverse-dependency guard working as designed, as in posix-test.sh"
+        } elseif ($d.Out -match 'is required by .* installed package') {
+            Log-Fail "uninstall refused after the fixed point, still required by: $((Get-Blockers $d.Out) -join ' ')"
+            $failures += "$($d.RelFile) (uninstall-blocked)"
+        } else {
+            Log-Fail "uninstall failed: $($d.Spec)"
+            $failures += "$($d.RelFile) (uninstall)"
+        }
     }
 }
 

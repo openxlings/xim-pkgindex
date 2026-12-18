@@ -1,23 +1,27 @@
 #!/usr/bin/env bash
 # Verify nvidia-gl-host-link end to end: EGL and GLX both render on the host's
-# NVIDIA GPU, through OUR payload, with no LD_LIBRARY_PATH.
+# NVIDIA GPU, through OUR glvnd and the host's driver, with no LD_LIBRARY_PATH.
 #
 # What this checks that a renderer string alone cannot:
 #
 #   1. PROVENANCE. `glxinfo` inside a subos prints the NVIDIA renderer even
 #      when every object came from /usr/lib -- the host binary under the host
 #      loader. Measured 2026-08-06. So each probe reports the path of every
-#      GL object it mapped, and this script asserts our interposer is among
-#      them.
+#      GL object it mapped, and this script asserts that the dispatch library
+#      is a payload of this home and the vendor is the host's own file.
 #   2. BOTH ENTRY POINTS. glvnd dlopens each vendor library by name, so EGL
-#      and GLX are separate load-chain roots. With only libEGL interposed,
-#      EGL passed and GLX silently used the host's dependency closure.
-#   3. NO LD_LIBRARY_PATH. That variable is what the interposer replaces; if
-#      it is set, the result proves nothing about DT_RPATH.
+#      and GLX are separate load-chain roots; both are exercised.
+#   3. THE CACHE, NOT A SEARCH PATH. The host link package declares its
+#      directory (`exports.runtime.host_libdirs`); xlings writes it, with the
+#      package's runtime closure, into the loader's cache of the home's glibc
+#      payload (xlings design 2026-12-18 D165-D167). The probes link as a
+#      consumer does -- DT_RUNPATH naming only our own libraries, the home's
+#      ABI loader as PT_INTERP, no LD_LIBRARY_PATH -- so what reaches the
+#      driver is the cache, and nothing else can.
 #
 # Usage: verify-host-link.sh <XLINGS_HOME> [subos]
-# Requires: the home already has nvidia-gl-host-link installed, an X server on
-# $DISPLAY, and an NVIDIA driver on the host.
+# Requires: the home already has nvidia-gl-host-link installed (xlings
+# 2026.12.18.1 or later), an X server on $DISPLAY, and an NVIDIA driver on the host.
 #
 # Exit codes follow .agents/tools/README.md: 0 proven, 1 broken, 2 inconclusive,
 # 3 could-not-run.
@@ -92,6 +96,11 @@ fi
 # route both to `skip`.
 HAVE_PATCHELF=1; command -v patchelf >/dev/null 2>&1 || HAVE_PATCHELF=0
 
+# The loader a toolchain of this home writes as PT_INTERP: the ABI link. The cache is read from
+# `<its directory>/../etc/ld.so.cache`, which for this spelling is `$HOME_DIR/abi/etc/ld.so.cache`.
+ABI_LOADER="$HOME_DIR/abi/linux-x86_64-glibc/ld-linux-x86-64.so.2"
+[[ -e "$ABI_LOADER" ]] || { echo "no ABI loader at $ABI_LOADER (a glibc payload is not installed)" >&2; exit 3; }
+
 # Headers come from the payloads, not the sysroot: the subos's own
 # `usr/include` is glibc's, and libglvnd's EGL/GL headers are not linked into
 # it. Resolve them where they actually are.
@@ -101,7 +110,7 @@ echo "home:  $HOME_DIR"
 echo "subos: $SUBOS"
 echo "cc:    $CC"
 
-sect "0. the payload's entry points are interposers, not host symlinks"
+sect "0. the payload's entry points are the host's driver files, and the loader's cache serves them"
 NVLIB="$(find "$HOME_DIR/data/xpkgs" -maxdepth 3 -type d -path '*nvidia-gl-host-link*/lib' | head -1)"
 if [[ -z "$NVLIB" ]]; then
   bad "nvidia-gl-host-link is not installed in this home"
@@ -110,30 +119,35 @@ else
     if [[ ! -e "$NVLIB/$f" ]]; then
       skip "$f absent on this host — that entry point is unproven"
     elif [[ -L "$NVLIB/$f" ]]; then
-      bad "$f is a symlink into $(readlink "$NVLIB/$f") — its deps resolve from the host"
-    elif [[ $HAVE_PATCHELF -eq 0 ]]; then
-      skip "$f is a real file, but with no patchelf its soname/DT_NEEDED cannot be read — the interposer shape is unproven"
+      ok "$f is a link to $(readlink "$NVLIB/$f")"
     else
-      # An interposer is not just "a real file": assert the shape patchelf
-      # was asked to produce, on the artifact.
-      need="$(patchelf --print-needed "$NVLIB/$f" 2>/dev/null | head -1)"
-      son="$(patchelf --print-soname "$NVLIB/$f" 2>/dev/null)"
-      if [[ "$son" == "$f" && "$need" == /* && "$need" == */"$f" ]]; then
-        ok "$f interposes $need"
-      else
-        bad "$f soname='$son' needed='$need' — not the interposer shape"
-      fi
+      bad "$f is a real file: a wrapper library of nvidia-gl-host-link 0.1.x, not the link of 0.2.0 — reinstall the package"
     fi
   done
+  # The cache of the glibc payload the home's ABI link names (xlings::abi::host_cache).
+  CACHE="$HOME_DIR/abi/etc/ld.so.cache"
+  if [[ ! -e "$CACHE" ]]; then
+    bad "no loader cache at $CACHE — run \`xlings self doctor --fix\`"
+  else
+    LDCONFIG="$(dirname "$(dirname "$(readlink -f "$CACHE")")")/sbin/ldconfig"
+    if [[ ! -x "$LDCONFIG" ]]; then
+      skip "no sbin/ldconfig beside the cache's payload — what the cache holds is not read"
+    else
+      listed="$("$LDCONFIG" -p -C "$CACHE" 2>/dev/null || true)"
+      grep -qF "=> $NVLIB/libEGL_nvidia.so.0" <<<"$listed" \
+        && ok "the loader's cache serves $NVLIB" \
+        || bad "the loader's cache does not list $NVLIB/libEGL_nvidia.so.0 — run \`xlings self doctor --fix\`"
+    fi
+  fi
 fi
 
 sect "1. EGL renders a pixel, through our payload"
 if [[ -e "$SYS/lib/libEGL.so.1" ]]; then
-  # Build against the subos, run under the subos's loader, DT_RPATH so the
-  # transitive search reaches glvnd's dlopen of the vendor.
+  # Build against the subos, run under the home's ABI loader; DT_RUNPATH names
+  # only our own libraries, the cache serves the vendor.
   if "$CC" -O0 -o "$WORK/glprobe" "$HERE/glprobe.c" \
         ${GLVND_INC:+-I"$GLVND_INC"} -L"$SYS/lib" -lEGL -lGL \
-        -Wl,--dynamic-linker="$SYS/lib/ld-linux-x86-64.so.2" \
+        -Wl,--dynamic-linker="$ABI_LOADER" \
         -Wl,-rpath,"$SYS/lib" "${DTAGS[@]}" 2>"$WORK/egl.build"; then
     out="$(env -u LD_LIBRARY_PATH "$WORK/glprobe" 2>&1 || true)"
     grep -q "^RESULT=ok" <<<"$out" && ok "EGL rendered ($(grep -m1 '^PIXEL=' <<<"$out"))" \
@@ -141,9 +155,12 @@ if [[ -e "$SYS/lib/libEGL.so.1" ]]; then
     grep -qi "GL_RENDERER=.*NVIDIA" <<<"$out" \
       && ok "EGL renderer: $(grep -m1 -i '^GL_RENDERER=' <<<"$out")" \
       || bad "EGL renderer is not NVIDIA: $(grep -m1 -i '^GL_RENDERER=' <<<"$out" || echo '(none)')"
-    grep -q "^LOADED=$NVLIB/libEGL_nvidia.so.0$" <<<"$out" \
-      && ok "EGL went through OUR interposer" \
-      || bad "EGL did NOT load our interposer — it used $(grep -m1 'LOADED=.*EGL_nvidia' <<<"$out" || echo 'no nvidia vendor at all')"
+    grep -q "^LOADED=$HOME_DIR/.*/libEGL\.so\.[0-9]" <<<"$out" \
+      && ok "EGL dispatch is ours ($(grep -m1 "^LOADED=$HOME_DIR/.*/libEGL\.so\." <<<"$out" | sed 's/^LOADED=//'))" \
+      || bad "EGL dispatch is not a payload of this home — this is the host's EGL under the host's loader"
+    grep -Eq "^LOADED=/.*/libEGL_nvidia\.so\.[0-9]+" <<<"$out" && ! grep -q "^LOADED=$HOME_DIR/.*libEGL_nvidia" <<<"$out" \
+      && ok "the EGL vendor is the host's own: $(grep -m1 -E '^LOADED=/.*/libEGL_nvidia\.so\.[0-9]+' <<<"$out" | sed 's/^LOADED=//')" \
+      || bad "the host's EGL vendor was not mapped — $(grep -m1 'LOADED=.*EGL_nvidia' <<<"$out" || echo 'no nvidia vendor at all')"
   else
     bad "EGL probe did not build: $(tail -1 "$WORK/egl.build")"
   fi
@@ -153,21 +170,21 @@ fi
 
 sect "2. GLX renders, through our payload"
 if [[ -z "${DISPLAY:-}" ]]; then
-  skip "DISPLAY unset, GLX skipped — this leaves entry point 2 of 4 unproven"
+  skip "DISPLAY unset, GLX skipped — this leaves the GLX entry point unproven"
 else
   if "$CC" -O0 -o "$WORK/glxprobe" "$HERE/glxprobe.c" -ldl \
-        -Wl,--dynamic-linker="$SYS/lib/ld-linux-x86-64.so.2" \
+        -Wl,--dynamic-linker="$ABI_LOADER" \
         -Wl,-rpath,"$SYS/lib" "${DTAGS[@]}" 2>"$WORK/glx.build"; then
     out="$(env -u LD_LIBRARY_PATH "$WORK/glxprobe" 2>&1 || true)"
     grep -qi "GLX GL_RENDERER:.*NVIDIA" <<<"$out" \
       && ok "GLX renderer: $(grep -m1 'GLX GL_RENDERER:' <<<"$out" | sed 's/.*: //')" \
       || bad "GLX renderer is not NVIDIA: $(grep -m1 'GLX GL_RENDERER:' <<<"$out" || echo '(none)')"
-    grep -q "GLX LOADED $NVLIB/libGLX_nvidia.so.0$" <<<"$out" \
-      && ok "GLX went through OUR interposer" \
-      || bad "GLX did NOT load our interposer — it used $(grep -m1 'LOADED.*GLX_nvidia' <<<"$out" || echo 'no nvidia vendor at all')"
-    grep -q "^GLX LOADED /usr/lib.*libGLX_nvidia.so\.[0-9]" <<<"$out" \
-      && ok "the host's real vendor was pulled in by absolute DT_NEEDED" \
-      || bad "the host vendor was never loaded — the interposer resolved to something else"
+    grep -q "^GLX LOADED $HOME_DIR/.*/libGLX\.so\.[0-9]" <<<"$out" \
+      && ok "GLX dispatch is ours" \
+      || bad "GLX dispatch is not a payload of this home — this is the host's GLX under the host's loader"
+    grep -Eq "^GLX LOADED /.*/libGLX_nvidia\.so\.[0-9]+" <<<"$out" && ! grep -q "^GLX LOADED $HOME_DIR/.*libGLX_nvidia" <<<"$out" \
+      && ok "the GLX vendor is the host's own: $(grep -m1 -E '^GLX LOADED /.*/libGLX_nvidia\.so\.[0-9]+' <<<"$out" | sed 's/^GLX LOADED //')" \
+      || bad "the host's GLX vendor was not mapped — $(grep -m1 'LOADED.*GLX_nvidia' <<<"$out" || echo 'no nvidia vendor at all')"
   else
     bad "GLX probe did not build: $(tail -1 "$WORK/glx.build")"
   fi
@@ -176,7 +193,7 @@ fi
 sect "3. no LD_LIBRARY_PATH is doing the work"
 envout="$("$XB" subos use "$SUBOS" --cmd 'echo "LLP=[${LD_LIBRARY_PATH}]"' 2>/dev/null | grep -m1 '^LLP=' || echo 'LLP=[?]')"
 [[ "$envout" == "LLP=[]" ]] && ok "LD_LIBRARY_PATH is empty in the subos" \
-  || bad "the subos sets $envout — the results above do not isolate DT_RPATH"
+  || bad "the subos sets $envout — the results above do not isolate the cache"
 
 sect "4. the host's driver files were not modified"
 # The vendor directory is PROBED, not written down.
@@ -230,6 +247,28 @@ else
     fi
   done
   [[ $hostbad -eq 0 ]] && ok "host vendor libraries are untouched"
+fi
+
+sect "5. Vulkan enumerates the GPU through the manifest"
+# The driver opens libnvidia-eglcore and libnvidia-glvkspirv by bare name: only the loader's cache
+# serves them (xim-pkgindex#1152). Without it vkCreateInstance answers -9.
+VKH="$(find "$HOME_DIR/data/xpkgs" -maxdepth 4 -type d -path '*vulkan-headers*/include' | head -1)"
+VKL="$(find "$HOME_DIR/data/xpkgs" -maxdepth 3 -type d -path '*vulkan-loader*/lib' | head -1)"
+ICD="$SYS/share/vulkan/icd.d/10_nvidia.json"
+if [[ -z "$VKH" || -z "$VKL" ]]; then
+  skip "no xim:vulkan-loader and xim:vulkan-headers in this home (xlings install xim:vulkan-loader xim:vulkan-headers) — Vulkan unproven"
+elif [[ ! -e "$ICD" ]]; then
+  skip "no $ICD — the host link wrote no Vulkan manifest, Vulkan unproven"
+elif "$CC" -O0 -o "$WORK/vkprobe" "$HERE/vkprobe.c" -I"$VKH" -ldl \
+        -Wl,--dynamic-linker="$ABI_LOADER" -Wl,-rpath,"$VKL" 2>"$WORK/vk.build"; then
+  out="$(env -i HOME="$WORK" VK_DRIVER_FILES="$ICD" "$WORK/vkprobe" 2>&1 || true)"
+  if grep -q "^RESULT=ok" <<<"$out" && grep -q "vendor=0x10de" <<<"$out"; then
+    ok "Vulkan: $(grep -m1 '^DEVICE=' <<<"$out" | sed 's/^DEVICE=//')"
+  else
+    bad "Vulkan: $(grep -m1 '^RESULT=' <<<"$out" || echo 'no RESULT line') — without the cache this is vkCreateInstance=-9"
+  fi
+else
+  bad "Vulkan probe did not build: $(tail -1 "$WORK/vk.build")"
 fi
 
 echo

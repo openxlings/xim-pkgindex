@@ -345,10 +345,12 @@ def _forge(tmp_path, ours=True):
     return install, exe
 
 
-def _config(install, patchelf_dir=None):
+def _config(install, patchelf_dir=None, elf=False):
     args = [_LUA, str(PRELOAD_HARNESS), str(REPO / PKG_FILE), str(install)]
-    if patchelf_dir:
-        args.append(str(patchelf_dir))
+    if patchelf_dir or elf:
+        args.append(str(patchelf_dir or ""))
+    if elf:
+        args.append("elf")
     r = subprocess.run(args, capture_output=True, text=True,
                        env={**os.environ, "PATH": f"{Path(_PATCHELF).parent}:/usr/bin:/bin"})
     assert "CONFIG true" in r.stdout, r.stdout + r.stderr
@@ -369,6 +371,62 @@ def test_preload_on_our_loader_adds_every_compat_soname_the_libdir_ships(tmp_pat
     assert all(so in needed for so in shipped), f"missing from NEEDED: {needed}"
     assert len(needed) == len(set(needed)), f"duplicate NEEDED: {needed}"
     assert subprocess.run([str(exe)], capture_output=True).returncode == 0
+    assert not list((install / "bin").glob("node.xlings-preload.*")), "candidate left behind"
+
+
+@needs_elf_tools
+@pytest.mark.static
+def test_preload_through_the_host_elf_writer_adds_every_compat_soname(tmp_path):
+    """With `xim.libxpkg.elf` the hook edits through the host's writer, not the shell and patchelf"""
+    install, exe = _forge(tmp_path)
+    shipped = [so for so in COMPAT if (tmp_path / "glibc" / "lib64" / so).exists()]
+    assert "libresolv.so.2" in shipped, "forged libdir lacks libresolv; the test would be vacuous"
+
+    r = _config(install, elf=True)
+
+    needed = _needed(exe)
+    assert all(so in needed for so in shipped), f"missing from NEEDED: {needed}"
+    assert len(needed) == len(set(needed)), f"duplicate NEEDED: {needed}"
+    assert subprocess.run([str(exe)], capture_output=True).returncode == 0
+    assert "ELF-EDIT" in r.stdout, "the hook did not edit through the host's writer"
+    assert "WARN" not in r.stdout, r.stdout
+    assert not list((install / "bin").glob("node.xlings-preload.*")), "candidate left behind"
+
+
+@needs_elf_tools
+@pytest.mark.static
+def test_preload_through_the_host_elf_writer_is_idempotent(tmp_path):
+    install, exe = _forge(tmp_path)
+    _config(install, elf=True)
+    before = (exe.read_bytes(), exe.stat().st_ino)
+    _config(install, elf=True)
+    assert (exe.read_bytes(), exe.stat().st_ino) == before
+
+
+@needs_elf_tools
+@pytest.mark.static
+def test_preload_through_the_host_elf_writer_leaves_a_host_loader_node_alone(tmp_path):
+    install, exe = _forge(tmp_path, ours=False)
+    before = exe.read_bytes()
+    _config(install, elf=True)
+    assert exe.read_bytes() == before
+
+
+@needs_elf_tools
+@pytest.mark.static
+def test_preload_through_the_host_elf_writer_keeps_the_original_when_the_candidate_cannot_run(tmp_path):
+    install, exe = _forge(tmp_path)
+    bogus = tmp_path / "glibc" / "lib64" / "libresolv.so.2"
+    bogus.unlink()
+    bogus.write_bytes(b"not an ELF")
+    before = exe.read_bytes()
+
+    r = _config(install, elf=True)
+
+    # The forged libresolv is not an ELF, so the loader refuses the candidate: the original stays.
+    assert exe.read_bytes() == before, "a node that does not start replaced the working one"
+    assert subprocess.run([str(exe)], capture_output=True).returncode == 0
+    assert "xlings#605" in r.stdout, "the failure must be said, not swallowed"
     assert not list((install / "bin").glob("node.xlings-preload.*")), "candidate left behind"
 
 

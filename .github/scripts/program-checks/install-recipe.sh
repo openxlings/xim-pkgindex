@@ -19,7 +19,9 @@ xlings="$HOME/.xlings/bin/xlings"
 register_out="$("$xlings" config --add-xpkg "$recipe" 2>&1)"
 printf '%s\n' "$register_out"
 ns="local"
-if grep -q "is identical to xim:${name};" <<<"$register_out"; then
+# 2026.12.17.1 and later say "... is identical to xim:<name> in the index 'xim'; nothing to add",
+# earlier clients "... is identical to xim:<name>;": the name ends at a space or a semicolon.
+if grep -Eq "is identical to xim:${name}[ ;]" <<<"$register_out"; then
     ns="xim"
 fi
 

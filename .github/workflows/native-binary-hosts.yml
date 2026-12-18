@@ -72,7 +72,8 @@ jobs:
             gh run download "$RUN" -R openxlings/xlings -n xlings-linux-x86_64 -D build
           else
             v="$(gh release view -R openxlings/xlings --json tagName --jq .tagName)"
-            gh release download "$v" -R openxlings/xlings -p "xlings-${v#v}-linux-$ARCH.tar.gz" -O build/release.tar.gz
+            # The release is the openkal bundle (xlings 2026.12.18.1 and later): one archive for every platform.
+            gh release download "$v" -R openxlings/xlings -p "xlings-${v#v}-openkal-bundle.tar.gz" -O build/release.tar.gz
           fi
           ls -la build
       - name: Packages for this leg

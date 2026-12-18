@@ -1,15 +1,19 @@
 -- Run node.lua's config() against a forged install dir, in plain Lua.
 --
---     lua5.4 node_preload_harness.lua <recipe.lua> <install_dir> [patchelf_dir]
+--     lua5.4 node_preload_harness.lua <recipe.lua> <install_dir> [patchelf_dir] [elf]
 --
 -- Only the hook runtime is stubbed; the shell the hook hands its work to runs
 -- for real, so what is asserted afterwards is the ELF on disk, not what the
 -- hook meant to do. `patchelf_dir` is what pkginfo.tool_payload_dir answers
 -- (a directory holding bin/patchelf); without it the hook falls back to PATH.
+-- With a fourth argument `elf` the host answers `xim.libxpkg.elf` (read, edit), as the client's
+-- ELF writer does; patchelf stands in for the writer, so what is exercised is the hook's
+-- decision flow, not the writer. Without it the module is absent and the hook uses the shell.
 --
--- Prints one line per log.warn as `WARN <message>`, then `CONFIG <result>`.
+-- Prints one line per log.warn as `WARN <message>`, one per edit through the stand-in writer as
+-- `ELF-EDIT <file>`, then `CONFIG <result>`.
 
-local recipe, install_dir, patchelf_dir = ...
+local recipe, install_dir, patchelf_dir, elf_mode = ...
 assert(recipe and install_dir,
        "usage: lua node_preload_harness.lua <recipe.lua> <install_dir> [patchelf_dir]")
 
@@ -39,6 +43,32 @@ local stubs = {
         end,
     },
 }
+
+if elf_mode == "elf" then
+    local function pe(...)
+        local p = assert(io.popen("patchelf " .. table.concat({ ... }, " ") .. " 2>&1"))
+        local out = p:read("a")
+        local ok = p:close()
+        return out, ok
+    end
+    stubs["xim.libxpkg.elf"] = {
+        read = function(file)
+            local interp = pe("--print-interpreter", "'" .. file .. "'"):gsub("%s+$", "")
+            local rpath = pe("--print-rpath", "'" .. file .. "'"):gsub("%s+$", "")
+            local needed = {}
+            for so in pe("--print-needed", "'" .. file .. "'"):gmatch("[^\n]+") do needed[#needed + 1] = so end
+            return { interpreter = interp, rpath = rpath, runpath = "", needed = needed }
+        end,
+        edit = function(file, change)
+            local args = {}
+            for _, so in ipairs(change.needed.add) do args[#args + 1] = "--add-needed " .. so end
+            args[#args + 1] = "'" .. file .. "'"
+            print("ELF-EDIT " .. file)
+            local out, ok = pe(table.concat(args, " "))
+            if not ok then error(out) end
+        end,
+    }
+end
 
 local env = setmetatable({}, { __index = _G })
 env.import = function(name)

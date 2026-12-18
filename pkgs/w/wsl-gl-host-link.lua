@@ -115,18 +115,26 @@ package = {
                     -- A bare namespaced name means "whatever mesa this home
                     -- resolves", which is what a lower bound was trying to say.
                     "xim:mesa",
-                    "xim:glibc@>=2.39",
+                    -- The first runtime whose loader reads a cache beside
+                    -- itself (exports below).
+                    "xim:glibc@>=2.44.3",
                 },
             },
+            -- libd3d12.so and libdxcore.so are opened by bare name (Mesa's d3d12
+            -- driver): the runtime's loader serves this directory to every
+            -- process by name (xlings 2026.12.18.1); no consumer's search path
+            -- names it, and libgallium is not rewritten.
             exports = {
-                runtime = { libdirs = { "lib" } },
+                runtime = { host_libdirs = { "lib" }, libdirs = {} },
             },
-            ["latest"] = { ref = "0.1.0" },
+            ["latest"] = { ref = "0.2.0" },
             -- No payload: every file this package installs is a symlink it
             -- creates from what it finds on the host. The version is the
             -- recipe's -- the Windows-side version is whatever Windows has, and
             -- pinning it here would make the package wrong on every machine but
             -- one.
+            -- 0.2.0: served through the runtime loader's cache.
+            ["0.2.0"] = { },
             ["0.1.0"] = { },
         },
     },

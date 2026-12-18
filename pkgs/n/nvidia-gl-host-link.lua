@@ -1,12 +1,3 @@
--- One coordinate, two uses: the declared build dependency below and the
--- lookups in install() and config(). They must agree on the version: a client
--- before libxpkg 0.0.76 answers a name-only lookup in config() with nothing
--- (the installer's build-dependency environment surrounds install() only), and
--- an exact coordinate resolves on every client (xim-pkgindex#2097; graphics.lua
--- does the same).
-local PATCHELF = "xim:patchelf@0.18.0"
-local PATCHELF_NAME, PATCHELF_VERSION = PATCHELF:match("^(.+)@([^@]+)$")
-
 package = {
     spec = "2",
 
@@ -104,31 +95,31 @@ package = {
             -- reports it; the install succeeds having done neither thing.
             -- The split form means the same thing on every client that has
             -- ever existed.
+            -- What the driver opens by bare name besides its own libraries:
+            -- the runtime's loader serves them from its cache, after the
+            -- driver directory, to every process (exports below; xlings
+            -- design 2026-12-18 D165-D167, measured on NVIDIA 580: X11, EGL,
+            -- GLX, Vulkan and GTK 4 on GskNglRenderer). glibc 2.44.3 is the
+            -- first runtime whose loader reads a cache beside itself.
             deps = {
                 runtime = {
+                    "xim:glibc@>=2.44.3",
                     "xim:libglvnd@>=1.7",
                     "xim:libX11@>=1.8",
                     "xim:libXext@>=1.3",
-                    "xim:glibc@>=2.39",
-                    -- The empty ELF object the interposer is built from.
-                    -- There is no compiler at install time and patchelf edits
-                    -- objects rather than creating them, so it is shipped
-                    -- (AD-12).
-                    "xim:interposer-stub@>=0.1",
+                    "xim:libxcb",
+                    "xim:libdrm",
+                    "xim:wayland",
+                    -- libgbm, for the EGL GBM platform
+                    "xim:mesa",
                 },
-                -- patchelf is what BUILDS the interposer, not merely what
-                -- tweaks an already-good object: without it there is no
-                -- vendor entry point at all. libxpkg resolves it payload-
-                -- first, but only if the payload is in this home's store;
-                -- otherwise it falls back to the host's and says so.
-                -- Declaring it is what makes the fallback unnecessary rather
-                -- than merely reported.
-                build = { PATCHELF },
             },
+            -- The host's driver directory is served by the runtime's loader to
+            -- every process by name; it is on no consumer's search path.
             exports = {
-                runtime = { libdirs = { "lib" } },
+                runtime = { host_libdirs = { "lib" }, libdirs = {} },
             },
-            ["latest"] = { ref = "0.1.4" },
+            ["latest"] = { ref = "0.2.0" },
             -- No payload: everything this package installs is a symlink it
             -- creates at install time from what it finds on the host. The
             -- version is the recipe's, not the driver's — the driver version
@@ -180,6 +171,12 @@ package = {
             -- GBM on an NVIDIA render node finds the driver -- a Luban
             -- machine's GL qemu draws there with egl-headless (xlings WuXian
             -- §7.5; xim:qemu-system-gl). See install().
+            -- 0.2.0: the driver is reached through the runtime loader's cache
+            -- (exports.runtime.host_libdirs, xlings 2026.12.18.1), not through
+            -- interposers carrying DT_RPATH: every entry point is a link, the
+            -- vendor manifests name the links, and nothing is declared into
+            -- the SubOS's lib. No patchelf, no interposer-stub.
+            ["0.2.0"] = { },
             -- 1: install() and config() resolve patchelf by its declared
             -- coordinate and run it through system.run (xim-pkgindex#2097).
             ["0.1.4"] = { revision = 1 },
@@ -195,7 +192,6 @@ import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.subos")
-import("xim.libxpkg.elfpatch")
 import("xim.pkgindex.sysroot")
 import("xim.pkgindex.hostlib")
 import("xim.pkgindex.graphics")
@@ -280,7 +276,7 @@ echo "nvidia-gl-host-link"
 echo "  payload            $PAYLOAD"
 echo "  built for driver   ${stamped:-unknown}"
 echo "  host driver now    ${live:-none loaded}"
-echo "  interposers        $INTERPOSED/$ENTRYPOINTS entry points"
+echo "  entry points       $INTERPOSED/$ENTRYPOINTS linked"
 
 if [ -z "$live" ]; then
     echo "  ! no NVIDIA kernel module loaded -- GL renders through mesa."
@@ -329,7 +325,7 @@ exit $rc
 end
 
 -- The vendor's entry points: each is the root of a load chain glvnd dlopens by
--- name, and install() puts an interposer at each (see there).
+-- name; each is a link to the host's file.
 local ENTRY_POINTS = {
     "libEGL_nvidia.so.0",
     "libGLX_nvidia.so.0",        -- GLX vendor AND Vulkan ICD: same file
@@ -339,7 +335,7 @@ local ENTRY_POINTS = {
 
 -- The host's half of `lib/`, from the host as it is now: a link to every
 -- NVIDIA userspace file in NVDIR, and the GBM backend in `lib/gbm`. Links of an
--- earlier driver are removed, and the interposers (regular files) stay, by the
+-- earlier driver are removed, by the
 -- generation step every host-link package uses (hostlib.link_set). Run by
 -- install() and by config(), which a changed driver version runs again
 -- (`host_facts`); NVDIR nil (no driver now) leaves no host link.
@@ -366,7 +362,7 @@ end
 -- The driver version the links were generated for, and the self-check that
 -- compares it with the module loaded when a program asks (see install()).
 -- Counted from the disk, so install() and config() report the same thing: the
--- entry points the host has, and those an interposer answers for.
+-- entry points the host has, and those linked here.
 local function __stamp(dir, nvdir)
     local kver = ""
     if os.isfile("/sys/module/nvidia/version") then
@@ -376,9 +372,7 @@ local function __stamp(dir, nvdir)
     for _, name in ipairs(ENTRY_POINTS) do
         if nvdir and os.isfile(path.join(nvdir, name)) then
             present = present + 1
-            local own = os.iorun(string.format([[sh -c 'test -f "%s" && ! test -L "%s" && echo own']],
-                path.join(dir, "lib", name), path.join(dir, "lib", name))) or ""
-            if own:find("own") then done = done + 1 end
+            if os.isfile(path.join(dir, "lib", name)) then done = done + 1 end
         end
     end
     io.writefile(path.join(dir, ".host-driver-version"), kver .. "\n")
@@ -417,233 +411,13 @@ function install()
 
     local linked = __link_host(dir, nvdir)
 
-    -- What the vendor needs from OUR packages, in its own directory.
-    --
-    -- `lib/` above is the host's, and nothing of ours is mixed into it: a
-    -- reader, a `ls`, and `exports.runtime.libdirs` can all tell the two
-    -- apart, and only the host half is what consumers of this package are
-    -- offered. This half exists for one reader, the dynamic loader.
-    --
-    -- Why it has to be gathered at all. glvnd dlopens libEGL_nvidia by
-    -- absolute path, so the vendor's dependencies are searched against the
-    -- process's paths — and the vendor is the host's file, so it cannot carry
-    -- an RPATH we control the way every other library in this stack does. It
-    -- needs a search path. A search path can name several directories, so the
-    -- gathering is not for want of room; it is that `subos.env` can only
-    -- resolve `${pkgdir}` for the package making the declaration, and there
-    -- is no syntax for "a dependency's payload directory". The alternative —
-    -- writing absolute paths into the value — gives up exactly the property
-    -- the placeholders exist for, that a manifest describes more than the
-    -- machine that wrote it.
-    --
-    -- And this package's directories, not `<subos>/lib`. Everything else in
-    -- the stack resolves through payload directories, which the dependency
-    -- graph pins; the subos lib directory holds whatever that subos happens
-    -- to contain. Installed into a subos without libX11, `<subos>/lib` would
-    -- be quietly short of it and the vendor would fail to load, three layers
-    -- from the cause.
-    --
-    -- The interposer, in place of a gathered dependency directory.
-    --
-    -- What used to be here: a hand-written table of SONAMEs symlinked into
-    -- `lib/xlings-deps/`, put on LD_LIBRARY_PATH so the vendor could find
-    -- them. It worked, and it had two costs that could not be paid off by
-    -- getting the table right.
-    --
-    -- The table was a list of what someone thought of, and it was missing
-    -- libm, libdrm, libgbm, libgcc_s and libwayland-* -- all of which were
-    -- therefore coming from the HOST, silently, which is the leak this
-    -- package exists to close (R7).
-    --
-    -- And LD_LIBRARY_PATH has no scope. Every child of the subos shell
-    -- inherits it, and most of them are host binaries on the host loader.
-    -- That is how a libc in that directory once returned a /bin/bash that
-    -- died of SIGSEGV before printing a character.
-    --
-    -- An interposer replaces both. It is ~9 KB of empty object with the
-    -- vendor's SONAME, NEEDing the real vendor by absolute path so dlsym
-    -- still reaches its entry points, and carrying DT_RPATH -- transitive
-    -- along the load chain, where DT_RUNPATH is not -- naming the closure the
-    -- RESOLVER computed. No table, and nothing on any global variable.
-    --
-    -- Measured on this host, 2026-08-06: with LD_LIBRARY_PATH carrying only
-    -- the host driver directory, GL_RENDERER came back
-    -- `NVIDIA GeForce RTX 4080/PCIe/SSE2` and the probe read back the pixel it
-    -- drew. The same subos with neither mechanism renders on llvmpipe.
-    --
-    -- PRECONDITION: an interposer may only be loaded by a consumer whose
-    -- INTERP points into our payload. That is why only OUR vendor JSON below
-    -- names it -- the host's own glvnd keeps using the host's own vendor, and
-    -- both rules hold at once. Handing one to a host binary fails as
-    -- `librt.so.1: undefined symbol: __pointer_chk_guard, version
-    -- GLIBC_PRIVATE`, which is the loader/libc split from the direction the
-    -- same-source assertion cannot see.
-    --
-    -- EVERY entry point, not the one that was tested. glvnd dlopens each
-    -- vendor library BY NAME, so each is the ROOT of its own load chain, and
-    -- DT_RPATH is transitive only DOWN a chain -- never across to another
-    -- root. Interposing libEGL alone left GLX, GLESv1 and GLESv2 as plain
-    -- symlinks into /usr/lib, and an EGL probe could not see it: EGL passed
-    -- while `glxinfo` still resolved the vendor's deps from the host.
-    -- libGLX_nvidia.so.0 is also the Vulkan ICD, so that one root carries two
-    -- APIs.
-    local has_interposer = type(elfpatch.host_link_interposer) == "function"
-    local present, done = {}, {}
+    -- Every entry point is a link to the host's file (above). The driver
+    -- opens its own libraries and their dependencies by bare name; the
+    -- runtime's loader answers from its cache, which holds this package's
+    -- lib/ and the closure declared in `deps` (exports.runtime.host_libdirs).
+    local present = {}
     for _, name in ipairs(ENTRY_POINTS) do
-        local vendor_real = path.join(nvdir, name)
-        if os.isfile(vendor_real) then
-            table.insert(present, name)
-            if has_interposer then
-                local out = path.join(dir, "lib", name)
-                elfpatch.host_link_interposer{
-                    vendor = vendor_real,
-                    out    = out,
-                    soname = name,
-                }
-                -- DT_RPATH, not DT_RUNPATH. One word, and the whole package
-                -- turns on it.
-                --
-                -- The comment above already says why: RPATH is transitive
-                -- along the load chain, RUNPATH is not. The interposer NEEDs
-                -- the real vendor by absolute path, so the object that then
-                -- looks up libnvidia-glsi / libX11 / libc is the HOST's
-                -- vendor library -- which has no search path of its own
-                -- (`readelf -d` on it: zero RPATH/RUNPATH entries). With
-                -- RUNPATH the interposer's paths do not reach that lookup at
-                -- all, and glibc falls back to a cache baked with the build
-                -- machine's prefix plus an empty system path. Nothing is
-                -- found, glvnd swallows the dlopen error, and the only thing
-                -- a user sees is `GLX: No GLXFBConfigs returned`.
-                --
-                -- `elfpatch.host_link_interposer` emits RUNPATH today
-                -- (xlings), so this restores the tag the design calls for.
-                -- Measured on an NVIDIA 550.144.03 host, driving an imgui +
-                -- GLFW window through the hermetic stack:
-                --
-                --   RUNPATH (as emitted) : GLFW error 65542, exit 11
-                --   RPATH   (this line)  : exit 0, libGLX_nvidia initialised
-                --
-                -- Nothing else changed between those two runs.
-                -- `--print-rpath` prints DT_RUNPATH too, so this reads what
-                -- the interposer got and writes it back under the other tag.
-                -- Deliberately not a hand-built path list: the value is the
-                -- closure the RESOLVER computed, and a second copy of that
-                -- computation here would drift from it.
-                -- patchelf by ABSOLUTE PATH, not by name.
-                --
-                -- It is a declared BUILD dep, and build deps are placed in the
-                -- store WITHOUT being activated in the subos workspace -- so
-                -- `patchelf` is not on PATH here, and `os.iorun` returns nil.
-                -- `rp` then became "", the `#rp > 0` guard skipped the rewrite
-                -- entirely, and the package installed reporting success with
-                -- the tag it was built with. `pkginfo.build_dep` exists for
-                -- exactly this and hands back the payload's bin dir.
-                --
-                -- Measured on an NVIDIA 550.144.03 host (openxlings/xlings#525):
-                -- with DT_RUNPATH the host vendor's own closure resolves
-                -- nowhere -- `libnvidia-glsi.so.550.144.03` searched against an
-                -- empty system path -- glvnd swallows the dlopen error and GLX
-                -- reports no FBConfig. Flipping the one tag, changing nothing
-                -- else, produced `GL_RENDERER: NVIDIA GeForce RTX 4080/PCIe/SSE2`
-                -- through our own interposer.
-                -- Asked for BY THE COORDINATE AS DECLARED, with the bare name
-                -- as a fallback.
-                --
-                -- libxpkg 0.0.57 refuses a bare name against explicit
-                -- dependency stores -- it does not say which namespace -- and
-                -- the refusal surfaced here as `config hook returned false`
-                -- with the interposer left at DT_RUNPATH, i.e. the exact
-                -- silent-software-rendering failure the block below exists to
-                -- prevent, arriving through the code meant to prevent it.
-                --
-                -- Both spellings are tried because this recipe is served to
-                -- clients older than that change too, and those resolve the
-                -- bare name and nothing else. Order matters: qualified first,
-                -- so a current client never depends on the legacy path.
-                --
-                -- Asked for by the declared coordinate WITH its version, which
-                -- resolves in every hook on every client (xim-pkgindex#2097),
-                -- and run through system.run: "" is the only signal that the
-                -- tool did not run, and the sandbox a released client gives a
-                -- hook has no os.exec.
-                local pe = "patchelf"
-                local bd = pkginfo.build_dep(PATCHELF_NAME, PATCHELF_VERSION)
-                if bd and bd.bin then pe = path.join(bd.bin, "patchelf") end
-
-                local rp = system.run(string.format(
-                    [["%s" --print-rpath "%s"]], pe, out)).out
-                rp = rp and rp:trim() or ""
-                if #rp > 0 then
-                    system.run(string.format(  -- exec-quoting-ok: %q quotes the two paths
-                        [["%s" --force-rpath --set-rpath %q %q]], pe, rp, out))
-                else
-                    -- Do not continue. Without the rewrite this file is a
-                    -- vendor library that cannot load its own vendor, and the
-                    -- symptom appears three layers away as a missing FBConfig.
-                    log.error("nvidia-gl-host-link: cannot read %s's RPATH "
-                              .. "(patchelf not resolvable at %s). The "
-                              .. "interposer would keep DT_RUNPATH and GL "
-                              .. "would render in software.", name, pe)
-                    return false
-                end
-                -- Say so when it did not happen.
-                --
-                -- Both steps above are inside `try` or depend on a patchelf
-                -- this install did not put on PATH, and a silent skip here
-                -- reproduces the exact failure this change exists to remove --
-                -- with nothing in the log to distinguish it from success. The
-                -- symptom is three layers away by then (`GLX: No GLXFBConfigs
-                -- returned`, from glvnd, which swallows the dlopen error).
-                local tag = system.run(string.format([[readelf -d "%s"]], out)).out
-                if tag == "" then tag = nil end
-                -- FAIL, do not warn.
-                --
-                -- This used to warn and continue, and a warning in a
-                -- twenty-two-package install is a line that scrolls past. The
-                -- package then ships an interposer that silently renders in
-                -- software -- llvmpipe and an RTX 4080 draw the same pixels,
-                -- so nothing downstream can tell either.
-                --
-                -- `tag` is nil when readelf is absent, which is NOT evidence
-                -- of the tag being wrong; that case stays a warning. A tag we
-                -- could read and that is not DT_RPATH is a definite no.
-                if tag == nil then
-                    log.warn("nvidia-gl-host-link: cannot verify %s's tag "
-                             .. "(readelf unavailable); if it kept DT_RUNPATH "
-                             .. "GL will render in software", name)
-                elseif not tag:find("(RPATH)", 1, true) then
-                    log.error("nvidia-gl-host-link: %s still carries "
-                              .. "DT_RUNPATH after the rewrite. RUNPATH is not "
-                              .. "transitive, so the host vendor -- which has "
-                              .. "no search path of its own -- resolves none "
-                              .. "of its dependencies, and GL falls back to "
-                              .. "software rendering with no other symptom "
-                              .. "than a missing FBConfig.", name)
-                    return false
-                end
-                table.insert(done, name)
-            end
-        end
-    end
-    -- Total, or loud. An entry point the host HAS and we did not interpose is
-    -- still sitting there as a symlink into /usr/lib -- it works, by resolving
-    -- the vendor's dependencies from the host, which is the thing this package
-    -- exists to stop. That must not be reported the same way as success.
-    if #done < #present then
-        local missed = {}
-        for _, name in ipairs(present) do
-            local ok = false
-            for _, d in ipairs(done) do if d == name then ok = true end end
-            if not ok then table.insert(missed, name) end
-        end
-        if not has_interposer then
-            log.warn("this xlings is too old for elfpatch.host_link_interposer "
-                     .. "(libxpkg 0.0.52); the NVIDIA vendor's dependencies "
-                     .. "will resolve from the HOST. Run `xlings self update` "
-                     .. "and reinstall this package.")
-        end
-        log.warn("not interposed: %s -- these resolve their dependencies from "
-                 .. "the host", table.concat(missed, ", "))
+        if os.isfile(path.join(nvdir, name)) then table.insert(present, name) end
     end
     if #present == 0 then
         log.warn("no NVIDIA vendor libraries under %s; GL will fall back to mesa", nvdir)
@@ -719,111 +493,12 @@ function install()
     -- same reason (`enable-if: active-gl-driver`).
     local kver = __stamp(dir, nvdir)
 
-    -- Both numbers, and the interposers as a FRACTION of the entry points the
-    -- host actually has. Reporting only the symlink count would make "the
-    -- vendor's dependencies resolve to our payloads" and "they resolve to the
-    -- host's" produce identical output -- and the second one still renders,
-    -- just on llvmpipe. A bare "yes" would do the same thing one level in:
-    -- one interposer out of four reads as success, and the three uncovered
-    -- roots are exactly the APIs nobody probed.
-    --
-    -- With the driver version, because the fraction is only true for the driver
+    -- With the driver version, because the count is only true for the driver
     -- it was measured against.
     log.info("nvidia-gl-host-link → %s (driver %s, %d host libraries linked, "
-             .. "interposers: %d/%d%s) ✓",
-             nvdir, kver ~= "" and kver or "unknown", linked, #done, #present,
+             .. "entry points: %d%s) ✓",
+             nvdir, kver ~= "" and kver or "unknown", linked, #present,
              #present > 0 and "" or " — no vendor, GL falls back to mesa")
-    return true
-end
-
--- Re-assert DT_RPATH on every interposer, at CONFIG time.
---
--- install() already does this rewrite, and it does not survive: xlings runs
--- its declarative elfpatch pass AFTER the install hook, and that pass emits
--- DT_RUNPATH. So the tag this package depends on is set, then silently
--- reverted, and the package reports success.
---
--- Measured (openxlings/xlings#525): after a full install the interposer still
--- carried DT_RUNPATH with no error and no warning, while running the recipe's
--- exact patchelf command by hand flipped it and produced
--- `GL_RENDERER: NVIDIA GeForce RTX 4080/PCIe/SSE2`. The asymmetry that names
--- the cause: libglvnd's RPATH edit, which lives in config(), persisted -- this
--- one, in install(), did not.
---
--- RUNPATH is not transitive, and the host vendor behind the interposer has no
--- search path of its own, so with the wrong tag it resolves none of its own
--- closure -- `libnvidia-glsi` against an empty system path -- and glvnd
--- swallows the dlopen error. The only symptom is a missing FBConfig, three
--- layers away.
---
--- Idempotent: a file already carrying DT_RPATH is left alone.
-function __force_rpath_on_interposers(dir)
-    -- By the declared coordinate WITH its version: config() of a client before
-    -- libxpkg 0.0.76 answers a name-only lookup with nothing and printed a
-    -- `dep_install_dir` error (xim-pkgindex#2097).
-    local bd = pkginfo.build_dep(PATCHELF_NAME, PATCHELF_VERSION)
-    if not (bd and bd.bin and os.isfile(path.join(bd.bin, "patchelf"))) then
-        log.error("%s is not in this home's store; `xlings install %s "
-                  .. "--reconfig` installs it and tags the interposers",
-                  PATCHELF, package.name)
-        return false
-    end
-    local pe = path.join(bd.bin, "patchelf")
-
-    -- ONLY the GLX vendor. Measured, three ways, on an NVIDIA 550.144.03 host
-    -- with verify-host-link.sh (probes built with DEFAULT dtags):
-    --
-    --   all four RUNPATH (before any of this)   5 failed, 7 passed
-    --   all four RPATH                          2 failed, 10 passed
-    --   GLX only RPATH                          1 failed, 11 passed
-    --
-    -- GLX needs it because its vendor is reached by a bare-SONAME dlopen from
-    -- inside libGLX.so.0, and the host vendor behind our interposer carries no
-    -- search path of its own -- only a TRANSITIVE tag reaches its closure.
-    --
-    -- EGL does not, and is HARMED by it. Its vendor is named by an absolute
-    -- path in the glvnd JSON, so its closure already resolves; DT_RPATH is
-    -- transitive, so forcing it here pushes our farm and glibc lib64 into
-    -- every lookup libEGL_nvidia makes below itself, and `eglInitialize`
-    -- fails outright. Same reason the farm must never enter an executable's
-    -- RPATH -- one level down, and for a library.
-    --
-    -- GLES1/GLES2 are left alone for the same reason as EGL: nothing measured
-    -- says they need it, and "every entry point" is the rule for INTERPOSING,
-    -- not for tagging.
-    local names = { "libGLX_nvidia.so.0" }
-    for _, name in ipairs(names) do
-        local f = path.join(dir, "lib", name)
-        if os.isfile(f) then
-            -- system.run's output is "" on failure -- so an empty result is
-            -- the ONLY signal that the tool did not run.
-            local before = system.run(string.format([[readelf -d "%s"]], f)).out
-            if before == "" then
-                log.warn("cannot read %s's dynamic tags; if it kept DT_RUNPATH "
-                         .. "GL renders in software", name)
-            elseif not before:find("(RPATH)", 1, true) then
-                local rp = system.run(string.format([["%s" --print-rpath "%s"]], pe, f)).out
-                rp = rp and rp:trim() or ""
-                if rp == "" then
-                    log.error("cannot read %s's RPATH (patchelf not usable at "
-                              .. "%s); the interposer would keep DT_RUNPATH and "
-                              .. "GL would render in software", name, pe)
-                    return false
-                end
-                system.run(string.format([["%s" --force-rpath --set-rpath %q %q]],  -- exec-quoting-ok: %q quotes the two paths
-                                         pe, rp, f))
-                local after = system.run(string.format([[readelf -d "%s"]], f)).out
-                if not (after ~= "" and after:find("(RPATH)", 1, true)) then
-                    log.error("%s still carries DT_RUNPATH after the rewrite; "
-                              .. "the host vendor behind it cannot resolve its "
-                              .. "own dependencies and GL falls back to "
-                              .. "software rendering", name)
-                    return false
-                end
-                log.info("interposer tag: %s -> DT_RPATH", name)
-            end
-        end
-    end
     return true
 end
 
@@ -831,32 +506,17 @@ function config()
     local dir = pkginfo.install_dir()
     local tag = package.name .. "@" .. pkginfo.version()
 
-    -- Before anything else: without the right tag nothing below matters.
-    if not __force_rpath_on_interposers(dir) then return false end
-
     -- The host's links as the driver is now, before they are declared below.
     -- This is the step a changed `host_facts` runs again: after a driver
     -- upgrade the links install() made name the previous driver's files.
     local nvdir = __probe_nvidia_dir()
     __link_host(dir, nvdir)
-    local _, done, present = __stamp(dir, nvdir)
-    if done < present then
-        log.warn("nvidia-gl-host-link: %d of %d NVIDIA entry points have no interposer "
-                 .. "(the driver was installed after this package); they resolve their "
-                 .. "dependencies from the host until the package is installed again "
-                 .. "(`xlings remove nvidia-gl-host-link`, then `xlings install "
-                 .. "nvidia-gl-host-link`), which builds them", present - done, present)
-    end
+    __stamp(dir, nvdir)
 
     xvm.add(package.name)
 
-    -- Into `<subos>/lib` like every other library in the stack. Symlinking
-    -- them under the payload is not enough: glvnd dlopens the vendor by
-    -- absolute path, and the vendor's own dependencies are then searched
-    -- against the process's paths, not the payload's. Without this the
-    -- vendor fails to load on `libpthread.so.0` — which our glibc provides
-    -- and the subos lib directory is where it lives.
-    sysroot.declare_libs(dir, "lib", tag, pkginfo.version())
+    -- Nothing into `<subos>/lib`: the driver is served by the runtime's
+    -- loader by name, and a consumer's search path holds only our libraries.
 
     -- The self-check, on PATH inside the subos.
     --
@@ -910,22 +570,9 @@ function config()
     -- the directory for the other.
     graphics.declare_subos_env(tag, graphics.EGL_VENDOR_AND_ICD)
 
-    -- No LD_LIBRARY_PATH. It used to be here, and it was the one place
-    -- in this stack that needed a library SEARCH PATH rather than an
-    -- RPATH -- because the vendor is the host's file and a file we do not
-    -- own is a file we cannot patch.
-    --
-    -- The interposer is a file we DO own, sitting between the loader and
-    -- the vendor, so the RPATH goes there and the search path is not
-    -- needed at all. What went away with it is the part that had no
-    -- scope: LD_LIBRARY_PATH is inherited by every child of the subos
-    -- shell, and most of them are host binaries on the host loader.
-    --
-    -- The host driver directory is NOT declared here either. The vendor
-    -- dlopens its own siblings (libnvidia-glcore, libnvidia-eglcore, …)
-    -- by bare SONAME at runtime, and those must come from the host to
-    -- match its kernel module -- but the host loader finds them through
-    -- its own ld.so cache, without help from us.
+    -- No LD_LIBRARY_PATH and no RPATH: the host driver directory reaches
+    -- every process through the runtime loader's cache, and nothing else of
+    -- the host does.
     return true
 end
 
