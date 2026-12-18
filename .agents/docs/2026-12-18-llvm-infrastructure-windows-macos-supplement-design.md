@@ -1885,3 +1885,27 @@ The Windows names `LLVM-C` and `libclang` are validated by the next Windows
 configure; the contract check (`required_kit_files`) fails the run if the
 install lacks a file a consumer needs.
 
+### 8.12 Outcome: what is published and merged (2026-12-18)
+
+- **Published** (`xlings-res/llvm-dev` and `xlings-res/libllvm`, tag `23.1.3`, GitHub and
+  GitCode, read back byte for byte): `llvm-dev-23.1.3-macosx-arm64.tar.gz` (167 MiB),
+  `libllvm-23.1.3-macosx-arm64.tar.gz` (29 MiB), `llvm-dev-23.1.3-windows-x86_64-static.zip`
+  (369 MiB; 1316 MiB installed, from 3375 MiB after O6). Linux assets were not touched. The
+  review draft was deleted after publication; no `review-*` tag remains.
+- **Recipes** (merged): `xim:llvm-dev` macOS and Windows, `xim:libllvm` macOS (xim-pkgindex
+  #2155, #2158); no Windows `libllvm` (D10, §8.10). The Windows kit declares
+  `deps.runtime = { "xim:vcruntime" }` and the hook places the DLLs app-local (D11).
+- **Tooling found on the way**: the updater's `verify_candidates` crashed when a change added
+  a platform to an existing package (xpkgindex-update#22, pin in #2157); the distribution trim
+  of O6 (#2156).
+- **mcpp-index**: the macOS bindings of `llvm.dev` and `llvm.libclang` are merged (mcpp-index
+  #1070). Their macOS legs are red and listed in `tests/known-red.tsv` under mcpp-index#1072:
+  the pinned mcpp 2026.12.13.2 bundles xlings 2026.12.5.3, which cannot see the xim index since
+  its floor moved to xlings 2026.12.18.1 (mcpp-community/mcpp#1102 tracks the bump). The
+  `candidate llvm:libclang` Linux checks fail for a reason unrelated to this change (a bare
+  `mcpp test` does not build the member's plugin target; mcpp-index#1073).
+- **Not done, blocked outside this repository**: the Windows bindings of `llvm.dev` and
+  `llvm.libclang` and `llvm.libcxx` 23.1.3.1 on Windows. Their CI legs would hit the same
+  xlings floor as the macOS ones and could not be run before an mcpp release carries a newer
+  xlings; the libc++ Windows work also needs the mcpp engine fix filed as mcpp#1100. A binding
+  that nothing can run would be a claim without a check, so it waits for that release.
