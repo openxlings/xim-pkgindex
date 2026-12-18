@@ -47,6 +47,7 @@ function path.filename(p) return (p:match("[^/]+$")) end
 -- through the calls it makes.
 local subos_calls = {}
 local warned = {}
+local files_calls = {}
 
 -- xmake's `import("a.b.c")` binds a GLOBAL named `c` as a side effect, and
 -- graphics.lua calls it bare (`import("xim.libxpkg.subos")`, no assignment).
@@ -59,6 +60,20 @@ function import(name)
     elseif name == "xim.libxpkg.log" then
         mod = { warn = function(fmt, ...) table.insert(warned, tostring(fmt)) end,
                 error = function() end, info = function() end }
+    elseif name == "xim.libxpkg.xvm" then
+        -- `files` is a function (declare_dri / declare_gbm start with
+        -- `if not xvm.files then return false end`) and is observable: what a
+        -- package declares into the SubOS is the point of the GBM checks below.
+        mod = setmetatable({ files = function(t) table.insert(files_calls, t) end },
+                           {__index = function() return function() end end})
+    elseif name == "xim.libxpkg.path" then
+        mod = path
+    elseif name == "xim.libxpkg.fs" then
+        -- Only the payload's one backend exists.
+        mod = setmetatable({
+            is_file = function(p) return p == "/fake/payload/lib/gbm/dri_gbm.so" end,
+            is_dir = function(p) return p == "/fake/payload/lib/gbm" end,
+        }, {__index = function() return function() end end})
     else
         -- xvm.files must be a FUNCTION for declare_dri/declare_gbm to proceed --
         -- both start with `if not xvm.files then return false end`.
@@ -136,13 +151,36 @@ if graphics.declare_gbm == nil then
     fail("graphics.declare_gbm is not defined")
 end
 if graphics.declare_gbm("/fake/payload", "lib/nonexistent", "mesa@test") ~= false then
-    fail("declare_gbm must return false when the payload has no such directory")
+    fail("declare_gbm must return false when the payload has no backend")
 end
 if #warned == 0 then
     fail("declare_gbm must warn when it refuses, or the empty directory is silent")
 end
+if #files_calls ~= 0 then
+    fail("declare_gbm declared something for a payload without a backend")
+end
+
+-- ── 6. declare_gbm places the backend as a FILE of the shared directory ──
+-- The directory is shared with the host-link packages' own backends
+-- (nvidia-drm_gbm.so). A directory declaration beside another package's file
+-- turns the link into a real directory (xvm-sysroot-drift) and a removal leaves
+-- the other package's link dangling: each package declares its files.
 if graphics.declare_gbm("/fake/payload", "lib/gbm", "mesa@test") ~= true then
-    fail("declare_gbm must return true when the payload directory exists")
+    fail("declare_gbm must return true when the payload has its backend")
+end
+if #files_calls ~= 1 then
+    fail("declare_gbm must declare exactly the backend file; declared " .. #files_calls)
+end
+local call = files_calls[1]
+if call.src ~= "lib/gbm/dri_gbm.so" or call.dst ~= graphics.GBM_DIR .. "/dri_gbm.so"
+   or call.binding ~= "mesa@test" then
+    fail("declare_gbm declared src=" .. tostring(call.src) .. " dst=" .. tostring(call.dst)
+         .. " binding=" .. tostring(call.binding))
+end
+for _, c in ipairs(files_calls) do
+    if c.dst == graphics.GBM_DIR then
+        fail("declare_gbm declared the directory itself (" .. c.dst .. "), which no other package can share")
+    end
 end
 
 io.write("OK\n")

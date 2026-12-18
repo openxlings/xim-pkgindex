@@ -126,6 +126,10 @@ package = {
                 runtime = { libdirs = { "lib" } },
             },
             ["latest"] = { ref = "26.2.8" },
+            -- revision 1 (every version below): config() places the GBM backend
+            -- as a FILE of the shared usr/lib/gbm instead of linking the
+            -- directory, so a host-link package's backend can sit beside it
+            -- (libs/graphics.lua, declare_gbm). The payloads are unchanged.
             -- 26.2.8: upstream's release, through the same T5 line on both
             -- architectures. x86_64 keeps d3d12 (and so the CLC chain:
             -- llvm-dev, spirv-tools, directx-headers); aarch64 has neither
@@ -136,6 +140,7 @@ package = {
             -- stays), and 29 libdrm symbols that 2.4.123 already exports --
             -- so `xim:libdrm@>=2.4` still describes the real requirement.
             ["26.2.8"] = {
+                revision = 1,
                 x86_64 = {
                     url = {
                         GLOBAL = "https://github.com/xlings-res/mesa/releases/download/26.2.8/mesa-26.2.8-linux-x86_64.tar.gz",
@@ -166,6 +171,7 @@ package = {
             -- aarch64 (AArch64;AMDGPU). The ARM SoC drivers wait for hardware
             -- to verify them on (xlings design 2026-11-27 §5.8).
             ["25.0.7.3"] = {
+                revision = 1,
                 x86_64 = {
                     url = {
                         GLOBAL = "https://github.com/xlings-res/mesa/releases/download/25.0.7.3/mesa-25.0.7.3-linux-x86_64.tar.gz",
@@ -195,6 +201,7 @@ package = {
             -- was glibc 2.39; the same source and command now fail without the
             -- patch. Worth knowing before anyone tries to reproduce the payload.
             ["25.0.7.2"] = {
+                revision = 1,
                 url = {
                     GLOBAL = "https://github.com/xlings-res/mesa/releases/download/25.0.7.2/mesa-25.0.7.2-linux-x86_64.tar.gz",
                     CN     = "https://gitcode.com/xlings-res/mesa/releases/download/25.0.7.2/mesa-25.0.7.2-linux-x86_64.tar.gz",
@@ -207,6 +214,7 @@ package = {
             -- release asset is written once and cannot be deleted, so reusing
             -- 25.0.7 would leave two different tarballs claiming one name.
             ["25.0.7.1"] = {
+                revision = 1,
                 url = {
                     GLOBAL = "https://github.com/xlings-res/mesa/releases/download/25.0.7.1/mesa-25.0.7.1-linux-x86_64.tar.gz",
                     CN     = "https://gitcode.com/xlings-res/mesa/releases/download/25.0.7.1/mesa-25.0.7.1-linux-x86_64.tar.gz",
