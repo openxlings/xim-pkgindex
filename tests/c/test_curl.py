@@ -36,13 +36,16 @@ class TestStatic:
 
     @pytest.mark.static
     def test_url_is_pinned(self):
-        """每个 url 都要有 sha256。
+        """每个 url 条目都要有 sha256。
 
-        curl 是 windows-sdk / msvc 的下载器 —— 它自己没被校验, 后面
+        curl 是 windows-sdk / msvc / wix 的下载器 —— 它自己没被校验, 后面
         那些 sha256 就都建立在一个未经检查的二进制上。
         """
+        import re
         src = open(PKG_FILE, encoding='utf-8').read()
-        assert src.count('url = "https://') == src.count('sha256 = "') > 0
+        url_blocks = len(re.findall(r'\burl\s*=\s*(?:"https://|\{)', src))
+        sha_pins = len(re.findall(r'\bsha256\s*=\s*"[0-9a-f]{64}"', src))
+        assert url_blocks == sha_pins > 0
 
 
 class TestIndex:

@@ -51,9 +51,29 @@ package = {
             },
         },
         windows = {
-            ["latest"] = { ref = "8.21.0" },
+            ["latest"] = { ref = "8.24.0" },
+            ["8.24.0"] = {
+                x86_64 = {
+                    url = "https://curl.se/windows/dl-8.24.0_1/curl-8.24.0_1-win64-mingw.zip",
+                    sha256 = "12ebcfb9d525207a0857bebbaa06e7d5864cce0c862ea8b26aaa58ee70698d4a",
+                },
+                aarch64 = {
+                    url = "https://curl.se/windows/dl-8.24.0_1/curl-8.24.0_1-win64a-mingw.zip",
+                    sha256 = "92f4639b44687f58b60bcb19ab5d96b2464becf765db1fa13c63354e47b9e1fa",
+                },
+            },
             ["8.21.0"] = {
-                url = "https://curl.se/windows/dl-8.21.0_7/curl-8.21.0_7-win64-mingw.zip",
+                -- r1: curl.se's /windows/ directory keeps only the current
+                -- curl-for-win build and pruned dl-8.21.0_7/ once 8.24.0_1
+                -- shipped. Keep the published URL as GLOBAL and add the
+                -- byte-identical Internet Archive mirror so xlings falls back
+                -- automatically for consumers pinned to 8.21.0 (wix, msvc,
+                -- windows-sdk).
+                revision = 1,
+                url = {
+                    GLOBAL = "https://curl.se/windows/dl-8.21.0_7/curl-8.21.0_7-win64-mingw.zip",
+                    CN = "https://web.archive.org/web/20260823203042id_/https://curl.se/windows/dl-8.21.0_7/curl-8.21.0_7-win64-mingw.zip",
+                },
                 sha256 = "e469dcdb219d0eca9236b01c7e4bb34fe04af3d4036d350829178dc60f241ae4",
             },
         },
@@ -64,10 +84,22 @@ import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.log")
 
--- The archive's single top-level directory, which is NOT the package version:
--- curl 8.21.0 ships as curl-8.21.0_7-win64-mingw. Spelled out rather than
--- derived, because the two are different facts that only look alike.
-local ARCHIVE_DIR = "curl-8.21.0_7-win64-mingw"
+-- Locate the extracted archive directory on Windows without hardcoding a single
+-- `<ver>_<rev>` build suffix: curl-for-win archives wrap their payload in
+-- `curl-<ver>_<rev>-win64[a]-mingw/`.
+local function windows_extracted_dir(file)
+    local stem = (file:match("[^/\\]+$") or ""):gsub("%.zip$", "")
+    local base = path.directory(file)
+    if stem ~= "" and os.isdir(path.join(base, stem)) then
+        return path.join(base, stem)
+    end
+    for _, d in ipairs(os.dirs(path.join(base, "curl-*"))) do
+        if os.isfile(path.join(d, "bin", "curl.exe")) then
+            return d
+        end
+    end
+    return file:replace(".zip", "")
+end
 
 local function exe()
     return path.join(pkginfo.install_dir(), "bin", is_host("windows") and "curl.exe" or "curl")
@@ -85,13 +117,8 @@ function install()
     -- top-level directory becomes the package root. Linux: the tarball's
     -- curl-<version>-linux-<arch>/.
     local extracted = is_host("windows")
-        and path.join(path.directory(pkginfo.install_file()), ARCHIVE_DIR)
+        and windows_extracted_dir(pkginfo.install_file())
         or pkginfo.install_file():replace(".tar.gz", "")
-    if not os.isdir(extracted) then
-        -- Older layouts extract in place; fall back to the sibling named after
-        -- the archive itself before giving up.
-        extracted = pkginfo.install_file():replace(".zip", "")
-    end
     if not os.isdir(extracted) then
         log.error("curl: cannot find the extracted archive")
         return false
