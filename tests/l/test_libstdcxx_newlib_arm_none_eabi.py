@@ -17,7 +17,7 @@ from tests.lib.assertions import (
     assert_valid_type,
     assert_xim_add_succeeds,
 )
-from tests.lib.platform_utils import project_root, skip_if_not, subos_bin_dir, xpkgs_dir
+from tests.lib.platform_utils import project_root, skip_if_not, xpkgs_dir
 from tests.lib.xpkg_parser import parse_xpkg
 
 NAMESPACE = "zhefeng"
@@ -75,11 +75,11 @@ class TestStatic:
         assert len(re.findall(r'sha256 = "', source)) == 3
 
     @pytest.mark.static
-    def test_version_is_the_compilers(self, meta):
-        """libstdc++ is part of GCC: its version is arm-none-eabi-gcc's."""
-        gcc_latest = re.search(r'\["latest"\] = \{ ref = "([^"]+)" \}', read(GCC_FILE)).group(1)
-        assert f'["latest"] = {{ ref = "{gcc_latest}" }}' in meta.raw_content
-        assert VERSION == gcc_latest
+    def test_matching_compiler_version_is_available(self, meta):
+        """The sysroot needs a matching GCC version on each host."""
+        compiler = read(GCC_FILE)
+        assert meta.raw_content.count(f'["latest"] = {{ ref = "{VERSION}" }}') == 3
+        assert compiler.count(f'["{VERSION}"] = {{') == 3
 
     @pytest.mark.static
     def test_install_asserts_cxx_libraries(self, meta):
@@ -129,9 +129,10 @@ class TestVerify:
     @pytest.mark.verify
     @skip_if_not("linux")
     def test_cxx_link_takes_nano_with_nano_specs(self, tmp_path):
-        gxx = os.path.join(subos_bin_dir(), "arm-none-eabi-g++")
+        gxx = os.path.join(xpkgs_dir(), f"{NAMESPACE}-x-arm-none-eabi-gcc", VERSION,
+                           "bin", "arm-none-eabi-g++")
         if not os.path.exists(gxx):
-            pytest.skip("zhefeng:arm-none-eabi-gcc is not installed in this home")
+            pytest.skip(f"{NAMESPACE}:arm-none-eabi-gcc@{VERSION} is not installed in this home")
         sysroot = os.path.join(xpkgs_dir(), f"{NAMESPACE}-x-{NAME}", VERSION, "arm-none-eabi")
         src = tmp_path / "hello.cc"
         src.write_text("#include <vector>\n#include <string>\n#include <cstdio>\n"

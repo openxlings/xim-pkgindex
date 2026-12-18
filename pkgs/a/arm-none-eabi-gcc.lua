@@ -1,6 +1,6 @@
--- arm-none-eabi-gcc: GCC 14.2.0 (C, C++) and binutils 2.43.1 for bare-metal Arm
+-- arm-none-eabi-gcc: GCC (C, C++) and binutils 2.43.1 for bare-metal Arm
 -- (Cortex-M/R), WITHOUT a C library -- as Homebrew's arm-none-eabi-gcc. The payload is
--- what `xlings install fromsource:arm-none-eabi-gcc@14.2.0` builds (with
+-- what `xlings install fromsource:arm-none-eabi-gcc@<version>` builds (with
 -- fromsource:arm-none-eabi-binutils inside), exported by tools/fromsource.sh of
 -- https://github.com/ZheFeng7110/xlings-arm-none-eabi-gcc (README.provenance in the
 -- payload names the recipe commit, the xlings client and the factory image).
@@ -9,8 +9,7 @@
 --
 --   newlib-arm-none-eabi              newlib + newlib-nano, Arm GNU Toolchain's names
 --   libstdcxx-newlib-arm-none-eabi    that newlib with libstdc++ (full and nano) built
---                                     by THIS gcc, in one sysroot: its version is this
---                                     package's version (14.2.0)
+--                                     by the matching GCC version (currently 14.2.0)
 --   picolibc-arm-none-eabi            (planned)
 --
 -- A C library is a sysroot this compiler selects with `--sysroot=<it>/arm-none-eabi`;
@@ -45,7 +44,7 @@
 -- ⭐ NAMESPACE zhefeng: built from the upstream sources by the repository above and
 -- hosted on its releases, so this is a personal packaging (AGENTS.md). The id is
 --
---   zhefeng:arm-none-eabi-gcc@14.2.0
+--   zhefeng:arm-none-eabi-gcc@<version>
 --
 -- (lowercase letters only: the index's install checks take no other namespace, so it
 -- is not the GitHub handle). It loses the prefix if a maintainer moves the payloads
@@ -55,7 +54,7 @@ package = {
     homepage = "https://gcc.gnu.org/",
     name = "arm-none-eabi-gcc",
     namespace = "zhefeng",
-    description = "GCC 14.2.0 and binutils 2.43.1 for bare-metal Arm (arm-none-eabi), without a C library",
+    description = "GCC and binutils 2.43.1 for bare-metal Arm (arm-none-eabi), without a C library",
     authors = {"GNU"},
     maintainers = {"https://gcc.gnu.org/"},
     licenses = {"GPL-3.0-or-later", "GPL-3.0-or-later WITH GCC-exception-3.1"},
@@ -92,7 +91,7 @@ package = {
                 runtime = { "xim:glibc@>=2.39" },
                 build = { "xim:patchelf@0.18.0" },
             },
-            ["latest"] = { ref = "14.2.0" },
+            ["latest"] = { ref = "16.1.0" },
             -- 1: 14.2.0-r1, release arm-none-eabi-gcc-14.2.0-r1 (build run 45975474963
             -- of 3fa7932): --with-gxx-include-dir under the sysroot, limits.h that
             -- reaches the C library's. Revision 0 (the release arm-none-eabi-gcc-14.2.0,
@@ -111,6 +110,14 @@ package = {
                     sha256 = "4ba0531c3c9140c1679107a60bafb4467b1f3940460a9b9130d892b1bcbe47b7",
                 },
             },
+            ["15.3.0"] = {
+                x86_64 = { sha256 = "ce1b36d78c7eca6260633f1ac59196d2332ba650210ba64d461abed6c536372a" },
+                aarch64 = { sha256 = "9f240e4b7a8e4291a79a3d12d12cad5606047ec28d74f24c1ebb0c36904b4fa8" },
+            },
+            ["16.1.0"] = {
+                x86_64 = { sha256 = "f8b37ffe5b6aecac6fa67888343a7195850facf2ab1b6ade428b934195d40fc6" },
+                aarch64 = { sha256 = "631944a208bab9e4d6c2c501af76de07ac940138d90ed36c02f5feb4214e6a58" },
+            },
         },
         -- Revision 0: build run 45107607496 of b01941d; revision 1: as on Linux.
         -- ⚠️ Known limitation: the Windows payload does not rebuild to the same bytes
@@ -119,7 +126,7 @@ package = {
         -- build will be a new revision. See .agents/docs/...-design.md, 8.4 L1.
         windows = {
             source = "https://github.com/ZheFeng7110/xlings-arm-none-eabi-gcc/releases/download/${name}-${version}/${name}-${version}-windows-${arch}.zip",
-            ["latest"] = { ref = "14.2.0" },
+            ["latest"] = { ref = "16.1.0" },
             ["14.2.0"] = {
                 revision = 1,
                 floor = 1,
@@ -128,10 +135,16 @@ package = {
                     sha256 = "0e46c7b914d43ad4e9466f930f7fc3b67ca298402234a71eb2cab0428381b830",
                 },
             },
+            ["15.3.0"] = {
+                x86_64 = { sha256 = "03d3045b07ad7395bc8fd6f35b0b8370f14949df25986f4cb7afc53b80ff663d" },
+            },
+            ["16.1.0"] = {
+                x86_64 = { sha256 = "c6f47db7c9bdf14b38b66a2b8b9eb5e42d6c59d10c4100597f2da7074d98bc6b" },
+            },
         },
         macosx = {
             source = "https://github.com/ZheFeng7110/xlings-arm-none-eabi-gcc/releases/download/${name}-${version}/${name}-${version}-macosx-${arch}.tar.gz",
-            ["latest"] = { ref = "14.2.0" },
+            ["latest"] = { ref = "16.1.0" },
             ["14.2.0"] = {
                 revision = 1,
                 floor = 1,
@@ -139,6 +152,12 @@ package = {
                     url = "https://github.com/ZheFeng7110/xlings-arm-none-eabi-gcc/releases/download/arm-none-eabi-gcc-14.2.0-r1/arm-none-eabi-gcc-14.2.0-r1-macosx-aarch64.tar.gz",
                     sha256 = "5d569219739266262359ce9cf1bb3a88458796d6b91c8eb84d223b957151f8c1",
                 },
+            },
+            ["15.3.0"] = {
+                aarch64 = { sha256 = "87e8da267f686bd0ae6416caa8644f0e61b9912d2a2290d83a2b560e329a149a" },
+            },
+            ["16.1.0"] = {
+                aarch64 = { sha256 = "c06363cd0d37b649a3b5e253b40ebde7a8d7e28535cdd141b8e27d3fdcfd29d7" },
             },
         },
     },
