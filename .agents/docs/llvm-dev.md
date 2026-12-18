@@ -6,9 +6,8 @@ builds against. `status = "dev"`, no programs (it reaches its tools by payload p
 
 - Upstream: https://github.com/llvm/llvm-project (Apache-2.0 WITH LLVM-exception)
 - Namespace: `xim`
-- Platforms: linux x86_64 and aarch64 and macOS arm64 for 23.1.3; 22.1.8 and the frozen
-  20.1.7.1 mesa bundle remain Linux x86_64 only. The Windows kit is built but not yet published
-  (see "macOS kit"). Versions differ by platform on purpose
+- Platforms: linux x86_64 and aarch64, macOS arm64 and Windows x86_64 (static kit) for 23.1.3;
+  22.1.8 and the frozen 20.1.7.1 mesa bundle remain Linux x86_64 only. Versions differ by platform on purpose
   (`platform_versions_diverge = true`, `divergence = "platform"`).
 - Two kinds of payload live under this name, told apart by version:
   - **22.1.8, 23.1.3**: the kit (below).
@@ -124,9 +123,33 @@ carry `@loader_path/../lib`; every other dependency is `/usr/lib` or `/System`. 
 (an ELF-only step). The hook looks up `libLLVM.dylib` and `libclang-cpp.dylib` where Linux looks up
 the `.so` names.
 
-The Windows kit is static (`LLVM*.lib`, `LLVM-C.dll`, `libclang.dll`, plugins off): a shared
-Windows build fails to compile on 23.1.3. Its 3.3 GiB installed size (mostly statically linked tools)
-is being reduced before it is published; it has no entry in the xpkg yet.
+## Windows kit
+
+Built natively on a hosted `windows-2022` runner by the same script (clang-cl, `/MD`), reviewed
+from the run's draft release, then published. **Static shape**: `LLVM*.lib` and `clang*.lib`
+component libraries, `LLVM-C.dll` + `LLVM-C.lib` and `libclang.dll` + `libclang.lib` (the C APIs),
+RTTI on, plugins off (`LLVM_ENABLE_PLUGINS=ON` makes LLVM's export annotations `dllimport`, which a
+static build cannot compile), targets `X86;AMDGPU;SPIRV`. There is no shared C++ DLL kit: that shape
+does not compile on 23.1.3 (a `dllexport` member of a `dllexport` class in `VPlan.h`), so there is no
+Windows `libllvm` either.
+
+| asset | size | sha256 |
+|---|---|---|
+| `llvm-dev-23.1.3-windows-x86_64-static.zip` | 369 MiB (1.3 GiB installed) | `d5d3b8fe2b1856d8bfae30974db4331153004f8fbf68f5f66340692449650271` |
+
+The kit installs a *distribution*, not every tool (`LLVM_DISTRIBUTION_COMPONENTS`; a full install of
+this build is 3.4 GiB, 2.5 GiB of it 109 statically linked executables): `clang` (with `clang++`,
+`clang-cl`, `clang-cpp`), `llvm-config`, `llvm-tblgen`, the headers, the libraries and the CMake
+packages. The installed `LLVMExports.cmake` lists exactly `llvm-tblgen` and `llvm-config`, and
+`ClangTargets.cmake` exactly `clang`, so `find_package(LLVM)` / `find_package(Clang)` stay
+consistent. The tools of `xim:llvm-tools` are not duplicated.
+
+Runtime: the binaries import the Visual C++ runtime (`VCRUNTIME140.dll`, `MSVCP140.dll`, ...),
+everything else is `kernel32`/UCRT/system. The recipe declares `deps.runtime = { "xim:vcruntime" }`
+and the install hook copies its DLLs into `bin/` (app-local, the loader's first search directory);
+the archive carries none. The hook's contract list is the static kit's (`bin/llvm-config.exe`,
+`bin/LLVM-C.dll`, `lib/LLVM-C.lib`, `bin/libclang.dll`, `lib/LLVMCore.lib`, the CMake packages
+and headers).
 
 ## Linking
 
@@ -217,9 +240,18 @@ sidecar, Mach-O/rpath facts above, `README.provenance` and CMake files free of b
 published to `xlings-res/llvm-dev` on both hosts and read back byte-identical. Install and
 verify tests for the recipe run in the `install (macosx)` CI job of the pull request.
 
+Windows x86_64, 2026-12-18: the first full build produced a 3.4 GiB tree; the build with the
+distribution above produced 1316 MiB in 3888 files (6 executables, 4 DLLs, 177 static libraries =
+518 MiB). Reviewed from the draft archive: digest equals its sidecar and the digest GitHub records;
+top directory `llvm-dev-23.1.3`; every contract file present; no builder path in any file under
+40 MiB; `README.provenance` clean. Published to `xlings-res/llvm-dev` on both hosts and read back
+byte-identical. The runner's own probe (compile, link and run a program against the kit with
+llvm-config's flags, with the packaged clang) and the PE-import scan ran in the build job. The recipe's
+install and verify tests run in the `install (windows)` CI job.
+
 Not run: executing the aarch64 kit on an aarch64 host (its build-time checks ran inside the
 factory's aarch64 SubOS; local checks were ELF/metadata and byte comparison); the macOS kit on
-a machine of ours (only the hosted runner); the Windows kit payload; a consumer of the 20.1.7.1 bundle (mesa)
+a machine of ours (only the hosted runner); a Windows machine without the Visual C++ runtime installed machine-wide; a consumer of the 20.1.7.1 bundle (mesa)
 against the 2.44 floor.
 
 ## Revision log
@@ -235,3 +267,6 @@ against the 2.44 floor.
 - 2026-12-18 — 23.1.3 gains the macOS arm64 kit (`xpm.macosx`, new `archs` entry `arm64`, the
   hook picks library names by platform and seals only on Linux). The Windows kit is not
   published yet.
+- 2026-12-18 (later) — 23.1.3 gains the Windows x86_64 static kit (`xpm.windows`, `deps.runtime =
+  xim:vcruntime`, the DLLs placed app-local by the hook, a Windows contract list, `.zip` root found by
+  `libclang.lib`).
