@@ -32,19 +32,15 @@ package = {
     xvm_enable = true,
 
     -- Mirrored at xlings-res/mcpp (byte-identical to upstream
-    -- mcpp-community/mcpp release artifacts, renamed to
-    -- xlings-res convention `mcpp-<ver>-<platform>-<arch>.<ext>`).
+    -- mcpp-community/mcpp release assets), GLOBAL on github.com and CN on
+    -- gitcode.com.
     --
-    -- XLINGS_RES sentinel resolves to:
-    --   GLOBAL → github.com/xlings-res/mcpp/releases/download/<ver>/...
-    --   CN     → gitcode.com/xlings-res/mcpp/releases/download/<ver>/...
-    --
-    -- Each tarball ships under `mcpp-<ver>-<platform>-<arch>/` and contains:
-    --   bin/mcpp        — statically linked binary
-    --   mcpp            — shell launcher → exec bin/mcpp
-    --   LICENSE, README.md
-    -- xvm registers `bindir = <install>/bin` so the binary is invoked
-    -- directly; the shell launcher is only useful from the bundle root.
+    -- From 2026.12.19.1 a version is the release's okb, `mcpp-<ver>.okb`: the
+    -- ok images of both architectures, one file for every platform, which the
+    -- client starts with its runner (install() and config() below). Its entries
+    -- are written by mcpp's release (mcpp .github/tools/index_pr.py). Earlier
+    -- versions are platform archives (`XLINGS_RES`, `mcpp-<ver>-<platform>-<arch>`),
+    -- whose `bin/mcpp` xvm registers directly.
 
 
     extensions = {
@@ -54,14 +50,15 @@ package = {
                 GLOBAL = {
                     url = {
                         linux = {
-                            aarch64 = "https://github.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}-linux-aarch64.tar.gz",
-                            x86_64 = "https://github.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}.okb",
+                            x86_64 = "https://github.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}.okb",
                         },
                         macosx = {
-                            aarch64 = "https://github.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}-macosx-arm64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}.okb",
+                            x86_64 = "https://github.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}.okb",
                         },
                         windows = {
-                            x86_64 = "https://github.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}-windows-x86_64.zip",
+                            x86_64 = "https://github.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}.okb",
                         },
                     },
                     required = true,
@@ -69,14 +66,15 @@ package = {
                 CN = {
                     url = {
                         linux = {
-                            aarch64 = "https://gitcode.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}-linux-aarch64.tar.gz",
-                            x86_64 = "https://gitcode.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}-linux-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}.okb",
+                            x86_64 = "https://gitcode.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}.okb",
                         },
                         macosx = {
-                            aarch64 = "https://gitcode.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}-macosx-arm64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}.okb",
+                            x86_64 = "https://gitcode.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}.okb",
                         },
                         windows = {
-                            x86_64 = "https://gitcode.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}-windows-x86_64.zip",
+                            x86_64 = "https://gitcode.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}.okb",
                         },
                     },
                     required = true,
@@ -5551,15 +5549,46 @@ local function answers_completion(version)
     return i >= #want
 end
 
+-- ─────────────────────────────────────────────────────────────────────
+-- From 2026.12.19.1 a release is one okb: mcpp's ok images for every
+-- architecture, which the client starts with its runner (xvm `format = "ok"`;
+-- mcpp design 2026-12-18 §5.6). The payload root keeps it as `mcpp.okb`. The
+-- index's client floor (xlings 2026.12.18.1) reads this form; a client that
+-- cannot is told so, not left with an entry that does not start.
+-- ─────────────────────────────────────────────────────────────────────
+
+local OKB = "mcpp.okb"
+
+local function is_okb(file)
+    return file ~= nil and tostring(file):sub(-4) == ".okb"
+end
+
+local function supports_ok_format()
+    local ok, elf = pcall(import, "xim.libxpkg.elf")
+    return ok and type(elf) == "table" and type(elf.read) == "function"
+end
+
 function install()
+    if is_okb(pkginfo.install_file()) then
+        if not supports_ok_format() then
+            log.error("mcpp %s is an ok package, which this xlings cannot run; update it first: xlings self update",
+                      pkginfo.version())
+            return false
+        end
+        os.cp(pkginfo.install_file(), path.join(pkginfo.install_dir(), OKB), { force = true })
+        return true
+    end
     return ensure_runtime_dir()
 end
 
 function config()
+    local completion = answers_completion(pkginfo.version()) and { protocol = "cmdline" } or nil
+    if os.isfile(path.join(pkginfo.install_dir(), OKB)) then
+        xvm.add("mcpp", { file = OKB, format = "ok", completion = completion })
+        return true
+    end
     ensure_runtime_dir()
-    local opts = { bindir = path.join(pkginfo.install_dir(), "bin") }
-    if answers_completion(pkginfo.version()) then opts.completion = { protocol = "cmdline" } end
-    xvm.add("mcpp", opts)
+    xvm.add("mcpp", { bindir = path.join(pkginfo.install_dir(), "bin"), completion = completion })
     return true
 end
 
