@@ -1821,3 +1821,51 @@ Decision (the go/no-go that D9 reserved):
 - D3's Windows branch for `llvm-dev` asserts the static file set only;
   `required_kit_files` keeps the shared set for the opt-in leg.
 
+### 8.11 Outcome of the first complete native runs (2026-12-18)
+
+Both kits build, probe, scan and pack on the hosted runners, and the review draft
+is filled from `main` by the review-draft job.
+
+| Leg | Dry run (X86 only, link targets) | Full run | Archive (compressed) |
+|---|---|---|---|
+| macOS arm64, shared | 3 cores, 55 min, ~1.2 GiB disk | ~50 min | kit 167 MiB, `libllvm` 29 MiB |
+| Windows x86_64, static | 4 cores, 21 min, ~1.2 GiB disk | ~60 min | kit 974 MiB (no `libllvm`, D10) |
+| Windows x86_64, shared | no-go on 23.1.3 (8.10) | not run | none |
+
+Review facts, read from the draft's archives (digests equal the sidecars and the
+API read-back; each archive's top directory is `llvm-dev-23.1.3` or
+`libllvm-23.1.3`):
+
+- macOS: arm64 only; `LC_BUILD_VERSION` minos 14.0; install names `@rpath/...`;
+  `LC_RPATH` `@loader_path/../lib`; load commands only `/usr/lib`, `/System` and
+  the kit's own `@rpath` libraries; `LLVMConfig.cmake` says RTTI on, plugins on,
+  targets `X86;AMDGPU;SPIRV`, `LLVM_LINK_LLVM_DYLIB ON`; the contract files of D3
+  are present.
+- Windows: the contract files of D3 (static shape) are present; PE imports are
+  Windows system DLLs, the UCRT api-sets and the dynamic VC runtime
+  (`MSVCP140`, `VCRUNTIME140`, `VCRUNTIME140_1`), nothing else (D11);
+  `LLVMConfig.cmake` says RTTI on, plugins off (8.9), targets as above.
+- Build-machine traces: none. The only matches of a search for runner, work and
+  home paths are upstream constants (an example `/Users/foo/...` in a help text, a
+  system path-prefix table, Clang's list of historical Visual Studio include
+  directories, a `C:\Users\Default` comment).
+
+Defects found on the way, besides 8.9: a draft's tag is rewritten by GitHub to
+`untagged-<hash>`, so the review draft is found by its **name** and every later
+`asset` call carries the draft's real tag (a lookup by the review tag created a
+new draft on every run); and the CI gitany pin moved to 2026.12.6.2, which
+reads a draft by its id.
+
+Open item O6 (size of the Windows kit). Of its 3375 MiB uncompressed, 2528 MiB
+are 109 statically linked executables (each Clang variant is ~116 MiB), against
+~520 MiB of `.lib` files and ~250 MiB of DLLs. The contract needs four tools
+(`llvm-config`, `llvm-tblgen`, `clang`, `clang++`); the rest is also what
+`xim:llvm-tools` ships. Deleting executables after the install is not an option:
+`LLVMExports*.cmake` names every exported tool and `find_package(LLVM)` would
+fail on the missing files. Installing only the needed components
+(`LLVM_DISTRIBUTION_COMPONENTS`, the install tree then lists exactly what is
+there) would bring the kit to roughly a third. The asset works as it is (974 MiB,
+under the 2 GiB release limit); trimming is a size decision, taken before or
+after the first publication, and a published asset is never replaced (a trimmed
+kit would be a new asset name or revision).
+
