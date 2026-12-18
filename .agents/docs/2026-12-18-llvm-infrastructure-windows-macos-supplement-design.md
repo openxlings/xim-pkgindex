@@ -1869,3 +1869,19 @@ under the 2 GiB release limit); trimming is a size decision, taken before or
 after the first publication, and a published asset is never replaced (a trimmed
 kit would be a new asset name or revision).
 
+O6 decision: the static Windows kit is trimmed **before** its first publication.
+It is configured with `LLVM_DISTRIBUTION_COMPONENTS` (`llvm-headers`,
+`llvm-libraries`, `cmake-exports`, `llvm-config`, `llvm-tblgen`, `LLVM-C`,
+`clang-headers`, `clang-libraries`, `clang-cmake-exports`,
+`clang-resource-headers`, `clang`, `libclang`, `libclang-headers`), builds the
+`distribution` target (the other tools are not even compiled) and runs
+`install-distribution`. `llvm-readobj`, which the hygiene gate reads PE imports
+with, is built and run from the build tree and is not installed. Checked on a
+Linux configure of the same source with the same components: the installed
+`LLVMExports.cmake` lists exactly `llvm-tblgen` and `llvm-config`, and
+`ClangTargets.cmake` lists exactly `clang`, so `find_package` stays consistent.
+macOS keeps its full install (the published asset is 167 MiB and does not change).
+The Windows names `LLVM-C` and `libclang` are validated by the next Windows
+configure; the contract check (`required_kit_files`) fails the run if the
+install lacks a file a consumer needs.
+
