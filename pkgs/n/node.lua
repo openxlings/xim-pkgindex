@@ -389,6 +389,9 @@ package = {
             ["20.19.0"] = _linux_url("20.19.0"),
             ["18.20.8"] = _linux_url("18.20.8"),
             ["26.13.1"] = {
+                -- 1: the glibc compat libraries are added to node's NEEDED through the host's ELF writer
+                -- (config()), where patchelf broke the file the client's elfpatch wrote (xlings#605).
+                revision = 1,
                 x86_64 = {
                     url = {
                         GLOBAL = "https://nodejs.org/dist/v26.13.1/node-v26.13.1-linux-x64.tar.xz",
@@ -463,6 +466,7 @@ import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.log")
 import("xim.libxpkg.system")
+import("xim.libxpkg.elf")
 
 -- Arch-aware extracted-dir templates (node uses x64/arm64 tokens).
 local node_dir_template = {
@@ -522,6 +526,50 @@ local function _sh_quote(s)
     return "'" .. tostring(s):gsub("'", "'\\''") .. "'"
 end
 
+-- The same preload through the host's ELF writer (libxpkg 0.0.73, xlings 2026.12.18.1 and later).
+-- The client's own elfpatch writes node in that writer's layout (the program headers move behind
+-- the image), and patchelf 0.18 then mis-edits it: the shell form below yields a node that does not
+-- start, its guard keeps the original, and no compat library is preloaded (measured: one
+-- --add-needed is enough). The writer that laid the file out edits it.
+local function _preload_in_process(exe)
+    local info = elf.read(exe) or {}
+    local interp = info.interpreter
+    if type(interp) ~= "string" or interp == "" then return end
+    local libdir = interp:match("^(.*)/[^/]*$")
+    if not libdir then return end
+    local function joined(v)
+        if type(v) == "table" then return table.concat(v, ":") end
+        return v or ""
+    end
+    -- Only when node runs on a loader whose directory is also on its own search path, i.e. ours.
+    local search = joined(info.rpath) .. ":" .. joined(info.runpath)
+    if not (":" .. search .. ":"):find(":" .. libdir .. ":", 1, true) then return end
+    if not os.isfile(path.join(libdir, "libc.so.6")) then return end
+    -- A node that does not start as installed is a different defect.
+    if os.execute(_sh_quote(exe) .. " --version >/dev/null 2>&1") ~= true then return end
+
+    local have = {}
+    for _, name in ipairs(info.needed or {}) do have[name] = true end
+    local add = {}
+    for _, so in ipairs(_glibc_compat_sonames) do
+        if os.isfile(path.join(libdir, so)) and not have[so] then add[#add + 1] = so end
+    end
+    if #add == 0 then return end
+
+    -- Only a candidate that has RUN replaces the binary, and by rename.
+    local tmp = exe .. ".xlings-preload." .. tostring(os.time())
+    os.remove(tmp)
+    local ready = os.execute("cp -p " .. _sh_quote(exe) .. " " .. _sh_quote(tmp)) == true
+        and pcall(elf.edit, tmp, { needed = { add = add } })
+    if ready and os.execute(_sh_quote(tmp) .. " --version >/dev/null 2>&1") == true
+       and os.execute("mv -f " .. _sh_quote(tmp) .. " " .. _sh_quote(exe)) == true then
+        return
+    end
+    os.remove(tmp)
+    log.warn("node: could not add %s to %s; native modules that need them will not load (xlings#605)",
+             table.concat(add, " "), exe)
+end
+
 -- Idempotent, and never fatal: config re-runs on every install that names
 -- node, and a node that cannot be patched is still the node it was before.
 -- Only a candidate that has RUN replaces the binary, and by rename -- an
@@ -530,6 +578,9 @@ local function _preload_glibc_compat_sonames()
     if os.host() ~= "linux" then return end
     local exe = path.join(pkginfo.install_dir(), "bin", "node")
     if not os.isfile(exe) then return end
+    if type(elf) == "table" and type(elf.read) == "function" and type(elf.edit) == "function" then
+        return _preload_in_process(exe)
+    end
 
     -- The payload patchelf first, as elfpatch resolves it; PATH otherwise.
     -- type(), not truthiness: an unknown field on a module proxy is truthy.

@@ -33,7 +33,7 @@ jobs:
       - name: Install, execute CLI, inspect APK and uninstall
         shell: python
         run: |
-          import hashlib, os, pathlib, subprocess, zipfile
+          import hashlib, os, pathlib, re, subprocess, zipfile
           def run(*args):
               result = subprocess.run(args, text=True, capture_output=True, timeout=300)
               print(result.stdout, result.stderr)
@@ -48,7 +48,8 @@ jobs:
           ns = {}
           for name in ('eden', 'eden-android'):
               out = run(str(exe), 'config', '--add-xpkg', f'pkgs/e/{name}.lua')
-              ns[name] = 'xim' if f'is identical to xim:{name};' in out else 'local'
+              # 2026.12.17.1 and later name the index after the package, earlier clients end the name with `;`
+              ns[name] = 'xim' if re.search(rf'is identical to xim:{re.escape(name)}[ ;]', out) else 'local'
               run(str(exe), 'install', f'{ns[name]}:{name}', '--yes')
           root = home / 'data/xpkgs'
           desktop = root / f"{ns['eden']}-x-eden/0.2.1"

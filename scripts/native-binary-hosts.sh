@@ -46,12 +46,23 @@ elif [ "$mode" = root ]; then
     R="$work/root"
     mkdir -p "$R/etc/xlings" "$R/xlings/bin" "$R/bin" "$R/sbin" "$R/usr/bin" "$R/usr/sbin" "$R/root" "$R/tmp" \
              "$R/proc" "$R/sys" "$R/dev" "$R/run" "$R/grant"
-    cp "$rel" "$R/xlings/bin/xlings"
+    # The openkal bundle's bin/xlings is a launcher script for a machine with a shell; the guest
+    # carries the platform's door and the image beside it (lib/<arch>/xlings.oke, where the door looks).
+    pkg="$(dirname "$(dirname "$rel")")"; arch="$(uname -m)"
+    if [ -d "$pkg/libexec/xlings" ]; then
+        cp "$pkg/libexec/xlings/linux-$arch/xlings-door" "$R/xlings/bin/xlings"
+        mkdir -p "$R/xlings/lib/$arch"; cp "$pkg/lib/$arch/xlings.oke" "$R/xlings/lib/$arch/xlings.oke"
+    else
+        cp "$rel" "$R/xlings/bin/xlings"
+    fi
     [ -f "$(dirname "$rel")/luban" ] && cp "$(dirname "$rel")/luban" "$R/xlings/bin/luban"
     cp "$busybox" "$R/bin/busybox"; ln -sf busybox "$R/bin/sh"; cp "$bwrap" "$R/usr/bin/bwrap"
     ln -sf /xlings/bin/xlings "$R/usr/bin/xlings"
     printf 'root:x:0:0:root:/root:/bin/sh\n' > "$R/etc/passwd"; printf 'root:x:0:\n' > "$R/etc/group"
     cat /etc/resolv.conf > "$R/etc/resolv.conf"; echo xlings-carrier > "$R/etc/hostname"
+    # The trust roots, as the host machine's carrier image places them (carrier_image.cpp): the client
+    # reads no distribution's tools, but its HTTPS needs roots before ca-certificates can be installed.
+    mkdir -p "$R/etc/ssl/certs"; cp /etc/ssl/certs/ca-certificates.crt "$R/etc/ssl/certs/ca-certificates.crt"
     echo '{ "home": "/xlings" }' > "$R/etc/xlings/root.json"; echo '{}' > "$R/xlings/.xlings.json"
     chmod 1777 "$R/tmp"
     mkdir -p "$R/xlings/idx" && (cd "$index" && git ls-files -z | xargs -0 tar -cf - 2>/dev/null) | tar -xf - -C "$R/xlings/idx"
