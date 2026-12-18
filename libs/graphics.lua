@@ -570,11 +570,23 @@ function graphics.declare_dri(install_dir, rel_dir, tag)
     return true
 end
 
--- The GBM counterpart of declare_dri, and deliberately its mirror image rather
--- than a variation: the two directories hold the same KIND of thing (backend
--- modules dlopen'd by absolute path), so the same rejection applies --
--- `sysroot.declare_libs(dir, "lib/gbm", ...)` would flatten them into
--- `<subos>/lib`, which is the LINK directory, and they are not link targets.
+-- The GBM counterpart of declare_dri, with one difference that is the point: the
+-- destination is SHARED. A host-link package places its own backend beside Mesa's
+-- (nvidia-gl-host-link: `nvidia-drm_gbm.so`), so each package declares its FILES
+-- into the one directory, as `declare_egl_vendor` does for the vendor JSON, and
+-- none declares the directory. A directory link plus another package's file
+-- under it makes the directory a real one: the link xlings placed is gone
+-- (`xvm-sysroot-drift`), and removing the package that holds the file leaves its
+-- link dangling. Measured with two fixture packages on xlings 2026.12.18.1:
+-- directory + file drifts and dangles, file + file coexists and removes cleanly.
+--
+-- Not `sysroot.declare_libs(dir, "lib/gbm", ...)` either: that would flatten the
+-- backends into `<subos>/lib`, the LINK directory, and they are not link targets
+-- (they are dlopen'd by absolute path, like the DRI modules).
+--
+-- A hook cannot list a directory (`os.files` is absent in libxpkg's sandbox), so
+-- the backends are named. Mesa's `lib/gbm` holds exactly one, `dri_gbm.so`
+-- (25.0.7.x and 26.2.8 measured); a backend a later Mesa adds is added here.
 --
 -- NOT required. A mesa built without the dri gbm backend is a legitimate
 -- configuration, and so is a consumer that only ever calls the pure half of the
@@ -582,15 +594,27 @@ end
 -- returns false rather than failing the install -- but it does warn, because
 -- the alternative is GBM_BACKENDS_PATH naming an empty directory and
 -- gbm_create_device() returning NULL with no diagnostic of its own.
+graphics.GBM_BACKENDS = { "dri_gbm.so" }
+
 function graphics.declare_gbm(install_dir, rel_dir, tag)
     if not xvm.files then return false end
-    if not fs.is_dir(path.join(install_dir, rel_dir)) then
-        log.warn("no %s in this payload -- GBM_BACKENDS_PATH would point at an "
-                 .. "empty directory and gbm_create_device() would find no "
-                 .. "backend and return NULL", rel_dir)
+    local placed = 0
+    for _, name in ipairs(graphics.GBM_BACKENDS) do
+        if fs.is_file(path.join(install_dir, rel_dir, name)) then
+            xvm.files{
+                src = path.join(rel_dir, name),
+                dst = path.join(graphics.GBM_DIR, name),
+                binding = tag,
+            }
+            placed = placed + 1
+        end
+    end
+    if placed == 0 then
+        log.warn("no GBM backend in %s of this payload -- GBM_BACKENDS_PATH would "
+                 .. "point at a directory without it and gbm_create_device() would "
+                 .. "find no backend and return NULL", rel_dir)
         return false
     end
-    xvm.files{ src = rel_dir, dst = graphics.GBM_DIR, binding = tag }
     return true
 end
 

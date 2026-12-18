@@ -84,6 +84,19 @@ def test_mesa_declares_its_gbm_backends():
     )
 
 
+def test_no_package_declares_the_gbm_directory():
+    """The directory is shared: a package declaring it beside another's file drifts (xvm-sysroot-drift)."""
+    for recipe in (REPO / "pkgs").rglob("*.lua"):
+        text = recipe.read_text(encoding="utf-8")
+        assert 'dst = graphics.GBM_DIR, binding' not in text.replace("\n", " "), (
+            f"{recipe.relative_to(REPO)} declares usr/lib/gbm as a directory"
+        )
+    text = GRAPHICS.read_text(encoding="utf-8")
+    assert "dst = graphics.GBM_DIR, binding" not in text, (
+        "libs/graphics.lua declares usr/lib/gbm as a directory; declare the backend files"
+    )
+
+
 @pytest.mark.skipif(
     shutil.which("lua5.4") is None and shutil.which("lua") is None,
     reason="no lua interpreter on this machine",
