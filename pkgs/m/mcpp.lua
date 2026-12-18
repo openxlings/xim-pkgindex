@@ -5551,10 +5551,12 @@ end
 
 -- ─────────────────────────────────────────────────────────────────────
 -- From 2026.12.19.1 a release is one okb: mcpp's ok images for every
--- architecture, which the client starts with its runner (xvm `format = "ok"`;
--- mcpp design 2026-12-18 §5.6). The payload root keeps it as `mcpp.okb`. The
--- index's client floor (xlings 2026.12.18.1) reads this form; a client that
--- cannot is told so, not left with an entry that does not start.
+-- architecture, which the client starts with its entry's okrun (xvm
+-- `format = "ok"`; mcpp design 2026-12-18 §5.6). The payload root keeps it as
+-- `mcpp.okb`. The index's client floor, xlings 2026.12.19.1, is the first
+-- client that starts an ok program other than xlings itself (2026.12.18.1
+-- gave it xlings' own start words) and whose interface meets mcpp's
+-- requirement table; an older client reads an older snapshot.
 -- ─────────────────────────────────────────────────────────────────────
 
 local OKB = "mcpp.okb"
@@ -5563,18 +5565,8 @@ local function is_okb(file)
     return file ~= nil and tostring(file):sub(-4) == ".okb"
 end
 
-local function supports_ok_format()
-    local ok, elf = pcall(import, "xim.libxpkg.elf")
-    return ok and type(elf) == "table" and type(elf.read) == "function"
-end
-
 function install()
     if is_okb(pkginfo.install_file()) then
-        if not supports_ok_format() then
-            log.error("mcpp %s is an ok package, which this xlings cannot run; update it first: xlings self update",
-                      pkginfo.version())
-            return false
-        end
         os.cp(pkginfo.install_file(), path.join(pkginfo.install_dir(), OKB), { force = true })
         return true
     end
