@@ -290,3 +290,45 @@ def test_asset_size_gate(tmp_path, monkeypatch):
     monkeypatch.setattr(native, "GITHUB_ASSET_LIMIT", 5)
     with pytest.raises(native.BuildError):
         native.check_asset_size(small)
+
+
+def test_static_windows_installs_a_distribution_not_every_tool():
+    args = _args("windows", shared=False)
+    dist = [a for a in args if a.startswith("-DLLVM_DISTRIBUTION_COMPONENTS=")]
+    assert len(dist) == 1
+    names = dist[0].split("=", 1)[1].split(";")
+    # what a consumer of the libraries and the compiler asks for, and the contract files
+    for need in ("llvm-libraries", "llvm-headers", "cmake-exports", "llvm-config",
+                 "llvm-tblgen", "clang", "clang-libraries", "clang-cmake-exports",
+                 "clang-resource-headers", "libclang", "LLVM-C"):
+        assert need in names, need
+    assert len(names) == len(set(names))
+    # no individual tool beyond the three the exported targets name
+    assert not {"llvm-ar", "llvm-nm", "opt", "llc", "clang-tblgen"} & set(names)
+
+
+def test_other_shapes_install_everything():
+    assert native.distribution_components("macosx", True) == []
+    assert native.distribution_components("windows", True) == []
+    assert not any(a.startswith("-DLLVM_DISTRIBUTION_COMPONENTS")
+                   for a in _args("macosx") + _args("windows", shared=True))
+
+
+def test_a_full_static_windows_build_builds_and_installs_the_distribution(tmp_path, monkeypatch):
+    seen = []
+    monkeypatch.setattr(native, "run_logged", lambda cmd, **kw: seen.append(cmd))
+    native.configure_and_build("windows", "x86_64", "23.1.3", tmp_path / "src", tmp_path,
+                               tmp_path / "prefix", {}, "clang-cl", "clang-cl", "cmake",
+                               "ninja", [], shape="static")
+    assert seen[1][-2:] == ["distribution", "llvm-readobj"]
+    assert seen[2][-1] == "install-distribution"
+
+
+def test_a_macos_build_still_installs_everything(tmp_path, monkeypatch):
+    seen = []
+    monkeypatch.setattr(native, "run_logged", lambda cmd, **kw: seen.append(cmd))
+    native.configure_and_build("macosx", "arm64", "23.1.3", tmp_path / "src", tmp_path,
+                               tmp_path / "prefix", {}, "clang", "clang++", "cmake",
+                               "ninja", [], shape="shared")
+    assert seen[1][-1].startswith("-j")
+    assert seen[2][-1] == "install"

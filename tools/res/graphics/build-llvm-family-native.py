@@ -140,6 +140,27 @@ def read_input_digest(inputs: Path, version: str) -> str:
     raise PrereqError(f"no llvm-project {version} digest in tools/res/inputs.txt")
 
 
+# The static Windows kit installs what a consumer of the libraries and the compiler
+# asks for, not every tool: a full `install` of 23.1.3 puts 109 statically linked
+# executables (2.5 GiB of 3.4 GiB) next to the libraries. The names are install
+# components (`ninja install-<name>`); the umbrella ones carry the libraries and the
+# exported targets, so LLVMExports.cmake and ClangTargets.cmake list only what is
+# installed (llvm-tblgen, llvm-config and clang) and stay consistent.
+WINDOWS_STATIC_COMPONENTS = [
+    "llvm-headers", "llvm-libraries", "cmake-exports", "llvm-config", "llvm-tblgen",
+    "LLVM-C",
+    "clang-headers", "clang-libraries", "clang-cmake-exports", "clang-resource-headers",
+    "clang", "libclang", "libclang-headers",
+]
+
+
+def distribution_components(platform: str, shared: bool) -> list[str]:
+    """The install components of a trimmed kit, empty when everything is installed."""
+    if platform == "windows" and not shared:
+        return list(WINDOWS_STATIC_COMPONENTS)
+    return []
+
+
 def cmake_args(platform: str, arch: str, version: str, src: Path, build: Path,
                prefix: Path, *, shared: bool = True, cc: str = "clang",
                cxx: str = "clang++", targets: str = TARGETS) -> list[str]:
@@ -208,6 +229,9 @@ def cmake_args(platform: str, arch: str, version: str, src: Path, build: Path,
             ]
         else:
             args += ["-DLLVM_BUILD_LLVM_C_DYLIB=ON"]
+    components = distribution_components(platform, shared)
+    if components:
+        args.append("-DLLVM_DISTRIBUTION_COMPONENTS=" + ";".join(components))
     return args
 
 
@@ -397,15 +421,21 @@ def configure_and_build(platform: str, arch: str, version: str, src: Path, work:
     times["configure"] = time.monotonic() - t0
     log(f"building {platform}-{arch} ({shape}); this is the long step")
     t0 = time.monotonic()
+    components = distribution_components(platform, shape == "shared")
     cmd = [ninja, "-C", str(build), f"-j{jobs}"]
     if dry_run:
         cmd += DRY_RUN_TARGETS[shape]
+    elif components:
+        # The distribution, plus the one tool the hygiene gate reads PE imports with;
+        # it is run from the build tree and never installed.
+        cmd += ["distribution", "llvm-readobj"]
     run_logged(cmd, env=env, cwd=None, log_path=work / f"logs/build-{shape}.log",
                needles=needles, what=f"build ({shape})")
     times["build"] = time.monotonic() - t0
     if not dry_run:
         t0 = time.monotonic()
-        run_logged([ninja, "-C", str(build), "install"], env=env, cwd=None,
+        run_logged([ninja, "-C", str(build),
+                    "install-distribution" if components else "install"], env=env, cwd=None,
                    log_path=work / f"logs/install-{shape}.log",
                    needles=needles, what=f"install ({shape})")
         times["install"] = time.monotonic() - t0
@@ -747,6 +777,8 @@ def build(platform: str, arch: str, version: str, out: Path, work: Path,
         (prefix / "README.provenance").write_text(prov, encoding="utf-8")
         readobj = prefix / "bin" / ("llvm-readobj.exe" if platform == "windows"
                                     else "llvm-readobj")
+        if not readobj.is_file():  # a trimmed kit does not install it
+            readobj = work / "build" / "bin" / readobj.name
         kit_name, rt_name = archive_names(platform, arch, version, shape)
         rt_root = work / "payload" / f"libllvm-{version}"
         if rt_name:
