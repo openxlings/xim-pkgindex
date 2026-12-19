@@ -85,3 +85,13 @@ jobs:
       # to, so failing here would push a maintainer into doing it too early.
       - name: Report the client floor this tree implies
         run: python3 tools/check_index_compat.py . || true
+
+      # A raised floor is served by the snapshot below it: a client below the floor reads that
+      # snapshot, and its `self update` reaches the floor only if the snapshot carries it.
+      - name: A raised client floor is served below it
+        env:
+          BASE_SHA: ${{ inputs.base_sha }}
+        run: |
+          python3 tests/scripts/test_check_floor_servable.py
+          git fetch --no-tags --depth=1 origin "${BASE_SHA:-main}"
+          python3 .github/scripts/check-floor-servable.py FETCH_HEAD
