@@ -55,7 +55,6 @@ package = {
                         },
                         macosx = {
                             aarch64 = "https://github.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}.okb",
-                            x86_64 = "https://github.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}.okb",
                         },
                         windows = {
                             x86_64 = "https://github.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}.okb",
@@ -71,7 +70,6 @@ package = {
                         },
                         macosx = {
                             aarch64 = "https://gitcode.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}.okb",
-                            x86_64 = "https://gitcode.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}.okb",
                         },
                         windows = {
                             x86_64 = "https://gitcode.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}.okb",
