@@ -1,4 +1,4 @@
-"""Tests for zhefeng:libstdcxx-newlib-arm-none-eabi (newlib sysroot + libstdc++ of GCC 14.2.0)."""
+"""Tests for the newlib sysroots with version-matched Arm libstdc++."""
 import os
 import re
 import subprocess
@@ -17,16 +17,20 @@ from tests.lib.assertions import (
     assert_valid_type,
     assert_xim_add_succeeds,
 )
-from tests.lib.platform_utils import project_root, skip_if_not, subos_bin_dir, xpkgs_dir
+from tests.lib.platform_utils import project_root, skip_if_not, xpkgs_dir
 from tests.lib.xpkg_parser import parse_xpkg
 
 NAMESPACE = "zhefeng"
 NAME = "libstdcxx-newlib-arm-none-eabi"
-VERSION = "14.2.0"
-PKG = f"{NAMESPACE}:{NAME}@{VERSION}"
+LATEST = "16.1.0"
+VERSIONS = ("14.2.0", "15.3.0", LATEST)
 PKG_FILE = "pkgs/l/libstdcxx-newlib-arm-none-eabi.lua"
 GCC_FILE = "pkgs/a/arm-none-eabi-gcc.lua"
-SHA256 = "ead19549a73a9c6f27bbaed61db0464eccf9c99d21d3088bb00450d76688aae4"
+SHA256 = {
+    "14.2.0": "ead19549a73a9c6f27bbaed61db0464eccf9c99d21d3088bb00450d76688aae4",
+    "15.3.0": "82b8885d33805f98f982caa8ebb51679a36b36674da802202909f3c2b852510e",
+    "16.1.0": "89a036bcfe6c4bf8be73830b14887109022adf748c575cdb6ae20f58bb75d546",
+}
 
 # `nano.specs` maps -lstdc++ to -lstdc++_nano (and -lsupc++ likewise).
 CXX_NAMES = ["libstdc++.a", "libsupc++.a", "libstdc++_nano.a", "libsupc++_nano.a"]
@@ -70,16 +74,24 @@ class TestStatic:
         source = meta.raw_content
         for os_name in ("linux", "macosx", "windows"):
             assert re.search(rf"\n        {os_name} = \{{", source), f"no {os_name} table"
-        # The same archive in every platform's table, nothing else.
-        assert source.count(f'sha256 = "{SHA256}"') == 3
-        assert len(re.findall(r'sha256 = "', source)) == 3
+        for version, digest in SHA256.items():
+            entry = f'["{version}"] = {{ sha256 = "{digest}" }}'
+            assert source.count(entry) == 2, version
+            linux_entry = (
+                rf'\["{re.escape(version)}"\] = \{{\s*sha256 = \{{\s*'
+                rf'x86_64 = "{digest}",\s*aarch64 = "{digest}",\s*\}},\s*\}}'
+            )
+            assert len(re.findall(linux_entry, source)) == 1, version
 
     @pytest.mark.static
-    def test_version_is_the_compilers(self, meta):
-        """libstdc++ is part of GCC: its version is arm-none-eabi-gcc's."""
-        gcc_latest = re.search(r'\["latest"\] = \{ ref = "([^"]+)" \}', read(GCC_FILE)).group(1)
-        assert f'["latest"] = {{ ref = "{gcc_latest}" }}' in meta.raw_content
-        assert VERSION == gcc_latest
+    def test_matching_compiler_version_is_available(self, meta):
+        """The sysroot needs a matching GCC version on each host."""
+        compiler = read(GCC_FILE)
+        assert meta.raw_content.count(f'["latest"] = {{ ref = "{LATEST}" }}') == 3
+        assert compiler.count(f'["latest"] = {{ ref = "{LATEST}" }}') == 3
+        for version in VERSIONS:
+            assert meta.raw_content.count(f'["{version}"] = {{') == 3
+            assert compiler.count(f'["{version}"] = {{') == 3
 
     @pytest.mark.static
     def test_install_asserts_cxx_libraries(self, meta):
@@ -120,19 +132,23 @@ class TestIsolation:
 
 class TestLifecycle:
     @pytest.mark.lifecycle
+    @pytest.mark.parametrize("version", VERSIONS)
     @skip_if_not("linux")
-    def test_install(self):
-        assert_install_succeeds(PKG, timeout=900)
+    def test_install(self, version):
+        assert_install_succeeds(f"{NAMESPACE}:{NAME}@{version}", timeout=900)
 
 
 class TestVerify:
     @pytest.mark.verify
+    @pytest.mark.parametrize("version", VERSIONS)
     @skip_if_not("linux")
-    def test_cxx_link_takes_nano_with_nano_specs(self, tmp_path):
-        gxx = os.path.join(subos_bin_dir(), "arm-none-eabi-g++")
-        if not os.path.exists(gxx):
-            pytest.skip("zhefeng:arm-none-eabi-gcc is not installed in this home")
-        sysroot = os.path.join(xpkgs_dir(), f"{NAMESPACE}-x-{NAME}", VERSION, "arm-none-eabi")
+    def test_cxx_link_takes_nano_with_nano_specs(self, version, tmp_path):
+        assert_install_succeeds(f"{NAMESPACE}:arm-none-eabi-gcc@{version}", timeout=900)
+        assert_install_succeeds(f"{NAMESPACE}:{NAME}@{version}", timeout=900)
+        gxx = os.path.join(xpkgs_dir(), f"{NAMESPACE}-x-arm-none-eabi-gcc", version,
+                           "bin", "arm-none-eabi-g++")
+        assert subprocess.check_output([gxx, "-dumpfullversion"], text=True, timeout=30).strip() == version
+        sysroot = os.path.join(xpkgs_dir(), f"{NAMESPACE}-x-{NAME}", version, "arm-none-eabi")
         src = tmp_path / "hello.cc"
         src.write_text("#include <vector>\n#include <string>\n#include <cstdio>\n"
                        "int main() { std::vector<std::string> v{\"a\", \"b\"};"

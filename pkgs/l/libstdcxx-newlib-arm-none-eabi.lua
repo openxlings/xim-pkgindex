@@ -1,14 +1,14 @@
--- libstdcxx-newlib-arm-none-eabi: libstdc++ and libsupc++ of GCC 14.2.0 (full and
--- nano) for every multilib of zhefeng:arm-none-eabi-gcc 14.2.0, built against
+-- libstdcxx-newlib-arm-none-eabi: libstdc++ and libsupc++ of the matching GCC (full and
+-- nano) for every multilib of zhefeng:arm-none-eabi-gcc, built against
 -- newlib-arm-none-eabi 4.5.0.20241231 -- IN A COMPLETE SYSROOT THAT CARRIES THAT
 -- NEWLIB, selected with `--sysroot=<this package>/arm-none-eabi`. The payload is
--- what `xlings install fromsource:libstdcxx-newlib-arm-none-eabi@14.2.0` builds,
+-- what `xlings install fromsource:libstdcxx-newlib-arm-none-eabi@<version>` builds,
 -- exported by tools/fromsource.sh of
 -- https://github.com/ZheFeng7110/xlings-arm-none-eabi-gcc (README.provenance names
 -- the recipe commit, the xlings client and the factory image).
 --
 --   arm-none-eabi/                       newlib-arm-none-eabi 4.5.0.20241231, whole, plus
---   arm-none-eabi/include/c++/14.2.0/    the C++ headers (per multilib: arm-none-eabi/<multilib>/bits)
+--   arm-none-eabi/include/c++/<version>/ the C++ headers (per multilib: arm-none-eabi/<multilib>/bits)
 --   arm-none-eabi/lib/<multilib>/        libstdc++.a libsupc++.a ... libstdc++_nano.a libsupc++_nano.a
 --
 -- ⭐ C AND C++ IN ONE SYSROOT. A compiler takes one --sysroot, and the C++ headers
@@ -18,9 +18,8 @@
 -- (STM32CubeMX) maps -lstdc++ to -lstdc++_nano, built as Arm builds it: -Os,
 -- -fno-exceptions, against newlib-nano.
 --
--- ⚠️ IT NEEDS arm-none-eabi-gcc 14.2.0 REVISION 1 OR LATER: from that revision the
--- compiler looks for its C++ headers in the sysroot (--with-gxx-include-dir under
--- it). Revision 0 looks in its own prefix and does not find these.
+-- Use arm-none-eabi-gcc at the same version (revision 1 for 14.2.0).
+-- The compiler finds C++ headers beneath the selected sysroot via --with-gxx-include-dir.
 --
 -- ⭐ NOT A CLONE OF ARM'S: std::filesystem WORKS when the project provides the POSIX
 -- functions it calls (mkdir, getcwd, chdir, chmod, ... -- under those names, e.g.
@@ -32,15 +31,13 @@
 -- used is needed: create_directory needs mkdir, current_path getcwd and pathconf. std::random_device uses no entropy syscall,
 -- as in Arm's (std::runtime_error reaches it; nothing defines _getentropy).
 --
--- ⚠️ ONE GCC VERSION: libstdc++ is part of GCC; this version is the compiler's.
---
 -- ⚠️ A target sysroot, not a host library: nothing enters the SubOS's include or lib
 -- path. Target code: ONE archive (one sha256) serves every host.
 --
 -- ⭐ NAMESPACE zhefeng: built from the upstream sources by the repository above and
 -- hosted on its releases, so this is a personal packaging (AGENTS.md). The id is
 --
---   zhefeng:libstdcxx-newlib-arm-none-eabi@14.2.0
+--   zhefeng:libstdcxx-newlib-arm-none-eabi@<version>
 --
 -- (lowercase letters only: the index's install checks take no other namespace, so it
 -- is not the GitHub handle). It loses the prefix if a maintainer moves the payloads
@@ -51,7 +48,7 @@ package = {
     homepage = "https://gcc.gnu.org/onlinedocs/libstdc++/",
     name = "libstdcxx-newlib-arm-none-eabi",
     namespace = "zhefeng",
-    description = "libstdc++ (full and nano) for arm-none-eabi-gcc 14.2.0's Cortex-M/R multilibs, in a sysroot with newlib and newlib-nano",
+    description = "libstdc++ (full and nano) for arm-none-eabi-gcc Cortex-M/R multilibs, in a sysroot with newlib and newlib-nano",
     authors = {"GNU", "Red Hat", "newlib contributors"},
     maintainers = {"https://gcc.gnu.org/"},
     licenses = {"GPL-3.0-or-later WITH GCC-exception-3.1", "BSD-3-Clause", "BSD-2-Clause", "MIT"},
@@ -76,19 +73,40 @@ package = {
     xpm = {
         source = "https://github.com/ZheFeng7110/xlings-arm-none-eabi-gcc/releases/download/${name}-${version}/${name}-${version}.tar.gz",
         linux = {
-            ["latest"] = { ref = "14.2.0" },
+            ["latest"] = { ref = "16.1.0" },
             -- The release libstdcxx-newlib-arm-none-eabi-14.2.0 (build run 45975474963 of 3fa7932).
-            ["14.2.0"] = { sha256 = "ead19549a73a9c6f27bbaed61db0464eccf9c99d21d3088bb00450d76688aae4" },
+            ["14.2.0"] = {
+                sha256 = {
+                    x86_64 = "ead19549a73a9c6f27bbaed61db0464eccf9c99d21d3088bb00450d76688aae4",
+                    aarch64 = "ead19549a73a9c6f27bbaed61db0464eccf9c99d21d3088bb00450d76688aae4",
+                },
+            },
+            ["15.3.0"] = {
+                sha256 = {
+                    x86_64 = "82b8885d33805f98f982caa8ebb51679a36b36674da802202909f3c2b852510e",
+                    aarch64 = "82b8885d33805f98f982caa8ebb51679a36b36674da802202909f3c2b852510e",
+                },
+            },
+            ["16.1.0"] = {
+                sha256 = {
+                    x86_64 = "89a036bcfe6c4bf8be73830b14887109022adf748c575cdb6ae20f58bb75d546",
+                    aarch64 = "89a036bcfe6c4bf8be73830b14887109022adf748c575cdb6ae20f58bb75d546",
+                },
+            },
         },
         macosx = {
-            ["latest"] = { ref = "14.2.0" },
+            ["latest"] = { ref = "16.1.0" },
             -- The release libstdcxx-newlib-arm-none-eabi-14.2.0 (build run 45975474963 of 3fa7932).
             ["14.2.0"] = { sha256 = "ead19549a73a9c6f27bbaed61db0464eccf9c99d21d3088bb00450d76688aae4" },
+            ["15.3.0"] = { sha256 = "82b8885d33805f98f982caa8ebb51679a36b36674da802202909f3c2b852510e" },
+            ["16.1.0"] = { sha256 = "89a036bcfe6c4bf8be73830b14887109022adf748c575cdb6ae20f58bb75d546" },
         },
         windows = {
-            ["latest"] = { ref = "14.2.0" },
+            ["latest"] = { ref = "16.1.0" },
             -- The release libstdcxx-newlib-arm-none-eabi-14.2.0 (build run 45975474963 of 3fa7932).
             ["14.2.0"] = { sha256 = "ead19549a73a9c6f27bbaed61db0464eccf9c99d21d3088bb00450d76688aae4" },
+            ["15.3.0"] = { sha256 = "82b8885d33805f98f982caa8ebb51679a36b36674da802202909f3c2b852510e" },
+            ["16.1.0"] = { sha256 = "89a036bcfe6c4bf8be73830b14887109022adf748c575cdb6ae20f58bb75d546" },
         },
     },
 }

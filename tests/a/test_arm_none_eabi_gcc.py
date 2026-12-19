@@ -23,7 +23,7 @@ from tests.lib.xpkg_parser import parse_xpkg
 
 NAMESPACE = "zhefeng"
 NAME = "arm-none-eabi-gcc"
-VERSION = "14.2.0"
+VERSION = "16.1.0"
 PKG = f"{NAMESPACE}:{NAME}@{VERSION}"
 PKG_FILE = "pkgs/a/arm-none-eabi-gcc.lua"
 RELEASE = ("https://github.com/ZheFeng7110/xlings-arm-none-eabi-gcc/releases/download/"
