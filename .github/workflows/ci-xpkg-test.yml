@@ -122,8 +122,12 @@ jobs:
         run: pip install pytest pyyaml
 
       - uses: ./.github/actions/setup-xlings
+        # The registration tests make homes of their own and run the client in them
+        # (XLINGS_HOME). From 2026.12.18.1 the client is a door that starts the image of
+        # the home it runs in, and such a home holds none ("no xlings image found"):
+        # they keep the single-program client the floor of 2026-12-05 named.
         with:
-          version: v2026.12.19.1
+          version: v2026.12.5.2
           xlings_sha: ${{ inputs.xlings_sha }}
 
       # Refresh the index. The release tarball bundles a pkgindex snapshot
