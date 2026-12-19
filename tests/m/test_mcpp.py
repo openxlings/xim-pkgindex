@@ -132,8 +132,9 @@ class TestCompletion:
     def test_declares_the_completion_protocol_for_the_versions_that_answer(self):
         active = _active_code()
         config = active[active.index("function config()"):active.index("function uninstall()")]
-        assert 'opts.completion = { protocol = "cmdline" }' in config
-        assert "answers_completion(pkginfo.version())" in config
+        # One declaration for both forms (an okb from 2026.12.19.1, a platform archive before).
+        assert 'answers_completion(pkginfo.version()) and { protocol = "cmdline" }' in config
+        assert config.count("completion = completion") == 2
         for owned in ("xlings-profile", "shell_profile", "register_completion", "BASH_VERSION",
                       "system.exec", ".bashrc", "bash_profile", "config.fish", "PowerShell_profile",
                       "zshrc", "append_to_shell_profile"):
