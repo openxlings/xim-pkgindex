@@ -39,10 +39,12 @@ package = {
     -- that has been measured -- the discipline `apple-simulator-tools` 0.3.0
     -- applied to `simctl launch`.
     --
-    -- DEVICE SELECTION. `DEVICECTL_RUN_DEVICE` names a device by the
-    -- identifier, UDID or name `xcrun devicectl list devices` prints; unset,
-    -- the first iOS device whose tunnel is connected is used. The same shape
-    -- as `SIMCTL_RUN_UDID` in `apple-simulator-tools`.
+    -- DEVICE SELECTION (0.2.0). `--device <id>` before the bundle, else
+    -- `DEVICECTL_RUN_DEVICE`, names a device by the identifier, UDID or name
+    -- `xcrun devicectl list devices` prints. Unnamed, the one iOS device whose
+    -- tunnel is connected is used; with several connected the program refuses
+    -- and lists them, because which one a launch reached would otherwise depend
+    -- on the order devicectl lists them in. 0.1.0 took the first.
 
     type = "script",
     archs = {"aarch64"},
@@ -52,7 +54,8 @@ package = {
 
     xpm = {
         macosx = {
-            ["latest"] = { ref = "0.1.0" },
+            ["latest"] = { ref = "0.2.0" },
+            ["0.2.0"] = { },
             ["0.1.0"] = { },
         },
     },
@@ -66,7 +69,7 @@ local __devicectl_run_sh = [==[
 #!/usr/bin/env bash
 # devicectl-run --- install a signed .app on a connected iOS device and launch it.
 #
-# Usage:  devicectl-run <bundle.app> [arguments...]
+# Usage:  devicectl-run [--device <id>] <bundle.app> [arguments...]
 #
 # Used as an mcpp `runner` argv prefix; mcpp:plugins' dist-apple supplies it
 # under the name `app` on the aarch64-ios row.
@@ -77,8 +80,17 @@ local __devicectl_run_sh = [==[
 # program prints one line saying so before it launches.
 set -uo pipefail
 
+wanted="${DEVICECTL_RUN_DEVICE:-}"
+if [ "${1:-}" = "--device" ]; then
+    if [ -z "${2:-}" ]; then
+        echo "devicectl-run: --device names a device: its identifier, UDID or name" >&2
+        exit 2
+    fi
+    wanted="$2"; shift 2
+fi
+
 if [ "$#" -lt 1 ]; then
-    echo "devicectl-run: usage: devicectl-run <bundle.app> [arguments...]" >&2
+    echo "devicectl-run: usage: devicectl-run [--device <id>] <bundle.app> [arguments...]" >&2
     exit 2
 fi
 
@@ -123,7 +135,9 @@ if ! xcrun devicectl list devices --json-output "$listing" > /dev/null 2>&1; the
     exit 2
 fi
 
-device=$(python3 - "$listing" "${DEVICECTL_RUN_DEVICE:-}" <<'PY'
+# One line per answer: `device <identifier>`, or `several <identifier> <name>`
+# for each connected device when none is named and more than one is connected.
+selection=$(python3 - "$listing" "$wanted" <<'PY'
 import json, sys
 path, wanted = sys.argv[1], sys.argv[2]
 try:
@@ -133,24 +147,33 @@ except Exception:
 def names(d):
     hw = d.get("hardwareProperties", {})
     return {d.get("identifier", ""), hw.get("udid", ""), d.get("deviceProperties", {}).get("name", "")}
-for d in devices:
-    hw = d.get("hardwareProperties", {})
-    if hw.get("platform") != "iOS":
-        continue
-    if wanted:
+ios = [d for d in devices if d.get("hardwareProperties", {}).get("platform") == "iOS"]
+if wanted:
+    for d in ios:
         if wanted in names(d):
-            print(d.get("identifier", ""))
+            print("device", d.get("identifier", ""))
             sys.exit(0)
-        continue
-    if d.get("connectionProperties", {}).get("tunnelState") == "connected":
-        print(d.get("identifier", ""))
-        sys.exit(0)
+    sys.exit(0)
+connected = [d for d in ios if d.get("connectionProperties", {}).get("tunnelState") == "connected"]
+if len(connected) == 1:
+    print("device", connected[0].get("identifier", ""))
+else:
+    for d in connected:
+        print("several", d.get("identifier", ""), d.get("deviceProperties", {}).get("name", ""))
 PY
 )
+device=$(printf '%s\n' "$selection" | sed -n 's/^device //p')
+
+if [ -z "$device" ] && printf '%s\n' "$selection" | grep -q '^several '; then
+    echo "devicectl-run: several iOS devices are connected; name one with --device <id> or" >&2
+    echo "               DEVICECTL_RUN_DEVICE:" >&2
+    printf '%s\n' "$selection" | sed -n 's/^several /                 /p' >&2
+    exit 2
+fi
 
 if [ -z "$device" ]; then
-    if [ -n "${DEVICECTL_RUN_DEVICE:-}" ]; then
-        echo "devicectl-run: no iOS device named '$DEVICECTL_RUN_DEVICE' is known to devicectl" >&2
+    if [ -n "$wanted" ]; then
+        echo "devicectl-run: no iOS device named '$wanted' is known to devicectl" >&2
     else
         echo "devicectl-run: no connected iOS device. \`xcrun devicectl list devices\` lists" >&2
         echo "               none whose tunnel is connected; connect and trust one, or set" >&2
