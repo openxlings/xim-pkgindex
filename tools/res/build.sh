@@ -1024,7 +1024,8 @@ i586-pc-msdosdjgpp-gcc)
 llvm)
     if [[ "$version" != *-r* ]]; then
         # A release, carved from upstream's for each host this machine makes it
-        # for -- Linux of its own architecture and, on x86_64, Windows x86_64 --
+        # for -- Linux of its own architecture and, on x86_64, Windows x86_64 and
+        # Windows aarch64 (a Windows archive is repacked, not run, here) --
         # by .agents/tools/build-llvm-subpkg.sh (--pkg llvm: the slim toolchain of
         # the llvm-subpackaging skill) in the pinned Debian, with patchelf 0.19.3
         # and Debian's gcc (the libatomic beside libc++). Each archive carries
@@ -1061,12 +1062,21 @@ llvm)
         curl -fsSL --retry 3 -o "$work/$xl" "https://github.com/openxlings/xlings/releases/download/v$XLINGS_CLIENT/$xl"
         curl -fsSL --retry 3 -o "$work/$xl.sha256" "https://github.com/openxlings/xlings/releases/download/v$XLINGS_CLIENT/$xl.sha256"
         (cd "$work" && sha256sum -c "$xl.sha256" >/dev/null) || die "the xlings client does not match its digest"
-        hosts="linux-$arch"; [[ "$arch" == x86_64 ]] && hosts="linux-x86_64 windows-x86_64"
+        hosts="linux-$arch"; [[ "$arch" == x86_64 ]] && hosts="linux-x86_64 windows-x86_64 windows-aarch64"
+        # LLVM_HOSTS: a subset of them, for a host added to a release whose other
+        # archives are published (23.1.3's windows-aarch64, mcpp design
+        # 2026-12-18 §11.1): a carve is not byte-reproducible, so those are not
+        # carved again.
+        if [[ -n "${LLVM_HOSTS:-}" ]]; then
+            for h in $LLVM_HOSTS; do [[ " $hosts " == *" $h "* ]] || die "llvm: this machine makes no $h archive (it makes: $hosts)"; done
+            hosts="$LLVM_HOSTS"
+        fi
         for host in $hosts; do
             case "$host" in
                 linux-x86_64)   up="LLVM-$version-Linux-X64";  input_name=LLVM-Linux-X64 ;;
                 linux-aarch64)  up="LLVM-$version-Linux-ARM64"; input_name=LLVM-Linux-ARM64 ;;
                 windows-x86_64) up="clang+llvm-$version-x86_64-pc-windows-msvc"; input_name=clang+llvm-x86_64-pc-windows-msvc ;;
+                windows-aarch64) up="clang+llvm-$version-aarch64-pc-windows-msvc"; input_name=clang+llvm-aarch64-pc-windows-msvc ;;
             esac
             d="llvm-$version-$host"; platform="${host%-*}"
             source_of "$input_name" "$version" \
@@ -1089,7 +1099,7 @@ llvm)
                     cmp -s "$top/bin/$name" "$top/bin/lld-link.exe" \
                         || die "upstream's bin/$name is not its bin/lld-link.exe"
                 done
-                printf '%s\n' "llvm $version for Windows x86_64: carved from $up.tar.zst (github.com/llvm/llvm-project, release llvmorg-$version, sha256 $(input "$input_name" "$version")) by .agents/tools/build-llvm-subpkg.sh --pkg llvm, with bin/ld.lld.exe, bin/ld64.lld.exe and bin/wasm-ld.exe added: the files of these names in that release, each byte-identical to its bin/lld-link.exe. clang's driver links an ELF target with ld.lld, Mach-O with ld64.lld and WebAssembly with wasm-ld, found beside it." \
+                printf '%s\n' "llvm $version for Windows ${host#*-}: carved from $up.tar.zst (github.com/llvm/llvm-project, release llvmorg-$version, sha256 $(input "$input_name" "$version")) by .agents/tools/build-llvm-subpkg.sh --pkg llvm, with bin/ld.lld.exe, bin/ld64.lld.exe and bin/wasm-ld.exe added: the files of these names in that release, each byte-identical to its bin/lld-link.exe. clang's driver links an ELF target with ld.lld, Mach-O with ld64.lld and WebAssembly with wasm-ld, found beside it." \
                     > "$work/README.provenance"
                 python3 -I "$here/revision.py" zip "$work/carve/$d.zip" "$out/$d.zip" "$d" "$d" \
                     --same bin/lld-link.exe=bin/ld.lld.exe --same bin/lld-link.exe=bin/ld64.lld.exe \

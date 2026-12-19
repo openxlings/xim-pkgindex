@@ -57,7 +57,8 @@ done
 case "$PLATFORM:$ARCH" in
     linux:arm64) ARCH=aarch64 ;;
     macosx:aarch64) ARCH=arm64 ;;
-    linux:x86_64|linux:aarch64|macosx:arm64|windows:x86_64) ;;
+    windows:arm64) ARCH=aarch64 ;;
+    linux:x86_64|linux:aarch64|macosx:arm64|windows:x86_64|windows:aarch64) ;;
     *) die "unsupported platform/architecture: $PLATFORM/$ARCH" ;;
 esac
 [ -e "$IN" ]       || die "input not found: $IN"
