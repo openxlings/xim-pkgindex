@@ -741,8 +741,11 @@ for rel_file in "${files[@]}"; do
         # about the recipe changed in between.
         #
         # Every future bump PR touches pkgs/x/xlings.lua, so this would be red
-        # on all of them.
-        if grep -q "cannot remove the running binary itself" <<<"$remove_out"; then
+        # on all of them. From 2026.12.19.1 the refusal names the running
+        # version or the version the home's entry starts (xlings#780); 2026.12.18.1
+        # refused neither and removed its own image, after which every command
+        # ended with "no xlings image found".
+        if grep -qE "cannot remove the running binary itself|is the running xlings; it is not removed|is the version the home's entry starts; it is not removed" <<<"$remove_out"; then
             info "uninstall not asserted: this IS the running xlings, and it is"
             info "  the only installed version (use \`xlings self uninstall\`)"
             continue
