@@ -195,6 +195,16 @@ package = {
                     },
                     sha256 = "458319b0a3537f11a9a2a86f34a6a9328dda59b9826666a57b818b5994c14470",
                 },
+                -- Windows on ARM64 (mcpp-community/mcpp design 2026-12-18
+                -- §11.1): built natively by MSVC on Windows 11 Arm from the
+                -- same branch; its ninja_test passed there.
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/ninja/releases/download/1.13.2-mcpp.1/ninja-1.13.2-mcpp.1-windows-aarch64.zip",
+                        CN     = "https://gitcode.com/xlings-res/ninja/releases/download/1.13.2-mcpp.1/ninja-1.13.2-mcpp.1-windows-aarch64.zip",
+                    },
+                    sha256 = "a4371bd41a974c09df9a8fa385b76d7f8c348edcb7a7eb22fd8b90d7e13f16cd",
+                },
             },
         },
     },
