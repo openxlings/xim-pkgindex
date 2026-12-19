@@ -9,6 +9,19 @@ import re
 import subprocess
 
 UNCHANGED_BUILDERS = ['.agents/tools/build-linux-aarch64-deps.sh', '.agents/tools/build-llvm-subpkg.sh']
+# Builder revisions reviewed as reaching no path of the linux-aarch64 closure,
+# by blob: the source run's builder -> the revisions that stand for it here.
+# Exact blobs, so any further change fails closed again; a source build of a
+# changed builder is not byte-identical (measured: run 50522021644 rebuilt every
+# archive of the closure under other digests), so the pinned archives stay the
+# published ones and the builder is compared by what it builds.
+EQUIVALENT_BUILDERS = {
+    '.agents/tools/build-llvm-subpkg.sh': {
+        # The platform check accepts windows:aarch64 (the Windows ARM64 carve of
+        # tools/res/build.sh); one case arm, no linux branch changes.
+        'c69def45061405ad98124c3d48ebcfa60545b84c': {'044b4e4973bf1ecf0334c41401e8826bdd6a8e7e'},
+    },
+}
 # glibc's builder moved from .agents/tools/graphics to tools/res/graphics when
 # res-build took it over; a commit before the move keeps it at the old path.
 GLIBC_BUILDER_ROOTS = ('tools/res/graphics', '.agents/tools/graphics')
@@ -34,9 +47,14 @@ def glibc_builder(commit):
 
 def require_unchanged_builders(commit, paths, glibc):
     """The builders a reused run used are the ones here, compared by content:
-    the given paths, and glibc's builder and patches when glibc is reused."""
-    if paths and _blobs(commit, *paths) != _blobs('HEAD', *paths):
-        raise ValueError(f'a builder changed since {commit}: {", ".join(paths)}')
+    the given paths, and glibc's builder and patches when glibc is reused. A
+    revision EQUIVALENT_BUILDERS names for the source's is the same builder."""
+    if paths:
+        then, now = _blobs(commit, *paths), _blobs('HEAD', *paths)
+        changed = [p for p in paths if then.get(p) != now.get(p)
+                   and now.get(p) not in EQUIVALENT_BUILDERS.get(p, {}).get(then.get(p), set())]
+        if changed:
+            raise ValueError(f'a builder changed since {commit}: {", ".join(changed)}')
     if glibc and glibc_builder(commit) != glibc_builder('HEAD'):
         raise ValueError(f'the glibc builder or its patches changed since {commit}')
 

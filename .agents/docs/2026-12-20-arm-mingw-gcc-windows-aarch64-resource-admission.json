@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "commit": "",
+  "run_id": "",
+  "source_commit": "",
+  "source_run_id": "",
+  "scope": "arm-mingw-gcc-windows-aarch64: the res-build artifacts of this batch, both regions read back by API digest",
+  "archives": {
+    "arm-mingw-gcc-17.0.0-2026.12.19-windows-aarch64.zip": "ba16f1ceeeff57552f6f8c305dc924237c8b03101aa79c6a8ac60e521aba947c"
+  },
+  "gates": {
+    "rebuild": {}
+  },
+  "index_activation": "the recipes of this batch name these digests",
+  "global_api_resources": [
+    {
+      "archive": "arm-mingw-gcc-17.0.0-2026.12.19-windows-aarch64.zip",
+      "sha256": "ba16f1ceeeff57552f6f8c305dc924237c8b03101aa79c6a8ac60e521aba947c",
+      "size": 246759594,
+      "url": "https://github.com/xlings-res/arm-mingw-gcc/releases/download/17.0.0-2026.12.19/arm-mingw-gcc-17.0.0-2026.12.19-windows-aarch64.zip",
+      "api_digest": "ba16f1ceeeff57552f6f8c305dc924237c8b03101aa79c6a8ac60e521aba947c",
+      "asset_id": "907991731"
+    }
+  ],
+  "mirror_verification": [
+    {
+      "name": "arm-mingw-gcc-17.0.0-2026.12.19-windows-aarch64.zip",
+      "tag": "17.0.0-2026.12.19",
+      "sha256": "ba16f1ceeeff57552f6f8c305dc924237c8b03101aa79c6a8ac60e521aba947c",
+      "size": 246759594,
+      "repo": "xlings-res/arm-mingw-gcc",
+      "cn_repo": "xlings-res-1/arm-mingw-gcc",
+      "global": "verified API digest",
+      "cn": "verified download digest"
+    }
+  ],
+  "delivery": {
+    "global": "API digest against the artifact",
+    "cn": "API digest, or the asset's bytes where the API lists none, against the artifact"
+  }
+}

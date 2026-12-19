@@ -39,7 +39,10 @@ package = {
                             aarch64 = "https://github.com/xlings-res/llvm/releases/download/${version}/llvm-${version}-linux-aarch64.tar.gz",
                         },
                         macosx = "https://github.com/xlings-res/llvm/releases/download/${version}/llvm-${version}-macosx-arm64.tar.xz",
-                        windows = "https://github.com/xlings-res/llvm/releases/download/${version}/llvm-${version}-windows-x86_64.zip",
+                        windows = {
+                            x86_64 = "https://github.com/xlings-res/llvm/releases/download/${version}/llvm-${version}-windows-x86_64.zip",
+                            aarch64 = "https://github.com/xlings-res/llvm/releases/download/${version}/llvm-${version}-windows-aarch64.zip",
+                        },
                     },
                 },
                 CN = {
@@ -50,7 +53,10 @@ package = {
                             aarch64 = "https://gitcode.com/xlings-res/llvm/releases/download/${version}/llvm-${version}-linux-aarch64.tar.gz",
                         },
                         macosx = "https://gitcode.com/xlings-res/llvm/releases/download/${version}/llvm-${version}-macosx-arm64.tar.xz",
-                        windows = "https://gitcode.com/xlings-res/llvm/releases/download/${version}/llvm-${version}-windows-x86_64.zip",
+                        windows = {
+                            x86_64 = "https://gitcode.com/xlings-res/llvm/releases/download/${version}/llvm-${version}-windows-x86_64.zip",
+                            aarch64 = "https://gitcode.com/xlings-res/llvm/releases/download/${version}/llvm-${version}-windows-aarch64.zip",
+                        },
                     },
                 },
             },
@@ -245,14 +251,29 @@ package = {
             -- reads zlib and zstd. Every installed r3 links that way, hence
             -- the floor. Derived from the r3 archive by tools/res/build.sh
             -- (`llvm 23.1.3-r4`); no other file changed.
+            --
+            -- Windows on ARM64 (mcpp-community/mcpp design 2026-12-18 §11.1):
+            -- carved from upstream's aarch64-pc-windows-msvc release by
+            -- tools/res/build.sh (`LLVM_HOSTS=windows-aarch64 llvm 23.1.3`),
+            -- with the lld names revision 4 adds; the revision is the
+            -- version's, as on Linux.
             ["23.1.3"] = {
                 revision = 4,
                 floor = 4,
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/llvm/releases/download/23.1.3-r4/llvm-23.1.3-r4-windows-x86_64.zip",
-                    CN     = "https://gitcode.com/xlings-res/llvm/releases/download/23.1.3-r4/llvm-23.1.3-r4-windows-x86_64.zip",
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/llvm/releases/download/23.1.3-r4/llvm-23.1.3-r4-windows-x86_64.zip",
+                        CN     = "https://gitcode.com/xlings-res/llvm/releases/download/23.1.3-r4/llvm-23.1.3-r4-windows-x86_64.zip",
+                    },
+                    sha256 = "b811d386a32920f1a382e69275b1a387f902d1a13e0be8314fd0de39b324188f",
                 },
-                sha256 = "b811d386a32920f1a382e69275b1a387f902d1a13e0be8314fd0de39b324188f",
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/llvm/releases/download/23.1.3/llvm-23.1.3-windows-aarch64.zip",
+                        CN     = "https://gitcode.com/xlings-res/llvm/releases/download/23.1.3/llvm-23.1.3-windows-aarch64.zip",
+                    },
+                    sha256 = "d9c80eceef750789df7dea15f5d6f28f750088ceecac5573351e011e38a3338a",
+                },
             },
             ["23.1.6"] = {
                 -- Carved from upstream's release by tools/res/build.sh

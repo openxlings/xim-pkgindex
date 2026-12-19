@@ -56,6 +56,7 @@
 # Repacked, no build:
 #   patchelf      NixOS/patchelf's static release binary, under one directory
 #   mingw-gcc     winlibs' MinGW-w64 GCC for Windows, its directory renamed
+#   arm-mingw-gcc Arm's GNU toolchain for Windows on Arm64, its archive given a top directory
 #
 # Data, the same on every architecture (built once, <name>-<version>.tar.gz):
 #   terminfo        the terminal descriptions (ncurses' terminfo.src, compiled)
@@ -1024,7 +1025,8 @@ i586-pc-msdosdjgpp-gcc)
 llvm)
     if [[ "$version" != *-r* ]]; then
         # A release, carved from upstream's for each host this machine makes it
-        # for -- Linux of its own architecture and, on x86_64, Windows x86_64 --
+        # for -- Linux of its own architecture and, on x86_64, Windows x86_64 and
+        # Windows aarch64 (a Windows archive is repacked, not run, here) --
         # by .agents/tools/build-llvm-subpkg.sh (--pkg llvm: the slim toolchain of
         # the llvm-subpackaging skill) in the pinned Debian, with patchelf 0.19.3
         # and Debian's gcc (the libatomic beside libc++). Each archive carries
@@ -1061,12 +1063,21 @@ llvm)
         curl -fsSL --retry 3 -o "$work/$xl" "https://github.com/openxlings/xlings/releases/download/v$XLINGS_CLIENT/$xl"
         curl -fsSL --retry 3 -o "$work/$xl.sha256" "https://github.com/openxlings/xlings/releases/download/v$XLINGS_CLIENT/$xl.sha256"
         (cd "$work" && sha256sum -c "$xl.sha256" >/dev/null) || die "the xlings client does not match its digest"
-        hosts="linux-$arch"; [[ "$arch" == x86_64 ]] && hosts="linux-x86_64 windows-x86_64"
+        hosts="linux-$arch"; [[ "$arch" == x86_64 ]] && hosts="linux-x86_64 windows-x86_64 windows-aarch64"
+        # LLVM_HOSTS: a subset of them, for a host added to a release whose other
+        # archives are published (23.1.3's windows-aarch64, mcpp design
+        # 2026-12-18 §11.1): a carve is not byte-reproducible, so those are not
+        # carved again.
+        if [[ -n "${LLVM_HOSTS:-}" ]]; then
+            for h in $LLVM_HOSTS; do [[ " $hosts " == *" $h "* ]] || die "llvm: this machine makes no $h archive (it makes: $hosts)"; done
+            hosts="$LLVM_HOSTS"
+        fi
         for host in $hosts; do
             case "$host" in
                 linux-x86_64)   up="LLVM-$version-Linux-X64";  input_name=LLVM-Linux-X64 ;;
                 linux-aarch64)  up="LLVM-$version-Linux-ARM64"; input_name=LLVM-Linux-ARM64 ;;
                 windows-x86_64) up="clang+llvm-$version-x86_64-pc-windows-msvc"; input_name=clang+llvm-x86_64-pc-windows-msvc ;;
+                windows-aarch64) up="clang+llvm-$version-aarch64-pc-windows-msvc"; input_name=clang+llvm-aarch64-pc-windows-msvc ;;
             esac
             d="llvm-$version-$host"; platform="${host%-*}"
             source_of "$input_name" "$version" \
@@ -1089,7 +1100,7 @@ llvm)
                     cmp -s "$top/bin/$name" "$top/bin/lld-link.exe" \
                         || die "upstream's bin/$name is not its bin/lld-link.exe"
                 done
-                printf '%s\n' "llvm $version for Windows x86_64: carved from $up.tar.zst (github.com/llvm/llvm-project, release llvmorg-$version, sha256 $(input "$input_name" "$version")) by .agents/tools/build-llvm-subpkg.sh --pkg llvm, with bin/ld.lld.exe, bin/ld64.lld.exe and bin/wasm-ld.exe added: the files of these names in that release, each byte-identical to its bin/lld-link.exe. clang's driver links an ELF target with ld.lld, Mach-O with ld64.lld and WebAssembly with wasm-ld, found beside it." \
+                printf '%s\n' "llvm $version for Windows ${host#*-}: carved from $up.tar.zst (github.com/llvm/llvm-project, release llvmorg-$version, sha256 $(input "$input_name" "$version")) by .agents/tools/build-llvm-subpkg.sh --pkg llvm, with bin/ld.lld.exe, bin/ld64.lld.exe and bin/wasm-ld.exe added: the files of these names in that release, each byte-identical to its bin/lld-link.exe. clang's driver links an ELF target with ld.lld, Mach-O with ld64.lld and WebAssembly with wasm-ld, found beside it." \
                     > "$work/README.provenance"
                 python3 -I "$here/revision.py" zip "$work/carve/$d.zip" "$out/$d.zip" "$d" "$d" \
                     --same bin/lld-link.exe=bin/ld.lld.exe --same bin/lld-link.exe=bin/ld64.lld.exe \
@@ -1474,6 +1485,28 @@ patchelf)
     [[ "$("$work/$d/bin/patchelf" --version)" == "patchelf $version" ]] || die "patchelf does not report $version"
     provenance "$d" "patchelf $version: the files of patchelf-$version-$arch.tar.gz (github.com/NixOS/patchelf, release $version, sha256 $(input "patchelf-$arch" "$version")), unchanged, under patchelf-$version-linux-$arch/"
     pack "$d" ;;
+arm-mingw-gcc)
+    # Arm's GNU toolchain for Windows on Arm64 (github.com/arm/gnu-toolchain-for-windows-on-arm64):
+    # GCC for aarch64-w64-mingw32 with its own binutils, MinGW-w64 CRT and libstdc++ (exceptions by
+    # SJLJ), a weekly pre-release of the upstream projects' commits of that week, which runs on
+    # Windows on ARM64 itself. Its archive keeps the tree at its root, and is given the top directory
+    # <name>-<version>-windows-aarch64/ (revision.py, every entry's compressed bytes unchanged). No
+    # build. The version is GCC's, a prerelease named by Arm's release: 17.0.0-2026.12.19 is GCC
+    # 17.0.0 of the release v2026.12.19 (eight digits after a dash read as a commit, which has no
+    # release order). Not the release's cross toolchains: their programs need the host's libraries
+    # (Linux: glibc 2.38, libz and libzstd; macOS: Homebrew's libzstd at /opt/homebrew).
+    snapshot="${version##*-}"
+    [[ "$snapshot" =~ ^[0-9]{4}\.[0-9]{2}\.[0-9]{2}$ ]] || die "arm-mingw-gcc: $version names no Arm release"
+    in="aarch64-w64-mingw32-$snapshot.zip"
+    d="$what-$version-windows-aarch64"
+    source_of arm-mingw-gcc-windows-aarch64 "$version" \
+        "https://github.com/arm/gnu-toolchain-for-windows-on-arm64/releases/download/v$snapshot/$in" "$work/$in"
+    printf '%s\n' "Arm's GNU toolchain for Windows on Arm64: $in (github.com/arm/gnu-toolchain-for-windows-on-arm64, release v$snapshot, sha256 $(input arm-mingw-gcc-windows-aarch64 "$version")), its tree given the top directory $d/; no other file changed. The release's notes name the binutils, GCC and MinGW-w64 commits it is built from." \
+        > "$work/README.provenance"
+    python3 -I "$here/revision.py" zip "$work/$in" "$out/$d.zip" "" "$d" \
+        --add "README.provenance=$work/README.provenance" \
+        || die "arm-mingw-gcc $version: the archive is not Arm's given a top directory"
+    seal "$out/$d.zip" ;;
 mingw-gcc)
     # winlibs' standalone MinGW-w64 GCC for Windows x86_64 (POSIX threads,
     # SEH, UCRT, without LLVM), its top directory mingw64/ renamed to

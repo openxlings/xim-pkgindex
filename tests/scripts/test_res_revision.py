@@ -104,6 +104,27 @@ def test_tar_renames_and_keeps_every_member(tmp_path):
         assert t.extractfile("base-14.5-r3/README.provenance").read() == b"derived\n"
 
 
+def test_zip_of_a_root_level_archive_is_given_a_top_directory(tmp_path):
+    # Arm's GNU toolchain for Windows on Arm64 ships its tree at the archive's root.
+    src = tmp_path / "aarch64-w64-mingw32-2026.12.19.zip"
+    with zipfile.ZipFile(src, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("bin/", "")
+        z.writestr("bin/g++.exe", b"MZ" + bytes(range(256)) * 300)
+        z.writestr("lib/gcc/aarch64-w64-mingw32/17.0.0/libstdc++.modules.json", "{}\n")
+    note = tmp_path / "note"
+    note.write_text("provenance\n")
+    out = tmp_path / "arm-mingw-gcc-17.0.0-2026.12.19-windows-aarch64.zip"
+    top = "arm-mingw-gcc-17.0.0-2026.12.19-windows-aarch64"
+    r = revision("zip", src, out, "", top, "--add", f"README.provenance={note}")
+    assert r.returncode == 0, r.stderr.decode()
+    with zipfile.ZipFile(out) as z, zipfile.ZipFile(src) as a:
+        assert sorted(z.namelist()) == sorted(
+            [f"{top}/bin/", f"{top}/bin/g++.exe", f"{top}/lib/gcc/aarch64-w64-mingw32/17.0.0/libstdc++.modules.json",
+             f"{top}/README.provenance"])
+        assert z.read(f"{top}/bin/g++.exe") == a.read("bin/g++.exe")
+        assert z.testzip() is None
+
+
 def test_tar_digests_names_upstream_members(tmp_path):
     stream = io.BytesIO()
     with tarfile.open(fileobj=stream, mode="w") as t:
