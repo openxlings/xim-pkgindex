@@ -28,7 +28,8 @@ package = {
     xpm = {
         linux = {
             ["latest"] = { ref = "2026.10.16.2" },
-            ["0.1.0"] = {},
+            -- x86_64 alone: it names x86_64-only packages (xpkg §4.4).
+            ["0.1.0"] = { x86_64 = {} },
             ["2026.10.13.1"] = {},
             ["2026.10.15.1"] = {},
             ["2026.10.16.1"] = {},
@@ -82,13 +83,6 @@ local versions = {
         files = luban_desktop.files(aarch64 and "labwc-desktop" or "xdesk-classic", { luban.checks("desktop", luban_desktop.CHECKS) }),
     },
 }
-
--- 0.1.0 names x86_64-only packages: an aarch64 reader refuses it rather than
--- make an environment half.
-if aarch64 then
-    package.xpm.linux["0.1.0"] = nil
-    versions["0.1.0"] = nil
-end
 
 function install()
     return luban.edition({ id = "desktop", variant = "Desktop", versions = versions })

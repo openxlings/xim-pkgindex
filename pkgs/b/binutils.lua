@@ -118,21 +118,14 @@ package = {
             },
             ["2.42"] = {
                 url = "XLINGS_RES",
-                sha256 = {
-                    x86_64 = "32ec131327cd10624f70741fc553ad369f8f53ee4b79276a44f572c6d8190fd7",
-                    aarch64 = "6d74f5678595e42007ad959d1cf4fab881f47bea73d21e5c9fea0f63390d75b3",
-                },
+                -- x86_64's alone: the aarch64 asset of 2.42 holds hard links, and an
+                -- aarch64 request is answered by 2.42.1 (xpkg §4.4).
+                sha256 = { x86_64 = "32ec131327cd10624f70741fc553ad369f8f53ee4b79276a44f572c6d8190fd7" },
             },
         },
     },
 }
 
--- 2.42 is x86_64's key (its aarch64 asset holds hard links): an aarch64
--- reader takes 2.42.1.
-local recipe_arch = (os.arch and os.arch())
-if recipe_arch == "aarch64" or recipe_arch == "arm64" then
-    package.xpm.linux["2.42"] = nil
-end
 
 import("xim.libxpkg.log")
 import("xim.libxpkg.pkginfo")
