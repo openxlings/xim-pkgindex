@@ -39,7 +39,10 @@ package = {
                             aarch64 = "https://github.com/xlings-res/llvm/releases/download/${version}/llvm-${version}-linux-aarch64.tar.gz",
                         },
                         macosx = "https://github.com/xlings-res/llvm/releases/download/${version}/llvm-${version}-macosx-arm64.tar.xz",
-                        windows = "https://github.com/xlings-res/llvm/releases/download/${version}/llvm-${version}-windows-x86_64.zip",
+                        windows = {
+                            x86_64 = "https://github.com/xlings-res/llvm/releases/download/${version}/llvm-${version}-windows-x86_64.zip",
+                            aarch64 = "https://github.com/xlings-res/llvm/releases/download/${version}/llvm-${version}-windows-aarch64.zip",
+                        },
                     },
                 },
                 CN = {
@@ -50,7 +53,10 @@ package = {
                             aarch64 = "https://gitcode.com/xlings-res/llvm/releases/download/${version}/llvm-${version}-linux-aarch64.tar.gz",
                         },
                         macosx = "https://gitcode.com/xlings-res/llvm/releases/download/${version}/llvm-${version}-macosx-arm64.tar.xz",
-                        windows = "https://gitcode.com/xlings-res/llvm/releases/download/${version}/llvm-${version}-windows-x86_64.zip",
+                        windows = {
+                            x86_64 = "https://gitcode.com/xlings-res/llvm/releases/download/${version}/llvm-${version}-windows-x86_64.zip",
+                            aarch64 = "https://gitcode.com/xlings-res/llvm/releases/download/${version}/llvm-${version}-windows-aarch64.zip",
+                        },
                     },
                 },
             },

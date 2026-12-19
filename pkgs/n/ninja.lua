@@ -36,6 +36,7 @@ package = {
                         },
                         windows = {
                             x86_64 = "https://github.com/xlings-res/ninja/releases/download/${version}/ninja-${version}-windows-x86_64.zip",
+                            aarch64 = "https://github.com/xlings-res/ninja/releases/download/${version}/ninja-${version}-windows-aarch64.zip",
                         },
                     },
                     required = true,
@@ -51,6 +52,7 @@ package = {
                         },
                         windows = {
                             x86_64 = "https://gitcode.com/xlings-res/ninja/releases/download/${version}/ninja-${version}-windows-x86_64.zip",
+                            aarch64 = "https://gitcode.com/xlings-res/ninja/releases/download/${version}/ninja-${version}-windows-aarch64.zip",
                         },
                     },
                     required = true,

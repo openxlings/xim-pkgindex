@@ -3,6 +3,7 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import subprocess
 
 import pytest
 
@@ -60,3 +61,27 @@ def test_published_r4_stays_bound_to_reviewed_native_r3(change):
     else:
         with pytest.raises(ValueError, match='derivation'):
             mod.validate_glibc_derivation(revision, name, digest, proof, ledger, derived)
+
+
+@pytest.mark.parametrize('now, passes', [('a', True), ('b', True), ('c', False)])
+def test_a_reviewed_builder_revision_stands_for_the_sources(monkeypatch, now, passes):
+    """The source run's builder, or a revision reviewed as equivalent to it by
+    exact blob; any other revision fails closed."""
+    path = '.agents/tools/build-llvm-subpkg.sh'
+    monkeypatch.setattr(mod, 'EQUIVALENT_BUILDERS', {path: {'a': {'b'}}})
+    monkeypatch.setattr(mod, '_blobs', lambda commit, *paths: {path: 'a' if commit != 'HEAD' else now})
+    if passes:
+        mod.require_unchanged_builders('f' * 40, [path], glibc=False)
+    else:
+        with pytest.raises(ValueError, match='a builder changed'):
+            mod.require_unchanged_builders('f' * 40, [path], glibc=False)
+
+
+def test_the_reviewed_revision_is_the_builder_here():
+    """The equivalence names this tree's builder, so the gate holds for it."""
+    path = '.agents/tools/build-llvm-subpkg.sh'
+    here = subprocess.run(['git', 'rev-parse', f'HEAD:{path}'], cwd=ROOT, capture_output=True, text=True)
+    if here.returncode:
+        pytest.skip('no git history')
+    blobs = {b for revisions in mod.EQUIVALENT_BUILDERS[path].values() for b in revisions}
+    assert here.stdout.strip() in blobs
