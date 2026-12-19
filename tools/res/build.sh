@@ -56,6 +56,7 @@
 # Repacked, no build:
 #   patchelf      NixOS/patchelf's static release binary, under one directory
 #   mingw-gcc     winlibs' MinGW-w64 GCC for Windows, its directory renamed
+#   arm-mingw-gcc Arm's GNU toolchain for Windows on Arm64, its archive given a top directory
 #
 # Data, the same on every architecture (built once, <name>-<version>.tar.gz):
 #   terminfo        the terminal descriptions (ncurses' terminfo.src, compiled)
@@ -1484,6 +1485,28 @@ patchelf)
     [[ "$("$work/$d/bin/patchelf" --version)" == "patchelf $version" ]] || die "patchelf does not report $version"
     provenance "$d" "patchelf $version: the files of patchelf-$version-$arch.tar.gz (github.com/NixOS/patchelf, release $version, sha256 $(input "patchelf-$arch" "$version")), unchanged, under patchelf-$version-linux-$arch/"
     pack "$d" ;;
+arm-mingw-gcc)
+    # Arm's GNU toolchain for Windows on Arm64 (github.com/arm/gnu-toolchain-for-windows-on-arm64):
+    # GCC for aarch64-w64-mingw32 with its own binutils, MinGW-w64 CRT and libstdc++ (exceptions by
+    # SJLJ), a weekly pre-release of the upstream projects' commits of that week, which runs on
+    # Windows on ARM64 itself. Its archive keeps the tree at its root, and is given the top directory
+    # <name>-<version>-windows-aarch64/ (revision.py, every entry's compressed bytes unchanged). No
+    # build. The version is GCC's with the snapshot's date: 17.0.0-20261219 is the release
+    # v2026.12.19. Not the release's cross toolchains: their programs need the host's libraries
+    # (Linux: glibc 2.38, libz and libzstd; macOS: Homebrew's libzstd at /opt/homebrew).
+    date="${version##*-}"
+    [[ "$date" =~ ^[0-9]{8}$ ]] || die "arm-mingw-gcc: $version names no snapshot date"
+    snapshot="${date:0:4}.${date:4:2}.${date:6:2}"
+    in="aarch64-w64-mingw32-$snapshot.zip"
+    d="$what-$version-windows-aarch64"
+    source_of arm-mingw-gcc-windows-aarch64 "$version" \
+        "https://github.com/arm/gnu-toolchain-for-windows-on-arm64/releases/download/v$snapshot/$in" "$work/$in"
+    printf '%s\n' "Arm's GNU toolchain for Windows on Arm64: $in (github.com/arm/gnu-toolchain-for-windows-on-arm64, release v$snapshot, sha256 $(input arm-mingw-gcc-windows-aarch64 "$version")), its tree given the top directory $d/; no other file changed. The release's notes name the binutils, GCC and MinGW-w64 commits it is built from." \
+        > "$work/README.provenance"
+    python3 -I "$here/revision.py" zip "$work/$in" "$out/$d.zip" "" "$d" \
+        --add "README.provenance=$work/README.provenance" \
+        || die "arm-mingw-gcc $version: the archive is not Arm's given a top directory"
+    seal "$out/$d.zip" ;;
 mingw-gcc)
     # winlibs' standalone MinGW-w64 GCC for Windows x86_64 (POSIX threads,
     # SEH, UCRT, without LLVM), its top directory mingw64/ renamed to

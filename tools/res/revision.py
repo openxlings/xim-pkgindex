@@ -20,6 +20,10 @@ is recompressed, so the output is the same bytes on every machine.
 compresses with xz at preset 9; `--add` writes a file of ours with the
 metadata of the archive's top directory.
 
+An empty `<from-top>` of `zip` is the archive's root: an upstream archive whose
+members are not under one directory (`bin/`, `lib/`) is given `<to-top>`, each
+entry under it with its compressed bytes unchanged.
+
 `digest` prints the sha256 of one member of a zip, `tar-digests` that of each
 member of a tar stream whose path below the stream's top directory is named
 (upstream's archive, to tie an added file to the release it comes from).
@@ -48,6 +52,12 @@ def fail(message: str) -> None:
 
 
 def renamed(name: str, old: str, new: str) -> str:
+    if not old:
+        if name in ("", "."):
+            return new
+        if name == "./":
+            return new + "/"
+        return f"{new}/{name[2:] if name.startswith('./') else name}"
     if name == old or name == old + "/":
         return new + name[len(old):]
     if not name.startswith(old + "/"):
@@ -117,6 +127,10 @@ def write_zip(data: bytes, entries: list[dict], out: Path) -> None:
         f.write(struct.pack("<IHHHHIIH", END, 0, 0, len(entries), len(entries), len(central), start, 0))
 
 
+def under(top: str, member: str) -> str:
+    return f"{top}/{member}" if top else member
+
+
 def derive_zip(src: Path, dst: Path, old: str, new: str, same: list[tuple[str, str]],
                add: list[tuple[str, str]]) -> None:
     data = src.read_bytes()
@@ -126,11 +140,11 @@ def derive_zip(src: Path, dst: Path, old: str, new: str, same: list[tuple[str, s
         e["name"] = renamed(e["name"], old, new)
     aliases: dict[str, list[dict]] = {}
     for member, alias in same:
-        source = by_name.get(f"{old}/{member}")
+        source = by_name.get(under(old, member))
         if source is None:
-            fail(f"{old}/{member} is not in {src.name}")
-        if f"{old}/{alias}" in by_name:
-            fail(f"{old}/{alias} is already in {src.name}")
+            fail(f"{under(old, member)} is not in {src.name}")
+        if under(old, alias) in by_name:
+            fail(f"{under(old, alias)} is already in {src.name}")
         aliases.setdefault(id(source), []).append(dict(source, name=f"{new}/{alias}"))
     out = []
     for e in entries:
@@ -183,6 +197,8 @@ def header_format(src: Path) -> int:
 
 def derive_tar(src: Path, dst: Path, old: str, new: str, add: list[tuple[str, str]]) -> None:
     form = header_format(src)
+    if not old:
+        fail("tar derives from an archive's top directory: name it")
     with tarfile.open(src, "r:xz") as a:
         members = a.getmembers()
         top = next((m for m in members if m.name == old), None)
@@ -207,7 +223,7 @@ def tar_index(path: Path, old: str | None = None, new: str | None = None) -> dic
     out = {}
     with tarfile.open(path, "r:xz") as t:
         for m in t:
-            name = renamed(m.name, old, new) if old else m.name
+            name = renamed(m.name, old, new) if new else m.name
             body = hashlib.sha256(t.extractfile(m).read()).hexdigest() if m.isfile() else None
             out[name] = (m.type, m.mode, m.uid, m.gid, m.mtime, m.linkname if m.issym() else "", body)
     return out
