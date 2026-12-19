@@ -29,6 +29,7 @@
       ".github/ci-profiles.json",
       ".github/res-build-matrix.json",
       ".github/scripts/**",
+      "index-compat.json",
       ".github/scripts/ci-res-plan.py",
       ".github/workflows/**",
       ".github/workflows/ci-tools.yml",
