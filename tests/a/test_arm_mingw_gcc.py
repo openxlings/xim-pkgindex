@@ -24,7 +24,7 @@ from tests.lib.platform_utils import current_arch, current_platform, subos_bin_d
 from tests.lib.xpkg_parser import parse_xpkg
 
 NAME = "arm-mingw-gcc"
-VERSION = "17.0.0-20261219"
+VERSION = "17.0.0-2026.12.19"
 PKG = f"xim:{NAME}@{VERSION}"
 PKG_FILE = "pkgs/a/arm-mingw-gcc.lua"
 ASSET = f"{NAME}-{VERSION}-windows-aarch64.zip"
@@ -58,11 +58,18 @@ class TestStatic:
         assert_no_typos(PKG_FILE)
 
     @pytest.mark.static
-    def test_every_program_is_target_prefixed(self, meta):
-        """The payload's unprefixed gcc and g++ stay its own: they would shadow another provider's."""
-        assert meta.programs
-        for prog in meta.programs:
-            assert prog.startswith("aarch64-w64-mingw32-"), f"{prog} has no target prefix"
+    def test_it_registers_the_gcc_group_and_the_prefixed_drivers(self, meta):
+        """The GCC of Windows on ARM64 registers the group xim:gcc registers, with no flavor, and
+        the target-prefixed drivers (docs/10, "Programs, versions and flavors")."""
+        for prog in ("gcc", "g++", "c++", "cpp", "gcc-ar", "gcov", "aarch64-w64-mingw32-g++"):
+            assert prog in meta.programs, prog
+        assert "flavor =" not in meta.raw_content
+
+    @pytest.mark.static
+    def test_the_version_is_ordered(self):
+        """A prerelease named by Arm's release: eight digits after a dash read as a commit, which
+        has no release order for the updater."""
+        assert re.fullmatch(r"17\.0\.0-\d{4}\.\d{2}\.\d{2}", VERSION)
 
     @pytest.mark.static
     def test_windows_on_arm64_alone(self, meta):
@@ -124,7 +131,7 @@ class TestVerify:
     @pytest.mark.verify
     @on_windows_arm64
     def test_shims(self):
-        for prog in ("aarch64-w64-mingw32-gcc", "aarch64-w64-mingw32-g++"):
+        for prog in ("gcc", "g++", "aarch64-w64-mingw32-gcc", "aarch64-w64-mingw32-g++"):
             assert_xvm_shim_exists(prog)
 
     @pytest.mark.verify

@@ -113,8 +113,8 @@ def test_zip_of_a_root_level_archive_is_given_a_top_directory(tmp_path):
         z.writestr("lib/gcc/aarch64-w64-mingw32/17.0.0/libstdc++.modules.json", "{}\n")
     note = tmp_path / "note"
     note.write_text("provenance\n")
-    out = tmp_path / "arm-mingw-gcc-17.0.0-20261219-windows-aarch64.zip"
-    top = "arm-mingw-gcc-17.0.0-20261219-windows-aarch64"
+    out = tmp_path / "arm-mingw-gcc-17.0.0-2026.12.19-windows-aarch64.zip"
+    top = "arm-mingw-gcc-17.0.0-2026.12.19-windows-aarch64"
     r = revision("zip", src, out, "", top, "--add", f"README.provenance={note}")
     assert r.returncode == 0, r.stderr.decode()
     with zipfile.ZipFile(out) as z, zipfile.ZipFile(src) as a:

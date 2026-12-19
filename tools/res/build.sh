@@ -1491,12 +1491,12 @@ arm-mingw-gcc)
     # SJLJ), a weekly pre-release of the upstream projects' commits of that week, which runs on
     # Windows on ARM64 itself. Its archive keeps the tree at its root, and is given the top directory
     # <name>-<version>-windows-aarch64/ (revision.py, every entry's compressed bytes unchanged). No
-    # build. The version is GCC's with the snapshot's date: 17.0.0-20261219 is the release
-    # v2026.12.19. Not the release's cross toolchains: their programs need the host's libraries
+    # build. The version is GCC's, a prerelease named by Arm's release: 17.0.0-2026.12.19 is GCC
+    # 17.0.0 of the release v2026.12.19 (eight digits after a dash read as a commit, which has no
+    # release order). Not the release's cross toolchains: their programs need the host's libraries
     # (Linux: glibc 2.38, libz and libzstd; macOS: Homebrew's libzstd at /opt/homebrew).
-    date="${version##*-}"
-    [[ "$date" =~ ^[0-9]{8}$ ]] || die "arm-mingw-gcc: $version names no snapshot date"
-    snapshot="${date:0:4}.${date:4:2}.${date:6:2}"
+    snapshot="${version##*-}"
+    [[ "$snapshot" =~ ^[0-9]{4}\.[0-9]{2}\.[0-9]{2}$ ]] || die "arm-mingw-gcc: $version names no Arm release"
     in="aarch64-w64-mingw32-$snapshot.zip"
     d="$what-$version-windows-aarch64"
     source_of arm-mingw-gcc-windows-aarch64 "$version" \

@@ -1,9 +1,9 @@
 -- arm-mingw-gcc: Arm's GNU toolchain for Windows on Arm64 -- GCC, binutils and MinGW-w64 for
 -- aarch64-w64-mingw32, the toolchain that runs on Windows on ARM64 itself
 -- (github.com/arm/gnu-toolchain-for-windows-on-arm64). Arm publishes a weekly pre-release built
--- from the upstream projects' commits of that week; the version here is GCC's with the
--- snapshot's date (17.0.0-20261219 is the release v2026.12.19, whose notes name the binutils,
--- GCC and MinGW-w64 commits).
+-- from the upstream projects' commits of that week; the version here is GCC's, a prerelease named
+-- by Arm's release: 17.0.0-2026.12.19 is GCC 17.0.0 of the release v2026.12.19, whose notes name
+-- the binutils, GCC and MinGW-w64 commits.
 --
 -- Mirrored at xlings-res/arm-mingw-gcc (GLOBAL github, CN gitcode xlings-res-1) by
 -- `tools/res/build.sh arm-mingw-gcc`: Arm's archive keeps its tree at the root, and is given the
@@ -22,7 +22,10 @@
 -- Not the release's cross toolchains for Linux and macOS arm64: their programs need the host's
 -- libraries (Linux: glibc 2.38, libz and libzstd; macOS: Homebrew's libzstd at /opt/homebrew).
 --
--- mcpp names it for `gcc` on aarch64-windows-gnu (its `mingw-gcc-aarch64` provider).
+-- It is the GCC of Windows on ARM64 (`xim:gcc` takes it there), so it registers the GCC group
+-- under its own version, with no flavor (docs/10, "Programs, versions and flavors"), beside the
+-- target-prefixed names. mcpp names it for `gcc` on aarch64-windows-gnu (its `mingw-gcc-aarch64`
+-- provider).
 package = {
     spec = "3",
     homepage = "https://github.com/arm/gnu-toolchain-for-windows-on-arm64",
@@ -37,12 +40,17 @@ package = {
     categories = {"compiler", "toolchain", "gcc", "mingw"},
     keywords = {"gcc", "g++", "mingw", "mingw-w64", "windows", "arm64", "aarch64", "woa", "compiler"},
     xvm_enable = true,
-    -- The target-prefixed programs: the unprefixed gcc and g++ of this payload stay its own, so
-    -- they never shadow another provider's on the same machine.
     programs = {
+        -- The GCC group, as xim:gcc registers it on Linux.
+        "gcc", "g++", "c++", "cpp", "gcc-ar", "gcc-nm", "gcc-ranlib", "gcov", "gcov-dump", "gcov-tool",
+        "gfortran", "lto-dump",
+        -- The target-prefixed drivers.
         "aarch64-w64-mingw32-gcc", "aarch64-w64-mingw32-g++", "aarch64-w64-mingw32-c++",
         "aarch64-w64-mingw32-gcc-ar", "aarch64-w64-mingw32-gcc-nm", "aarch64-w64-mingw32-gcc-ranlib",
         "aarch64-w64-mingw32-gfortran",
+        -- binutils.
+        "addr2line", "ar", "as", "c++filt", "dlltool", "elfedit", "gprof", "ld", "nm", "objcopy",
+        "objdump", "ranlib", "readelf", "size", "strings", "strip", "windmc", "windres",
     },
 
     extensions = {
@@ -73,14 +81,14 @@ package = {
     xpm = {
         windows = {
             strip = 1,
-            ["latest"] = { ref = "17.0.0-20261219" },
-            ["17.0.0-20261219"] = {
+            ["latest"] = { ref = "17.0.0-2026.12.19" },
+            ["17.0.0-2026.12.19"] = {
                 aarch64 = {
                     url = {
-                        GLOBAL = "https://github.com/xlings-res/arm-mingw-gcc/releases/download/17.0.0-20261219/arm-mingw-gcc-17.0.0-20261219-windows-aarch64.zip",
-                        CN     = "https://gitcode.com/xlings-res-1/arm-mingw-gcc/releases/download/17.0.0-20261219/arm-mingw-gcc-17.0.0-20261219-windows-aarch64.zip",
+                        GLOBAL = "https://github.com/xlings-res/arm-mingw-gcc/releases/download/17.0.0-2026.12.19/arm-mingw-gcc-17.0.0-2026.12.19-windows-aarch64.zip",
+                        CN     = "https://gitcode.com/xlings-res-1/arm-mingw-gcc/releases/download/17.0.0-2026.12.19/arm-mingw-gcc-17.0.0-2026.12.19-windows-aarch64.zip",
                     },
-                    sha256 = "e397f9a80d6e0aca60208769cf84a8d2659a2382acab28fd20a3919ef26cb449",
+                    sha256 = "ba16f1ceeeff57552f6f8c305dc924237c8b03101aa79c6a8ac60e521aba947c",
                 },
             },
         },

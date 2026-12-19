@@ -110,7 +110,7 @@ patchelf-aarch64 0.19.3 2281dd071995b449b9ce7c53c71d6d56ec3a280ae1cc66b779442abf
 winlibs-x86_64-posix-seh-ucrt 16.2.0 3c69305081e4a647144339a936244fcf7d3d9e558319e1ad7be2cd2886d4b6a1
 # Arm's GNU toolchain for Windows on Arm64, release v2026.12.19 (the digest GitHub records for
 # the asset): the toolchain that runs on Windows on ARM64.
-arm-mingw-gcc-windows-aarch64 17.0.0-20261219 636daae661efb8b57d2bc71a55752209f906ec89123a9a5dde2f551b7e7913f0
+arm-mingw-gcc-windows-aarch64 17.0.0-2026.12.19 636daae661efb8b57d2bc71a55752209f906ec89123a9a5dde2f551b7e7913f0
 # The graphics stack (tools/res/graphics, XLINGS_GFX_INPUTS): upstream release tarballs, digests
 # measured when added (llvm-project's is GitHub's asset digest); wayland 1.23.1 is above.
 alsa-lib 1.2.11 9f3f2f69b995f9ad37359072fbc69a3a88bfba081fc83e9be30e14662795bb4d
