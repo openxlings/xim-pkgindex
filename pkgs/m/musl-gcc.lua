@@ -229,9 +229,9 @@ local function __gcc_flavor_tools(triple)
     }
 end
 
-local function __gcc_flavor_version()
-    return pkginfo.version() .. "-musl"
-end
+-- The flavor this toolchain registers the GCC group under (xpkg §7.2): `xlings use gcc
+-- <version>-musl`.
+local GCC_FLAVOR = "musl"
 
 local function __gcc_flavor_root_name()
     return "xim-musl-gnu-gcc"
@@ -250,48 +250,24 @@ end
 
 local function __register_as_gcc_flavor()
     local gcc_bindir = path.join(pkginfo.install_dir(), "bin")
-    local flavor_ver = __gcc_flavor_version()
     local alias_args = __gcc_flavor_alias_args()
     local root_name = __gcc_flavor_root_name()
-    local flavor_root = string.format("%s@%s", root_name, flavor_ver)
+    local flavor_root = string.format("%s@%s", root_name, pkginfo.version())
 
     log.info("registering musl-gcc as gcc flavor %s (root: %s) ...",
-             flavor_ver, flavor_root)
+             GCC_FLAVOR, flavor_root)
 
-    -- Anchor a virtual root node for this flavor's subtree.
-    --
-    -- The version is explicit and MUST equal flavor_ver: xvm.add() defaults
-    -- `version` to pkginfo.version() ("16.1.0"), while every child below binds
-    -- to `<root_name>@<flavor_ver>` ("16.1.0-musl"). Those are different exact
-    -- nodes, so the root the children name was never registered.
-    --
-    -- xlings 2026.7.27.1 enforces this (registration.cppm: the binding root
-    -- must be an exact node in the same batch) and rejects the whole batch:
-    --
-    --   error: registration binding root is not an exact batch node
-    --     code:     xvm-binding-root-missing
-    --     provider: xim:musl-gcc@16.1.0
-    --     at:       xim-musl-gnu-gcc@16.1.0-musl
-    --
-    -- gcc.lua gets away with the bare form only because its children bind to
-    -- `xim-gnu-gcc@<pkginfo.version()>`, which is exactly what the default
-    -- fills in. This recipe's flavor suffix breaks that coincidence.
-    --
-    -- `type = "group"` because this node names no artifact: no bindir, no
-    -- alias, nothing to dispatch to. Left as the default `program` it got a
-    -- shim under `bin/xim-musl-gnu-gcc` that could only ever print "no active
-    -- version" -- openxlings/xlings#452, where `self doctor` called it an
-    -- orphan, `--fix` deleted it, and the next install wrote it again.
-    -- Same idiom, same reason as ripgrep.lua / rust.lua / e2fsprogs.lua.
-    -- Verified against a released 0.4.68: an old client accepts a
-    -- group-typed binding root and simply ignores it.
-    xvm.add(root_name, { version = flavor_ver, type = "group" })
+    -- The root's name is this flavor's own, so it carries no flavor (xpkg §7.2): its version is
+    -- the package's, the one xvm.add fills in, and the children bind to it under that version
+    -- while they themselves -- `gcc`, `g++` and the rest, names every GCC shares -- register
+    -- under the flavor. `type = "group"`: the node names no artifact (openxlings/xlings#452).
+    xvm.add(root_name, { type = "group" })
 
     for prog, target in pairs(__gcc_flavor_progs(__musl_triple())) do
         xvm.add(prog, {
             bindir  = gcc_bindir,
             alias   = target .. alias_args,
-            version = flavor_ver,
+            flavor  = GCC_FLAVOR,
             binding = flavor_root,
         })
     end
@@ -302,7 +278,7 @@ local function __register_as_gcc_flavor()
             xvm.add(prog, {
                 bindir  = gcc_bindir,
                 alias   = target,
-                version = flavor_ver,
+                flavor  = GCC_FLAVOR,
                 binding = flavor_root,
             })
         end
@@ -310,18 +286,17 @@ local function __register_as_gcc_flavor()
 end
 
 local function __unregister_gcc_flavor()
-    local flavor_ver = __gcc_flavor_version()
     for prog, _ in pairs(__gcc_flavor_progs(__musl_triple())) do
-        xvm.remove(prog, flavor_ver)
+        xvm.remove(prog, { flavor = GCC_FLAVOR })
     end
     for prog, _ in pairs(__gcc_flavor_tools(__musl_triple())) do
-        xvm.remove(prog, flavor_ver)
+        xvm.remove(prog, { flavor = GCC_FLAVOR })
     end
     -- Drop the virtual root only if no other musl-gcc version still hangs
     -- registrations off it (xvm.remove on an empty target is a no-op there).
     -- Versioned to match the node __register_as_gcc_flavor actually created;
     -- the bare form would target <root>@<pkginfo.version()>, which is not it.
-    xvm.remove(__gcc_flavor_root_name(), flavor_ver)
+    xvm.remove(__gcc_flavor_root_name(), pkginfo.version())
 end
 
 local function __remove_specs()

@@ -147,9 +147,6 @@ end
 local PROGRAMS = { "java", "javac", "jar", "javadoc" }
 local FLAVOR = "temurin"
 
-local function flavor_version()
-    return pkginfo.version() .. "-" .. FLAVOR
-end
 
 function config()
     local java_home = pkginfo.install_dir()
@@ -163,15 +160,15 @@ function config()
     for _, prog in ipairs(PROGRAMS) do
         xvm.add(prog, {
             bindir = bindir,
-            version = flavor_version(),
+            flavor = FLAVOR,
             binding = binding,
             envs = env,
         })
     end
 
     log.info("jdk8-temurin: JAVA_HOME = %s", java_home)
-    log.info("jdk8-temurin: java/javac/jar/javadoc registered as %s; other JDK tools live in %s",
-             flavor_version(), bindir)
+    log.info("jdk8-temurin: java/javac/jar/javadoc registered as %s, flavor %s; other JDK tools live in %s",
+             pkginfo.version(), FLAVOR, bindir)
 
     return true
 end
@@ -180,7 +177,7 @@ function uninstall()
     -- Both removals are version-scoped: another installed JDK version (or, for
     -- the shared names, another JDK distribution) must keep its nodes.
     for _, prog in ipairs(PROGRAMS) do
-        xvm.remove(prog, flavor_version())
+        xvm.remove(prog, { flavor = FLAVOR })
     end
     xvm.remove("jdk8-temurin", pkginfo.version())
     return true

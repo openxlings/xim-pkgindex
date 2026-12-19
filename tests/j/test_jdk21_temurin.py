@@ -94,10 +94,11 @@ class TestStatic:
     def test_shared_names_are_flavor_scoped(self, meta):
         """java/javac 等是所有 JDK 发行版共享的名字, 必须带 flavor 版本"""
         code = _code(meta.raw_content)
-        assert re.search(r'version\s*=\s*flavor_version\(\)', code), \
-            "共享程序名必须用 flavor_version() 注册"
-        assert re.search(r'pkginfo\.version\(\)\s*\.\.\s*"-"\s*\.\.\s*FLAVOR', code), \
-            "flavor_version 必须是 <version>-<flavor>"
+        assert re.search(r'flavor\s*=\s*FLAVOR', code), \
+            "共享程序名必须以 flavor 注册 (xvm.add 的 flavor, xpkg §7.2)"
+        assert re.search(r'xvm\.remove\(prog,\s*\{\s*flavor\s*=\s*FLAVOR\s*\}\)', code), \
+            "注销时以同一 flavor 指名"
+        assert "flavor_version" not in code, "版本由 xvm.add 组成, 配方不再手写 <version>-<flavor>"
         assert 'type = "group"' in code, \
             "binding root 应为 group 节点, 否则会留下永远失败的孤儿 shim"
 

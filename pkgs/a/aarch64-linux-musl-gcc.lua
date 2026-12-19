@@ -104,9 +104,9 @@ local __gcc_flavor_progs = {
     ["cc"]  = "aarch64-linux-musl-gcc",
 }
 
-local function __gcc_flavor_version()
-    return pkginfo.version() .. "-aarch64-musl"
-end
+-- The flavor this toolchain registers the GCC group under (xpkg §7.2): `xlings use gcc
+-- <version>-aarch64-musl`.
+local GCC_FLAVOR = "aarch64-musl"
 
 local function __gcc_flavor_root_name()
     return "xim-aarch64-musl-gnu-gcc"
@@ -114,38 +114,32 @@ end
 
 local function __register_as_gcc_flavor()
     local gcc_bindir = path.join(pkginfo.install_dir(), "bin")
-    local flavor_ver = __gcc_flavor_version()
     local root_name  = __gcc_flavor_root_name()
-    local flavor_root = string.format("%s@%s", root_name, flavor_ver)
+    local flavor_root = string.format("%s@%s", root_name, pkginfo.version())
 
-    log.info("registering aarch64-linux-musl-gcc as gcc flavor %s ...", flavor_ver)
+    log.info("registering aarch64-linux-musl-gcc as gcc flavor %s ...", GCC_FLAVOR)
 
-    -- Version is explicit and MUST equal flavor_ver: xvm.add() defaults it to
-    -- pkginfo.version(), while every child binds to `<root_name>@<flavor_ver>`
-    -- — a different exact node, so the root they name would never exist.
-    -- xlings 2026.7.27.1 enforces this and rejects the batch with
-    -- `xvm-binding-root-missing`. Same fix as pkgs/m/musl-gcc.lua.
-    --
-    -- `type = "group"` because this node names no artifact -- see
-    -- pkgs/m/musl-gcc.lua for the full note (openxlings/xlings#452).
-    xvm.add(root_name, { version = flavor_ver, type = "group" })
+    -- The root's name is this flavor's own, so it carries no flavor (xpkg §7.2): its version is
+    -- the package's, the one xvm.add fills in, and the children bind to it under that version
+    -- while they themselves -- `gcc`, `g++` and the rest, names every GCC shares -- register
+    -- under the flavor. `type = "group"`: the node names no artifact (openxlings/xlings#452).
+    xvm.add(root_name, { type = "group" })
     for prog, target in pairs(__gcc_flavor_progs) do
         xvm.add(prog, {
             bindir  = gcc_bindir,
             alias   = target,
-            version = flavor_ver,
+            flavor  = GCC_FLAVOR,
             binding = flavor_root,
         })
     end
 end
 
 local function __unregister_gcc_flavor()
-    local flavor_ver = __gcc_flavor_version()
     for prog, _ in pairs(__gcc_flavor_progs) do
-        xvm.remove(prog, flavor_ver)
+        xvm.remove(prog, { flavor = GCC_FLAVOR })
     end
     -- Versioned to match the node __register_as_gcc_flavor actually created.
-    xvm.remove(__gcc_flavor_root_name(), flavor_ver)
+    xvm.remove(__gcc_flavor_root_name(), pkginfo.version())
 end
 
 function install()

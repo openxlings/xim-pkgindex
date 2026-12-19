@@ -146,9 +146,10 @@ class TestDesign:
         """
         code = lua_code()
         assert re.search(r'local FLAVOR = "musl"', code)
+        # 注册声明 flavor, 版本由 xvm.add 组成 (xpkg §7.2); 卸载用的键与它同一拼写
+        assert re.search(r'flavor\s*=\s*FLAVOR', code)
         assert re.search(r'pkginfo\.version\(\)\s*\.\.\s*"-"\s*\.\.\s*FLAVOR', code)
-        # 注册走 flavor_version()
-        assert re.search(r'version\s*=\s*flavor_version\(\)', code)
+        assert "flavor_version" not in code
 
     @pytest.mark.static
     def test_uninstall_uses_the_namespaced_stored_key(self):
