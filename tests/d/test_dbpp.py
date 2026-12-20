@@ -21,13 +21,34 @@ from tests.lib.assertions import (
     assert_valid_xvm_node_kinds,
     assert_xim_add_succeeds,
 )
-from tests.lib.platform_utils import xlings_home
+from tests.lib.platform_utils import xlings_home, xpkgs_dir
 from tests.lib.xpkg_parser import parse_xpkg
 
 VERSION = "0.4.12"
 PKG = f"farnaherry:dbpp@{VERSION}"
 PKG_NAME = "dbpp"
 PKG_FILE = "pkgs/d/dbpp.lua"
+
+
+def _windows_version_failure(shim):
+    def describe(label, result):
+        return (
+            f"{label} {result.args[0]!r}: exit={result.returncode}, "
+            f"stdout={result.stdout[:512]!r}, stderr={result.stderr[:512]!r}"
+        )
+
+    # Compare the same invocation without xvm. Only the shim can pass the test.
+    payload = Path(xpkgs_dir()) / "farnaherry-x-dbpp" / VERSION / "dbpp.exe"
+    details = describe("shim", shim)
+    if not payload.is_file():
+        return f"{details}\nmissing payload: {payload}"
+    try:
+        direct = subprocess.run(
+            [str(payload), "--version"], capture_output=True, text=True, timeout=15,
+        )
+    except (OSError, subprocess.TimeoutExpired, UnicodeError) as exc:
+        return f"{details}\npayload {payload}: {exc}"
+    return details + "\n" + describe("payload", direct)
 
 
 def _dbpp(*args, env=None):
@@ -41,6 +62,12 @@ def _dbpp(*args, env=None):
         text=True,
         timeout=30,
     )
+    if (
+        os.name == "nt" and os.environ.get("GITHUB_ACTIONS") == "true"
+        and args == ("--version",)
+        and (result.returncode != 0 or VERSION not in result.stdout)
+    ):
+        pytest.fail(f"Expected dbpp {VERSION} via xvm.\n{_windows_version_failure(result)}")
     assert result.returncode == 0, result.stdout + result.stderr
     return result.stdout
 
