@@ -1129,7 +1129,7 @@ was verified only from archive metadata locally, and what was not run.
    on `x86_64-windows-msvc`; std module precompiles; `import std`/containers/
    threads/atomics/filesystem/random_device/exceptions probes link and run;
    ABI/config and libcxxabi subset documented.
-10. **mcpp engine fix (external gate, not delivered here)**: issue #1100 is
+10. **mcpp engine fix (external gate; released in 2026.12.20.1, see §8.13)**: issue #1100 is
     filed with reproduction and expected behaviour. The Windows claim for
     `llvm.libcxx@23.1.3.1` opens only after an upstream release confines the PE
     exception/TLS flags to non-MSVC rows and graph libc++ on
@@ -1904,8 +1904,46 @@ install lacks a file a consumer needs.
   its floor moved to xlings 2026.12.18.1 (mcpp-community/mcpp#1102 tracks the bump). The
   `candidate llvm:libclang` Linux checks fail for a reason unrelated to this change (a bare
   `mcpp test` does not build the member's plugin target; mcpp-index#1073).
-- **Not done, blocked outside this repository**: the Windows bindings of `llvm.dev` and
-  `llvm.libclang` and `llvm.libcxx` 23.1.3.1 on Windows. Their CI legs would hit the same
-  xlings floor as the macOS ones and could not be run before an mcpp release carries a newer
-  xlings; the libc++ Windows work also needs the mcpp engine fix filed as mcpp#1100. A binding
-  that nothing can run would be a claim without a check, so it waits for that release.
+- **Not done at the time, blocked outside this repository**: the Windows bindings of
+  `llvm.dev` and `llvm.libclang` and `llvm.libcxx` 23.1.3.1 on Windows. Their CI legs would hit
+  the same xlings floor as the macOS ones, and the libc++ Windows work needed the mcpp engine
+  fix filed as mcpp#1100. A binding that nothing can run would be a claim without a check, so it
+  waited for an mcpp release. That release is recorded in §8.13.
+
+### 8.13 The mcpp release that was waited for (2026-12-20)
+
+mcpp v2026.12.20.1 (published 2026-12-20 11:00 UTC; the previous one, v2026.12.18.1, carried
+neither fix) was read, not run: this round has no Windows or macOS runner. What it changes for
+the two blockers of §8.12:
+
+| Blocker | State in v2026.12.20.1 | Evidence |
+|---|---|---|
+| Bundled xlings below the index floor (mcpp#1102) | **Lifted.** The linked libxlings is xlings 2026.12.20.1, above the floor 2026.12.18.1 of the xim index. | release notes, "Changed" |
+| PE graph-runtime flags on the MSVC ABI (mcpp#1100) | **Lifted in code.** `graph_runtime_compile_flags()` emits `-fdwarf-exceptions` and `-femulated-tls` only for `is_pe() && !is_msvc_env()`; its comment cites mcpp#1100. | `modules/toolchain-model/src/model.cppm` at the tag |
+| Issue state | #1103 closed by the release; #1100 and #1102 were still open when this was read. | GitHub |
+
+Two consequences for what remains:
+
+- **A pin bump is not enough in mcpp-index.** The release has no per-platform archive any more
+  (`mcpp-<version>-linux-x86_64.tar.gz` and the macOS and Windows archives are gone). It ships
+  the openkal bundle `mcpp-<version>-openkal-bundle.tar.gz`, the okb `mcpp-<version>.okb`,
+  `install.sh` and `mcpp-release.json` schema 2. `validate.yml` downloads the old archive name
+  from `MCPP_VERSION`, so moving the pin also means installing mcpp from the bundle (or with
+  `install.sh`) in every job that fetches it.
+- **Gate 10 of §5.1 opens, but is not met.** The claim for `llvm.libcxx@23.1.3.1` on
+  `x86_64-windows-msvc` still needs a run of the graph libc++ on a Windows runner through target
+  side, headers, std module, link, report and ABI tag. The code fix says the flags are gone; only
+  that run says the target builds.
+
+Remaining, in order, each its own pull request in its own repository:
+
+1. mcpp-index: install mcpp from the release's bundle, move `MCPP_VERSION` to 2026.12.20.1, run
+   the full sweep. If the macOS legs of `llvm-dev`, `llvm-libclang` and `llvm-libclang-cmake`
+   pass, delete their three lines in `tests/known-red.tsv` and close mcpp-index#1072; if they
+   do not, the new reason replaces the xlings one in that issue.
+2. mcpp-index: the Windows bindings of `llvm.dev` and `llvm.libclang` over the static kit, with
+   `xim:vcruntime` declared (D11).
+3. `mcpplibs/libcxx` 23.1.3.1 and the Windows `llvm.libcxx` row, behind the run of gate 10.
+
+Unchanged: no Windows `libllvm` (D10, §8.10), and mcpp-index#1073 (`candidate llvm:libclang` on
+Linux) stays open.
