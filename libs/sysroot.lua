@@ -24,10 +24,28 @@ local sysroot = {}
 -- fs.entries: under proot, ~400 std::filesystem stat() calls on a 130-entry
 -- directory is enough to poison the talloc pool.
 --
--- An `ls` that does not answer is not an empty directory. The listing falls back
--- to fs.entries and says why: read as empty, glibc declared none of its 129
--- headers, and every compile in the SubOS lacked stdio.h (xim-pkgindex#2172,
--- 2026-12-20; the other packages' headers, declared by name, were there).
+-- An `ls` that does not answer is not an empty directory. Read as empty, glibc
+-- declared none of its 129 headers and every compile in the SubOS lacked stdio.h
+-- (xim-pkgindex#2172, 2026-12-20: on GitHub's ubuntu runners every hook's
+-- `ls -1 <payload dir>` exited 1 under xlings 2026.12.20.2). The listing falls
+-- back to the client's own and says why: fs.entries where the hook has it (a
+-- config hook), else fs.files and fs.dirs (an install hook, where fs.entries is
+-- absent); a directory none of them can list is an error, not an empty list.
+local function fs_listing(dir)
+    local names = {}
+    if type(fs.entries) == "function" then
+        for _, entry in ipairs(fs.entries(dir) or {}) do table.insert(names, entry.name) end
+        return names
+    end
+    if type(fs.files) == "function" and type(fs.dirs) == "function" then
+        for _, list in ipairs({ fs.files(dir) or {}, fs.dirs(dir) or {} }) do
+            for _, p in ipairs(list) do table.insert(names, path.filename(p)) end
+        end
+        return names
+    end
+    raise(string.format("sysroot.entries: %s cannot be listed: `ls` did not answer and this hook has no fs listing", dir))
+end
+
 function sysroot.entries(dir)
     local names = {}
     local listed, out = pcall(system.exec, { "ls", "-1", dir }, { capture = true })
@@ -35,9 +53,8 @@ function sysroot.entries(dir)
         for name in out:gmatch("[^\r\n]+") do table.insert(names, name) end
         return names
     end
-    log.warn("sysroot.entries: `ls -1 %s` did not answer (%s); listed with fs.entries",
-             dir, tostring(out))
-    for _, entry in ipairs(fs.entries(dir) or {}) do table.insert(names, entry.name) end
+    log.warn("sysroot.entries: `ls -1 %s` did not answer (%s); listed by the client", dir, tostring(out))
+    names = fs_listing(dir)
     table.sort(names)
     return names
 end
