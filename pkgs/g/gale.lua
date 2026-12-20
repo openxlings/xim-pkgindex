@@ -57,7 +57,13 @@ package = {
                     "xim:glibc@>=2.39",
                 },
             },
-            ["latest"] = { ref = "0.9.0" },
+            ["latest"] = { ref = "0.9.1" },
+            ["0.9.1"] = {
+                x86_64 = {
+                    url = "https://github.com/gale-labs/gale/releases/download/v0.9.1/gale-v0.9.1-linux-x86_64.tar.gz",
+                    sha256 = "54746291d0619a8eb339c1cc66a83aa380d7a68e4be7cf926e5bc1a36b2b0f90",
+                },
+            },
             ["0.9.0"] = {
                 x86_64 = {
                     url = "https://github.com/gale-labs/gale/releases/download/v0.9.0/gale-v0.9.0-linux-x86_64.tar.gz",
@@ -67,7 +73,13 @@ package = {
         },
         macosx = {
             strip = 1,
-            ["latest"] = { ref = "0.9.0" },
+            ["latest"] = { ref = "0.9.1" },
+            ["0.9.1"] = {
+                aarch64 = {
+                    url = "https://github.com/gale-labs/gale/releases/download/v0.9.1/gale-v0.9.1-macos-arm64.tar.gz",
+                    sha256 = "0653100108d3784a6d30255f97448d345b8e5d72c41c683dfe312f5d38364b23",
+                },
+            },
             ["0.9.0"] = {
                 aarch64 = {
                     url = "https://github.com/gale-labs/gale/releases/download/v0.9.0/gale-v0.9.0-macos-arm64.tar.gz",
@@ -77,7 +89,13 @@ package = {
         },
         windows = {
             strip = 1,
-            ["latest"] = { ref = "0.9.0" },
+            ["latest"] = { ref = "0.9.1" },
+            ["0.9.1"] = {
+                x86_64 = {
+                    url = "https://github.com/gale-labs/gale/releases/download/v0.9.1/gale-v0.9.1-windows-x86_64.zip",
+                    sha256 = "6be4992bf439e6356f5514478597ca2aa04666630adedd8c1e39125589c118a2",
+                },
+            },
             ["0.9.0"] = {
                 x86_64 = {
                     url = "https://github.com/gale-labs/gale/releases/download/v0.9.0/gale-v0.9.0-windows-x86_64.zip",
@@ -91,21 +109,52 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.fs")
+import("xim.pkgindex.shortcut")
+
+local function stored_version()
+    -- xvm.add qualifies secondary-index keys; xvm.remove expects the stored key.
+    local store = pkginfo.install_dir():gsub("\\", "/"):match("/([^/]+)/[^/]+/?$") or ""
+    local namespace = store:match("^(.-)%-x%-")
+    local version = pkginfo.version()
+    if namespace and namespace ~= "" and namespace ~= "xim" then
+        return namespace .. ":" .. version
+    end
+    return version
+end
 
 function install()
     local root = pkginfo.install_dir()
     if not fs.is_file(root .. "/gale") and not fs.is_file(root .. "/gale.exe") then
         error("gale CLI binary missing after install: " .. root .. "/gale")
     end
+    if not fs.is_file(root .. "/gale-desktop") and not fs.is_file(root .. "/gale-desktop.exe") then
+        error("gale-desktop binary missing after install: " .. root .. "/gale-desktop")
+    end
     return true
 end
 
 function config()
-    xvm.add("gale", { bindir = pkginfo.install_dir() })
+    local bindir = pkginfo.install_dir()
+    xvm.add("gale", { bindir = bindir })
+    xvm.add("gale-desktop", {
+        bindir = bindir,
+        binding = "gale@" .. pkginfo.version(),
+    })
+    local desktop_exe = bindir .. "/gale-desktop.exe"
+    if fs.is_file(desktop_exe) then
+        shortcut.create{
+            name = "Gale",
+            target = desktop_exe,
+            description = "Gale local multi-protocol AI gateway",
+        }
+    end
     return true
 end
 
 function uninstall()
-    xvm.remove("gale")
+    local version = stored_version()
+    shortcut.remove{ name = "Gale" }
+    xvm.remove("gale-desktop", version)
+    xvm.remove("gale", version)
     return true
 end
