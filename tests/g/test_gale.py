@@ -46,6 +46,16 @@ class TestStatic:
         for h in expected:
             assert h in meta.raw_content, f"missing measured sha256 {h}"
 
+    @pytest.mark.static
+    def test_v091_covers_published_assets(self, meta):
+        expected = [
+            "54746291d0619a8eb339c1cc66a83aa380d7a68e4be7cf926e5bc1a36b2b0f90",
+            "0653100108d3784a6d30255f97448d345b8e5d72c41c683dfe312f5d38364b23",
+            "6be4992bf439e6356f5514478597ca2aa04666630adedd8c1e39125589c118a2",
+        ]
+        for h in expected:
+            assert h in meta.raw_content, f"missing measured sha256 {h}"
+
 
 class TestIndex:
     @pytest.mark.index
@@ -82,4 +92,9 @@ class TestVerify:
     @pytest.mark.verify
     @skip_if_not("linux")
     def test_gale(self):
-        assert_command_output("gale --version", contains="0.9.0")
+        assert_command_output("gale --version", contains="0.9.1")
+
+    @pytest.mark.verify
+    @skip_if_not("linux")
+    def test_gale_desktop_registered(self):
+        assert_command_output("gale-desktop --help", contains="--serve")
