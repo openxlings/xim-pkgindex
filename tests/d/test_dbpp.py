@@ -24,7 +24,7 @@ from tests.lib.assertions import (
 from tests.lib.platform_utils import xlings_home
 from tests.lib.xpkg_parser import parse_xpkg
 
-VERSION = "0.4.2"
+VERSION = "0.4.12"
 PKG = f"farnaherry:dbpp@{VERSION}"
 PKG_NAME = "dbpp"
 PKG_FILE = "pkgs/d/dbpp.lua"
@@ -114,7 +114,14 @@ print("X64_OK")
 import = function() end
 os.arch = function() return "aarch64" end
 dofile(arg[1])
-assert(package.xpm.linux.deps == nil)
+local linux = package.xpm.linux
+assert(linux.latest.ref == "0.4.12")
+assert(linux["0.4.12"].aarch64.url:match("linux%-aarch64%.tar%.xz$"))
+assert(linux["0.4.2"].aarch64 == nil)
+assert(linux.deps and linux.deps.runtime)
+for _, dep in ipairs(linux.deps.runtime) do
+    assert(dep:match("^xim:"))
+end
 print("ARM64_OK")
 ''',
             PKG_FILE,

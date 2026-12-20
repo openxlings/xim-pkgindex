@@ -1,10 +1,8 @@
 -- dbpp (db++): SQLite-first ADBC database manager & CLI built with HuxerUI.
 --
--- Platform and architecture coverage (upstream v0.4.2 release):
---   linux    x86_64   `build-linux-x86_64/` (`dbpp`, `dbpp.resources/`, `lib/`)
---   macosx   aarch64  `dbpp.app/` in a DMG (ad-hoc signed bundle)
---   windows  x86_64   flat zip (`dbpp.exe`, `dbpp.resources/`, DLLs + VC++ CRT)
---   (linux/aarch64 is omitted from 0.4.2 until the index GTK4 stack supports aarch64)
+-- Tagged v0.4.12 ships portable archives for Linux x86_64 and aarch64,
+-- a DMG for macOS aarch64, and a portable ZIP for Windows x86_64.
+-- Linux v0.4.2 remains x86_64 only; prior release assets stay pinned.
 --
 -- `programs` is omitted deliberately (`{}`): `dbpp` defaults to launching the
 -- desktop GUI and treats unrecognized positional arguments (such as Windows
@@ -42,7 +40,8 @@ package = {
                 GLOBAL = {
                     url = {
                         linux = {
-                            x86_64 = "https://github.com/FarnaHerry/dbpp/releases/download/${tag}/dbpp-${version}-linux-x86_64.tar.gz",
+                            x86_64 = "https://github.com/FarnaHerry/dbpp/releases/download/${tag}/dbpp-${version}-linux-x86_64.tar.xz",
+                            aarch64 = "https://github.com/FarnaHerry/dbpp/releases/download/${tag}/dbpp-${version}-linux-aarch64.tar.xz",
                         },
                         macosx = {
                             aarch64 = "https://github.com/FarnaHerry/dbpp/releases/download/${tag}/dbpp-${version}-macos-arm64.dmg",
@@ -60,11 +59,10 @@ package = {
     xpm = {
         linux = {
             -- Direct DT_NEEDED soname providers measured across `dbpp` and
-            -- `lib/*.so*` on linux/x86_64 (`libadbc_driver_manager.so.113` and
+            -- `lib/*.so*` on Linux (`libadbc_driver_manager.so.113` and
             -- `libhuxerui.so` are bundled in `lib/` and reached via `$ORIGIN/lib`).
-            -- The GTK4/GNOME/X11 library stack in this index currently covers
-            -- `x86_64` only, so `linux/aarch64` clears `deps` below and resolves
-            -- against the host loader.
+            -- Use indexed GTK4/GNOME/X11 runtime providers on both Linux
+            -- architectures. Both 0.4.12 ELF payloads require GLIBC_2.38.
             deps = {
                 runtime = {
                     "xim:glibc@>=2.38",
@@ -85,7 +83,17 @@ package = {
                 },
             },
             source = "https://github.com/FarnaHerry/dbpp/releases/download/v${version}/dbpp-${version}-linux-${arch}.${ext}",
-            ["latest"] = { ref = "0.4.2" },
+            ["latest"] = { ref = "0.4.12" },
+            ["0.4.12"] = {
+                x86_64 = {
+                    url = "https://github.com/FarnaHerry/dbpp/releases/download/v0.4.12/dbpp-0.4.12-linux-x86_64.tar.xz",
+                    sha256 = "d40535b9fdce78e4c699bafb0d4e521c6f3828ccf220a5e87a64cb037c6b654b",
+                },
+                aarch64 = {
+                    url = "https://github.com/FarnaHerry/dbpp/releases/download/v0.4.12/dbpp-0.4.12-linux-aarch64.tar.xz",
+                    sha256 = "81ef7c8a3d3cbb0869334411d531b7a9007dde774fb8f63cd2c2402bf4565364",
+                },
+            },
             ["0.4.2"] = {
                 x86_64 = {
                     url = "https://github.com/FarnaHerry/dbpp/releases/download/v0.4.2/dbpp-0.4.2-linux-x86_64.tar.gz",
@@ -101,7 +109,13 @@ package = {
         },
         macosx = {
             source = "https://github.com/FarnaHerry/dbpp/releases/download/v${version}/dbpp-${version}-macos-${arch_alias}.${ext}",
-            ["latest"] = { ref = "0.4.2" },
+            ["latest"] = { ref = "0.4.12" },
+            ["0.4.12"] = {
+                aarch64 = {
+                    url = "https://github.com/FarnaHerry/dbpp/releases/download/v0.4.12/dbpp-0.4.12-macos-arm64.dmg",
+                    sha256 = "63592331f1e88bfeafe29e2bb0028485ad408e098ed479dd5b97d2f9f2969e4f",
+                },
+            },
             ["0.4.2"] = {
                 aarch64 = {
                     url = "https://github.com/FarnaHerry/dbpp/releases/download/v0.4.2/dbpp-0.4.2-macos-arm64.dmg",
@@ -117,7 +131,13 @@ package = {
         },
         windows = {
             source = "https://github.com/FarnaHerry/dbpp/releases/download/v${version}/dbpp-${version}-windows-${arch}.${ext}",
-            ["latest"] = { ref = "0.4.2" },
+            ["latest"] = { ref = "0.4.12" },
+            ["0.4.12"] = {
+                x86_64 = {
+                    url = "https://github.com/FarnaHerry/dbpp/releases/download/v0.4.12/dbpp-0.4.12-windows-x86_64.zip",
+                    sha256 = "ed11815d95d6cefd543c864ea3a6b3a7710706beb566f48b78fba889d20fc411",
+                },
+            },
             ["0.4.2"] = {
                 x86_64 = {
                     url = "https://github.com/FarnaHerry/dbpp/releases/download/v0.4.2/dbpp-0.4.2-windows-x86_64.zip",
@@ -132,14 +152,6 @@ package = {
         },
     },
 }
-
--- `gtk4`, `libsoup`, `glib`, and the X11/text libraries in this index currently
--- publish `x86_64` payloads only; keep `linux/aarch64` installable on the host
--- loader until an `aarch64` GTK4 stack exists.
-local recipe_arch = (os.arch and os.arch())
-if (recipe_arch == "aarch64" or recipe_arch == "arm64") and package.xpm.linux then
-    package.xpm.linux.deps = nil
-end
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
@@ -192,7 +204,7 @@ function install()
         os.tryrm(mount)
         if not ok then error(err) end
     else
-        payload.unpack{ extracted = { "build-linux-x86_64", "build-linux-arm64", "build-macos-arm64" } }
+        payload.unpack{ extracted = { "dbpp", "build-linux-x86_64", "build-linux-arm64", "build-macos-arm64" } }
     end
 
     if os.isfile(dir .. "/dbpp.exe") then

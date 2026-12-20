@@ -48,3 +48,4 @@ SQLite-first ADBC database manager & CLI (`db++` / `dbpp`), `status = "dev"`.
 ## Revision log
 
 - 2026-11-26 — added at 0.2.3 (`farnaherry:dbpp`): Linux x86_64/aarch64, macOS arm64, Windows x86_64.
+- 2026-12-20 — Added 0.4.12 with Linux x86_64 and aarch64 tar.xz archives, the dbpp archive root and indexed GTK runtime dependencies on both architectures.
