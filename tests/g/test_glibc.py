@@ -231,10 +231,12 @@ class TestBinaryRelocation:
         suffix = f"/releases/download/{tag}/glibc-{tag}-linux-{arch}.tar.gz"
         assert global_url == "https://github.com/xlings-res/glibc" + suffix
         assert cn_url == "https://gitcode.com/xlings-res/glibc" + suffix
-        if arch == "aarch64":
-            assert keys.split(",") == [version], "ARM must not select older x86-only archives"
-        else:
-            assert {"2.39", "2.44", "2.44.2", version} <= set(keys.split(","))
+        # Every architecture reads every version; the older ones state x86_64 alone, and a
+        # request is answered among the versions of the host's architecture (xpkg §4.4).
+        assert {"2.39", "2.44", "2.44.2", version} <= set(keys.split(","))
+        for older in ("2.39", "2.44", "2.44.2"):
+            entry = recipe_entry(older)
+            assert "x86_64 = {" in entry and "aarch64" not in entry, older
 
     @needs_lua_relocate
     @pytest.mark.static
@@ -639,3 +641,12 @@ class TestFixedLocales:
         assert "strip --strip-debug" in script         # no DWARF
         assert "scrub-builder-paths.py" in script      # no dead rpath strings
         assert "scanning every file for the build machine's paths" in script
+
+
+def recipe_entry(version):
+    """The text of xpm.linux["<version>"] in glibc.lua, up to the next version's key."""
+    text = (REPO / PKG_FILE).read_text(encoding="utf-8")
+    start = text.index(f'["{version}"] = {{')
+    nxt = re.search(r'\n            \["[^"]+"\] = ', text[start + 1:])
+    entry = text[start:start + 1 + nxt.start()] if nxt else text[start:]
+    return "\n".join(line for line in entry.splitlines() if not line.strip().startswith("--"))

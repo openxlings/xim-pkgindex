@@ -362,13 +362,6 @@ package = {
 }
 
 
--- Older resources were published only for x86_64. Preserve them for that
--- architecture; an ARM reader must refuse them rather than install x86 bytes.
-if recipe_arch == "aarch64" or recipe_arch == "arm64" then
-    package.xpm.linux["2.39"] = nil
-    package.xpm.linux["2.44"] = nil
-    package.xpm.linux["2.44.2"] = nil
-end
 
 import("xim.libxpkg.log")
 import("xim.libxpkg.pkginfo")

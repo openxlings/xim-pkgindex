@@ -219,6 +219,40 @@ that version, recipes that call `patchelf` stay as they are.
 - A package leaves the index only by the maintainers: the change deletes its
   recipe and names it, with the reason, in `.github/removed-packages.txt`.
   Package CI refuses any other deletion, and an updater branch never deletes.
+- A snapshot is a prerelease named by its publisher's release (`arm-mingw-gcc`
+  17.0.0-2026.12.19, Arm's v2026.12.19): eight or more hex digits after a dash
+  read as a commit, which has no release order for the updater.
+- **A version some architectures lack is an entry that lists the others.** A
+  request with no version, a range or `latest` is answered among the versions
+  of the host's architecture (xlings 2026.12.20.1, xpkg §4.4), so a recipe
+  never deletes, when it is read, the versions another architecture lacks.
+  An entry with no artifact of its own states its architectures with empty
+  tables (`["0.1.0"] = { x86_64 = {} }`).
+
+### Programs, versions and flavors (xlings 2026.12.20.1)
+
+A registered version is a program name and a version, and one package holds
+it: xvm refuses a second package that registers the same pair
+(`xvm-ownership-conflict`). One program name, several distributions:
+
+- **An aggregate entry chooses; the concrete package registers.** `xim:gcc`
+  on Windows only chooses the GCC of the architecture by `deps`, with no
+  artifact of its own (`["16.2.0"] = { x86_64 = {}, deps = { runtime = {
+  "xim:mingw-gcc@16.2.0" } } }`); `mingw-gcc`, `mingw-w64` and `arm-mingw-gcc`
+  register the GCC group. An aggregate entry registers no program.
+- **The line an aggregate entry chooses registers with no flavor;** every
+  other package that registers the same names states a flavor,
+  `xvm.add(name, { flavor = "<word>" })`: a lowercase word that begins with a
+  letter, the version then `<version>-<flavor>` (xpkg §7.2). The words in use
+  are not renamed: `musl`, `aarch64-musl`, `riscv64-musl`, `zulu`, `temurin`,
+  `corretto`. `xvm.remove(name, { flavor = "<word>" })` names it the same way.
+- **A target-prefixed name is its own program** (`x86_64-w64-mingw32-gcc`,
+  `aarch64-linux-musl-gcc`), registered at the package's version with no
+  flavor.
+- `tests/test_program_versions.py` refuses a program name and version that two
+  recipes register on one platform and architecture. A version a recipe maps
+  in code is not seen by it: `mingw-w64` 13.0.0 registers `gcc` as 15.1.0 and
+  its prefixed names as 13.0.0, kept as installed users have them.
 
 ## Rules that keep packages correct
 

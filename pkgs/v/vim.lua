@@ -81,14 +81,6 @@ package = {
     },
 }
 
--- 8.1.1045 is a third party's x86_64 binary: an aarch64 reader refuses it.
-local recipe_arch = (os.arch and os.arch())
-if recipe_arch ~= "aarch64" and recipe_arch ~= "arm64" and recipe_arch ~= "x86_64" then
-    recipe_arch = (type(is_arch) == "function" and is_arch("aarch64")) and "aarch64" or "x86_64"
-end
-if recipe_arch == "aarch64" or recipe_arch == "arm64" then
-    package.xpm.linux["8.1.1045"] = nil
-end
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")

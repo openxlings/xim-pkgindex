@@ -93,6 +93,62 @@ check_shim_leak() {
     fi
 }
 
+# THE SUBOS'S FILES OF OTHER PACKAGES, around an install and an uninstall. A recipe places its
+# headers and libraries in the SubOS as links into its payload (usr/include, lib, usr/lib); a
+# lifecycle adds or removes its own and no others. A SubOS without glibc's headers is otherwise
+# first seen as a later package's compile that cannot find stdio.h, far from its cause. Listed
+# one level below each directory, as `<link>\t<target>`, in bash (BSD find has no -printf).
+SUBOS_FARM="$XLINGS_HOME_DIR/subos/default"
+farm_links() {
+    local dir entry
+    for dir in "$SUBOS_FARM/usr/include" "$SUBOS_FARM/lib" "$SUBOS_FARM/usr/lib"; do
+        [[ -d "$dir" ]] || continue
+        for entry in "$dir"/* "$dir"/.[!.]*; do
+            [[ -L "$entry" ]] || continue
+            printf '%s\t%s\n' "$entry" "$(readlink -- "$entry")"
+        done
+    done | LC_ALL=C sort -t $'\t' -k1,1
+}
+
+# A directory link that a second package placing into the same directory unwrapped: xlings
+# makes the directory a real one holding a link per leaf of each claimant (xvm materialize), so
+# glibc's usr/include/sys is a directory once libcap places sys/capability.h. It is kept when
+# every entry of the link's old target is in it.
+unwrapped_and_kept() {
+    local link="$1" target="$2" entry
+    [[ -d "$link" && ! -L "$link" ]] || return 1
+    [[ "$target" == /* ]] || target="$(dirname -- "$link")/$target"
+    for entry in "$target"/* "$target"/.[!.]*; do
+        [[ -e "$entry" || -L "$entry" ]] || continue
+        [[ -e "$link/${entry##*/}" || -L "$link/${entry##*/}" ]] || return 1
+    done
+}
+
+# Links that were there before the uninstall and are gone after it, other than those into the
+# package's own payloads (OWN: its store directories, listed before the uninstall removed them),
+# fail the package.
+check_others_files() {
+    local rel_file="$1" own_dirs="$2" before="$3" what="${4:-uninstall}"
+    local gone own line lost=""
+    # A link whose path is gone; one an install replaced (the last claimant wins) is not gone.
+    gone=$(LC_ALL=C join -t $'\t' -v 1 <(printf '%s\n' "$before") <(farm_links | cut -f1) || true)
+    for own in $own_dirs; do
+        gone=$(grep -vF -- "/$(basename -- "$own")/" <<<"$gone" || true)
+    done
+    while IFS= read -r line; do
+        [[ -n "$line" ]] || continue
+        unwrapped_and_kept "${line%%$'\t'*}" "${line#*$'\t'}" || lost+="$line"$'\n'
+    done <<<"$gone"
+    gone=$(grep -v '^$' <<<"$lost" || true)
+    if [[ -n "$gone" ]]; then
+        log_fail "$what removed $(wc -l <<<"$gone") link(s) of other packages from the SubOS, among them:"
+        head -8 <<<"$gone" | while IFS= read -r line; do info "  $line"; done
+        failures+=("$rel_file (others-files)")
+    else
+        log_pass "other packages' files kept ($(farm_links | wc -l) links in the SubOS)"
+    fi
+}
+
 # xlings stores installs under <xpkgs>/<ns>-x-<name>/<version>/.
 # macOS ships BSD find without GNU's -regextype, so do the regex match
 # in bash and stay portable across both systems.
@@ -463,6 +519,7 @@ for rel_file in "${files[@]}"; do
     # log is served for an in-progress job, so there is nothing to look at
     # while it happens. 124 is timeout(1)'s own code for "killed on time".
     install_log="$(mktemp)"
+    farm_before=$(farm_links)
     run_bounded 1200 "$XLINGS_CMD" install "$pkg_spec" -y 2>&1 | tee "$install_log"; rc=${PIPESTATUS[0]}
     if [[ $rc -eq 124 ]]; then
         log_fail "install TIMED OUT after 1200s (a hook is blocking)"
@@ -480,6 +537,7 @@ for rel_file in "${files[@]}"; do
     fi
 
     step "[$pkg] post-install checks"
+    check_others_files "$rel_file" "" "$farm_before" install
     install_dirs=$(pkg_install_dirs "$pkg")
     installed_version=""
     if [[ -z "$install_dirs" ]]; then
@@ -538,11 +596,19 @@ for rel_file in "${files[@]}"; do
     # (`<prog> __complete ""` ends with a `:<n>` directive line) gets its shell
     # completion from one line in the recipe; say so where the recipe has not
     # declared it (xlings design 2026-11-27 §22.3 item 8, P15). A note, never a
-    # failure: the probe runs the program, the recipe decides.
+    # failure: the probe runs the program, the recipe decides. Its answer is
+    # read from a file, not a pipe: nvim 0.12.5 took `__complete ""` for a file
+    # to edit, and the shim of xlings 2026.12.20.2's image starts a program in
+    # a process group of its own and ends at the TERM without passing it on, so
+    # nvim outlived the timeout holding the pipe, and the job its 60 minutes
+    # (xim-pkgindex#2172).
     if $expect_artifacts && [[ -n "$programs" && -n "$TIMEOUT_BIN" ]] \
         && ! grep -q 'protocol = "cmdline"' "$WORKSPACE_ROOT/$rel_file"; then
         for prog in $programs; do
-            answer=$("$TIMEOUT_BIN" 5 "$SHIM_DIR/$prog" __complete "" </dev/null 2>/dev/null | tail -n 1 || true)
+            probe_out="$(mktemp)"
+            "$TIMEOUT_BIN" -k 2 5 "$SHIM_DIR/$prog" __complete "" </dev/null >"$probe_out" 2>/dev/null || true
+            answer=$(tail -n 1 "$probe_out")
+            rm -f "$probe_out"
             if [[ "$answer" =~ ^:[0-9]+$ ]]; then
                 info "note: '$prog' answers the cmdline completion protocol; declare it in the recipe:" \
                      "xvm.add(\"$prog\", { ..., completion = { protocol = \"cmdline\" } })"
@@ -695,6 +761,7 @@ for rel_file in "${files[@]}"; do
     fi
 
     step "[$pkg] uninstall ($remove_spec)"
+    farm_before=$(farm_links); own_before=$(pkg_install_dirs "$pkg")
     remove_out="$(run_bounded 1200 "$XLINGS_CMD" remove "$remove_spec" -y 2>&1)"; remove_rc=$?
     if [[ $remove_rc -eq 124 ]]; then
         printf '%s\n' "$remove_out"
@@ -773,6 +840,7 @@ for rel_file in "${files[@]}"; do
     step "[$pkg] post-uninstall checks"
     uninstalled_pkgs+=("$pkg")
     check_shim_leak "$rel_file" "$new_shims" "$programs"
+    check_others_files "$rel_file" "$own_before" "$farm_before"
 done
 
 # ── Deferred uninstalls: dependency-agnostic fixed point ────────────────────
@@ -805,12 +873,14 @@ if [[ ${#deferred_specs[@]} -gt 0 ]]; then
         while [[ $i -lt ${#deferred_specs[@]} ]]; do
             spec="${deferred_specs[$i]}"
             step "[${deferred_pkgs[$i]}] uninstall retry (round $round: $spec)"
+            farm_before=$(farm_links); own_before=$(pkg_install_dirs "${deferred_pkgs[$i]}")
             remove_out="$(run_bounded 1200 "$XLINGS_CMD" remove "$spec" -y 2>&1)"; remove_rc=$?
             if [[ $remove_rc -eq 0 ]]; then
                 printf '%s\n' "$remove_out"
                 progressed=1
                 uninstalled_pkgs+=("${deferred_pkgs[$i]}")
                 check_shim_leak "${deferred_files[$i]}" "${deferred_shims[$i]}" "${deferred_programs[$i]}"
+                check_others_files "${deferred_files[$i]}" "$own_before" "$farm_before"
             else
                 info "still blocked (kept for the next round)"
                 keep_files+=("${deferred_files[$i]}")
