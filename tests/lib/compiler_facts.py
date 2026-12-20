@@ -56,6 +56,8 @@ def compiler_facts(compiler: str = "cc", env: dict | None = None, cwd: Path | No
                      + ("(none)" if count is None else f"{count} entries")
                      + ", stdio.h " + ("-> " + os.path.realpath(stdio) if stdio.is_symlink() or stdio.exists() else "missing")
                      + (" (dangling)" if stdio.is_symlink() and not stdio.exists() else ""))
+        if count:
+            lines.append("  " + " ".join(sorted(e.name for e in include.iterdir())[:60]))
         declaration = subos / name / "xlings.toml"
         if declaration.is_file():
             lines.append(f"subos/{name}/xlings.toml:\n" + declaration.read_text(encoding="utf-8", errors="replace")[:1500])

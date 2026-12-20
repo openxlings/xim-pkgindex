@@ -108,26 +108,27 @@ farm_links() {
             [[ -L "$entry" ]] || continue
             printf '%s\t%s\n' "$entry" "$(readlink -- "$entry")"
         done
-    done | sort
+    done | LC_ALL=C sort -t $'\t' -k1,1
 }
 
 # Links that were there before the uninstall and are gone after it, other than those into the
 # package's own payloads (OWN: its store directories, listed before the uninstall removed them),
 # fail the package.
 check_others_files() {
-    local rel_file="$1" own_dirs="$2" before="$3"
+    local rel_file="$1" own_dirs="$2" before="$3" what="${4:-uninstall}"
     local gone own
-    gone=$(comm -23 <(printf '%s\n' "$before") <(farm_links))
+    # A link whose path is gone; one an install replaced (the last claimant wins) is not gone.
+    gone=$(LC_ALL=C join -t $'\t' -v 1 <(printf '%s\n' "$before") <(farm_links | cut -f1) || true)
     for own in $own_dirs; do
         gone=$(grep -vF -- "/$(basename -- "$own")/" <<<"$gone" || true)
     done
     gone=$(grep -v '^$' <<<"$gone" || true)
     if [[ -n "$gone" ]]; then
-        log_fail "uninstall removed $(wc -l <<<"$gone") link(s) of other packages from the SubOS, among them:"
+        log_fail "$what removed $(wc -l <<<"$gone") link(s) of other packages from the SubOS, among them:"
         head -8 <<<"$gone" | while IFS= read -r line; do info "  $line"; done
         failures+=("$rel_file (others-files)")
     else
-        log_pass "other packages' files kept"
+        log_pass "other packages' files kept ($(farm_links | wc -l) links in the SubOS)"
     fi
 }
 
@@ -501,6 +502,7 @@ for rel_file in "${files[@]}"; do
     # log is served for an in-progress job, so there is nothing to look at
     # while it happens. 124 is timeout(1)'s own code for "killed on time".
     install_log="$(mktemp)"
+    farm_before=$(farm_links)
     run_bounded 1200 "$XLINGS_CMD" install "$pkg_spec" -y 2>&1 | tee "$install_log"; rc=${PIPESTATUS[0]}
     if [[ $rc -eq 124 ]]; then
         log_fail "install TIMED OUT after 1200s (a hook is blocking)"
@@ -518,6 +520,7 @@ for rel_file in "${files[@]}"; do
     fi
 
     step "[$pkg] post-install checks"
+    check_others_files "$rel_file" "" "$farm_before" install
     install_dirs=$(pkg_install_dirs "$pkg")
     installed_version=""
     if [[ -z "$install_dirs" ]]; then
