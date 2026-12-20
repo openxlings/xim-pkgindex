@@ -34,26 +34,60 @@ package = {
     programs = {},
     xvm_enable = true,
 
-    -- v0.1.10 is the latest non-prerelease GitHub release (2026-09-11).
     -- The per-arch maps deliberately leave unsupported host combinations
     -- absent so XPackage V2 fails closed instead of serving a wrong binary.
     xpm = {
         linux = {
-            ["latest"] = { ref = "0.1.10" },
+            ["latest"] = { ref = "0.3.9" },
+            ["0.3.9"] = {
+                -- Bundles libc++, libc++abi, and HuxerUI, but not glibc/GTK.
+                -- The measured highest required GLIBC symbol is 2.43.
+                min_client = "2026.12.14.1",
+                deps = {
+                    runtime = {
+                        "xim:glibc@>=2.43",
+                        "xim:gcc-runtime@>=15.1.0",
+                        "xim:gtk4@>=4.16",
+                        "xim:pango@>=1.52",
+                        "xim:gdk-pixbuf@>=2.44",
+                        "xim:cairo@>=1.18.4",
+                        "xim:graphene@>=1.10",
+                        "xim:libepoxy@>=1.5",
+                        "xim:fontconfig@>=2.15",
+                        "xim:libsoup@>=3.0",
+                        "xim:glib@>=2.88",
+                        "xim:libX11@>=1.8",
+                        "xim:libXext@>=1.3",
+                        "xim:harfbuzz@>=14.4.0",
+                        "xim:freetype@>=2.13.2",
+                        "xim:vulkan-loader@>=1.4.313",
+                    },
+                },
+                x86_64 = asset("0.3.9", "llm-switch-0.3.9-linux-x86_64.tar.gz",
+                    "7ad78e3d98946c9b5744c6d45f80b792eed753126d1d72e3e74c8060b675eb92"),
+            },
             ["0.1.10"] = {
                 x86_64 = asset("0.1.10", "llm-switch-v0.1.10-linux-x86_64.tar.gz",
                     "dda934829f28989b849d1b9c9fc58835937f491d6b2aba90fe3906a5ea8dd551"),
             },
         },
         macosx = {
-            ["latest"] = { ref = "0.1.10" },
+            ["latest"] = { ref = "0.3.9" },
+            ["0.3.9"] = {
+                aarch64 = asset("0.3.9", "llm-switch-0.3.9-macos-arm64.tar.gz",
+                    "c0861fda638cea553de797db4ea289f8d40ce7d666d185e8f568f53046e9be03"),
+            },
             ["0.1.10"] = {
                 aarch64 = asset("0.1.10", "llm-switch-v0.1.10-macos-arm64.tar.gz",
                     "959b3caeb8cd8ad417439ec0f9995a6f3c89cef0522971899721a96f8b331ac8"),
             },
         },
         windows = {
-            ["latest"] = { ref = "0.1.10" },
+            ["latest"] = { ref = "0.3.9" },
+            ["0.3.9"] = {
+                x86_64 = asset("0.3.9", "llm-switch-0.3.9-windows-x86_64.zip",
+                    "076b14c33450bff614287a57cf66c8c9f6465871322ac9d6ae806131e95f94fb"),
+            },
             ["0.1.10"] = {
                 x86_64 = asset("0.1.10", "llm-switch-v0.1.10-windows-x86_64.zip",
                     "b892d6ad0f0f19aa15376567139740d27d5d83ce3da8fb1cf223e043a34c3c38"),
@@ -65,6 +99,8 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.pkgindex.payload")
+import("xim.pkgindex.selfcontain")
 
 local function winpath(p)
     return (p:gsub("/", "\\"))
@@ -101,6 +137,18 @@ function install()
     if not is_host("windows") then
         -- Archive extraction does not reliably preserve executable bits.
         system.exec(string.format('chmod +x "%s"', exe))
+    end
+    if is_host("linux") and pkginfo.version() == "0.3.9" then
+        payload.require({
+            "llm-switch",
+            "llm-switch.resources/huxerui/resources.bin",
+            "lib/libhuxerui.so",
+            "lib/libc++.so.1",
+            "lib/libc++abi.so.1",
+        })
+        -- The executable gets the selected runtime via the normal index
+        -- install. The private shared libraries also need that closure.
+        selfcontain.seal(dir, { "lib" })
     end
     return os.isfile(exe)
 end

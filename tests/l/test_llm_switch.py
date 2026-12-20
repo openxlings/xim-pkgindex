@@ -19,7 +19,7 @@ from tests.lib.platform_utils import skip_if_not
 from tests.lib.xpkg_parser import parse_xpkg
 
 
-PKG = "farnaherry:llm-switch@0.1.10"
+PKG = "farnaherry:llm-switch@0.3.9"
 PROGRAM = "llm-switch"
 PKG_FILE = "pkgs/l/llm-switch.lua"
 
@@ -45,7 +45,10 @@ class TestStatic:
     @pytest.mark.static
     def test_release_assets_are_pinned(self, meta):
         source = meta.raw_content
-        assert '["latest"] = { ref = "0.1.10" }' in source
+        assert source.count('["latest"] = { ref = "0.3.9" }') == 3
+        assert source.count('["0.3.9"] = {') == 3
+        assert "xim:glibc@>=2.43" in source
+        assert 'selfcontain.seal(dir, { "lib" })' in source
         assert source.count('["0.1.10"] = {') == 3
         assert source.count('"dda934829f28989b849d1b9c9fc58835937f491d6b2aba90fe3906a5ea8dd551"') == 1
         assert source.count('"959b3caeb8cd8ad417439ec0f9995a6f3c89cef0522971899721a96f8b331ac8"') == 1
