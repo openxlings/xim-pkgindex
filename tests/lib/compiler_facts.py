@@ -61,4 +61,26 @@ def compiler_facts(compiler: str = "cc", env: dict | None = None, cwd: Path | No
         declaration = subos / name / "xlings.toml"
         if declaration.is_file():
             lines.append(f"subos/{name}/xlings.toml:\n" + declaration.read_text(encoding="utf-8", errors="replace")[:1500])
+    lines += _glibc_facts(home)
     return "\n".join(lines)
+
+
+def _glibc_facts(home: Path) -> list[str]:
+    """Where glibc's headers stand: the payload, the assets the recipe declared, their activation."""
+    import json
+    lines = []
+    for payload in sorted((home / "data" / "xpkgs").glob("*-x-glibc/*")):
+        lines.append(f"glibc payload {payload.name}: include/stdio.h "
+                     + ("present" if (payload / "include" / "stdio.h").is_file() else "missing"))
+    try:
+        versions = json.loads((home / "data" / "versions.json").read_text(encoding="utf-8")).get("versions", {})
+        files = sorted(k for k in versions if k.startswith("glibc.files."))
+        lines.append(f"glibc.files assets in versions.json: {len(files)}")
+        workspace = json.loads((home / "subos" / "default" / ".xlings.json").read_text(encoding="utf-8")).get("workspace", {})
+        active = [k for k in files if (workspace.get(k) or {}).get("active")]
+        lines.append(f"  active in subos/default: {len(active)}; glibc: {workspace.get('glibc')}")
+        if files:
+            lines.append(f"  {files[0]}: {json.dumps(versions[files[0]])[:300]}")
+    except (OSError, ValueError) as e:
+        lines.append(f"glibc assets unreadable: {e}")
+    return lines
