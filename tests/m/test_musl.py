@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 from tests.lib.xpkg_parser import parse_xpkg
+from tests.lib.compiler_facts import compiler_facts
 from tests.lib.assertions import (
     assert_required_fields, assert_valid_spec, assert_valid_type,
     assert_no_typos, assert_no_exec_xvm, assert_no_bashrc_modification,
@@ -361,7 +362,8 @@ class TestCoexistsWithGlibc:
                 f"lib/{name} -> {self._payload_of(subos / 'lib' / name)}"
         (tmp_path / "h.c").write_text(HELLO)
         r = self._run(subos, tmp_path, "cc", "h.c", "-o", "h")
-        assert r.returncode == 0, r.stdout + r.stderr
+        env = {**os.environ, "PATH": f"{subos / 'bin'}{os.pathsep}{os.environ.get('PATH', '')}"}
+        assert r.returncode == 0, r.stdout + r.stderr + "\n" + compiler_facts("cc", env, tmp_path)
         r = self._run(subos, tmp_path, "./h", "7")
         assert r.returncode == 0 and r.stdout.strip() == "7", r.stdout + r.stderr
 
@@ -392,7 +394,8 @@ class TestCoexistsWithGlibc:
         }
         for exe, cmd in builds.items():
             r = self._run(subos, tmp_path, *cmd)
-            assert r.returncode == 0, f"{exe}: " + r.stdout + r.stderr
+            env = {**os.environ, "PATH": f"{subos / 'bin'}{os.pathsep}{os.environ.get('PATH', '')}"}
+            assert r.returncode == 0, f"{exe}: " + r.stdout + r.stderr + "\n" + compiler_facts("cc", env, tmp_path)
             r = self._run(subos, tmp_path, f"./{exe}", "9")
             assert r.returncode == 0 and r.stdout.strip() == "9", f"{exe}: " + r.stdout + r.stderr
 
