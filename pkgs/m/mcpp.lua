@@ -57,6 +57,7 @@ package = {
                             aarch64 = "https://github.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}.okb",
                         },
                         windows = {
+                            aarch64 = "https://github.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}.okb",
                             x86_64 = "https://github.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}.okb",
                         },
                     },
@@ -72,6 +73,7 @@ package = {
                             aarch64 = "https://gitcode.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}.okb",
                         },
                         windows = {
+                            aarch64 = "https://gitcode.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}.okb",
                             x86_64 = "https://gitcode.com/xlings-res/mcpp/releases/download/${version}/mcpp-${version}.okb",
                         },
                     },
@@ -5518,6 +5520,13 @@ package = {
                 },
             },
             ["2026.12.20.1"] = {
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/mcpp/releases/download/2026.12.20.1/mcpp-2026.12.20.1.okb",
+                        CN = "https://gitcode.com/xlings-res/mcpp/releases/download/2026.12.20.1/mcpp-2026.12.20.1.okb",
+                    },
+                    sha256 = "1271e5db78cc13a22f4dd3c945d88e4b8b6eeb3faaf1f6e6c1bb9281bb8591f5",
+                },
                 x86_64 = {
                     url = {
                         GLOBAL = "https://github.com/xlings-res/mcpp/releases/download/2026.12.20.1/mcpp-2026.12.20.1.okb",
