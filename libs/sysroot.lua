@@ -10,6 +10,7 @@
 -- error — that's the right signal to bump xlings.
 
 import("xim.libxpkg.fs")
+import("xim.libxpkg.log")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.system")
 import("xim.libxpkg.pkginfo")
@@ -22,11 +23,22 @@ local sysroot = {}
 -- One fork and one readdir. See install_headers below for why this is not
 -- fs.entries: under proot, ~400 std::filesystem stat() calls on a 130-entry
 -- directory is enough to poison the talloc pool.
+--
+-- An `ls` that does not answer is not an empty directory. The listing falls back
+-- to fs.entries and says why: read as empty, glibc declared none of its 129
+-- headers, and every compile in the SubOS lacked stdio.h (xim-pkgindex#2172,
+-- 2026-12-20; the other packages' headers, declared by name, were there).
 function sysroot.entries(dir)
     local names = {}
     local listed, out = pcall(system.exec, { "ls", "-1", dir }, { capture = true })
-    if not listed or not out then return names end
-    for name in out:gmatch("[^\r\n]+") do table.insert(names, name) end
+    if listed and out then
+        for name in out:gmatch("[^\r\n]+") do table.insert(names, name) end
+        return names
+    end
+    log.warn("sysroot.entries: `ls -1 %s` did not answer (%s); listed with fs.entries",
+             dir, tostring(out))
+    for _, entry in ipairs(fs.entries(dir) or {}) do table.insert(names, entry.name) end
+    table.sort(names)
     return names
 end
 
