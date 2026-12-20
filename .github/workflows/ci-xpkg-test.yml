@@ -197,7 +197,7 @@ jobs:
 
       - uses: ./.github/actions/setup-xlings
         with:
-          version: v2026.12.19.1
+          version: v2026.12.20.1
           xlings_sha: ${{ inputs.xlings_sha }}
 
       # 先 update 再 overlay, 且之后不得再 update —— update 会重拉发布
