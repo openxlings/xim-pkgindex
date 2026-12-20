@@ -52,10 +52,12 @@ class TestStatic:
             return meta.raw_content[start:end]
 
         stable_versions = ("0.4.44", "0.4.43", "0.4.42", "0.4.41", "0.4.40")
+        # The architectures bump_index.py writes for the latest release: Windows on ARM64 from
+        # 2026.12.20.1, whose okb carries the windows-aarch64 runner and door.
         expected_arches = {
             "linux": {"x86_64", "aarch64"},
             "macosx": {"aarch64"},
-            "windows": {"x86_64"},
+            "windows": {"x86_64", "aarch64"},
         }
         for platform, next_platform in (("linux", "macosx"), ("macosx", "windows"), ("windows", None)):
             block = platform_block(platform, next_platform)
