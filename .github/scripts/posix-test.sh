@@ -93,6 +93,44 @@ check_shim_leak() {
     fi
 }
 
+# THE SUBOS'S FILES OF OTHER PACKAGES, around an uninstall. A recipe places its headers and
+# libraries in the SubOS as links into its payload (usr/include, lib, usr/lib); an uninstall
+# removes the ones it placed and no others. Two jobs of one change lost glibc's headers to
+# earlier lifecycles in the job, and the first sign was a verify compile that could not find
+# stdio.h. Listed one level below each directory, as `<link>\t<target>`, in bash (BSD find has
+# no -printf).
+SUBOS_FARM="$XLINGS_HOME_DIR/subos/default"
+farm_links() {
+    local dir entry
+    for dir in "$SUBOS_FARM/usr/include" "$SUBOS_FARM/lib" "$SUBOS_FARM/usr/lib"; do
+        [[ -d "$dir" ]] || continue
+        for entry in "$dir"/* "$dir"/.[!.]*; do
+            [[ -L "$entry" ]] || continue
+            printf '%s\t%s\n' "$entry" "$(readlink -- "$entry")"
+        done
+    done | sort
+}
+
+# Links that were there before the uninstall and are gone after it, other than those into the
+# package's own payloads (OWN: its store directories, listed before the uninstall removed them),
+# fail the package.
+check_others_files() {
+    local rel_file="$1" own_dirs="$2" before="$3"
+    local gone own
+    gone=$(comm -23 <(printf '%s\n' "$before") <(farm_links))
+    for own in $own_dirs; do
+        gone=$(grep -vF -- "/$(basename -- "$own")/" <<<"$gone" || true)
+    done
+    gone=$(grep -v '^$' <<<"$gone" || true)
+    if [[ -n "$gone" ]]; then
+        log_fail "uninstall removed $(wc -l <<<"$gone") link(s) of other packages from the SubOS, among them:"
+        head -8 <<<"$gone" | while IFS= read -r line; do info "  $line"; done
+        failures+=("$rel_file (others-files)")
+    else
+        log_pass "other packages' files kept"
+    fi
+}
+
 # xlings stores installs under <xpkgs>/<ns>-x-<name>/<version>/.
 # macOS ships BSD find without GNU's -regextype, so do the regex match
 # in bash and stay portable across both systems.
@@ -695,6 +733,7 @@ for rel_file in "${files[@]}"; do
     fi
 
     step "[$pkg] uninstall ($remove_spec)"
+    farm_before=$(farm_links); own_before=$(pkg_install_dirs "$pkg")
     remove_out="$(run_bounded 1200 "$XLINGS_CMD" remove "$remove_spec" -y 2>&1)"; remove_rc=$?
     if [[ $remove_rc -eq 124 ]]; then
         printf '%s\n' "$remove_out"
@@ -773,6 +812,7 @@ for rel_file in "${files[@]}"; do
     step "[$pkg] post-uninstall checks"
     uninstalled_pkgs+=("$pkg")
     check_shim_leak "$rel_file" "$new_shims" "$programs"
+    check_others_files "$rel_file" "$own_before" "$farm_before"
 done
 
 # ── Deferred uninstalls: dependency-agnostic fixed point ────────────────────
@@ -805,12 +845,14 @@ if [[ ${#deferred_specs[@]} -gt 0 ]]; then
         while [[ $i -lt ${#deferred_specs[@]} ]]; do
             spec="${deferred_specs[$i]}"
             step "[${deferred_pkgs[$i]}] uninstall retry (round $round: $spec)"
+            farm_before=$(farm_links); own_before=$(pkg_install_dirs "${deferred_pkgs[$i]}")
             remove_out="$(run_bounded 1200 "$XLINGS_CMD" remove "$spec" -y 2>&1)"; remove_rc=$?
             if [[ $remove_rc -eq 0 ]]; then
                 printf '%s\n' "$remove_out"
                 progressed=1
                 uninstalled_pkgs+=("${deferred_pkgs[$i]}")
                 check_shim_leak "${deferred_files[$i]}" "${deferred_shims[$i]}" "${deferred_programs[$i]}"
+                check_others_files "${deferred_files[$i]}" "$own_before" "$farm_before"
             else
                 info "still blocked (kept for the next round)"
                 keep_files+=("${deferred_files[$i]}")
