@@ -596,11 +596,19 @@ for rel_file in "${files[@]}"; do
     # (`<prog> __complete ""` ends with a `:<n>` directive line) gets its shell
     # completion from one line in the recipe; say so where the recipe has not
     # declared it (xlings design 2026-11-27 §22.3 item 8, P15). A note, never a
-    # failure: the probe runs the program, the recipe decides.
+    # failure: the probe runs the program, the recipe decides. Its answer is
+    # read from a file, not a pipe: nvim 0.12.5 took `__complete ""` for a file
+    # to edit, and the shim of xlings 2026.12.20.2's image starts a program in
+    # a process group of its own and ends at the TERM without passing it on, so
+    # nvim outlived the timeout holding the pipe, and the job its 60 minutes
+    # (xim-pkgindex#2172).
     if $expect_artifacts && [[ -n "$programs" && -n "$TIMEOUT_BIN" ]] \
         && ! grep -q 'protocol = "cmdline"' "$WORKSPACE_ROOT/$rel_file"; then
         for prog in $programs; do
-            answer=$("$TIMEOUT_BIN" 5 "$SHIM_DIR/$prog" __complete "" </dev/null 2>/dev/null | tail -n 1 || true)
+            probe_out="$(mktemp)"
+            "$TIMEOUT_BIN" -k 2 5 "$SHIM_DIR/$prog" __complete "" </dev/null >"$probe_out" 2>/dev/null || true
+            answer=$(tail -n 1 "$probe_out")
+            rm -f "$probe_out"
             if [[ "$answer" =~ ^:[0-9]+$ ]]; then
                 info "note: '$prog' answers the cmdline completion protocol; declare it in the recipe:" \
                      "xvm.add(\"$prog\", { ..., completion = { protocol = \"cmdline\" } })"
