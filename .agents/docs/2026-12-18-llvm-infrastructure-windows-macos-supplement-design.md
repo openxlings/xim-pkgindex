@@ -1910,40 +1910,59 @@ install lacks a file a consumer needs.
   fix filed as mcpp#1100. A binding that nothing can run would be a claim without a check, so it
   waited for an mcpp release. That release is recorded in §8.13.
 
-### 8.13 The mcpp release that was waited for (2026-12-20)
+### 8.13 The mcpp release that was waited for, and what running against it found (2026-12-20)
 
-mcpp v2026.12.20.1 (published 2026-12-20 11:00 UTC; the previous one, v2026.12.18.1, carried
-neither fix) was read, not run: this round has no Windows or macOS runner. What it changes for
-the two blockers of §8.12:
+mcpp v2026.12.20.1 and v2026.12.20.2 (published 2026-12-20; v2026.12.18.1 carried neither fix)
+lift both blockers of §8.12, which the macOS bindings then confirmed by running:
 
-| Blocker | State in v2026.12.20.1 | Evidence |
+| Blocker | State in v2026.12.20.2 | Evidence |
 |---|---|---|
-| Bundled xlings below the index floor (mcpp#1102) | **Lifted.** The linked libxlings is xlings 2026.12.20.1, above the floor 2026.12.18.1 of the xim index. | release notes, "Changed" |
-| PE graph-runtime flags on the MSVC ABI (mcpp#1100) | **Lifted in code.** `graph_runtime_compile_flags()` emits `-fdwarf-exceptions` and `-femulated-tls` only for `is_pe() && !is_msvc_env()`; its comment cites mcpp#1100. | `modules/toolchain-model/src/model.cppm` at the tag |
-| Issue state | #1103 closed by the release; #1100 and #1102 were still open when this was read. | GitHub |
+| Bundled xlings below the index floor (mcpp#1102) | **Lifted.** The linked libxlings is xlings 2026.12.20.x, above the floor 2026.12.18.1 of the xim index. | the macOS kit installs from the xim index in CI |
+| PE graph-runtime flags on the MSVC ABI (mcpp#1100) | **Lifted in code** (`is_pe() && !is_msvc_env()`); not yet exercised, since no Windows binding exists. | `modules/toolchain-model/src/model.cppm` at the tag |
+| Issues | #1100 and #1102 closed. | GitHub |
 
-Two consequences for what remains:
+**macOS: verified.** mcpplibs/mcpp-index#1113 adds a job that installs mcpp 2026.12.20.2 with
+`mcpp-community/setup-mcpp@v1` (1.0.2) and runs `llvm-dev`, `llvm-libclang` and
+`llvm-libclang-cmake` on macos-15: all three pass. The workspace job skips them on macOS, the
+three known-red rows are gone and mcpp-index#1072 is closed.
 
-- **A pin bump is not enough in mcpp-index.** The release has no per-platform archive any more
-  (`mcpp-<version>-linux-x86_64.tar.gz` and the macOS and Windows archives are gone). It ships
-  the openkal bundle `mcpp-<version>-openkal-bundle.tar.gz`, the okb `mcpp-<version>.okb`,
-  `install.sh` and `mcpp-release.json` schema 2. `validate.yml` downloads the old archive name
-  from `MCPP_VERSION`, so moving the pin also means installing mcpp from the bundle (or with
-  `install.sh`) in every job that fetches it.
-- **Gate 10 of §5.1 opens, but is not met.** The claim for `llvm.libcxx@23.1.3.1` on
-  `x86_64-windows-msvc` still needs a run of the graph libc++ on a Windows runner through target
-  side, headers, std module, link, report and ABI tag. The code fix says the flags are gone; only
-  that run says the target builds.
+What running them found, which reading the release could not:
 
-Remaining, in order, each its own pull request in its own repository:
+- **Two defects of the macOS bindings of §8.12 themselves**, never seen because the members
+  were red before they linked: the `wanted` pattern needed a character between `libLLVM` (and
+  `libclang-cpp`) and `.dylib`, so the unversioned names `-lLLVM` and `-lclang-cpp` find were
+  not in the farm; and the farm check looked only at the versioned name. Fixed in the same pull
+  request, with the unversioned name now checked.
+- **The 23.1.3 macOS kit has an empty `LLVM_DEFAULT_TARGET_TRIPLE`** (`llvm/Config/llvm-config.h`;
+  `LLVM_HOST_TRIPLE` is `arm64-apple-darwin24.6.0`). A tool that names no target, the kit's own
+  clang included, sees `unknown target triple 'unknown'`. The libclang check now passes
+  `--target=<LLVM_HOST_TRIPLE>`; the kit is unchanged, because a published asset is never
+  replaced. Open item O7: set `-DLLVM_DEFAULT_TARGET_TRIPLE=<host>` in
+  `build-llvm-family-native.py` and republish as a new revision, if the kit should work as a
+  compiler driver without `--target`.
+- **mcpp 2026.12.20.x is not a drop-in pin for the whole index.** A full sweep with every job on
+  2026.12.20.2 (mcpplibs/mcpp-index#1110, closed) failed on Linux, macOS and Windows for reasons
+  that have nothing to do with LLVM: a packed program's loader loses its execute bit and a
+  Windows pack copy fails with ENOSYS (mcpp-community/mcpp#1113); on a glibc-2.43 runner the
+  install hooks of `compat.libffi`, `compat.libdrm` and `compat.expat` report their files
+  missing; `compat.openssl` calls `dep_install_dir("make")`, which the newer libxpkg refuses;
+  and on the Linux llvm leg `llvm-libclang-cmake` stops at `mcpp.plugins ... install path
+  missing after fetch`, which the old pin does not (probe run, mcpp-index#1112, closed) and a
+  local run did not reproduce. So the pin of the workspace stays at 2026.12.13.2, and only the
+  macOS kit consumers use the new release. The release also has no per-platform archive any more
+  (openkal bundle, okb and `install.sh`), so any job that moves installs mcpp with setup-mcpp
+  (which needed a fix of its own, mcpp-community/setup-mcpp#3: an mcpp that reuses xlings
+  refuses `mcpp self config --mirror`, and the action took the refusal for a failure).
 
-1. mcpp-index: install mcpp from the release's bundle, move `MCPP_VERSION` to 2026.12.20.1, run
-   the full sweep. If the macOS legs of `llvm-dev`, `llvm-libclang` and `llvm-libclang-cmake`
-   pass, delete their three lines in `tests/known-red.tsv` and close mcpp-index#1072; if they
-   do not, the new reason replaces the xlings one in that issue.
-2. mcpp-index: the Windows bindings of `llvm.dev` and `llvm.libclang` over the static kit, with
-   `xim:vcruntime` declared (D11).
-3. `mcpplibs/libcxx` 23.1.3.1 and the Windows `llvm.libcxx` row, behind the run of gate 10.
+**Not done, and now for reasons of this repository's own work, not of a blocker:**
+
+1. The Windows bindings of `llvm.dev` and `llvm.libclang` over the static kit, with
+   `xim:vcruntime` declared (D11). They need a consumer contract for static libraries (no
+   `-lLLVM`), a Windows leg of the `llvm-native` job, and a first real run.
+2. `mcpplibs/libcxx` 23.1.3.1 and the Windows `llvm.libcxx` row. Gate 10 of §5.1 is open but not
+   met: the claim needs a run of the graph libc++ on a Windows runner through target side,
+   headers, std module, link, report and ABI tag.
+3. Moving the rest of the index to a 2026.12.20.x mcpp, when the items above are fixed in mcpp.
 
 Unchanged: no Windows `libllvm` (D10, §8.10), and mcpp-index#1073 (`candidate llvm:libclang` on
 Linux) stays open.
