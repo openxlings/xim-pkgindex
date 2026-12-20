@@ -93,12 +93,11 @@ check_shim_leak() {
     fi
 }
 
-# THE SUBOS'S FILES OF OTHER PACKAGES, around an uninstall. A recipe places its headers and
-# libraries in the SubOS as links into its payload (usr/include, lib, usr/lib); an uninstall
-# removes the ones it placed and no others. Two jobs of one change lost glibc's headers to
-# earlier lifecycles in the job, and the first sign was a verify compile that could not find
-# stdio.h. Listed one level below each directory, as `<link>\t<target>`, in bash (BSD find has
-# no -printf).
+# THE SUBOS'S FILES OF OTHER PACKAGES, around an install and an uninstall. A recipe places its
+# headers and libraries in the SubOS as links into its payload (usr/include, lib, usr/lib); a
+# lifecycle adds or removes its own and no others. A SubOS without glibc's headers is otherwise
+# first seen as a later package's compile that cannot find stdio.h, far from its cause. Listed
+# one level below each directory, as `<link>\t<target>`, in bash (BSD find has no -printf).
 SUBOS_FARM="$XLINGS_HOME_DIR/subos/default"
 farm_links() {
     local dir entry
@@ -111,18 +110,36 @@ farm_links() {
     done | LC_ALL=C sort -t $'\t' -k1,1
 }
 
+# A directory link that a second package placing into the same directory unwrapped: xlings
+# makes the directory a real one holding a link per leaf of each claimant (xvm materialize), so
+# glibc's usr/include/sys is a directory once libcap places sys/capability.h. It is kept when
+# every entry of the link's old target is in it.
+unwrapped_and_kept() {
+    local link="$1" target="$2" entry
+    [[ -d "$link" && ! -L "$link" ]] || return 1
+    [[ "$target" == /* ]] || target="$(dirname -- "$link")/$target"
+    for entry in "$target"/* "$target"/.[!.]*; do
+        [[ -e "$entry" || -L "$entry" ]] || continue
+        [[ -e "$link/${entry##*/}" || -L "$link/${entry##*/}" ]] || return 1
+    done
+}
+
 # Links that were there before the uninstall and are gone after it, other than those into the
 # package's own payloads (OWN: its store directories, listed before the uninstall removed them),
 # fail the package.
 check_others_files() {
     local rel_file="$1" own_dirs="$2" before="$3" what="${4:-uninstall}"
-    local gone own
+    local gone own line lost=""
     # A link whose path is gone; one an install replaced (the last claimant wins) is not gone.
     gone=$(LC_ALL=C join -t $'\t' -v 1 <(printf '%s\n' "$before") <(farm_links | cut -f1) || true)
     for own in $own_dirs; do
         gone=$(grep -vF -- "/$(basename -- "$own")/" <<<"$gone" || true)
     done
-    gone=$(grep -v '^$' <<<"$gone" || true)
+    while IFS= read -r line; do
+        [[ -n "$line" ]] || continue
+        unwrapped_and_kept "${line%%$'\t'*}" "${line#*$'\t'}" || lost+="$line"$'\n'
+    done <<<"$gone"
+    gone=$(grep -v '^$' <<<"$lost" || true)
     if [[ -n "$gone" ]]; then
         log_fail "$what removed $(wc -l <<<"$gone") link(s) of other packages from the SubOS, among them:"
         head -8 <<<"$gone" | while IFS= read -r line; do info "  $line"; done
