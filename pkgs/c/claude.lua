@@ -19,11 +19,12 @@
 --   https://downloads.claude.ai/claude-code-releases/<version>/manifest.json
 --     carries the authoritative per-platform sha256. Every hash below was
 --     taken from there; the ones for the mirrored versions (2.1.222,
---     2.1.258, 2.1.281, 2.1.317, 2.1.322, 2.1.332) were re-verified
---     against the downloaded bytes before the CN mirror was published.
+--     2.1.258, 2.1.281, 2.1.317, 2.1.322, 2.1.332, 2.1.354) were
+--     re-verified against the downloaded bytes before the CN mirror was
+--     published.
 --
---   https://downloads.claude.ai/claude-code-releases/latest  -> "2.1.332"
---   https://downloads.claude.ai/claude-code-releases/stable  -> "2.1.311"
+--   https://downloads.claude.ai/claude-code-releases/latest  -> "2.1.353"
+--   https://downloads.claude.ai/claude-code-releases/stable  -> "2.1.352"
 --
 -- Linux deliberately uses the **glibc** asset, not `linux-x64-musl`: the
 -- musl one is not static, it is dynamically linked against
@@ -76,11 +77,11 @@
 --          all six platform binaries can live in one release), published
 --          so mainland-China installs don't have to reach
 --          downloads.claude.ai. Only the version `latest` points at gets a
---          new mirror — each asset is ~380-405 MB, and older pins are rare
---          enough not to be worth ~2.3 GB of mirror per release. Previously
+--          new mirror — each asset is ~318-351 MB, and older pins are rare
+--          enough not to be worth ~2 GB of mirror per release. Previously
 --          mirrored versions keep their CN entry (the assets stay up), so
---          2.1.222, 2.1.258, 2.1.281, 2.1.317 and 2.1.322 still resolve
---          through the mirror too.
+--          2.1.222, 2.1.258, 2.1.281, 2.1.317, 2.1.322 and 2.1.332 still
+--          resolve through the mirror too.
 
 local _CC_GLOBAL = "https://downloads.claude.ai/claude-code-releases"
 local _CC_CN = "https://gitcode.com/xlings-res/claude/releases/download"
@@ -157,7 +158,15 @@ package = {
 
     xpm = {
         linux = {
-            ["latest"] = { ref = "2.1.332" },
+            ["latest"] = { ref = "2.1.354" },
+            ["2.1.354"] = _linux("2.1.354",
+                "90de4f327e39b750d9592f5c5254b398f43b5dbc6faa91dc688b7006966ed7e5",
+                "55193c39ec51dd1c4629b69717761f1ce4ff2fa1f119f8d9d99e5a23c27546ef", true),
+            -- 2.1.352 is upstream's `stable` channel head; kept as a pin
+            -- for anyone who wants the slower-moving line.
+            ["2.1.352"] = _linux("2.1.352",
+                "8bc94a846d365351c589c3e249b3c15de0f4fa7b17e32b903ad137d9cfdfa2fa",
+                "c8cb45c2b0d99c8ff8c8d5c82bee3164a367da500de74635afb656278edf8588"),
             ["2.1.332"] = _linux("2.1.332",
                 "a2df1f41bb00250992926420d0063f89b127cb81abdd284dbefb80c50ff1d026",
                 "50c305fcb8912851ce774429131d94ed6f84edbe3d8d0ed7a59dade5d893acc0", true),
@@ -167,8 +176,7 @@ package = {
             ["2.1.317"] = _linux("2.1.317",
                 "eb224419e344575faa4a1f39b290b649425a10cd5ee2ef1d003480cd9ae57eb0",
                 "563a0d60ad0c223d9415768210997acb0f7134ea51dc3c238e88bc2e18ddeefa", true),
-            -- 2.1.311 is upstream's `stable` channel head; kept as a pin
-            -- for anyone who wants the slower-moving line.
+            -- `stable`'s head back when 2.1.317 was the latest pin.
             ["2.1.311"] = _linux("2.1.311",
                 "86dc1fcc69498159eaf15f446613e847010f9036bfbbdffd4c49350be8489ada",
                 "2e2496c9a8065df93acb0fca2d341f59a6b8777649b2e025ab8c9bcd5eef61f3"),
@@ -216,7 +224,13 @@ package = {
                 "1fec8c8369606b4a6c00af963354b7d48aee793ed5db378fe4cf280149f3190a"),
         },
         macosx = {
-            ["latest"] = { ref = "2.1.332" },
+            ["latest"] = { ref = "2.1.354" },
+            ["2.1.354"] = _macosx("2.1.354",
+                "671920b2761e3bb95c2c2392d7500e1452d49662102b76c9e1125dbd00adf479",
+                "249230c523fc20284f09e5f944511769cc4662a0e5799b37dbe545bd8d887618", true),
+            ["2.1.352"] = _macosx("2.1.352",
+                "172c1ec0299008064dc4247800cdfa93099a24d820832b159ca30295f8e4bdc0",
+                "366bea1a9845844a54b928f99fb746a1c1924c3eaceac684b9f601e7a65d5148"),
             ["2.1.332"] = _macosx("2.1.332",
                 "3ceb285194091d45b150561ac5d58ab5a58cddcdc6d086f883039a652c037cfa",
                 "5b8214f8f082f3187420b27b4063b9b4f4d9412cd66ea436d6d1966ad582700f", true),
@@ -270,7 +284,13 @@ package = {
                 "2e8667322e0bd104087df2a8857f176acc75d7091aa02828825dfeb4a5708531"),
         },
         windows = {
-            ["latest"] = { ref = "2.1.332" },
+            ["latest"] = { ref = "2.1.354" },
+            ["2.1.354"] = _windows("2.1.354",
+                "93abcc68fac0d2ae8fd38ad83a4e87318b899e441faf9ab1403632f380bd874f",
+                "1c114c837ef64aad71ed479f94650ae7779a4310d3d9a3386948507ed550e6e3", true),
+            ["2.1.352"] = _windows("2.1.352",
+                "4302cbd6697cfa9e0d91c268092968c0b1b0b4e4a3865000d87e0d8c8381a7e7",
+                "5ef1ffd5b1f2db85d5e26724dfc2e931635e8c28be4782b21c3279ffe89f5a14"),
             ["2.1.332"] = _windows("2.1.332",
                 "e6652f9170a07df45f1db3e0520f1df0f7b385181ff74f70f49398a67b5fd320",
                 "3e5f5a60279364592f2be7b35a7812f8474e5c8ac809203ceb0a4b12bcd02f32", true),
