@@ -320,7 +320,12 @@ public static class ProgramProbeConsole {
                         } finally { $stream.Dispose() }
                     } catch { return 0 }
                 }
-                $all = @(Get-CimInstance Win32_Process)
+                # Of the processes started since the probe's own: a process records its
+                # parent by number, and Windows gives the number of one that has ended to
+                # another. A system process whose ancestor ended at boot (lsass.exe) was
+                # read as a descendant of the probe.
+                $since = $proc.StartTime.AddMilliseconds(-1)
+                $all = @(Get-CimInstance Win32_Process | Where-Object { $_.CreationDate -ge $since })
                 $tree = @([uint32]$proc.Id)
                 do {
                     $more = @($all | Where-Object {
