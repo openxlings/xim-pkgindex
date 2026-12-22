@@ -80,13 +80,28 @@ package = {
     -- 0.8.5 passes on as many arguments as a start by name is given: the vector
     -- had a fixed length of 516 words, and a longer start (GSL's libtool gives
     -- `ar` every object) ended with status 127 (openkal-org/openkal-image#9).
+    -- 0.8.6 leaves nothing of the runner's on the screen when a program is
+    -- interrupted: the call each task of an image waits in was written at every
+    -- request to end, one line per task, and is now written for a program that
+    -- still runs a second later, and never to a terminal
+    -- (openkal-org/openkal-image#10). Built over openkal-platform 0.33.9.
     xpm = {
         linux = {
             source = {
                 GLOBAL = "https://github.com/mcpplibs/openkal-image/releases/download/${version}/okrun-${version}-linux-${arch}.zip",
                 CN = "https://gitcode.com/xlings-res/okrun/releases/download/${version}/okrun-${version}-linux-${arch}.zip",
             },
-            ["latest"] = { ref = "0.8.5" },
+            ["latest"] = { ref = "0.8.6" },
+            ["0.8.6"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.8.6/okrun-0.8.6-linux-${arch}.zip",
+                    CN = "https://gitcode.com/xlings-res/okrun/releases/download/0.8.6/okrun-0.8.6-linux-${arch}.zip",
+                },
+                sha256 = {
+                    ["aarch64"] = "fade704c5aea1bf28ef1c9c7f014b3eb5576ad19c0dd6b32b1f476466e86e7d1",
+                    ["x86_64"] = "73828bfcd086d426a25db54990737c8ff56f11b26396085c60e3f14b46e70f9a",
+                },
+            },
             ["0.8.5"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.8.5/okrun-0.8.5-linux-${arch}.zip",
@@ -299,7 +314,16 @@ package = {
                 GLOBAL = "https://github.com/mcpplibs/openkal-image/releases/download/${version}/okrun-${version}-macos-${arch}.zip",
                 CN = "https://gitcode.com/xlings-res/okrun/releases/download/${version}/okrun-${version}-macos-${arch}.zip",
             },
-            ["latest"] = { ref = "0.8.5" },
+            ["latest"] = { ref = "0.8.6" },
+            ["0.8.6"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.8.6/okrun-0.8.6-macos-${arch}.zip",
+                    CN = "https://gitcode.com/xlings-res/okrun/releases/download/0.8.6/okrun-0.8.6-macos-${arch}.zip",
+                },
+                sha256 = {
+                    ["aarch64"] = "a0c13d0d5283230f39207a8ff6eed061b844b9ac7253a5ccb8c69702542d9f13",
+                },
+            },
             ["0.8.5"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.8.5/okrun-0.8.5-macos-${arch}.zip",
@@ -485,7 +509,17 @@ package = {
                 GLOBAL = "https://github.com/mcpplibs/openkal-image/releases/download/${version}/okrun-${version}-windows-${arch}.zip",
                 CN = "https://gitcode.com/xlings-res/okrun/releases/download/${version}/okrun-${version}-windows-${arch}.zip",
             },
-            ["latest"] = { ref = "0.8.5" },
+            ["latest"] = { ref = "0.8.6" },
+            ["0.8.6"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.8.6/okrun-0.8.6-windows-${arch}.zip",
+                    CN = "https://gitcode.com/xlings-res/okrun/releases/download/0.8.6/okrun-0.8.6-windows-${arch}.zip",
+                },
+                sha256 = {
+                    ["aarch64"] = "dfe8abe4241b1bed2abaca64d7653878275a8f97add41fcb52d0dfcdf8b207df",
+                    ["x86_64"] = "0ac9f06f1aa45dcbb11cbf36b3c1a83cc71427a50672b0ebf9b4803599520b0d",
+                },
+            },
             ["0.8.5"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.8.5/okrun-0.8.5-windows-${arch}.zip",
