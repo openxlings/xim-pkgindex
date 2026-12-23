@@ -90,7 +90,7 @@ package = {
             -- res_versioned: version-bump bot tracks mcpp-community/mcpp releases
             -- and appends checked XLINGS_RES entries (see version-check.py).
 
-            ["latest"] = { ref = "2026.12.22.2" },
+            ["latest"] = { ref = "2026.12.22.3" },
             ["2026.10.21.1"] = {
                 url = "XLINGS_RES",
                 sha256 = {
@@ -2493,12 +2493,28 @@ package = {
                     sha256 = "e2877c7d7229c548e69df7aab0dd0c91fbe8eab7a119a1eb796f7aab3aed9c5e",
                 },
             },
+            ["2026.12.22.3"] = {
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/mcpp/releases/download/2026.12.22.3/mcpp-2026.12.22.3.okb",
+                        CN = "https://gitcode.com/xlings-res/mcpp/releases/download/2026.12.22.3/mcpp-2026.12.22.3.okb",
+                    },
+                    sha256 = "533bb8c1462543c8d1d012dc07916bfae7e15feeb82efb1a27e3b7e34e45d00e",
+                },
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/mcpp/releases/download/2026.12.22.3/mcpp-2026.12.22.3.okb",
+                        CN = "https://gitcode.com/xlings-res/mcpp/releases/download/2026.12.22.3/mcpp-2026.12.22.3.okb",
+                    },
+                    sha256 = "533bb8c1462543c8d1d012dc07916bfae7e15feeb82efb1a27e3b7e34e45d00e",
+                },
+            },
         },
         macosx = {
             -- res_versioned: version-bump bot tracks mcpp-community/mcpp releases
             -- and appends checked XLINGS_RES entries (see version-check.py).
 
-            ["latest"] = { ref = "2026.12.22.2" },
+            ["latest"] = { ref = "2026.12.22.3" },
             ["2026.10.21.1"] = {
                 url = "XLINGS_RES",
                 sha256 = {
@@ -4062,12 +4078,21 @@ package = {
                     sha256 = "e2877c7d7229c548e69df7aab0dd0c91fbe8eab7a119a1eb796f7aab3aed9c5e",
                 },
             },
+            ["2026.12.22.3"] = {
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/mcpp/releases/download/2026.12.22.3/mcpp-2026.12.22.3.okb",
+                        CN = "https://gitcode.com/xlings-res/mcpp/releases/download/2026.12.22.3/mcpp-2026.12.22.3.okb",
+                    },
+                    sha256 = "533bb8c1462543c8d1d012dc07916bfae7e15feeb82efb1a27e3b7e34e45d00e",
+                },
+            },
         },
         windows = {
             -- res_versioned: version-bump bot tracks mcpp-community/mcpp releases
             -- and appends checked XLINGS_RES entries (see version-check.py).
 
-            ["latest"] = { ref = "2026.12.22.2" },
+            ["latest"] = { ref = "2026.12.22.3" },
             ["2026.10.21.1"] = {
                 url = "XLINGS_RES",
                 sha256 = {
@@ -5656,6 +5681,22 @@ package = {
                         CN = "https://gitcode.com/xlings-res/mcpp/releases/download/2026.12.22.2/mcpp-2026.12.22.2.okb",
                     },
                     sha256 = "e2877c7d7229c548e69df7aab0dd0c91fbe8eab7a119a1eb796f7aab3aed9c5e",
+                },
+            },
+            ["2026.12.22.3"] = {
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/mcpp/releases/download/2026.12.22.3/mcpp-2026.12.22.3.okb",
+                        CN = "https://gitcode.com/xlings-res/mcpp/releases/download/2026.12.22.3/mcpp-2026.12.22.3.okb",
+                    },
+                    sha256 = "533bb8c1462543c8d1d012dc07916bfae7e15feeb82efb1a27e3b7e34e45d00e",
+                },
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/mcpp/releases/download/2026.12.22.3/mcpp-2026.12.22.3.okb",
+                        CN = "https://gitcode.com/xlings-res/mcpp/releases/download/2026.12.22.3/mcpp-2026.12.22.3.okb",
+                    },
+                    sha256 = "533bb8c1462543c8d1d012dc07916bfae7e15feeb82efb1a27e3b7e34e45d00e",
                 },
             },
         },
