@@ -28,9 +28,6 @@ package = {
     archs = {"aarch64", "x86_64"},
     programs = {"okrun"},
     xvm_enable = true,
-    -- 0.9.2's macOS archive waits for a machine that builds it; the entry joins the others then,
-    -- and this statement goes.
-    platform_versions_diverge = true,
     -- 0.5.0 selects the immutable jit1 asset revision. Its package version is
     -- unchanged; the runner retains debugger registration symbols when packed.
     -- 0.5.3 enters an image in its convention's floating-point state
@@ -361,7 +358,16 @@ package = {
                 GLOBAL = "https://github.com/mcpplibs/openkal-image/releases/download/${version}/okrun-${version}-macos-${arch}.zip",
                 CN = "https://gitcode.com/xlings-res/okrun/releases/download/${version}/okrun-${version}-macos-${arch}.zip",
             },
-            ["latest"] = { ref = "0.9.1" },
+            ["latest"] = { ref = "0.9.2" },
+            ["0.9.2"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.9.2/okrun-0.9.2-macos-${arch}.zip",
+                    CN = "https://gitcode.com/xlings-res/okrun/releases/download/0.9.2/okrun-0.9.2-macos-${arch}.zip",
+                },
+                sha256 = {
+                    ["aarch64"] = "4ae579a2c0b9206df3cebe5b6c48b58071f6d02f75cb9d9dc609114f7bc8b3e5",
+                },
+            },
             ["0.9.1"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.9.1/okrun-0.9.1-macos-${arch}.zip",
