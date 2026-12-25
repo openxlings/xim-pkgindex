@@ -57,6 +57,7 @@ package = {
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.path")
+import("xim.libxpkg.xvm")
 
 function install()
     -- The archive's one directory, libokrt-dev-<version>, is the package.
@@ -65,4 +66,14 @@ function install()
     os.tryrm(pkginfo.install_dir())
     os.mv(top, pkginfo.install_dir())
     return os.isfile(path.join(pkginfo.install_dir(), "mcpp.toml"))
+end
+
+function config()
+    xvm.add("libokrt-dev")
+    return true
+end
+
+function uninstall()
+    xvm.remove("libokrt-dev")
+    return true
 end

@@ -63,6 +63,7 @@ package = {
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.path")
+import("xim.libxpkg.xvm")
 
 function install()
     -- The archive's one directory, libokrt-<version>, is the package.
@@ -71,4 +72,14 @@ function install()
     os.tryrm(pkginfo.install_dir())
     os.mv(top, pkginfo.install_dir())
     return os.isdir(path.join(pkginfo.install_dir(), "lib"))
+end
+
+function config()
+    xvm.add("libokrt")
+    return true
+end
+
+function uninstall()
+    xvm.remove("libokrt")
+    return true
 end
