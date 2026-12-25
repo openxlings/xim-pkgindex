@@ -27,8 +27,11 @@ def test_every_system_has_the_same_archive(recipe):
     text = Path(recipe).read_text(encoding="utf-8")
     tables = re.split(r"\n        (?:linux|macosx|windows) = \{\n", text)[1:]
     assert len(tables) == 3
-    stated = [re.findall(r'\["([\d.]+)"\] = \{.*?GLOBAL = "([^"]+)".*?sha256 = "([0-9a-f]{64})"', t, re.S) for t in tables]
+    # A Linux entry names its architectures (tools/xpkg_arch.py, K1): the same digest under each.
+    entries = [re.findall(r'\["([\d.]+)"\] = \{\n.*?GLOBAL = "([^"]+)".*?sha256 = (.*?),\n            \},', t, re.S) for t in tables]
+    stated = [[(version, url, set(re.findall(r"[0-9a-f]{64}", digests))) for version, url, digests in table] for table in entries]
     assert stated[0] and stated[0] == stated[1] == stated[2]
+    assert all(len(digests) == 1 for _, _, digests in stated[0])
 
 
 @pytest.mark.isolation

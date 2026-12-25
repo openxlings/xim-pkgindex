@@ -29,7 +29,10 @@ package = {
                     GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.0/libokrt-dev-1.0.0.tar.gz",
                     CN = "https://gitcode.com/xlings-res-3/libokrt/releases/download/1.0.0/libokrt-dev-1.0.0.tar.gz",
                 },
-                sha256 = "59735561d29570c911b5e72e263b93be53e6d205fecf157d4aea9a1f6f8d7e97",
+                sha256 = {
+                    ["aarch64"] = "59735561d29570c911b5e72e263b93be53e6d205fecf157d4aea9a1f6f8d7e97",
+                    ["x86_64"] = "59735561d29570c911b5e72e263b93be53e6d205fecf157d4aea9a1f6f8d7e97",
+                },
             },
         },
         macosx = {
