@@ -31,7 +31,7 @@ package = {
             ["1.0.0"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
-                    CN = "https://gitcode.com/xlings-res/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
+                    CN = "https://gitcode.com/xlings-res-3/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
                 },
                 sha256 = "0000000000000000000000000000000000000000000000000000000000000000",
             },
@@ -42,7 +42,7 @@ package = {
             ["1.0.0"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
-                    CN = "https://gitcode.com/xlings-res/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
+                    CN = "https://gitcode.com/xlings-res-3/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
                 },
                 sha256 = "0000000000000000000000000000000000000000000000000000000000000000",
             },
@@ -53,7 +53,7 @@ package = {
             ["1.0.0"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
-                    CN = "https://gitcode.com/xlings-res/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
+                    CN = "https://gitcode.com/xlings-res-3/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
                 },
                 sha256 = "0000000000000000000000000000000000000000000000000000000000000000",
             },
