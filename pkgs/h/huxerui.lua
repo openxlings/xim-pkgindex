@@ -234,22 +234,19 @@ package = {
             -- maps the canonical key to upstream's spelling for this platform.
             source = "https://github.com/HuxerUI/HuxerUI/releases/download/v${version}/huxerui-sdk-${version}-macos-${arch_alias}.${ext}",
             ["latest"] = { ref = "0.9.0" },
-            -- GLOBAL + CN (upstream CNB mirror, see the linux block).
+            -- GLOBAL + CN (upstream CNB mirror, see the linux block). Kept in the
+            -- platform template's `${arch_alias}`/`${ext}` form so the entry's
+            -- existing resource identity is preserved across the mirror addition.
             ["0.9.0"] = {
                 revision = 1,
-                x86_64 = {
-                    url = {
-                        GLOBAL = "https://github.com/HuxerUI/HuxerUI/releases/download/v0.9.0/huxerui-sdk-0.9.0-macos-x86_64.tar.gz",
-                        CN     = "https://cnb.cool/HuxerUI/HuxerUI/-/releases/download/v0.9.0/huxerui-sdk-0.9.0-macos-x86_64.tar.gz",
-                    },
-                    sha256 = "e8b900b7ce77d7c07a8c8812f2bce5716e46f56bfd55d1285dc82cb41dede7a3",
+                url = {
+                    GLOBAL = "https://github.com/HuxerUI/HuxerUI/releases/download/v${version}/huxerui-sdk-${version}-macos-${arch_alias}.${ext}",
+                    CN     = "https://cnb.cool/HuxerUI/HuxerUI/-/releases/download/v${version}/huxerui-sdk-${version}-macos-${arch_alias}.${ext}",
                 },
-                aarch64 = {
-                    url = {
-                        GLOBAL = "https://github.com/HuxerUI/HuxerUI/releases/download/v0.9.0/huxerui-sdk-0.9.0-macos-arm64.tar.gz",
-                        CN     = "https://cnb.cool/HuxerUI/HuxerUI/-/releases/download/v0.9.0/huxerui-sdk-0.9.0-macos-arm64.tar.gz",
-                    },
-                    sha256 = "0649d4f4e14ff9ce0e0c5be98a6d5d92ba0ba994b6974b14356d37869cd1efb3",
+                arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
+                sha256 = {
+                    x86_64  = "e8b900b7ce77d7c07a8c8812f2bce5716e46f56bfd55d1285dc82cb41dede7a3",
+                    aarch64 = "0649d4f4e14ff9ce0e0c5be98a6d5d92ba0ba994b6974b14356d37869cd1efb3",
                 },
             },
             ["0.8.0"] = {
