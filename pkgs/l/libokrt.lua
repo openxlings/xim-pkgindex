@@ -1,7 +1,7 @@
 -- libokrt, the C and C++ standard library of openkal's images, for programs that run: one image for each
--- architecture, lib/<arch>/libokrt-<major>.okso, which the programs, libraries and plugins of a process share. The
--- package holds every major version released, and a program built with an earlier release runs with a later one
--- (https://github.com/openkal-org/libokrt/blob/main/docs/abi.md), so a dependent states a lower bound alone. What
+-- architecture, lib/<arch>/libokrt.okso, which the programs, libraries and plugins of a process share. Nothing the
+-- file offers is removed or changed, so a program built with any release runs with every later one
+-- (https://github.com/openkal-org/libokrt/blob/main/docs/abi.md) and a dependent states a lower bound alone. What
 -- builds images takes libokrt-dev.
 --
 -- One archive serves every system. The package is the run-time family `openkal-<arch>' of a home, which has its

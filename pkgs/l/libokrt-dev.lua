@@ -1,5 +1,5 @@
 -- libokrt-dev, the C and C++ standard library of openkal's images for builds: headers, module sources, and the
--- library as an archive (lib/<target>/libokrt.a) and as an image (libokrt-<major>.okso). It is a base package of
+-- library as an archive (lib/<target>/libokrt.a) and as an image (libokrt.okso). It is a base package of
 -- mcpp (SPEC-002 §2.5): openkal-platform names the exact version its images are built with, and mcpp takes the
 -- layers it supplies from the mcpp.toml within. A program that runs needs libokrt, not this.
 --
