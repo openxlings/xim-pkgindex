@@ -120,10 +120,25 @@ package = {
             },
             source = "https://github.com/HuxerUI/HuxerUI/releases/download/v${version}/huxerui-sdk-${version}-linux-${arch}.${ext}",
             ["latest"] = { ref = "0.9.0" },
+            -- 0.9.0's CN leg is upstream's official CNB release mirror (the one
+            -- install.sh and HUXERUI_MIRROR use), not gitcode xlings-res: all
+            -- five archives and their .sha256 sidecars are byte-identical to
+            -- GitHub. Earlier entries keep the plain GitHub source.
             ["0.9.0"] = {
-                sha256 = {
-                    x86_64  = "1be2a8def7d4874faddad562f96f5f6fe7560b07aaaef8a741ffd7a4a425cbd2",
-                    aarch64 = "35540a6d24f1d97527c58bbe2f842ae505330f4508d5e8851456a9998ff1f9ba",
+                revision = 1,
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/HuxerUI/HuxerUI/releases/download/v0.9.0/huxerui-sdk-0.9.0-linux-x86_64.tar.gz",
+                        CN     = "https://cnb.cool/HuxerUI/HuxerUI/-/releases/download/v0.9.0/huxerui-sdk-0.9.0-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "1be2a8def7d4874faddad562f96f5f6fe7560b07aaaef8a741ffd7a4a425cbd2",
+                },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/HuxerUI/HuxerUI/releases/download/v0.9.0/huxerui-sdk-0.9.0-linux-aarch64.tar.gz",
+                        CN     = "https://cnb.cool/HuxerUI/HuxerUI/-/releases/download/v0.9.0/huxerui-sdk-0.9.0-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "35540a6d24f1d97527c58bbe2f842ae505330f4508d5e8851456a9998ff1f9ba",
                 },
             },
             ["0.8.0"] = {
@@ -219,7 +234,15 @@ package = {
             -- maps the canonical key to upstream's spelling for this platform.
             source = "https://github.com/HuxerUI/HuxerUI/releases/download/v${version}/huxerui-sdk-${version}-macos-${arch_alias}.${ext}",
             ["latest"] = { ref = "0.9.0" },
+            -- GLOBAL + CN (upstream CNB mirror, see the linux block). Kept in the
+            -- platform template's `${arch_alias}`/`${ext}` form so the entry's
+            -- existing resource identity is preserved across the mirror addition.
             ["0.9.0"] = {
+                revision = 1,
+                url = {
+                    GLOBAL = "https://github.com/HuxerUI/HuxerUI/releases/download/v${version}/huxerui-sdk-${version}-macos-${arch_alias}.${ext}",
+                    CN     = "https://cnb.cool/HuxerUI/HuxerUI/-/releases/download/v${version}/huxerui-sdk-${version}-macos-${arch_alias}.${ext}",
+                },
                 arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
                 sha256 = {
                     x86_64  = "e8b900b7ce77d7c07a8c8812f2bce5716e46f56bfd55d1285dc82cb41dede7a3",
@@ -319,9 +342,15 @@ package = {
             -- windows asset is a .zip; ${ext} resolves to `zip` on windows.
             source = "https://github.com/HuxerUI/HuxerUI/releases/download/v${version}/huxerui-sdk-${version}-windows-${arch}.${ext}",
             ["latest"] = { ref = "0.9.0" },
+            -- GLOBAL + CN (upstream CNB mirror, see the linux block).
             ["0.9.0"] = {
-                sha256 = {
-                    x86_64 = "1f3d39a2352612d6adafda75d7c4af7eb3cfcaa3a7867ef48c38543ecd2ddfc1",
+                revision = 1,
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/HuxerUI/HuxerUI/releases/download/v0.9.0/huxerui-sdk-0.9.0-windows-x86_64.zip",
+                        CN     = "https://cnb.cool/HuxerUI/HuxerUI/-/releases/download/v0.9.0/huxerui-sdk-0.9.0-windows-x86_64.zip",
+                    },
+                    sha256 = "1f3d39a2352612d6adafda75d7c4af7eb3cfcaa3a7867ef48c38543ecd2ddfc1",
                 },
             },
             ["0.8.0"] = {
