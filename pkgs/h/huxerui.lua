@@ -119,11 +119,27 @@ package = {
                 "xim:libsoup@>=3.0",     -- cmake: libsoup-3.0>=3.0
             },
             source = "https://github.com/HuxerUI/HuxerUI/releases/download/v${version}/huxerui-sdk-${version}-linux-${arch}.${ext}",
-            ["latest"] = { ref = "0.9.0" },
-            -- 0.9.0's CN leg is upstream's official CNB release mirror (the one
-            -- install.sh and HUXERUI_MIRROR use), not gitcode xlings-res: all
-            -- five archives and their .sha256 sidecars are byte-identical to
-            -- GitHub. Earlier entries keep the plain GitHub source.
+            ["latest"] = { ref = "0.9.5" },
+            -- From 0.9.0 onward, the CN leg is upstream's official CNB release
+            -- mirror (the one install.sh and HUXERUI_MIRROR use), not gitcode
+            -- xlings-res: all five archives and their .sha256 sidecars are
+            -- byte-identical to GitHub. Earlier entries keep the plain GitHub source.
+            ["0.9.5"] = {
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/HuxerUI/HuxerUI/releases/download/v0.9.5/huxerui-sdk-0.9.5-linux-x86_64.tar.gz",
+                        CN     = "https://cnb.cool/HuxerUI/HuxerUI/-/releases/download/v0.9.5/huxerui-sdk-0.9.5-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "b138d7040ccfac1e30c58089157b537cf0cfaa81a4db186d8d339be80f6fdb4d",
+                },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/HuxerUI/HuxerUI/releases/download/v0.9.5/huxerui-sdk-0.9.5-linux-aarch64.tar.gz",
+                        CN     = "https://cnb.cool/HuxerUI/HuxerUI/-/releases/download/v0.9.5/huxerui-sdk-0.9.5-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "51aa875d51248010a8eda5459d29818f565028a55c55ee56c13c9b4e88cbdad0",
+                },
+            },
             ["0.9.0"] = {
                 revision = 1,
                 x86_64 = {
@@ -233,10 +249,21 @@ package = {
             -- `${arch}` template alone would 404 on Apple Silicon. `arch_alias`
             -- maps the canonical key to upstream's spelling for this platform.
             source = "https://github.com/HuxerUI/HuxerUI/releases/download/v${version}/huxerui-sdk-${version}-macos-${arch_alias}.${ext}",
-            ["latest"] = { ref = "0.9.0" },
+            ["latest"] = { ref = "0.9.5" },
             -- GLOBAL + CN (upstream CNB mirror, see the linux block). Kept in the
             -- platform template's `${arch_alias}`/`${ext}` form so the entry's
             -- existing resource identity is preserved across the mirror addition.
+            ["0.9.5"] = {
+                url = {
+                    GLOBAL = "https://github.com/HuxerUI/HuxerUI/releases/download/v${version}/huxerui-sdk-${version}-macos-${arch_alias}.${ext}",
+                    CN     = "https://cnb.cool/HuxerUI/HuxerUI/-/releases/download/v${version}/huxerui-sdk-${version}-macos-${arch_alias}.${ext}",
+                },
+                arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
+                sha256 = {
+                    x86_64  = "7a0a6ba05d28a3120fa893014a84a50cdcffccaa9edb9a30f78186fffa37a9ab",
+                    aarch64 = "36836a64152879c28b50e7e4c04e5b75ee88586e2a29c3e5b969431924f550ea",
+                },
+            },
             ["0.9.0"] = {
                 revision = 1,
                 url = {
@@ -341,8 +368,17 @@ package = {
             },
             -- windows asset is a .zip; ${ext} resolves to `zip` on windows.
             source = "https://github.com/HuxerUI/HuxerUI/releases/download/v${version}/huxerui-sdk-${version}-windows-${arch}.${ext}",
-            ["latest"] = { ref = "0.9.0" },
+            ["latest"] = { ref = "0.9.5" },
             -- GLOBAL + CN (upstream CNB mirror, see the linux block).
+            ["0.9.5"] = {
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/HuxerUI/HuxerUI/releases/download/v0.9.5/huxerui-sdk-0.9.5-windows-x86_64.zip",
+                        CN     = "https://cnb.cool/HuxerUI/HuxerUI/-/releases/download/v0.9.5/huxerui-sdk-0.9.5-windows-x86_64.zip",
+                    },
+                    sha256 = "658f96f46666f58783d1ebb203371d0bedd2b9391cae429fdfd88e456adac532",
+                },
+            },
             ["0.9.0"] = {
                 revision = 1,
                 x86_64 = {
