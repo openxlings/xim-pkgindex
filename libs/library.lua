@@ -170,7 +170,8 @@ end
 function library.config(legs)
     local dir, name = pkginfo.install_dir(), pkginfo.name()
     local binding = name .. "@" .. pkginfo.version()
-    xvm.add(name)
+    -- A library has no program: its root is a group, and no command of that name enters the environment.
+    xvm.add(name, { type = "group" })
     local leg = leg_shown(legs)
     if leg then
         sysroot.declare_pkgconfig(dir, path.join(leg, "pkgconfig"), binding)

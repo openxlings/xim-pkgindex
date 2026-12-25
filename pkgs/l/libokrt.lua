@@ -33,7 +33,7 @@ package = {
                     GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
                     CN = "https://gitcode.com/xlings-res-3/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
                 },
-                sha256 = "0000000000000000000000000000000000000000000000000000000000000000",
+                sha256 = "49d8fbcfa6fbec017d22e199dbfcfc80c7e3c14cadb262cb324fbedbdc4891af",
             },
         },
         macosx = {
@@ -44,7 +44,7 @@ package = {
                     GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
                     CN = "https://gitcode.com/xlings-res-3/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
                 },
-                sha256 = "0000000000000000000000000000000000000000000000000000000000000000",
+                sha256 = "49d8fbcfa6fbec017d22e199dbfcfc80c7e3c14cadb262cb324fbedbdc4891af",
             },
         },
         windows = {
@@ -55,7 +55,7 @@ package = {
                     GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
                     CN = "https://gitcode.com/xlings-res-3/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
                 },
-                sha256 = "0000000000000000000000000000000000000000000000000000000000000000",
+                sha256 = "49d8fbcfa6fbec017d22e199dbfcfc80c7e3c14cadb262cb324fbedbdc4891af",
             },
         },
     },
@@ -75,7 +75,8 @@ function install()
 end
 
 function config()
-    xvm.add("libokrt")
+    -- The package holds no program: its root is a group and puts no command into an environment.
+    xvm.add("libokrt", { type = "group" })
     return true
 end
 

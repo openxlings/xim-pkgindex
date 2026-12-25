@@ -69,7 +69,7 @@ system = {
 }
 log = { info = function() end, warn = function() end, error = function() end }
 xvm = {
-    add = function(name) print("group " .. name) end,
+    add = function(name, opts) print((opts and opts.type or "program") .. " " .. name) end,
     files = function(a) print("asset " .. a.src .. " -> " .. a.dst .. " (" .. tostring(a.binding) .. ")") end,
 }
 function import(name)
