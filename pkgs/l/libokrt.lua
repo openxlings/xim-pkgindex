@@ -1,0 +1,89 @@
+-- libokrt, the C and C++ standard library of openkal's images, for programs that run: one image for each
+-- architecture, lib/<arch>/libokrt.okso, which the programs, libraries and plugins of a process share. Nothing the
+-- file offers is removed or changed, so a program built with any release runs with every later one
+-- (https://github.com/openkal-org/libokrt/blob/main/docs/abi.md) and a dependent states a lower bound alone. What
+-- builds images takes libokrt-dev.
+--
+-- One archive serves every system. The package is the run-time family `openkal-<arch>' of a home, which has its
+-- directory at <home>/abi/openkal-<arch>; a program's own lib/<arch> links there (docs/specs/xpackage-v2.md,
+-- "Run-time families"), so an update of this package is an update of every program that uses it.
+package = {
+    spec = "2",
+    name = "libokrt",
+    description = "The C and C++ standard library of openkal images, shared by the programs, libraries and plugins of a process",
+
+    authors = {"mcpplibs"},
+    maintainers = {"https://github.com/openkal-org/libokrt/graphs/contributors"},
+    licenses = {"Apache-2.0"},
+    repo = "https://github.com/openkal-org/libokrt",
+    docs = "https://github.com/openkal-org/libokrt#readme",
+    homepage = "https://github.com/openkal-org/libokrt",
+    type = "package",
+    status = "stable",
+    categories = {"openkal", "library", "runtime"},
+    keywords = {"openkal", "ok-image", "libc", "libc++", "runtime"},
+    archs = {"aarch64", "x86_64"},
+
+    xpm = {
+        linux = {
+            exports = { runtime = { abi = "openkal-${arch}", libdirs = { "lib/${arch}" } } },
+            ["latest"] = { ref = "1.0.0" },
+            ["1.0.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
+                    CN = "https://gitcode.com/xlings-res-3/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
+                },
+                sha256 = {
+                    ["aarch64"] = "49d8fbcfa6fbec017d22e199dbfcfc80c7e3c14cadb262cb324fbedbdc4891af",
+                    ["x86_64"] = "49d8fbcfa6fbec017d22e199dbfcfc80c7e3c14cadb262cb324fbedbdc4891af",
+                },
+            },
+        },
+        macosx = {
+            exports = { runtime = { abi = "openkal-${arch}", libdirs = { "lib/${arch}" } } },
+            ["latest"] = { ref = "1.0.0" },
+            ["1.0.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
+                    CN = "https://gitcode.com/xlings-res-3/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
+                },
+                sha256 = "49d8fbcfa6fbec017d22e199dbfcfc80c7e3c14cadb262cb324fbedbdc4891af",
+            },
+        },
+        windows = {
+            exports = { runtime = { abi = "openkal-${arch}", libdirs = { "lib/${arch}" } } },
+            ["latest"] = { ref = "1.0.0" },
+            ["1.0.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
+                    CN = "https://gitcode.com/xlings-res-3/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
+                },
+                sha256 = "49d8fbcfa6fbec017d22e199dbfcfc80c7e3c14cadb262cb324fbedbdc4891af",
+            },
+        },
+    },
+}
+
+import("xim.libxpkg.pkginfo")
+import("xim.libxpkg.path")
+import("xim.libxpkg.xvm")
+
+function install()
+    -- The archive's one directory, libokrt-<version>, is the package.
+    local top = path.join(path.directory(pkginfo.install_file()), "libokrt-" .. pkginfo.version())
+    if not os.isdir(top) then return false end
+    os.tryrm(pkginfo.install_dir())
+    os.mv(top, pkginfo.install_dir())
+    return os.isdir(path.join(pkginfo.install_dir(), "lib"))
+end
+
+function config()
+    -- The package holds no program: its root is a group and puts no command into an environment.
+    xvm.add("libokrt", { type = "group" })
+    return true
+end
+
+function uninstall()
+    xvm.remove("libokrt")
+    return true
+end

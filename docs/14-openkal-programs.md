@@ -52,6 +52,50 @@ the rows the workflow builds (`linux-x86_64`, `linux-aarch64`,
 A program whose package is not universal (one archive per system, such as
 `mcppls`, whose payload carries a system's clangd) keeps an xpkg per system.
 
+## The run-time
+
+`libokrt` is the C and C++ standard library of images as an image of its own.
+A program packed with `--mode system` does not carry it. Its xpkg depends on
+`xim:libokrt@>=<version>`, the version its images need, and places it beside
+them when it is installed:
+
+```lua
+import("xim.pkgindex.library")
+
+function install()
+    -- ... the archive's directory is moved to the install directory
+    return library.run_time("lib/${arch}")
+end
+```
+
+The images keep a link to the home's own directory of the run-time, so an update
+of `libokrt` reaches every program without another install
+([run-time families](specs/xpackage-v2.md#run-time-families-exportsruntimeabi)).
+A program packed with `--mode vendored` or `self-contained` carries the part of
+the run-time it uses and depends on nothing.
+
+## Libraries and plugins
+
+A library `mcpp pack` wrote is described by `mcpp emit xpkg --package` as well.
+The xpkg holds data and two calls:
+
+```lua
+import("xim.pkgindex.library")
+
+-- the leg whose .pc and .cps an environment of each system is shown
+local legs = { ["linux-x86_64"] = "lib/x86_64-linux-gnu" }
+
+function install() return library.install(legs) end
+function config()  return library.config(legs) end
+```
+
+`install` places the archive, makes the paths of the shown descriptions
+absolute and places the run-time beside images that take it from the machine.
+`config` declares those descriptions into the environment, for build systems
+other than mcpp, and registers each plugin under the interface it provides,
+`lib/openkal/plugins/<interface>/<package>/`. A package of images alone is one
+archive for every system and has no entry in `legs`.
+
 ## Resources
 
 GLOBAL is the upstream release; CN is the same bytes on

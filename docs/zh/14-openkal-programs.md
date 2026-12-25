@@ -42,6 +42,42 @@
 
 包不是通用包的程序（每个系统一个归档，例如 `mcppls`，其载荷携带一个系统的 clangd）保持按系统分表的 xpkg。
 
+## 运行时
+
+`libokrt` 是映像的 C 与 C++ 标准库，自身也是映像。以 `--mode system` 打包的程序不携带它：xpkg 依赖
+`xim:libokrt@>=<版本>`，版本为其映像所需的版本，并在安装时把它置于映像旁：
+
+```lua
+import("xim.pkgindex.library")
+
+function install()
+    -- ... the archive's directory is moved to the install directory
+    return library.run_time("lib/${arch}")
+end
+```
+
+映像旁是指向 home 中运行时目录的链接，因此 `libokrt` 更新后各程序不必重新安装
+（[运行时族](../specs/xpackage-v2.md#run-time-families-exportsruntimeabi)）。以 `--mode vendored` 或
+`self-contained` 打包的程序携带它所用的部分，无此依赖。
+
+## 库与插件
+
+`mcpp pack` 写出的库包同样由 `mcpp emit xpkg --package` 描述，xpkg 只含数据与两次调用：
+
+```lua
+import("xim.pkgindex.library")
+
+-- the leg whose .pc and .cps an environment of each system is shown
+local legs = { ["linux-x86_64"] = "lib/x86_64-linux-gnu" }
+
+function install() return library.install(legs) end
+function config()  return library.config(legs) end
+```
+
+`install` 放置归档，把所取用的描述中的路径改为绝对路径，并把运行时置于由机器供给运行时的映像旁。`config`
+把这些描述声明进环境，供 mcpp 以外的构建系统使用；并把每个插件登记在它所提供的接口之下，位置为
+`lib/openkal/plugins/<接口>/<包>/`。只含映像的包各系统共用一个归档，`legs` 中没有条目。
+
 ## 资源
 
 GLOBAL 为上游发布；CN 为 `gitcode.com/xlings-res/<package>` 上的相同字节（以 `gitany asset upload` 上传并经下载

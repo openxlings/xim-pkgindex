@@ -136,7 +136,9 @@ end
 - Shared modules under `libs/` answer what several xpkgs would otherwise spell
   each its own way: `xim.pkgindex.winpath` (a path a Windows program accepts),
   `xim.pkgindex.payload` (landing the archive, then naming any file that did not
-  land) and `xim.pkgindex.shortcut` (a Start Menu or Desktop entry, best-effort
+  land), `xim.pkgindex.library` (a library `mcpp pack` wrote, its descriptions
+  and the run-time of its images: [openkal programs](14-openkal-programs.md))
+  and `xim.pkgindex.shortcut` (a Start Menu or Desktop entry, best-effort
   by contract). Import one instead of copying the code; the modules' headers are
   the reference. A prebuilt MSVC program whose import tables name the VC++
   runtime DLLs declares `xim:vcruntime` and copies its `bin/` beside the

@@ -143,9 +143,9 @@ def assert_config_registers_package_name(meta: XpkgMeta):
 
     content = meta.raw_content
 
-    # 策略 0: config 交给 libs/luban_component.lua，它注册 package.name
-    # (pkginfo.name()) 及其程序与文件
-    if re.search(r'\bluban_component\.config\s*\(', content):
+    # 策略 0: config 交给 libs/luban_component.lua 或 libs/library.lua，它们注册
+    # package.name (pkginfo.name()) 及其程序与文件
+    if re.search(r'\b(?:luban_component|library)\.config\s*\(', content):
         return
 
     # 无任何 xvm.add 调用 — 必定未注册

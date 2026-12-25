@@ -120,6 +120,8 @@ end
   改 `PATH`（隔离测试会让这些失败）。
 - `libs/` 下的共享模块替多个 xpkg 回答同一类问题：`xim.pkgindex.winpath`
   （Windows 程序接受的路径）、`xim.pkgindex.payload`（归档落地，再点名没落地的文件）、
+  `xim.pkgindex.library`（`mcpp pack` 写出的库包、它的描述与映像的运行时，见
+  [openkal 程序](14-openkal-programs.md)）、
   `xim.pkgindex.shortcut`（开始菜单/桌面快捷方式，按契约 best-effort）。
   import 它们而不是拷贝代码；各模块的文件头注释即参考文档。预构建的 MSVC 程序
   若导入表引用 VC++ 运行时 DLL，声明 `xim:vcruntime` 并把它的 `bin/` 拷到可执行
