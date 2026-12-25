@@ -1,0 +1,74 @@
+-- libokrt, the C and C++ standard library of openkal's images, for programs that run: one image for each
+-- architecture, lib/<arch>/libokrt-<major>.okso, which the programs, libraries and plugins of a process share. The
+-- package holds every major version released, and a program built with an earlier release runs with a later one
+-- (https://github.com/openkal-org/libokrt/blob/main/docs/abi.md), so a dependent states a lower bound alone. What
+-- builds images takes libokrt-dev.
+--
+-- One archive serves every system. The package is the run-time family `openkal-<arch>' of a home, which has its
+-- directory at <home>/abi/openkal-<arch>; a program's own lib/<arch> links there (docs/specs/xpackage-v2.md,
+-- "Run-time families"), so an update of this package is an update of every program that uses it.
+package = {
+    spec = "2",
+    name = "libokrt",
+    description = "The C and C++ standard library of openkal images, shared by the programs, libraries and plugins of a process",
+
+    authors = {"mcpplibs"},
+    maintainers = {"https://github.com/openkal-org/libokrt/graphs/contributors"},
+    licenses = {"Apache-2.0"},
+    repo = "https://github.com/openkal-org/libokrt",
+    docs = "https://github.com/openkal-org/libokrt#readme",
+    homepage = "https://github.com/openkal-org/libokrt",
+    type = "package",
+    status = "stable",
+    categories = {"openkal", "library", "runtime"},
+    keywords = {"openkal", "ok-image", "libc", "libc++", "runtime"},
+    archs = {"aarch64", "x86_64"},
+
+    xpm = {
+        linux = {
+            exports = { runtime = { abi = "openkal-${arch}", libdirs = { "lib/${arch}" } } },
+            ["latest"] = { ref = "1.0.0" },
+            ["1.0.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
+                    CN = "https://gitcode.com/xlings-res/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
+                },
+                sha256 = "0000000000000000000000000000000000000000000000000000000000000000",
+            },
+        },
+        macosx = {
+            exports = { runtime = { abi = "openkal-${arch}", libdirs = { "lib/${arch}" } } },
+            ["latest"] = { ref = "1.0.0" },
+            ["1.0.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
+                    CN = "https://gitcode.com/xlings-res/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
+                },
+                sha256 = "0000000000000000000000000000000000000000000000000000000000000000",
+            },
+        },
+        windows = {
+            exports = { runtime = { abi = "openkal-${arch}", libdirs = { "lib/${arch}" } } },
+            ["latest"] = { ref = "1.0.0" },
+            ["1.0.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
+                    CN = "https://gitcode.com/xlings-res/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
+                },
+                sha256 = "0000000000000000000000000000000000000000000000000000000000000000",
+            },
+        },
+    },
+}
+
+import("xim.libxpkg.pkginfo")
+import("xim.libxpkg.path")
+
+function install()
+    -- The archive's one directory, libokrt-<version>, is the package.
+    local top = path.join(path.directory(pkginfo.install_file()), "libokrt-" .. pkginfo.version())
+    if not os.isdir(top) then return false end
+    os.tryrm(pkginfo.install_dir())
+    os.mv(top, pkginfo.install_dir())
+    return os.isdir(path.join(pkginfo.install_dir(), "lib"))
+end

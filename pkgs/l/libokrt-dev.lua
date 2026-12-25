@@ -1,0 +1,68 @@
+-- libokrt-dev, the C and C++ standard library of openkal's images for builds: headers, module sources, and the
+-- library as an archive (lib/<target>/libokrt.a) and as an image (libokrt-<major>.okso). It is a base package of
+-- mcpp (SPEC-002 §2.5): openkal-platform names the exact version its images are built with, and mcpp takes the
+-- layers it supplies from the mcpp.toml within. A program that runs needs libokrt, not this.
+--
+-- One archive serves every system and holds every architecture: nothing in it runs on the building machine.
+package = {
+    spec = "2",
+    name = "libokrt-dev",
+    description = "The C and C++ standard library of openkal images, for builds: headers, modules, and the library for each architecture",
+
+    authors = {"mcpplibs"},
+    maintainers = {"https://github.com/openkal-org/libokrt/graphs/contributors"},
+    licenses = {"Apache-2.0"},
+    repo = "https://github.com/openkal-org/libokrt",
+    docs = "https://github.com/openkal-org/libokrt#readme",
+    homepage = "https://github.com/openkal-org/libokrt",
+    type = "package",
+    status = "stable",
+    categories = {"openkal", "library", "development"},
+    keywords = {"openkal", "ok-image", "libc", "libc++", "sysroot"},
+    archs = {"aarch64", "x86_64"},
+
+    xpm = {
+        linux = {
+            ["latest"] = { ref = "1.0.0" },
+            ["1.0.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.0/libokrt-dev-1.0.0.tar.gz",
+                    CN = "https://gitcode.com/xlings-res/libokrt/releases/download/1.0.0/libokrt-dev-1.0.0.tar.gz",
+                },
+                sha256 = "0000000000000000000000000000000000000000000000000000000000000000",
+            },
+        },
+        macosx = {
+            ["latest"] = { ref = "1.0.0" },
+            ["1.0.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.0/libokrt-dev-1.0.0.tar.gz",
+                    CN = "https://gitcode.com/xlings-res/libokrt/releases/download/1.0.0/libokrt-dev-1.0.0.tar.gz",
+                },
+                sha256 = "0000000000000000000000000000000000000000000000000000000000000000",
+            },
+        },
+        windows = {
+            ["latest"] = { ref = "1.0.0" },
+            ["1.0.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.0/libokrt-dev-1.0.0.tar.gz",
+                    CN = "https://gitcode.com/xlings-res/libokrt/releases/download/1.0.0/libokrt-dev-1.0.0.tar.gz",
+                },
+                sha256 = "0000000000000000000000000000000000000000000000000000000000000000",
+            },
+        },
+    },
+}
+
+import("xim.libxpkg.pkginfo")
+import("xim.libxpkg.path")
+
+function install()
+    -- The archive's one directory, libokrt-dev-<version>, is the package.
+    local top = path.join(path.directory(pkginfo.install_file()), "libokrt-dev-" .. pkginfo.version())
+    if not os.isdir(top) then return false end
+    os.tryrm(pkginfo.install_dir())
+    os.mv(top, pkginfo.install_dir())
+    return os.isfile(path.join(pkginfo.install_dir(), "mcpp.toml"))
+end
