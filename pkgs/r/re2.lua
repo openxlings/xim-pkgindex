@@ -14,13 +14,14 @@ package = {
         linux = {
             ["latest"] = { ref = "2022-04-01" },
             ["2022-04-01"] = {
+                revision = 1,
                 url = {
-                    GLOBAL = "https://github.com/xlings-res/re2/releases/download/2022-04-01/re2-2022-04-01-linux-${arch}.tar.gz",
-                    CN = "https://gitcode.com/xlings-res-3/re2/releases/download/2022-04-01/re2-2022-04-01-linux-${arch}.tar.gz",
+                    GLOBAL = "https://github.com/xlings-res/re2/releases/download/2022-04-01-r1/re2-2022-04-01-r1-linux-${arch}.tar.gz",
+                    CN = "https://gitcode.com/xlings-res-3/re2/releases/download/2022-04-01-r1/re2-2022-04-01-r1-linux-${arch}.tar.gz",
                 },
                 sha256 = {
-                    ["aarch64"] = "91f311f1e160f7abfd609d3f3bae0c5a52ee1d39c50ec31accdb2c3589d3f0da",
-                    ["x86_64"] = "ea8e7b529cbeaef2ab37ce86e6825911b3563514e29b370ee6e1137e18ac0bbc",
+                    ["aarch64"] = "e4b946138bc16fa101af7b9e2e721df93921eae09de051b728c90e9866d9e568",
+                    ["x86_64"] = "1ed75cc7c619d4f5b49cf17528c5384afaad6f149563420d3a1db89fcf15b0bb",
                 },
                 deps = { "xim:glibc@>=2.38" },
             },
