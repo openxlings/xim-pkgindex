@@ -48,19 +48,14 @@ package = {
         windows = {
             ["latest"] = { ref = "3.3.3" },
             ["3.3.3"] = {
-                ["aarch64"] = {
-                    url = {
-                        GLOBAL = "https://github.com/xlings-res/sqlitecpp/releases/download/3.3.3/sqlitecpp-3.3.3-linux-aarch64.tar.gz",
-                        CN = "https://gitcode.com/xlings-res-1/sqlitecpp/releases/download/3.3.3/sqlitecpp-3.3.3-linux-aarch64.tar.gz",
-                    },
-                    sha256 = "2d0bb7643780ef6f5fd0d8f16221e67ea755ac2475fdeb4ecacc087cad22d17b",
+                revision = 1,
+                url = {
+                    GLOBAL = "https://github.com/xlings-res/sqlitecpp/releases/download/3.3.3/sqlitecpp-3.3.3-windows-${arch}.tar.gz",
+                    CN = "https://gitcode.com/xlings-res-1/sqlitecpp/releases/download/3.3.3/sqlitecpp-3.3.3-windows-${arch}.tar.gz",
                 },
-                ["x86_64"] = {
-                    url = {
-                        GLOBAL = "https://github.com/xlings-res/sqlitecpp/releases/download/3.3.3/sqlitecpp-3.3.3-windows-x86_64.tar.gz",
-                        CN = "https://gitcode.com/xlings-res-1/sqlitecpp/releases/download/3.3.3/sqlitecpp-3.3.3-windows-x86_64.tar.gz",
-                    },
-                    sha256 = "df3f0a9dc455d0941ec0614abcb45e811ea382bc45ab6391a5e53f8816cd874c",
+                sha256 = {
+                    ["aarch64"] = "bfc282d2377be694c05d5dead14e09ae6eae74d7004e3f0d60f7ec883610280d",
+                    ["x86_64"] = "df3f0a9dc455d0941ec0614abcb45e811ea382bc45ab6391a5e53f8816cd874c",
                 },
                 deps = { "xim:libokrt@>=1.0", "xim:sqlite-dev@>=3.45.3" },
             },
@@ -71,7 +66,7 @@ package = {
 import("xim.pkgindex.library")
 
 -- the leg whose .pc and .cps an environment of each system is shown
-local legs = { ["linux-aarch64"] = "lib/aarch64-linux-gnu", ["macosx-aarch64"] = "lib/aarch64-macos", ["windows-x86_64"] = "lib/x86_64-windows-msvc" }
+local legs = { ["linux-aarch64"] = "lib/aarch64-linux-gnu", ["macosx-aarch64"] = "lib/aarch64-macos", ["windows-aarch64"] = "lib/aarch64-windows-msvc", ["windows-x86_64"] = "lib/x86_64-windows-msvc" }
 
 function install()
     return library.install(legs)
