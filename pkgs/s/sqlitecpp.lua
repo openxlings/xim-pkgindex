@@ -49,13 +49,19 @@ package = {
             ["latest"] = { ref = "3.3.3" },
             ["3.3.3"] = {
                 revision = 1,
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/sqlitecpp/releases/download/3.3.3/sqlitecpp-3.3.3-windows-${arch}.tar.gz",
-                    CN = "https://gitcode.com/xlings-res-1/sqlitecpp/releases/download/3.3.3/sqlitecpp-3.3.3-windows-${arch}.tar.gz",
+                ["aarch64"] = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/sqlitecpp/releases/download/3.3.3-r1/sqlitecpp-3.3.3-r1-windows-aarch64.tar.gz",
+                        CN = "https://gitcode.com/xlings-res-1/sqlitecpp/releases/download/3.3.3-r1/sqlitecpp-3.3.3-r1-windows-aarch64.tar.gz",
+                    },
+                    sha256 = "b31c1cd9bfac6a3712b94250881212b05bdc4cfb7c98b22f4537f5ffd8b8a10e",
                 },
-                sha256 = {
-                    ["aarch64"] = "bfc282d2377be694c05d5dead14e09ae6eae74d7004e3f0d60f7ec883610280d",
-                    ["x86_64"] = "df3f0a9dc455d0941ec0614abcb45e811ea382bc45ab6391a5e53f8816cd874c",
+                ["x86_64"] = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/sqlitecpp/releases/download/3.3.3-r1/sqlitecpp-3.3.3-r1-windows-x86_64.tar.gz",
+                        CN = "https://gitcode.com/xlings-res-1/sqlitecpp/releases/download/3.3.3-r1/sqlitecpp-3.3.3-r1-windows-x86_64.tar.gz",
+                    },
+                    sha256 = "2e7f58b0bd878d1ee2bbd994a0c57261ab40630e930b18304fd0de9c8bb2c432",
                 },
                 deps = { "xim:libokrt@>=1.0", "xim:sqlite-dev@>=3.45.3" },
             },

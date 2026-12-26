@@ -49,13 +49,19 @@ package = {
             ["latest"] = { ref = "3.45.3" },
             ["3.45.3"] = {
                 revision = 1,
-                url = {
-                    GLOBAL = "https://github.com/xlings-res/sqlite-dev/releases/download/3.45.3/sqlite-dev-3.45.3-windows-${arch}.tar.gz",
-                    CN = "https://gitcode.com/xlings-res-2/sqlite-dev/releases/download/3.45.3/sqlite-dev-3.45.3-windows-${arch}.tar.gz",
+                ["aarch64"] = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/sqlite-dev/releases/download/3.45.3-r1/sqlite-dev-3.45.3-r1-windows-aarch64.tar.gz",
+                        CN = "https://gitcode.com/xlings-res-2/sqlite-dev/releases/download/3.45.3-r1/sqlite-dev-3.45.3-r1-windows-aarch64.tar.gz",
+                    },
+                    sha256 = "3b347e6dd560c871491cc70fc48b7fb5bbe77235a8482c12c290d3e6b8bfcd2d",
                 },
-                sha256 = {
-                    ["aarch64"] = "84a8128292a0dfde6aa97342c19870081fe4f40b8e93ca405da44f59b5091d0b",
-                    ["x86_64"] = "3e7e28fdeb97e2b198b41d363f16cb4ac43b73dad50bfac009add71fa877f9a2",
+                ["x86_64"] = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/sqlite-dev/releases/download/3.45.3-r1/sqlite-dev-3.45.3-r1-windows-x86_64.tar.gz",
+                        CN = "https://gitcode.com/xlings-res-2/sqlite-dev/releases/download/3.45.3-r1/sqlite-dev-3.45.3-r1-windows-x86_64.tar.gz",
+                    },
+                    sha256 = "734baa92291d7d08e8fd5171b87d40bf87fd6008b79cc640028e55f0677de88f",
                 },
                 deps = { "xim:libokrt@>=1.0" },
             },
