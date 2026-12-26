@@ -48,19 +48,20 @@ package = {
         windows = {
             ["latest"] = { ref = "1.4" },
             ["1.4"] = {
+                revision = 1,
                 ["aarch64"] = {
                     url = {
-                        GLOBAL = "https://github.com/xlings-res/zlib-dev/releases/download/1.4/zlib-dev-1.4-linux-aarch64.tar.gz",
-                        CN = "https://gitcode.com/xlings-res-1/zlib-dev/releases/download/1.4/zlib-dev-1.4-linux-aarch64.tar.gz",
+                        GLOBAL = "https://github.com/xlings-res/zlib-dev/releases/download/1.4-r1/zlib-dev-1.4-r1-windows-aarch64.tar.gz",
+                        CN = "https://gitcode.com/xlings-res-1/zlib-dev/releases/download/1.4-r1/zlib-dev-1.4-r1-windows-aarch64.tar.gz",
                     },
-                    sha256 = "67ee042bc5172f925e0be78cd07940c6876de512920a790e24f62538c45d88b4",
+                    sha256 = "881e5fb81a683c9467b7c85d5898e639ebbe0a6dcf194b272f2c4db9b4df0973",
                 },
                 ["x86_64"] = {
                     url = {
-                        GLOBAL = "https://github.com/xlings-res/zlib-dev/releases/download/1.4/zlib-dev-1.4-windows-x86_64.tar.gz",
-                        CN = "https://gitcode.com/xlings-res-1/zlib-dev/releases/download/1.4/zlib-dev-1.4-windows-x86_64.tar.gz",
+                        GLOBAL = "https://github.com/xlings-res/zlib-dev/releases/download/1.4-r1/zlib-dev-1.4-r1-windows-x86_64.tar.gz",
+                        CN = "https://gitcode.com/xlings-res-1/zlib-dev/releases/download/1.4-r1/zlib-dev-1.4-r1-windows-x86_64.tar.gz",
                     },
-                    sha256 = "060b7342e6f2269c2f32ae4d0bd1f3c60b30ecdcd21eab3dea3d9654352964ec",
+                    sha256 = "5224caa24107374ad1f51714d86c9f3114c6d4951fc03580ed7cc30888342639",
                 },
                 deps = { "xim:libokrt@>=1.0" },
             },
@@ -71,7 +72,7 @@ package = {
 import("xim.pkgindex.library")
 
 -- the leg whose .pc and .cps an environment of each system is shown
-local legs = { ["linux-aarch64"] = "lib/aarch64-linux-gnu", ["linux-x86_64"] = "lib/x86_64-linux-gnu", ["macosx-aarch64"] = "lib/aarch64-macos", ["windows-x86_64"] = "lib/x86_64-windows-msvc" }
+local legs = { ["linux-aarch64"] = "lib/aarch64-linux-gnu", ["linux-x86_64"] = "lib/x86_64-linux-gnu", ["macosx-aarch64"] = "lib/aarch64-macos", ["windows-aarch64"] = "lib/aarch64-windows-msvc", ["windows-x86_64"] = "lib/x86_64-windows-msvc" }
 
 function install()
     return library.install(legs)

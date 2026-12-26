@@ -48,19 +48,20 @@ package = {
         windows = {
             ["latest"] = { ref = "3.45.3" },
             ["3.45.3"] = {
+                revision = 1,
                 ["aarch64"] = {
                     url = {
-                        GLOBAL = "https://github.com/xlings-res/sqlite-dev/releases/download/3.45.3/sqlite-dev-3.45.3-linux-aarch64.tar.gz",
-                        CN = "https://gitcode.com/xlings-res-2/sqlite-dev/releases/download/3.45.3/sqlite-dev-3.45.3-linux-aarch64.tar.gz",
+                        GLOBAL = "https://github.com/xlings-res/sqlite-dev/releases/download/3.45.3-r1/sqlite-dev-3.45.3-r1-windows-aarch64.tar.gz",
+                        CN = "https://gitcode.com/xlings-res-2/sqlite-dev/releases/download/3.45.3-r1/sqlite-dev-3.45.3-r1-windows-aarch64.tar.gz",
                     },
-                    sha256 = "21fd60f499c1a77946d7f1426556a5649ff3ecaffe88180ddbcc34cb804d3d65",
+                    sha256 = "3b347e6dd560c871491cc70fc48b7fb5bbe77235a8482c12c290d3e6b8bfcd2d",
                 },
                 ["x86_64"] = {
                     url = {
-                        GLOBAL = "https://github.com/xlings-res/sqlite-dev/releases/download/3.45.3/sqlite-dev-3.45.3-windows-x86_64.tar.gz",
-                        CN = "https://gitcode.com/xlings-res-2/sqlite-dev/releases/download/3.45.3/sqlite-dev-3.45.3-windows-x86_64.tar.gz",
+                        GLOBAL = "https://github.com/xlings-res/sqlite-dev/releases/download/3.45.3-r1/sqlite-dev-3.45.3-r1-windows-x86_64.tar.gz",
+                        CN = "https://gitcode.com/xlings-res-2/sqlite-dev/releases/download/3.45.3-r1/sqlite-dev-3.45.3-r1-windows-x86_64.tar.gz",
                     },
-                    sha256 = "3e7e28fdeb97e2b198b41d363f16cb4ac43b73dad50bfac009add71fa877f9a2",
+                    sha256 = "734baa92291d7d08e8fd5171b87d40bf87fd6008b79cc640028e55f0677de88f",
                 },
                 deps = { "xim:libokrt@>=1.0" },
             },
@@ -71,7 +72,7 @@ package = {
 import("xim.pkgindex.library")
 
 -- the leg whose .pc and .cps an environment of each system is shown
-local legs = { ["linux-aarch64"] = "lib/aarch64-linux-gnu", ["linux-x86_64"] = "lib/x86_64-linux-gnu", ["macosx-aarch64"] = "lib/aarch64-macos", ["windows-x86_64"] = "lib/x86_64-windows-msvc" }
+local legs = { ["linux-aarch64"] = "lib/aarch64-linux-gnu", ["linux-x86_64"] = "lib/x86_64-linux-gnu", ["macosx-aarch64"] = "lib/aarch64-macos", ["windows-aarch64"] = "lib/aarch64-windows-msvc", ["windows-x86_64"] = "lib/x86_64-windows-msvc" }
 
 function install()
     return library.install(legs)
