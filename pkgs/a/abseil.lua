@@ -14,13 +14,14 @@ package = {
         linux = {
             ["latest"] = { ref = "20250512.1" },
             ["20250512.1"] = {
+                revision = 1,
                 url = {
-                    GLOBAL = "https://github.com/xlings-res/abseil/releases/download/20250512.1/abseil-20250512.1-linux-${arch}.tar.gz",
-                    CN = "https://gitcode.com/xlings-res-4/abseil/releases/download/20250512.1/abseil-20250512.1-linux-${arch}.tar.gz",
+                    GLOBAL = "https://github.com/xlings-res/abseil/releases/download/20250512.1-r1/abseil-20250512.1-r1-linux-${arch}.tar.gz",
+                    CN = "https://gitcode.com/xlings-res-4/abseil/releases/download/20250512.1-r1/abseil-20250512.1-r1-linux-${arch}.tar.gz",
                 },
                 sha256 = {
-                    ["aarch64"] = "50f6190e7852d8f4df75a7e616b01134d526951ac530b5f5fb9c13117c853742",
-                    ["x86_64"] = "09a5f16f6c4dd8a671c29522143609bf986a68c84267d36745c21cef72866769",
+                    ["aarch64"] = "f1956b3c502cac72302bf92f3c4fc7ffbbb9801285d402a9618b22504e1e8ec2",
+                    ["x86_64"] = "a3926b106ee5145020192b03b36b05832f4d21953a3fb7455d3f2a4c054e6d91",
                 },
                 deps = { "xim:glibc@>=2.38" },
             },
@@ -28,24 +29,26 @@ package = {
         macosx = {
             ["latest"] = { ref = "20250512.1" },
             ["20250512.1"] = {
+                revision = 1,
                 url = {
-                    GLOBAL = "https://github.com/xlings-res/abseil/releases/download/20250512.1/abseil-20250512.1-macos-${arch}.tar.gz",
-                    CN = "https://gitcode.com/xlings-res-4/abseil/releases/download/20250512.1/abseil-20250512.1-macos-${arch}.tar.gz",
+                    GLOBAL = "https://github.com/xlings-res/abseil/releases/download/20250512.1-r1/abseil-20250512.1-r1-macos-${arch}.tar.gz",
+                    CN = "https://gitcode.com/xlings-res-4/abseil/releases/download/20250512.1-r1/abseil-20250512.1-r1-macos-${arch}.tar.gz",
                 },
                 sha256 = {
-                    ["aarch64"] = "3b927c2b9592bd9c90976a566202f2c3855c43a921e5b7005b527838588e2df1",
+                    ["aarch64"] = "0cecddbabec32375839556f3d9998e99e3af9047d0459ee42f909e0d9eb1da0a",
                 },
             },
         },
         windows = {
             ["latest"] = { ref = "20250512.1" },
             ["20250512.1"] = {
+                revision = 1,
                 url = {
-                    GLOBAL = "https://github.com/xlings-res/abseil/releases/download/20250512.1/abseil-20250512.1-windows-${arch}.tar.gz",
-                    CN = "https://gitcode.com/xlings-res-4/abseil/releases/download/20250512.1/abseil-20250512.1-windows-${arch}.tar.gz",
+                    GLOBAL = "https://github.com/xlings-res/abseil/releases/download/20250512.1-r1/abseil-20250512.1-r1-windows-${arch}.tar.gz",
+                    CN = "https://gitcode.com/xlings-res-4/abseil/releases/download/20250512.1-r1/abseil-20250512.1-r1-windows-${arch}.tar.gz",
                 },
                 sha256 = {
-                    ["x86_64"] = "56fd71ae92028648b936359520c6e1874c48bc1e76895fe8a20c57e48e8c1c74",
+                    ["x86_64"] = "0d1078a650b17db800575637848bf105002f799e493f77a034a72802b8d17a73",
                 },
             },
         },
