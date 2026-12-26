@@ -1,0 +1,83 @@
+Make /etc/ld.so.preload follow --sysconfdir, and let it be redirected.
+
+glibc-2.44-preload-follows-sysconfdir.patch for glibc 2.34; that file states the reason.
+
+--- a/elf/rtld.c
++++ b/elf/rtld.c
+@@ -1827,8 +1827,40 @@
+      open().  So we do this first.  If it succeeds we do almost twice
+      the work but this does not matter, since it is not for production
+      use.  */
+-  static const char preload_file[] = "/etc/ld.so.preload";
+-  if (__glibc_unlikely (__access (preload_file, R_OK) == 0))
++  /* xlings: this file follows --sysconfdir, the way ld.so.cache already
++     does, instead of naming the host's /etc unconditionally.
++
++     A relocatable payload is not the host system.  Reading the host's list
++     injects host-built objects -- compiled against a different libc -- into
++     every process this loader starts, which for us includes the compiler,
++     its cc1plus/as/ld children, and the binaries we ship to users.  When
++     such an object's own dependency is not reachable, the process dies at
++     startup naming a library nothing in our closure ever referenced; when
++     it is reachable, it silently runs against our libc instead of the one
++     it was built for.  Neither is visible to the program.
++
++     Upstream already relocates LD_SO_CACHE with SYSCONFDIR (dl-cache.h)
++     and leaves this path literal.  For --sysconfdir=/etc -- what a system
++     glibc is built with -- the two forms are the same string, so this is a
++     no-op for any ordinary build.
++
++     XLINGS_LD_PRELOAD_FILE redirects it at run time, which a build-time
++     prefix cannot do for a package whose install path is not its build
++     path.  An empty value means "no preload file at all".
++
++     The variable is listed in unsecvars.h, so process_envvars_secure() has
++     already removed it from the environment before we get here whenever
++     __libc_enable_secure is set -- the same treatment LD_PRELOAD gets, and
++     for the same reason.  The test below states that property here too,
++     rather than leaving it to a file three directories away.  */
++  const char *preload_file = SYSCONFDIR "/ld.so.preload";
++  {
++    const char *xlings_preload_file = getenv ("XLINGS_LD_PRELOAD_FILE");
++    if (xlings_preload_file != NULL && !__libc_enable_secure)
++      preload_file = xlings_preload_file;
++  }
++  if (preload_file[0] != '\0'
++      && __glibc_unlikely (__access (preload_file, R_OK) == 0))
+     {
+       /* Read the contents of the file.  */
+       file = _dl_sysdep_read_whole_file (preload_file, &file_size,
+--- a/sysdeps/generic/unsecvars.h
++++ b/sysdeps/generic/unsecvars.h
+@@ -7,6 +7,24 @@
+ /* Environment variable to be removed for SUID programs.  The names are
+    all stuffed in a single string which means they have to be terminated
+    with a '\0' explicitly.  */
++
++/* xlings: XLINGS_LD_PRELOAD_FILE at the end of this list is load-bearing, and
++   deleting it on a rebase is silent.
++
++   That variable names the file rtld.c reads instead of the compiled-in
++   preload path, so it can point at any file the caller likes -- the same
++   power LD_PRELOAD has, in file form.  LD_PRELOAD is in this list because a
++   set-user-ID program must not let its caller choose what gets loaded into
++   it; the file form needs the entry for exactly the same reason, and
++   dropping it turns every set-user-ID binary that runs under this loader
++   into an injection point.
++
++   Being listed here is what makes rtld.c's getenv() return NULL under
++   __libc_enable_secure: process_envvars_secure() unsets everything in this
++   string before dl_main() reaches the preload block.  It also removes the
++   name from the environment the program sees, which is the documented
++   contract for the rest of this list (see ld.so(8), "Secure-execution
++   mode") and the reason a local check in rtld.c is not a substitute.  */
+ #define UNSECURE_ENVVARS \
+   "GCONV_PATH\0"							      \
+   "GETCONF_DIR\0"							      \
+@@ -31,4 +49,5 @@
+   "RESOLV_HOST_CONF\0"							      \
+   "RES_OPTIONS\0"							      \
+   "TMPDIR\0"								      \
+-  "TZDIR\0"
++  "TZDIR\0"								      \
++  "XLINGS_LD_PRELOAD_FILE\0"

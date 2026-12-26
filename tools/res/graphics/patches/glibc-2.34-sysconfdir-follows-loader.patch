@@ -1,0 +1,119 @@
+Let cache and preload follow the literal loader invocation directory.
+
+glibc-2.44-sysconfdir-follows-loader.patch for glibc 2.34; that file states the reason.
+2.34 reads the cache once, so dl-cache.c has no second look at the file's time to redirect.
+
+--- a/elf/dl-cache.c
++++ b/elf/dl-cache.c
+@@ -406,12 +406,12 @@
+ {
+   /* Print a message if the loading of libs is traced.  */
+   if (__glibc_unlikely (GLRO(dl_debug_mask) & DL_DEBUG_LIBS))
+-    _dl_debug_printf (" search cache=%s\n", LD_SO_CACHE);
++    _dl_debug_printf (" search cache=%s\n", _dl_xlings_cache_file ());
+ 
+   if (cache == NULL)
+     {
+       /* Read the contents of the file.  */
+-      void *file = _dl_sysdep_read_whole_file (LD_SO_CACHE, &cachesize,
++      void *file = _dl_sysdep_read_whole_file (_dl_xlings_cache_file (), &cachesize,
+ 					       PROT_READ);
+ 
+       /* We can handle three different cache file formats here:
+--- a/elf/dl-load.c
++++ b/elf/dl-load.c
+@@ -67,6 +67,7 @@
+ 
+ #include <dl-dst.h>
+ #include <dl-load.h>
++#include <dl-cache.h>
+ #include <dl-map-segments.h>
+ #include <dl-unmap-segments.h>
+ #include <dl-machine-reject-phdr.h>
+@@ -100,6 +101,27 @@
+ /* This is the decomposed LD_LIBRARY_PATH search path.  */
+ struct r_search_path_struct __rtld_env_path_list attribute_relro;
+ 
++/* The spelling used to invoke the loader determines the filesystem root.
++   Remove the parent component lexically: resolving a /lib64 symlink would
++   select /usr/etc instead of this root's etc.  These strings are immutable
++   after _dl_init_paths, just like the default search directories.  */
++static const char *xlings_cache_file attribute_relro = LD_SO_CACHE;
++static const char *xlings_preload_file attribute_relro
++  = SYSCONFDIR "/ld.so.preload";
++
++const char *
++_dl_xlings_cache_file (void)
++{
++  return xlings_cache_file;
++}
++
++const char *
++_dl_xlings_preload_file (void)
++{
++  return xlings_preload_file;
++}
++
++
+ /* List of the hardware capabilities we might end up using.  */
+ #ifdef SHARED
+ static const struct r_strlenpair *capstr attribute_relro;
+@@ -827,6 +849,23 @@
+ 
+     if (self_dir != NULL && self_len > 0)
+       {
++        size_t parent_len = self_len;
++        while (parent_len > 0 && self_dir[parent_len - 1] != '/')
++          --parent_len;
++        if (parent_len > 0)
++          --parent_len;
++        const char cache_suffix[] = "/etc/ld.so.cache";
++        const char preload_suffix[] = "/etc/ld.so.preload";
++        char *cache_path = malloc (parent_len + sizeof (cache_suffix));
++        char *preload_path = malloc (parent_len + sizeof (preload_suffix));
++        if (cache_path == NULL || preload_path == NULL)
++          _dl_fatal_printf ("cannot allocate loader configuration paths\n");
++        memcpy (cache_path, self_dir, parent_len);
++        memcpy (cache_path + parent_len, cache_suffix, sizeof (cache_suffix));
++        memcpy (preload_path, self_dir, parent_len);
++        memcpy (preload_path + parent_len, preload_suffix, sizeof (preload_suffix));
++        xlings_cache_file = cache_path;
++        xlings_preload_file = preload_path;
+ 	owned = malloc (self_len + 2);
+ 	if (owned != NULL)
+ 	  {
+--- a/elf/Makefile
++++ b/elf/Makefile
+@@ -687,6 +687,7 @@
+ 		    -D'SLIBDIR="$(slibdir)"'
+ libof-ldconfig = ldconfig
+ CFLAGS-dl-cache.c += $(SYSCONF-FLAGS)
++CFLAGS-dl-load.c += $(SYSCONF-FLAGS)
+ CFLAGS-cache.c += $(SYSCONF-FLAGS)
+ CFLAGS-rtld.c += $(SYSCONF-FLAGS)
+ CFLAGS-dl-usage.c += $(SYSCONF-FLAGS) \
+--- a/elf/rtld.c
++++ b/elf/rtld.c
+@@ -1853,7 +1853,7 @@
+      __libc_enable_secure is set -- the same treatment LD_PRELOAD gets, and
+      for the same reason.  The test below states that property here too,
+      rather than leaving it to a file three directories away.  */
+-  const char *preload_file = SYSCONFDIR "/ld.so.preload";
++  const char *preload_file = _dl_xlings_preload_file ();
+   {
+     const char *xlings_preload_file = getenv ("XLINGS_LD_PRELOAD_FILE");
+     if (xlings_preload_file != NULL && !__libc_enable_secure)
+--- a/sysdeps/generic/ldsodefs.h
++++ b/sysdeps/generic/ldsodefs.h
+@@ -1109,6 +1109,11 @@
+ 			    const char *glibc_hwcaps_mask)
+   attribute_hidden;
+ 
++/* Configuration files follow the loader invocation directory without
++   resolving symlinks.  Unknown invocation names retain the build defaults.  */
++extern const char *_dl_xlings_cache_file (void) attribute_hidden;
++extern const char *_dl_xlings_preload_file (void) attribute_hidden;
++
+ /* Gather the information needed to install the profiling tables and start
+    the timers.  */
+ extern void _dl_start_profile (void) attribute_hidden;
