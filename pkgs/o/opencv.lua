@@ -13,12 +13,13 @@ package = {
         linux = {
             ["latest"] = { ref = "5.0.0" },
             ["5.0.0"] = {
+                revision = 1,
                 url = {
-                    GLOBAL = "https://github.com/xlings-res/opencv/releases/download/5.0.0/opencv-5.0.0-linux-${arch}.tar.gz",
-                    CN = "https://gitcode.com/xlings-res-1/opencv/releases/download/5.0.0/opencv-5.0.0-linux-${arch}.tar.gz",
+                    GLOBAL = "https://github.com/xlings-res/opencv/releases/download/5.0.0-r1/opencv-5.0.0-r1-linux-${arch}.tar.gz",
+                    CN = "https://gitcode.com/xlings-res-1/opencv/releases/download/5.0.0-r1/opencv-5.0.0-r1-linux-${arch}.tar.gz",
                 },
                 sha256 = {
-                    ["x86_64"] = "c6d42b8d8928c754d932cf82a57bee68c4ac4a2e4a1862edda9ecef7bc677d87",
+                    ["x86_64"] = "30cec5d51cd7ad98ed59c5ea24789a494e68e277fc23f7e2d23ddfbcca9d1d11",
                 },
             },
         },

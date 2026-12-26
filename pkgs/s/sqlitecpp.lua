@@ -14,13 +14,14 @@ package = {
         linux = {
             ["latest"] = { ref = "3.3.3" },
             ["3.3.3"] = {
+                revision = 1,
                 url = {
-                    GLOBAL = "https://github.com/xlings-res/sqlitecpp/releases/download/3.3.3/sqlitecpp-3.3.3-linux-${arch}.tar.gz",
-                    CN = "https://gitcode.com/xlings-res-1/sqlitecpp/releases/download/3.3.3/sqlitecpp-3.3.3-linux-${arch}.tar.gz",
+                    GLOBAL = "https://github.com/xlings-res/sqlitecpp/releases/download/3.3.3-r1/sqlitecpp-3.3.3-r1-linux-${arch}.tar.gz",
+                    CN = "https://gitcode.com/xlings-res-1/sqlitecpp/releases/download/3.3.3-r1/sqlitecpp-3.3.3-r1-linux-${arch}.tar.gz",
                 },
                 sha256 = {
-                    ["aarch64"] = "2d0bb7643780ef6f5fd0d8f16221e67ea755ac2475fdeb4ecacc087cad22d17b",
-                    ["x86_64"] = "304b96a462d3cb6da943e84d020e5904153c5bfcb8497ee4535ebd944ac7c1ca",
+                    ["aarch64"] = "2283f32b34090871bab08d9a4e961ae225e82a514c1e59d0554bc5d20bf94d69",
+                    ["x86_64"] = "977bb0237b9c2df925f0f5ec25ff0113113e9a190bac3f79e51c2c887b6cb2d3",
                 },
                 deps = { "xim:glibc@>=2.34", "xim:libokrt@>=1.0", "xim:sqlite-dev@>=3.45.3" },
             },
