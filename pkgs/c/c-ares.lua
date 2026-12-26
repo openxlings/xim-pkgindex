@@ -45,6 +45,7 @@ package = {
                     CN = "https://gitcode.com/xlings-res-2/c-ares/releases/download/1.34.5/c-ares-1.34.5-windows-${arch}.tar.gz",
                 },
                 sha256 = {
+                    ["aarch64"] = "ff1ccee3a4508de04b95df97456cc5e39af80dd3150e18349bc903b7de2b91f2",
                     ["x86_64"] = "aa20bcb68d225495d535b3ee457962927a504e4b8e683642840348391c63497b",
                 },
             },
@@ -55,7 +56,7 @@ package = {
 import("xim.pkgindex.library")
 
 -- the leg whose .pc and .cps an environment of each system is shown
-local legs = { ["linux-aarch64"] = "lib/aarch64-linux-gnu", ["linux-x86_64"] = "lib/x86_64-linux-gnu", ["macosx-aarch64"] = "lib/aarch64-macos", ["windows-x86_64"] = "lib/x86_64-windows-msvc" }
+local legs = { ["linux-aarch64"] = "lib/aarch64-linux-gnu", ["linux-x86_64"] = "lib/x86_64-linux-gnu", ["macosx-aarch64"] = "lib/aarch64-macos", ["windows-aarch64"] = "lib/aarch64-windows-msvc", ["windows-x86_64"] = "lib/x86_64-windows-msvc" }
 
 function install()
     return library.install(legs)

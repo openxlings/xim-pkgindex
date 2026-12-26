@@ -45,6 +45,7 @@ package = {
                     CN = "https://gitcode.com/xlings-res-3/re2/releases/download/2022-04-01/re2-2022-04-01-windows-${arch}.tar.gz",
                 },
                 sha256 = {
+                    ["aarch64"] = "b715a867cdad6f2f4df24a18a228dced0a43fe4d82b018bc500198db55cdfe0f",
                     ["x86_64"] = "3aef4eeb33696cfc424dca798bd9d0684537212d2e363ec1bd11f7b18806b4ab",
                 },
             },
@@ -55,7 +56,7 @@ package = {
 import("xim.pkgindex.library")
 
 -- the leg whose .pc and .cps an environment of each system is shown
-local legs = { ["linux-aarch64"] = "lib/aarch64-linux-gnu", ["macosx-aarch64"] = "lib/aarch64-macos", ["windows-x86_64"] = "lib/x86_64-windows-msvc" }
+local legs = { ["linux-aarch64"] = "lib/aarch64-linux-gnu", ["macosx-aarch64"] = "lib/aarch64-macos", ["windows-aarch64"] = "lib/aarch64-windows-msvc", ["windows-x86_64"] = "lib/x86_64-windows-msvc" }
 
 function install()
     return library.install(legs)

@@ -48,6 +48,7 @@ package = {
                     CN = "https://gitcode.com/xlings-res-4/abseil/releases/download/20250512.1-r1/abseil-20250512.1-r1-windows-${arch}.tar.gz",
                 },
                 sha256 = {
+                    ["aarch64"] = "8c30854dfe2d16843cd166f8397ea7c635163c9beeb201f54c709d366c1a54e9",
                     ["x86_64"] = "0d1078a650b17db800575637848bf105002f799e493f77a034a72802b8d17a73",
                 },
             },
@@ -58,7 +59,7 @@ package = {
 import("xim.pkgindex.library")
 
 -- the leg whose .pc and .cps an environment of each system is shown
-local legs = { ["linux-aarch64"] = "lib/aarch64-linux-gnu", ["macosx-aarch64"] = "lib/aarch64-macos", ["windows-x86_64"] = "lib/x86_64-windows-msvc" }
+local legs = { ["linux-aarch64"] = "lib/aarch64-linux-gnu", ["macosx-aarch64"] = "lib/aarch64-macos", ["windows-aarch64"] = "lib/aarch64-windows-msvc", ["windows-x86_64"] = "lib/x86_64-windows-msvc" }
 
 function install()
     return library.install(legs)
