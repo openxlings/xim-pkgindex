@@ -18,7 +18,13 @@ package = {
             source = {
                 GLOBAL = "https://github.com/simewei/openidea-mcpp/releases/download/mcpp-v${version}/OpenIDEA-MCPP-${version}-linux-${arch}.tar.gz",
             },
-            ["latest"] = { ref = "0.1.66" },
+            ["latest"] = { ref = "2026.12.27-1" },
+            ["2026.12.27-1"] = {
+                sha256 = {
+                    x86_64 = "4e657a49b78d9599698ed5bb0a8cbbe405a2384266e10544d4587ec3b4a7f7fc",
+                    aarch64 = "1a6a5caa27db4683852d2efa7d3b5dca16004d18af15453312137e58db1a1e6c",
+                },
+            },
             ["0.1.66"] = {
                 revision = 1,
                 sha256 = {
@@ -31,7 +37,10 @@ package = {
             source = {
                 GLOBAL = "https://github.com/simewei/openidea-mcpp/releases/download/mcpp-v${version}/OpenIDEA-MCPP-${version}-macos-aarch64.dmg",
             },
-            ["latest"] = { ref = "0.1.66" },
+            ["latest"] = { ref = "2026.12.27-1" },
+            ["2026.12.27-1"] = {
+                sha256 = { aarch64 = "70410ae758417935604c07aebc3e59be428bcafdb1dd9d7299b440646a6e8ab2" },
+            },
             ["0.1.66"] = {
                 revision = 1,
                 sha256 = { aarch64 = "4479ca0115a580a124a62449809b5b4c3b253f8a47fac0907b09a0394ab80c53" },
@@ -42,7 +51,14 @@ package = {
                 GLOBAL = "https://github.com/simewei/openidea-mcpp/releases/download/mcpp-v${version}/OpenIDEA-MCPP-${version}-windows-${arch_alias}-setup.exe",
             },
             deps = { build = { "xim:7zip" } },
-            ["latest"] = { ref = "0.1.66" },
+            ["latest"] = { ref = "2026.12.27-1" },
+            ["2026.12.27-1"] = {
+                arch_alias = { x86_64 = "x64", aarch64 = "arm64" },
+                sha256 = {
+                    aarch64 = "ffdcf1568f659daa8d0a0fdc3ca0e845e54df9614189efab354f5e570f26dc0c",
+                    x86_64 = "3aa806303b1ef246c0e0d1d69260b3e3b60876682f77b375ace891ddf7a1979f",
+                },
+            },
             ["0.1.66"] = {
                 revision = 1,
                 arch_alias = { x86_64 = "x64", aarch64 = "arm64" },
