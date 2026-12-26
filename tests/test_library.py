@@ -189,16 +189,22 @@ def test_a_system_that_says_arm64_takes_the_legs_of_aarch64(tmp_path):
     assert f"asset {leg}/pkgconfig/acme.units.pc -> usr/lib/pkgconfig/acme.units.pc (acme-units@1.2.0)" in home.hook("config")
 
 
-def test_a_plugin_is_declared_under_each_interface_it_provides(tmp_path):
-    home = Home(tmp_path, name="acme-blur")
+@pytest.mark.parametrize("platform", ["linux", "windows"])
+def test_a_plugin_is_declared_under_each_interface_it_provides(tmp_path, platform):
+    home = Home(tmp_path, name="acme-blur", platform=platform)
     plugin = "lib/x86_64-openkal/shared/libblur.okso"
     home.package([(plugin, {"leg": "x86_64-openkal", "provides": ["acme::Filter", "acme::Tool"]}),
                   (OTHER, {"leg": "aarch64-openkal", "provides": ["acme::Filter"]})])
-    assert home.hook("install") == ["OK"]
+    # On Windows a junction is asked for, which no command makes here, and the directory is copied.
+    assert home.hook("install")[-1] == "OK"
+    # An environment has a library under the path it has below the directory its package registers it from.
+    trees = [f"openkal/plugins/{interface}/acme-blur" for interface in ("acme.Filter", "acme.Tool")]
+    for tree in trees:
+        assert (home.installed / "plugins" / tree / "libblur.okso").is_file()
+        assert (home.installed / "plugins" / tree).is_symlink() == (platform == "linux")
     assert home.hook("config") == [
         "group acme-blur",
-        "asset lib/x86_64-openkal/shared -> lib/openkal/plugins/acme.Filter/acme-blur (acme-blur@1.2.0)",
-        "asset lib/x86_64-openkal/shared -> lib/openkal/plugins/acme.Tool/acme-blur (acme-blur@1.2.0)",
+        *(f"lib acme-blur.{tree.split('/')[2]}: {home.installed}/plugins/{tree} (acme-blur@1.2.0)" for tree in trees),
         "OK"]
 
 

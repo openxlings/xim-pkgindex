@@ -28,6 +28,12 @@ package = {
     archs = {"aarch64", "x86_64"},
     programs = {"okrun"},
     xvm_enable = true,
+    -- The command a host starts an image with when the program states a release of okrun that the
+    -- host's own loader is not (`runner = "xim:okrun@>=0.10.0"`, which `mcpp emit xpkg` writes from
+    -- the images). `revision = 1` below: the versions such a program may take were installed without it.
+    runs = {
+        ok = { program = "okrun", command = { "${program}", "--argv0=${argv0}", "--", "${file}" } },
+    },
     -- 0.5.0 selects the immutable jit1 asset revision. Its package version is
     -- unchanged; the runner retains debugger registration symbols when packed.
     -- 0.5.3 enters an image in its convention's floating-point state
@@ -104,14 +110,29 @@ package = {
     -- libokrt and plugins do. Every image an earlier release ran runs on it. `okrun --unprepare'
     -- withdraws what `okrun --prepare' installed (0.9.3, which this index does not list)
     -- (openkal-org/openkal-image#14, #15).
+    -- 0.10.2 is 0.10.0 over openkal-windows 0.24.10, on which a program that uses up its stack is
+    -- reported, where it ended without a word (openkal-org/openkal-image#16), and gives a program that
+    -- is started confined the run-time that lies behind a link beside its image, as an installed
+    -- libokrt does (openkal-org/openkal-image#18).
     xpm = {
         linux = {
             source = {
                 GLOBAL = "https://github.com/mcpplibs/openkal-image/releases/download/${version}/okrun-${version}-linux-${arch}.zip",
                 CN = "https://gitcode.com/xlings-res/okrun/releases/download/${version}/okrun-${version}-linux-${arch}.zip",
             },
-            ["latest"] = { ref = "0.10.0" },
+            ["latest"] = { ref = "0.10.2" },
+            ["0.10.2"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.2/okrun-0.10.2-linux-${arch}.zip",
+                    CN = "https://gitcode.com/xlings-res/okrun/releases/download/0.10.2/okrun-0.10.2-linux-${arch}.zip",
+                },
+                sha256 = {
+                    ["aarch64"] = "c93c6022e0b49e63ee360c42ff59c17ec350239ade472ece5ab25d132a790f16",
+                    ["x86_64"] = "927806ae384a764c971e7125809ab39394a2ee7fb25c7fbe0b54694ca78a6663",
+                },
+            },
             ["0.10.0"] = {
+                revision = 1,
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.0/okrun-0.10.0-linux-${arch}.zip",
                     CN = "https://gitcode.com/xlings-res/okrun/releases/download/0.10.0/okrun-0.10.0-linux-${arch}.zip",
@@ -122,6 +143,7 @@ package = {
                 },
             },
             ["0.9.2"] = {
+                revision = 1,
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.9.2/okrun-0.9.2-linux-${arch}.zip",
                     CN = "https://gitcode.com/xlings-res/okrun/releases/download/0.9.2/okrun-0.9.2-linux-${arch}.zip",
@@ -132,6 +154,7 @@ package = {
                 },
             },
             ["0.9.1"] = {
+                revision = 1,
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.9.1/okrun-0.9.1-linux-${arch}.zip",
                     CN = "https://gitcode.com/xlings-res/okrun/releases/download/0.9.1/okrun-0.9.1-linux-${arch}.zip",
@@ -142,6 +165,7 @@ package = {
                 },
             },
             ["0.9.0"] = {
+                revision = 1,
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.9.0/okrun-0.9.0-linux-${arch}.zip",
                     CN = "https://gitcode.com/xlings-res/okrun/releases/download/0.9.0/okrun-0.9.0-linux-${arch}.zip",
@@ -373,8 +397,18 @@ package = {
                 GLOBAL = "https://github.com/mcpplibs/openkal-image/releases/download/${version}/okrun-${version}-macos-${arch}.zip",
                 CN = "https://gitcode.com/xlings-res/okrun/releases/download/${version}/okrun-${version}-macos-${arch}.zip",
             },
-            ["latest"] = { ref = "0.10.0" },
+            ["latest"] = { ref = "0.10.2" },
+            ["0.10.2"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.2/okrun-0.10.2-macos-${arch}.zip",
+                    CN = "https://gitcode.com/xlings-res/okrun/releases/download/0.10.2/okrun-0.10.2-macos-${arch}.zip",
+                },
+                sha256 = {
+                    ["aarch64"] = "59b675bb6e88a3579483538ccdd411d0ba31b78c56ce8ec04ba535a84f56485c",
+                },
+            },
             ["0.10.0"] = {
+                revision = 1,
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.0/okrun-0.10.0-macos-${arch}.zip",
                     CN = "https://gitcode.com/xlings-res/okrun/releases/download/0.10.0/okrun-0.10.0-macos-${arch}.zip",
@@ -384,6 +418,7 @@ package = {
                 },
             },
             ["0.9.2"] = {
+                revision = 1,
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.9.2/okrun-0.9.2-macos-${arch}.zip",
                     CN = "https://gitcode.com/xlings-res/okrun/releases/download/0.9.2/okrun-0.9.2-macos-${arch}.zip",
@@ -393,6 +428,7 @@ package = {
                 },
             },
             ["0.9.1"] = {
+                revision = 1,
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.9.1/okrun-0.9.1-macos-${arch}.zip",
                     CN = "https://gitcode.com/xlings-res/okrun/releases/download/0.9.1/okrun-0.9.1-macos-${arch}.zip",
@@ -402,6 +438,7 @@ package = {
                 },
             },
             ["0.9.0"] = {
+                revision = 1,
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.9.0/okrun-0.9.0-macos-${arch}.zip",
                     CN = "https://gitcode.com/xlings-res/okrun/releases/download/0.9.0/okrun-0.9.0-macos-${arch}.zip",
@@ -604,8 +641,19 @@ package = {
                 GLOBAL = "https://github.com/mcpplibs/openkal-image/releases/download/${version}/okrun-${version}-windows-${arch}.zip",
                 CN = "https://gitcode.com/xlings-res/okrun/releases/download/${version}/okrun-${version}-windows-${arch}.zip",
             },
-            ["latest"] = { ref = "0.10.0" },
+            ["latest"] = { ref = "0.10.2" },
+            ["0.10.2"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.2/okrun-0.10.2-windows-${arch}.zip",
+                    CN = "https://gitcode.com/xlings-res/okrun/releases/download/0.10.2/okrun-0.10.2-windows-${arch}.zip",
+                },
+                sha256 = {
+                    ["aarch64"] = "8ff3316439b4b074cd1fb48dd30f9a8dc32e6f84466e7931c0f16762dbd6616b",
+                    ["x86_64"] = "511be307ba2254be2ff8067f2f718209846c2fcbf35a7b4df77dabb2c1be6dac",
+                },
+            },
             ["0.10.0"] = {
+                revision = 1,
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.0/okrun-0.10.0-windows-${arch}.zip",
                     CN = "https://gitcode.com/xlings-res/okrun/releases/download/0.10.0/okrun-0.10.0-windows-${arch}.zip",
@@ -616,6 +664,7 @@ package = {
                 },
             },
             ["0.9.2"] = {
+                revision = 1,
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.9.2/okrun-0.9.2-windows-${arch}.zip",
                     CN = "https://gitcode.com/xlings-res/okrun/releases/download/0.9.2/okrun-0.9.2-windows-${arch}.zip",
@@ -626,6 +675,7 @@ package = {
                 },
             },
             ["0.9.1"] = {
+                revision = 1,
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.9.1/okrun-0.9.1-windows-${arch}.zip",
                     CN = "https://gitcode.com/xlings-res/okrun/releases/download/0.9.1/okrun-0.9.1-windows-${arch}.zip",
@@ -636,6 +686,7 @@ package = {
                 },
             },
             ["0.9.0"] = {
+                revision = 1,
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.9.0/okrun-0.9.0-windows-${arch}.zip",
                     CN = "https://gitcode.com/xlings-res/okrun/releases/download/0.9.0/okrun-0.9.0-windows-${arch}.zip",

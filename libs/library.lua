@@ -56,6 +56,27 @@ local function images_of(package)
     return out
 end
 
+-- Where a plugin lies in an environment's libraries, and the directory of the package it is: the plugins of
+-- `acme::Filter' in `openkal/plugins/acme.Filter/', each in a directory of its own named after its package, which holds
+-- what the plugin needs beside it. The package has the same tree below PLUGINS, for a library is registered by one name
+-- in its package and in the environment.
+local PLUGINS = "plugins"
+
+local function plugins_of(package)
+    local out, seen = {}, {}
+    for _, image in ipairs(images_of(package)) do
+        for _, interface in ipairs(image.provides or {}) do
+            local dotted = interface:gsub("::", ".")
+            if not seen[dotted] then
+                seen[dotted] = true
+                out[#out + 1] = { interface = dotted, from = path.directory(image.path),
+                                  as = "openkal/plugins/" .. dotted .. "/" .. pkginfo.name() }
+            end
+        end
+    end
+    return out
+end
+
 local function takes_run_time(package)
     for _, dep in ipairs((package.deps or {})[image_leg()] or {}) do
         if dep:match("^[^@]+") == RUN_TIME then return true end
@@ -152,6 +173,10 @@ local function land(legs)
             if not done[at] then done[at] = library.run_time(at) end
         end
     end
+    for _, plugin in ipairs(plugins_of(package)) do
+        local from, to = path.join(dir, plugin.from), path.join(dir, PLUGINS, plugin.as)
+        if not link_directory(to, from) then fs.copy(from, to) end
+    end
 end
 
 -- The archive becomes the package. A package that cannot be placed leaves no directory, and the reason is the error.
@@ -164,9 +189,8 @@ function library.install(legs)
     return true
 end
 
--- What an environment sees of the package: the descriptions of its leg, and each plugin under its interface. The
--- plugins of `acme::Filter' lie in `lib/openkal/plugins/acme.Filter/', each in a directory of its own named after its
--- package, which holds what the plugin needs beside it.
+-- What an environment sees of the package: the descriptions of its leg, and each plugin under its interface, in
+-- `lib/openkal/plugins/<interface>/<package>/'.
 function library.config(legs)
     local dir, name = pkginfo.install_dir(), pkginfo.name()
     local binding = name .. "@" .. pkginfo.version()
@@ -177,15 +201,9 @@ function library.config(legs)
         sysroot.declare_pkgconfig(dir, path.join(leg, "pkgconfig"), binding)
         sysroot.declare_cps(dir, path.join(leg, "cps"), binding)
     end
-    local declared = {}
-    for _, image in ipairs(images_of(facts(dir))) do
-        for _, interface in ipairs(image.provides or {}) do
-            local dst = "lib/openkal/plugins/" .. interface:gsub("::", ".") .. "/" .. name
-            if not declared[dst] then
-                declared[dst] = true
-                xvm.files{ src = path.directory(image.path), dst = dst, binding = binding }
-            end
-        end
+    for _, plugin in ipairs(plugins_of(facts(dir))) do
+        xvm.add(name .. "." .. plugin.interface,
+                { type = "lib", bindir = path.join(dir, PLUGINS), filename = plugin.as, binding = binding })
     end
     return true
 end
