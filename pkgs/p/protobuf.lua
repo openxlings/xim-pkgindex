@@ -46,6 +46,7 @@ package = {
                     CN = "https://gitcode.com/xlings-res-2/protobuf/releases/download/35.1/protobuf-35.1-windows-${arch}.tar.gz",
                 },
                 sha256 = {
+                    ["aarch64"] = "8e6d827400dd8b0ccb96350a69aba2bdc165d209ea729b405744c71f273a00b4",
                     ["x86_64"] = "dd874740ffd724a5d1d62a8da020db55eaa6ce80b8f40a59b745a28c5b60961e",
                 },
                 deps = { "xim:abseil@20250512.1" },
@@ -57,7 +58,7 @@ package = {
 import("xim.pkgindex.library")
 
 -- the leg whose .pc and .cps an environment of each system is shown
-local legs = { ["linux-aarch64"] = "lib/aarch64-linux-gnu", ["macosx-aarch64"] = "lib/aarch64-macos", ["windows-x86_64"] = "lib/x86_64-windows-msvc" }
+local legs = { ["linux-aarch64"] = "lib/aarch64-linux-gnu", ["macosx-aarch64"] = "lib/aarch64-macos", ["windows-aarch64"] = "lib/aarch64-windows-msvc", ["windows-x86_64"] = "lib/x86_64-windows-msvc" }
 
 function install()
     return library.install(legs)

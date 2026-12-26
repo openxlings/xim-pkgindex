@@ -45,6 +45,7 @@ package = {
                     CN = "https://gitcode.com/xlings-res-3/openssl-dev/releases/download/3.5.1/openssl-dev-3.5.1-windows-${arch}.tar.gz",
                 },
                 sha256 = {
+                    ["aarch64"] = "4f3bb9baa9f53d3293ee45483218a4b068f700b4941a83e52eb1d870699159ed",
                     ["x86_64"] = "c7e99d4c2aad926c29dfc0062c8f56f13468bb6de45608919edc44322d270402",
                 },
             },
@@ -55,7 +56,7 @@ package = {
 import("xim.pkgindex.library")
 
 -- the leg whose .pc and .cps an environment of each system is shown
-local legs = { ["linux-aarch64"] = "lib/aarch64-linux-gnu", ["linux-x86_64"] = "lib/x86_64-linux-gnu", ["macosx-aarch64"] = "lib/aarch64-macos", ["windows-x86_64"] = "lib/x86_64-windows-msvc" }
+local legs = { ["linux-aarch64"] = "lib/aarch64-linux-gnu", ["linux-x86_64"] = "lib/x86_64-linux-gnu", ["macosx-aarch64"] = "lib/aarch64-macos", ["windows-aarch64"] = "lib/aarch64-windows-msvc", ["windows-x86_64"] = "lib/x86_64-windows-msvc" }
 
 function install()
     return library.install(legs)
