@@ -14,13 +14,14 @@ package = {
         linux = {
             ["latest"] = { ref = "1.83.0" },
             ["1.83.0"] = {
+                revision = 1,
                 url = {
-                    GLOBAL = "https://github.com/xlings-res/grpc/releases/download/1.83.0/grpc-1.83.0-linux-${arch}.tar.gz",
-                    CN = "https://gitcode.com/xlings-res-1/grpc/releases/download/1.83.0/grpc-1.83.0-linux-${arch}.tar.gz",
+                    GLOBAL = "https://github.com/xlings-res/grpc/releases/download/1.83.0-r1/grpc-1.83.0-r1-linux-${arch}.tar.gz",
+                    CN = "https://gitcode.com/xlings-res-1/grpc/releases/download/1.83.0-r1/grpc-1.83.0-r1-linux-${arch}.tar.gz",
                 },
                 sha256 = {
-                    ["aarch64"] = "01658a22ee61e419a67c28d48c47f5629a838b525c029184e5932ae82a85a62c",
-                    ["x86_64"] = "c04fafc5ee879efd8c520f736133a07b5423766745b85dc0956349b9408b155b",
+                    ["aarch64"] = "772fbe519e33e01ef71540f790aa5272282de0658602b2b7934afda1c40058d2",
+                    ["x86_64"] = "dbbc53f08dd8ffbb87c94cff25b5feb737b3a7647c2eb4de7b202c470adc0555",
                 },
                 deps = { "xim:abseil@20250512.1", "xim:c-ares@>=1.34.5", "xim:glibc@>=2.38", "xim:openssl-dev@>=3.5.1", "xim:protobuf@35.1", "xim:re2@2022-04-01" },
             },
