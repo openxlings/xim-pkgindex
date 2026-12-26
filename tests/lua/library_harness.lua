@@ -5,7 +5,7 @@
 --
 -- CASE returns the install as a table: platform, arch, name, version, install_dir, install_file, deps (the resolver's
 -- records) and legs. HOOK is `install`, `config` or `run_time` (ARGUMENT is its directory). Printed are the commands
--- run, the assets declared, and `OK` or `ERROR <why>`.
+-- run, the assets and names declared, and `OK` or `ERROR <why>`.
 
 local libs, case_file, hook, argument = ...
 local case = dofile(case_file)
@@ -69,7 +69,11 @@ system = {
 }
 log = { info = function() end, warn = function() end, error = function() end }
 xvm = {
-    add = function(name, opts) print((opts and opts.type or "program") .. " " .. name) end,
+    add = function(name, opts)
+        opts = opts or {}
+        local of = opts.bindir and (": " .. path.join(opts.bindir, opts.filename) .. " (" .. tostring(opts.binding) .. ")")
+        print((opts.type or "program") .. " " .. name .. (of or ""))
+    end,
     files = function(a) print("asset " .. a.src .. " -> " .. a.dst .. " (" .. tostring(a.binding) .. ")") end,
 }
 function import(name)
