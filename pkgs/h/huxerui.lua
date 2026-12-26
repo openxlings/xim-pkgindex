@@ -119,11 +119,27 @@ package = {
                 "xim:libsoup@>=3.0",     -- cmake: libsoup-3.0>=3.0
             },
             source = "https://github.com/HuxerUI/HuxerUI/releases/download/v${version}/huxerui-sdk-${version}-linux-${arch}.${ext}",
-            ["latest"] = { ref = "0.9.5" },
+            ["latest"] = { ref = "0.9.6" },
             -- From 0.9.0 onward, the CN leg is upstream's official CNB release
             -- mirror (the one install.sh and HUXERUI_MIRROR use), not gitcode
             -- xlings-res: all five archives and their .sha256 sidecars are
             -- byte-identical to GitHub. Earlier entries keep the plain GitHub source.
+            ["0.9.6"] = {
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/HuxerUI/HuxerUI/releases/download/v0.9.6/huxerui-sdk-0.9.6-linux-x86_64.tar.gz",
+                        CN     = "https://cnb.cool/HuxerUI/HuxerUI/-/releases/download/v0.9.6/huxerui-sdk-0.9.6-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "4e0d1fce65c7492829b25dd7c0dd693354e72329067a33a8957274700956a05a",
+                },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/HuxerUI/HuxerUI/releases/download/v0.9.6/huxerui-sdk-0.9.6-linux-aarch64.tar.gz",
+                        CN     = "https://cnb.cool/HuxerUI/HuxerUI/-/releases/download/v0.9.6/huxerui-sdk-0.9.6-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "cd3302738db0afada7a1863c87a1bb69aac531807262e2bb909cfb90239ead14",
+                },
+            },
             ["0.9.5"] = {
                 x86_64 = {
                     url = {
@@ -249,10 +265,21 @@ package = {
             -- `${arch}` template alone would 404 on Apple Silicon. `arch_alias`
             -- maps the canonical key to upstream's spelling for this platform.
             source = "https://github.com/HuxerUI/HuxerUI/releases/download/v${version}/huxerui-sdk-${version}-macos-${arch_alias}.${ext}",
-            ["latest"] = { ref = "0.9.5" },
+            ["latest"] = { ref = "0.9.6" },
             -- GLOBAL + CN (upstream CNB mirror, see the linux block). Kept in the
             -- platform template's `${arch_alias}`/`${ext}` form so the entry's
             -- existing resource identity is preserved across the mirror addition.
+            ["0.9.6"] = {
+                url = {
+                    GLOBAL = "https://github.com/HuxerUI/HuxerUI/releases/download/v${version}/huxerui-sdk-${version}-macos-${arch_alias}.${ext}",
+                    CN     = "https://cnb.cool/HuxerUI/HuxerUI/-/releases/download/v${version}/huxerui-sdk-${version}-macos-${arch_alias}.${ext}",
+                },
+                arch_alias = { x86_64 = "x86_64", aarch64 = "arm64" },
+                sha256 = {
+                    x86_64  = "de48e18c5315f4e5f828881fd9c9f103f6e59599fd9044b0679534f09f0a8ecb",
+                    aarch64 = "5040646087e3e671e52e19067fb62bdb2e1d7bcbb370e7bfff2362cc4b52ad15",
+                },
+            },
             ["0.9.5"] = {
                 url = {
                     GLOBAL = "https://github.com/HuxerUI/HuxerUI/releases/download/v${version}/huxerui-sdk-${version}-macos-${arch_alias}.${ext}",
@@ -368,8 +395,17 @@ package = {
             },
             -- windows asset is a .zip; ${ext} resolves to `zip` on windows.
             source = "https://github.com/HuxerUI/HuxerUI/releases/download/v${version}/huxerui-sdk-${version}-windows-${arch}.${ext}",
-            ["latest"] = { ref = "0.9.5" },
+            ["latest"] = { ref = "0.9.6" },
             -- GLOBAL + CN (upstream CNB mirror, see the linux block).
+            ["0.9.6"] = {
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/HuxerUI/HuxerUI/releases/download/v0.9.6/huxerui-sdk-0.9.6-windows-x86_64.zip",
+                        CN     = "https://cnb.cool/HuxerUI/HuxerUI/-/releases/download/v0.9.6/huxerui-sdk-0.9.6-windows-x86_64.zip",
+                    },
+                    sha256 = "118190f0120c74bfa5f393bf20c65422590a62b331fdd1fa56a25aa9ba731d75",
+                },
+            },
             ["0.9.5"] = {
                 x86_64 = {
                     url = {
