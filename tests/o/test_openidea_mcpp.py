@@ -57,11 +57,12 @@ for platform, executable in pairs({
     linux = "openidea", windows = "openidea.exe",
 }) do
     local files, dirs, links, runs, created, removed = {}, {}, {}, {}, {}, {}
-    local store = "/home/tester/.xlings/data/xpkgs/xim-x-openidea-mcpp/0.1.66"
+    local store = "/home/tester/.xlings/data/xpkgs/xim-x-openidea-mcpp/2026.12.27-1"
     pkginfo = { platform = function() return platform end, install_dir = function() return store end }
     local entry = xpm[platform]
+    assert(entry.latest.ref == "2026.12.27-1")
+    assert(entry["0.1.66"].revision == 1)
     local ver = entry[entry.latest.ref]
-    assert(ver.revision == 1)
     local hashes = ver.sha256
     assert(hashes.aarch64)
     assert((hashes.x86_64 ~= nil) == (platform ~= "macosx"))
