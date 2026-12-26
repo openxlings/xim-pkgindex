@@ -14,13 +14,14 @@ package = {
         linux = {
             ["latest"] = { ref = "35.1" },
             ["35.1"] = {
+                revision = 1,
                 url = {
-                    GLOBAL = "https://github.com/xlings-res/protobuf/releases/download/35.1/protobuf-35.1-linux-${arch}.tar.gz",
-                    CN = "https://gitcode.com/xlings-res-2/protobuf/releases/download/35.1/protobuf-35.1-linux-${arch}.tar.gz",
+                    GLOBAL = "https://github.com/xlings-res/protobuf/releases/download/35.1-r1/protobuf-35.1-r1-linux-${arch}.tar.gz",
+                    CN = "https://gitcode.com/xlings-res-2/protobuf/releases/download/35.1-r1/protobuf-35.1-r1-linux-${arch}.tar.gz",
                 },
                 sha256 = {
-                    ["aarch64"] = "609e44b4a5ffdef554e5b1e2bf4c7d1298fa4cce7e4d8bec908e78f9cd62ad62",
-                    ["x86_64"] = "6acaee43620438ee765267e72f0b3761c520b0733bb3a9393e4b2e033b43c1b4",
+                    ["aarch64"] = "febadcebfff79e420b163b64fdeb2d24bfea5a54c20aeeed1e93dd2c4251c798",
+                    ["x86_64"] = "6528e45cda8cfdebe580e00d7224148741a4dbe339ee429cfe8c36551457cab4",
                 },
                 deps = { "xim:abseil@20250512.1", "xim:glibc@>=2.38" },
             },
