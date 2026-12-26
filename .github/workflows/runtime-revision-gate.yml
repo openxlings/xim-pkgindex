@@ -127,26 +127,17 @@ jobs:
           echo "mcpp version: $v"
           echo "version=$v" >> "$GITHUB_OUTPUT"
 
-      # The released mcpp, with its own vendored xlings -- the same asset
-      # layout .github/scripts/consumer-through-index-override.sh downloads,
-      # for the same reason: mcpp's private home (MCPP_HOME below) is driven
-      # by the xlings that ships beside a given mcpp release, so no system
-      # xlings is installed.
-      - name: Install the released mcpp
+      # The released mcpp, installed as a consumer's CI installs it. The gate
+      # gives it a home of its own (MCPP_HOME below), which it sets up itself.
+      - uses: mcpp-community/setup-mcpp@b068a77e33b1b1ce29a6e279bba186d2db16f26c # v1.2.2
+        with:
+          version: ${{ steps.mcpp_version.outputs.version }}
+
+      - name: Which mcpp the gate runs
         run: |
           set -euo pipefail
-          version="${{ steps.mcpp_version.outputs.version }}"
-          asset="mcpp-$version-linux-x86_64"
-          curl -fsSL --retry 3 --retry-all-errors -o "$RUNNER_TEMP/mcpp.tar.gz" \
-            "https://github.com/mcpp-community/mcpp/releases/download/v$version/$asset.tar.gz"
-          tar -xzf "$RUNNER_TEMP/mcpp.tar.gz" -C "$RUNNER_TEMP"
-          mcpp_bin="$RUNNER_TEMP/$asset/bin/mcpp"
-          xlings_bin="$RUNNER_TEMP/$asset/registry/bin/xlings"
-          test -x "$mcpp_bin" && test -x "$xlings_bin" \
-            || { echo "::error::the mcpp tarball lacks bin/mcpp or its vendored xlings"; exit 1; }
-          "$mcpp_bin" --version
-          echo "MCPP=$mcpp_bin"                     >> "$GITHUB_ENV"
-          echo "MCPP_VENDORED_XLINGS=$xlings_bin"    >> "$GITHUB_ENV"
+          mcpp --version
+          echo "MCPP=$(command -v mcpp)" >> "$GITHUB_ENV"
 
       - name: Run the two-leg gate
         env:
