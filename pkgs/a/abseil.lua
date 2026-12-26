@@ -14,14 +14,14 @@ package = {
         linux = {
             ["latest"] = { ref = "20250512.1" },
             ["20250512.1"] = {
-                revision = 1,
+                revision = 2,
                 url = {
-                    GLOBAL = "https://github.com/xlings-res/abseil/releases/download/20250512.1-r1/abseil-20250512.1-r1-linux-${arch}.tar.gz",
-                    CN = "https://gitcode.com/xlings-res-4/abseil/releases/download/20250512.1-r1/abseil-20250512.1-r1-linux-${arch}.tar.gz",
+                    GLOBAL = "https://github.com/xlings-res/abseil/releases/download/20250512.1-r2/abseil-20250512.1-r2-linux-${arch}.tar.gz",
+                    CN = "https://gitcode.com/xlings-res-4/abseil/releases/download/20250512.1-r2/abseil-20250512.1-r2-linux-${arch}.tar.gz",
                 },
                 sha256 = {
-                    ["aarch64"] = "f1956b3c502cac72302bf92f3c4fc7ffbbb9801285d402a9618b22504e1e8ec2",
-                    ["x86_64"] = "a3926b106ee5145020192b03b36b05832f4d21953a3fb7455d3f2a4c054e6d91",
+                    ["aarch64"] = "722fa962424fd70618a3ffb4c0c416b7267b1a9c4e1685f8bd91ca41b75db75e",
+                    ["x86_64"] = "f299a0fd5a0e6141b4c41afdaf21e13da8d9715743c1e4e380777a85fe83fafd",
                 },
                 deps = { "xim:glibc@>=2.38" },
             },
