@@ -18,6 +18,7 @@ package = {
     spec = "2",
 
     name = "oxipng",
+    namespace = "shssoichiro",
     description = "Multithreaded lossless PNG optimizer written in Rust",
     licenses = {"MIT"},
     repo = "https://github.com/shssoichiro/oxipng",

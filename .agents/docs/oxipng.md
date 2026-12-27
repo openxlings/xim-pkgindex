@@ -3,7 +3,7 @@
 Multithreaded lossless PNG optimizer written in Rust; provides `oxipng`, `status = "stable"`.
 
 - Upstream: https://github.com/shssoichiro/oxipng (MIT)
-- Namespace: `xim`
+- Namespace: `shssoichiro` (the upstream's owner, who produced the binaries)
 - Platforms: `linux` (`x86_64`, `aarch64`), `macosx` (`x86_64`, `aarch64`), `windows` (`x86_64`). Upstream also publishes `i686-pc-windows-msvc` and `.deb` packages, which are outside xlings' `archs` matrix, and publishes no Windows ARM64 archive.
 
 ## Source
