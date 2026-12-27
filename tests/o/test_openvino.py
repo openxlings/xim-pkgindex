@@ -121,9 +121,16 @@ class TestVerify:
     @pytest.mark.skipif(current_platform() != "linux", reason="ldd on Linux")
     def test_libraries_resolve(self):
         root = _payload_dir()
+        # The payload leaves libstdc++ and libgcc_s to the program that loads
+        # it. `ldd` on a library alone finds them only when its loader searches
+        # a directory that has them (the `ldd` of xim:glibc does not search the
+        # host's), so it is given those of the declared xim:gcc-runtime.
+        runtime = glob.glob(os.path.join(xpkgs_dir(), "*-x-gcc-runtime", "15.1.0", "lib64"))
+        assert runtime, f"no gcc-runtime 15.1.0 payload in the store ({xpkgs_dir()})"
+        env = dict(os.environ, LD_LIBRARY_PATH=runtime[0])
         for rel in ('runtime/lib/intel64/libopenvino.so', 'runtime/lib/intel64/libopenvino_intel_cpu_plugin.so'):
             result = subprocess.run(["ldd", os.path.join(root, *rel.split("/"))],
-                                    capture_output=True, text=True, timeout=60)
+                                    capture_output=True, text=True, timeout=60, env=env)
             assert result.returncode == 0, f"ldd {rel} failed: {result.stderr[:200]}"
             missing = [line.strip() for line in result.stdout.splitlines() if "not found" in line]
             assert not missing, f"{rel}: {missing}"
