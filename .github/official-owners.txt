@@ -1,0 +1,10 @@
+# Owners whose packages may leave `namespace` out (docs/specs/distribution-policy.md, X1).
+# One per line; compared without case with the owner in a package's `repo`.
+openxlings
+d2learn
+Sunrisepeak
+mcpplibs
+mcpp-community
+openkal-org
+luban-os
+meng-engine

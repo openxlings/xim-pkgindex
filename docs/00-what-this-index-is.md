@@ -42,6 +42,11 @@ namespace.
 A dependency an xpkg here declares without a namespace means **this index's**
 package of that name.
 
+A package of this index may also carry a namespace of its own (`namespace = "<name>"` in
+`package`, id `<name>:<package>`): new community and third-party packages do, to say who
+produced their binaries. A package the official maintainers keep may leave it out and is
+`xim`. See the [Distribution policy](specs/distribution-policy.md).
+
 ## How it reaches a machine
 
 Users do not clone this repository. Each change to `main` is published as a
