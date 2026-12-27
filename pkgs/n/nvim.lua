@@ -190,14 +190,6 @@ package = {
     },
 }
 
--- Before 0.12.5 the Linux builds here are x86_64's: an aarch64 Linux reader
--- refuses them rather than download a name upstream never published.
-local recipe_arch = (os.arch and os.arch())
-if (recipe_arch == "aarch64" or recipe_arch == "arm64") and package.xpm.linux then
-    for v, _ in pairs(package.xpm.linux) do
-        if v ~= "latest" and v ~= "0.12.5" and v ~= "deps" and v ~= "source" then package.xpm.linux[v] = nil end
-    end
-end
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")

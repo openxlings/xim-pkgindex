@@ -30,7 +30,8 @@ package = {
     xpm = {
         linux = {
             ["latest"] = { ref = "2026.10.16.1" },
-            ["2026.10.11.1"] = { min_client = "2026.10.11.1" },
+            -- x86_64 alone: it is over an x86_64-only core (xpkg §4.4).
+            ["2026.10.11.1"] = { x86_64 = {}, min_client = "2026.10.11.1" },
             ["2026.10.11.2"] = { min_client = "2026.10.11.1" },
             ["2026.10.16.1"] = { min_client = "2026.10.16.1" },
             ["2026.10.16.2"] = { min_client = "2026.10.16.1" },
@@ -113,12 +114,6 @@ local versions = {
 ]], files = { { "usr/share/factory/etc/motd", MOTD } } },
 }
 
--- 2026.10.11.1 is over an x86_64-only core: an aarch64 reader refuses it.
-local recipe_arch = (os.arch and os.arch())
-if recipe_arch == "aarch64" or recipe_arch == "arm64" then
-    package.xpm.linux["2026.10.11.1"] = nil
-    versions["2026.10.11.1"] = nil
-end
 
 function install()
     return luban.edition({ id = "agent-workspace", variant = "Agent Workspace", versions = versions })

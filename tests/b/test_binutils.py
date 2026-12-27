@@ -89,6 +89,7 @@ from pathlib import Path
 
 from tests.lib.platform_utils import xlings_home
 from tests.lib.xlings_client import _run_xlings
+from tests.lib.compiler_facts import compiler_facts
 
 _SOURCES = {
     "hello.c": '#include <stdio.h>\nint main(void){ puts("ok"); return 0; }\n',
@@ -135,7 +136,7 @@ def links():
 
 def _build(work, cmd, out_name, env=""):
     code, out = _sh(f"cd {work} && {env} {cmd} -o {out_name}")
-    assert code == 0, f"{cmd}: {out}"
+    assert code == 0, f"{cmd}: {out}\n{compiler_facts(cmd.split()[0], cwd=Path(work))}"
     return work / out_name
 
 

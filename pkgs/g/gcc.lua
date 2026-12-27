@@ -1,7 +1,8 @@
 package = {
 
     -- Platform version sets differ ON PURPOSE:
-    -- windows tracks its own `latest` (15.1.0) and does not carry the linux lineage's newer builds; the Windows toolchain is served by mingw-w64.
+    -- windows chooses each architecture's GCC, a package of its own (mingw-w64, mingw-gcc,
+    -- arm-mingw-gcc), and does not carry the linux lineage's builds.
     -- Declared so `tests/check_platform_version_parity.lua` can tell this
     -- apart from a bump that landed in one section and was forgotten in the
     -- others -- which reads as `<pkg>@<ver> not found` on the platforms that
@@ -154,29 +155,38 @@ package = {
                 sha256 = { x86_64 = "0605a8c2cd6c06982dcb31a0f7edb17bd926da2fe476ed42453ca415fc0261d8" },
             },
         },
+        -- AN AGGREGATE ENTRY (docs/10, "Programs, versions and flavors"): on Windows these entries
+        -- only choose the GCC of the architecture, a package of its own that registers the GCC
+        -- group under its version; this package registers nothing there. x86_64: winlibs'
+        -- MinGW-w64 GCC (mingw-w64 for 15.1.0, mingw-gcc after it); aarch64: Arm's toolchain for
+        -- Windows on Arm64, whose versions are its own. A request on Windows on ARM64 is answered
+        -- among the aarch64 versions (xlings 2026.12.20.1).
         windows = {
-            ["latest"] = { ref = "15.1.0" },
-            ["15.1.0"] = {}, -- deps mingw64
+            ["latest"] = { ref = "16.2.0" },
+            ["15.1.0"] = {
+                x86_64 = {},
+                deps = { runtime = { "xim:mingw-w64@13.0.0" } },
+                min_client = "2026.12.20.1",
+            },
+            ["16.2.0"] = {
+                x86_64 = {},
+                deps = { runtime = { "xim:mingw-gcc@16.2.0" } },
+                min_client = "2026.12.20.1",
+            },
+            ["17.0.0-2026.12.19"] = {
+                aarch64 = {},
+                deps = { runtime = { "xim:arm-mingw-gcc@17.0.0-2026.12.19" } },
+                min_client = "2026.12.20.1",
+            },
         },
     },
 }
 
--- Older versions were published for x86_64 only: an aarch64 reader refuses
--- them rather than install x86 bytes.
-local recipe_arch = (os.arch and os.arch())
-if recipe_arch ~= "aarch64" and recipe_arch ~= "arm64" and recipe_arch ~= "x86_64" then
-    recipe_arch = (type(is_arch) == "function" and is_arch("aarch64")) and "aarch64" or "x86_64"
-end
-if recipe_arch == "arm64" then recipe_arch = "aarch64" end
-if recipe_arch == "aarch64" then
-    for _, v in ipairs({"15.1.0", "13.3.0", "11.5.0", "9.4.0"}) do package.xpm.linux[v] = nil end
-end
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.log")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
-import("xim.libxpkg.pkgmanager")
 import("xim.pkgindex.shell")
 -- elfpatch import removed: predicate-driven auto-patch (post 2026-05-02
 -- design) reads glibc.lua's exports.runtime.loader and rewrites our
@@ -226,10 +236,6 @@ local gcc_lib = {
     "libasan.so", "libasan.so.8",
 }
 
-local version_map_gcc2mingw = {
-    ["15.1.0"] = "13.0.0",
-}
-
 local compiler_entry = {
     ["gcc"] = true,
     ["g++"] = true,
@@ -243,9 +249,8 @@ local compiler_entry = {
 }
 
 function install()
-    if os.host() == "windows" then
-        pkgmanager.install("mingw-w64@" .. version_map_gcc2mingw[pkginfo.version()])
-    else
+    -- Windows: the chosen GCC is a dependency, installed before this hook.
+    if os.host() ~= "windows" then
         local srcdir = pkginfo.install_file():replace(".tar.gz", "")
         os.tryrm(pkginfo.install_dir())
         os.cp(srcdir, pkginfo.install_dir(), {
@@ -258,19 +263,13 @@ function install()
 end
 
 function config()
-    if os.host() == "windows" then
-        -- config in mingw-w64.lua
-        return true
-    else
-        return __config_linux();
-    end
+    -- Windows: the chosen GCC registers its group itself.
+    if os.host() == "windows" then return true end
+    return __config_linux();
 end
 
 function uninstall()
-    if os.host() == "windows" then
-        pkgmanager.uninstall("mingw-w64@" .. version_map_gcc2mingw[pkginfo.version()])
-        return true
-    end
+    if os.host() == "windows" then return true end
 
     local gcc_version = "gcc-" .. pkginfo.version()
     for _, prog in ipairs(__linux_programs()) do

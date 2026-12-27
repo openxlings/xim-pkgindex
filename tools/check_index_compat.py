@@ -26,6 +26,9 @@ import sys
 # it fail loudly here instead of on a user's machine. Each pattern is matched
 # against recipe text, so keep them specific enough not to fire on prose.
 CAPABILITIES = [
+    # libxpkg 0.0.79 (xpkg §7.2): an older xvm.add ignores `flavor`, and registers the
+    # distribution's version unqualified beside the line it was to stand apart from.
+    (re.compile(r'\bflavor\s*=\s*\S'), "2026.12.20.1", "xvm registration flavor"),
     (re.compile(r'(?m)^local\s+\w+\s*=\s*\(os\.arch\s+and\s+os\.arch\(\)\)'),
      "2026.10.8.1", "process architecture in catalog metadata"),
     (re.compile(r'kind\s*=\s*["\']files["\']'),  "0.4.70",

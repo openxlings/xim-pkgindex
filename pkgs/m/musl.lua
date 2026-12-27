@@ -162,11 +162,6 @@ package = {
     },
 }
 
--- 1.2.6 was published for x86_64 only: an aarch64 reader refuses it rather
--- than install x86 bytes.
-if recipe_arch == "aarch64" then
-    package.xpm.linux["1.2.6"] = nil
-end
 
 import("xim.libxpkg.log")
 import("xim.libxpkg.pkginfo")
@@ -279,10 +274,6 @@ local LINK_LIBS = {
 
 local FLAVOR = "musl"
 
-local function flavor_version()
-    return pkginfo.version() .. "-" .. FLAVOR
-end
-
 function config()
     -- Root of this release's binding group, so `xlings use musl 1.2.5`
     -- switches everything bound to it in one step.
@@ -303,7 +294,7 @@ function config()
         -- Only the loader this payload has (one per architecture).
         if os.isfile(path.join(musl_libdir, loader)) then
             xvm.add(loader, {
-                version = flavor_version(),
+                flavor = FLAVOR,
                 type = "lib",
                 bindir = musl_libdir,
                 filename = loader, -- target file name
@@ -375,7 +366,8 @@ end
 function __stored_version()
     local store = path.filename(path.directory(pkginfo.install_dir()))
     local ns = store:match("^(.-)%-x%-")
-    local bare = flavor_version()
+    -- The key xvm.add registers under the flavor (xpkg §7.2), named to remove it.
+    local bare = pkginfo.version() .. "-" .. FLAVOR
     if ns and ns ~= "" and ns ~= "xim" then return ns .. ":" .. bare end
     return bare
 end
