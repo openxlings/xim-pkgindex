@@ -61,7 +61,7 @@ def skip_if_not(plat: str):
     """跳过不匹配的平台"""
     return pytest.mark.skipif(
         current_platform() != plat,
-        reason=f"仅在 {plat} 上运行"
+        reason=f"runs on {plat} only"
     )
 
 

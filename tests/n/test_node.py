@@ -63,7 +63,7 @@ def _listed_versions(content: str) -> dict:
             continue
         for key, builder, arg in re.findall(
                 r'\["([^"]+)"\]\s*=\s*(_\w+_url)\("([^"]+)"\)', line):
-            assert key == arg, f"版本键 {key} 用的却是 {builder}({arg}) 的资源"
+            assert key == arg, f"version key {key} uses the resource of {builder}({arg})"
             listed[BUILDERS[builder][0]].add(key)
         literal = re.match(r'\s*\["([0-9][^"]*)"\]\s*=\s*\{', line)
         if literal and platform in listed:
@@ -85,14 +85,14 @@ def _latest_version() -> str:
     """文件里 latest 指向的版本; verify 测试装的就是它"""
     refs = set(re.findall(r'\["latest"\]\s*=\s*\{\s*ref\s*=\s*"([^"]+)"\s*\}',
                           _code((REPO / PKG_FILE).read_text(encoding="utf-8"))))
-    assert len(refs) == 1, f"latest 指向了多个版本: {sorted(refs)}"
+    assert len(refs) == 1, f"latest points at several versions: {sorted(refs)}"
     return refs.pop()
 
 
 def _sha_table(content: str) -> dict:
     """{version: {key: sha256}} — 解析 `local _sha256 = { ... }`"""
     body = re.search(r'local _sha256 = \{\n(.*?)\n\}\n', content, re.S)
-    assert body, "找不到 _sha256 表"
+    assert body, "the _sha256 table was not found"
     table, current = {}, None
     for line in body.group(1).splitlines():
         head = re.match(r'\s*\["([^"]+)"\]\s*=\s*\{', line)
@@ -160,7 +160,7 @@ class TestStatic:
         # CI templates do not produce historical/runtime version resources.
         code = code.split("    extensions = {", 1)[0] + code.split("    xpm = {", 1)[1]
         builder = re.search(r'local function _asset\(.*?\nend\n', code, re.S)
-        assert builder, "找不到 _asset()"
+        assert builder, "_asset() was not found"
         code_without_builder = code.replace(builder.group(0), "")
         global_lines = [line for line in code_without_builder.splitlines() if GLOBAL_HOST in line]
         cn_lines = [line for line in code_without_builder.splitlines() if CN_HOST in line]
@@ -168,19 +168,19 @@ class TestStatic:
         # win-arm64 下限 (`since`) 之前的版本只在 windows 以字面块出现 (其余平台由
         # builder 列出), 且只有 x86_64: 各 1 条。
         literal = _literal_candidates(meta.raw_content)
-        assert literal, "找不到字面候选版本块"
+        assert literal, "no literal candidate version block was found"
         floor = _windows_arm64_floor(meta.raw_content)
         single = {v for v in literal if floor and _version_key(v) < floor}
         expected = 6 * (len(literal) - len(single)) + len(single)
         assert len(global_lines) == expected, \
-            f"GLOBAL URL 只能来自字面候选 {sorted(literal)}"
+            f"a GLOBAL URL can only come from the literal candidates {sorted(literal)}"
         assert len(cn_lines) == expected, \
-            f"CN URL 只能来自字面候选 {sorted(literal)}"
+            f"a CN URL can only come from the literal candidates {sorted(literal)}"
         for line in global_lines + cn_lines:
             assert any(f"v{v}/node-v{v}-" in line for v in literal), \
-                "除字面候选外，历史版本 URL 必须由 _asset() 拼出"
+                "apart from the literal candidates, URLs of historical versions must be built by _asset()"
         assert GLOBAL_HOST in builder.group(0) and CN_HOST in builder.group(0), \
-            "两个 host 必须都在 _asset() 里, 才能保证历史资产成对"
+            "both hosts must be in _asset(), so that historical assets stay paired"
 
     @pytest.mark.static
     def test_sha256_covers_every_listed_version(self, meta):
@@ -197,7 +197,7 @@ class TestStatic:
             for key, arch in zip(keys, ("x86_64", "aarch64"))
             if arch in _arches(meta.raw_content, plat, ver) and key not in shas.get(ver, {})
         ]
-        assert not missing, f"缺少 sha256: {missing}"
+        assert not missing, f"sha256 missing: {missing}"
 
     @pytest.mark.static
     def test_windows_arm64_floor_matches_the_listed_versions(self, meta):
@@ -205,8 +205,8 @@ class TestStatic:
         hash, 不低于它的两个都写 (平台版本集合有意不同, 由 `divergence` 声明)"""
         code = _code(meta.raw_content)
         floor = _windows_arm64_floor(meta.raw_content)
-        assert floor, "autoupdate 里没有 since = { windows = { aarch64 = ... } }"
-        assert 'divergence = "platform"' in code, "since 的回填需要 divergence"
+        assert floor, "autoupdate has no since = { windows = { aarch64 = ... } }"
+        assert 'divergence = "platform"' in code, "backfilling since needs divergence"
         shas = _sha_table(meta.raw_content)
         for ver in _listed_versions(meta.raw_content)["windows"]:
             if "win_x64" not in shas.get(ver, {}):
@@ -220,10 +220,10 @@ class TestStatic:
         """三个平台的 latest 必须指向同一个版本, 且那个版本在各自表里列着"""
         refs = set(re.findall(r'\["latest"\]\s*=\s*\{\s*ref\s*=\s*"([^"]+)"\s*\}',
                               _code(meta.raw_content)))
-        assert len(refs) == 1, f"latest 指向了多个版本: {sorted(refs)}"
+        assert len(refs) == 1, f"latest points at several versions: {sorted(refs)}"
         ref = refs.pop()
         for plat, versions in _listed_versions(meta.raw_content).items():
-            assert ref in versions, f"{plat} 的 latest -> {ref} 在该平台没有版本块"
+            assert ref in versions, f"latest -> {ref} of {plat} has no version block on that platform"
 
 
     @pytest.mark.static
@@ -232,7 +232,7 @@ class TestStatic:
         refs = re.findall(r'\["lts"\]\s*=\s*\{\s*ref\s*=\s*"([^"]+)"\s*\}', _code(meta.raw_content))
         assert len(refs) == 3 and len(set(refs)) == 1, f"lts: {refs}"
         for plat, versions in _listed_versions(meta.raw_content).items():
-            assert refs[0] in versions, f"{plat} 的 lts -> {refs[0]} 在该平台没有版本块"
+            assert refs[0] in versions, f"lts -> {refs[0]} of {plat} has no version block on that platform"
 
 
 @pytest.mark.skipif(
@@ -251,17 +251,17 @@ def test_every_resolved_asset_is_a_complete_mirror_pair():
     content = (REPO / PKG_FILE).read_text(encoding="utf-8")
     expected = sum(len(_arches(content, plat, ver))
                    for plat, versions in listed.items() for ver in versions)
-    assert len(assets) == expected, f"解析出 {len(assets)} 个资产, 期望 {expected}"
+    assert len(assets) == expected, f"parsed {len(assets)} assets, expected {expected}"
 
     for platform, version, arch, global_url, cn_url, sha in assets:
         where = f"{platform}/{version}/{arch}"
         assert global_url.startswith(GLOBAL_HOST + "/v" + version + "/"), \
-            f"{where}: GLOBAL 不是 nodejs.org 上这个版本的目录 ({global_url})"
+            f"{where}: GLOBAL is not this version's directory on nodejs.org ({global_url})"
         assert cn_url.startswith(CN_HOST + "/v" + version + "/"), \
-            f"{where}: 没有 CN 镜像 ({cn_url})"
+            f"{where}: no CN mirror ({cn_url})"
         assert cn_url.rsplit("/", 1)[1] == global_url.rsplit("/", 1)[1], \
-            f"{where}: CN 和 GLOBAL 指向不同文件名"
-        assert re.fullmatch(r"[0-9a-f]{64}", sha), f"{where}: sha256 缺失或不合法 ({sha})"
+            f"{where}: CN and GLOBAL name different files"
+        assert re.fullmatch(r"[0-9a-f]{64}", sha), f"{where}: sha256 missing or malformed ({sha})"
 
     # 每个版本必须两个 arch 都在 —— archs 声明了 x86_64 + aarch64; 只有 win-arm64 下限
     # 之前的 windows 版本是 x86_64 (上游没有 arm64 构建)
@@ -270,7 +270,7 @@ def test_every_resolved_asset_is_a_complete_mirror_pair():
         per_version.setdefault((platform, version), set()).add(arch)
     for (platform, version), arches in sorted(per_version.items()):
         assert arches == _arches(content, platform, version), \
-            f"{(platform, version)} 只解析出 {sorted(arches)}"
+            f"{(platform, version)} parsed only {sorted(arches)}"
 
 
 # ── xlings#605: glibc compat sonames preloaded into node ────────────────────

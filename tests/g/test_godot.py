@@ -40,7 +40,7 @@ class TestStatic:
     def test_all_platforms_declared(self, meta):
         """三平台都要在 xpm 中声明 — godot 上游对每个平台都发预构建二进制"""
         for plat in ("linux", "windows", "macosx"):
-            assert meta.platforms.get(plat), f"xpm 缺少 {plat} 平台"
+            assert meta.platforms.get(plat), f"xpm has no {plat} platform"
 
 
 class TestIndex:

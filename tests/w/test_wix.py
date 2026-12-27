@@ -92,7 +92,7 @@ class TestStatic:
             line for line in meta.raw_content.splitlines()
             if not line.lstrip().startswith("--")
         )
-        assert "tar -xf" not in code, "解压器不能退回宿主的 tar"
+        assert "tar -xf" not in code, "the unpacker must not fall back to the host's tar"
 
     @pytest.mark.static
     def test_every_payload_has_anchors(self):

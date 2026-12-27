@@ -47,6 +47,8 @@ the skills (see "Read next"), the reasons in `docs/`.
   A package the official maintainers keep (`.github/official-owners.txt`) may leave it out.
 - **Binaries are published here**, not in mcpp-index, which refers to them. State their source,
   producer, redistribution licence and sha256 (`docs/specs/distribution-policy.md`).
+- **What CI and bots write is in English**: test and check messages, comments, and the titles and
+  bodies of the pull requests they open.
 - **Luban OS** (`pkgs/luban/`, `libs/luban*.lua`): bug fixes only, verified locally; a feature
   starts as an issue.
 - **Verify** in an isolated `XLINGS_HOME` (never your own), run the program, and say what you could

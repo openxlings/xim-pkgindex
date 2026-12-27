@@ -85,7 +85,7 @@ class TestDesign:
     def test_all_platforms_declared(self, meta):
         """三平台都要声明 —— 上游对每个平台都发 codex-package"""
         for plat in ("linux", "windows", "macosx"):
-            assert meta.platforms.get(plat), f"xpm 缺少 {plat} 平台"
+            assert meta.platforms.get(plat), f"xpm has no {plat} platform"
 
     @pytest.mark.static
     def test_native_binary_not_npm(self):
@@ -103,7 +103,7 @@ class TestDesign:
         """六个 target 一个都不能少"""
         code = lua_code()
         for t in TARGETS:
-            assert t in code, f"缺少 target {t}"
+            assert t in code, f"target {t} is missing"
 
     @pytest.mark.static
     def test_uses_the_package_asset_not_the_bare_binary(self):
@@ -113,7 +113,7 @@ class TestDesign:
         codex 能过 --version 但用起来是残的。
         """
         code = lua_code()
-        assert re.search(r'"codex-package-"\s*\.\.', code), "asset 名必须是 codex-package-<target>"
+        assert re.search(r'"codex-package-"\s*\.\.', code), "the asset name must be codex-package-<target>"
         for t in TARGETS:
             # 不能出现直接拼裸二进制名的写法
             assert not re.search(r'"codex-"\s*\.\.\s*target', code)
@@ -126,10 +126,10 @@ class TestDesign:
         """
         code = lua_code()
         for entry in ("bin", "codex-path", "codex-resources", "codex-package.json"):
-            assert '"%s"' % entry in code, f"_PAYLOAD 缺少 {entry}"
+            assert '"%s"' % entry in code, f"_PAYLOAD is missing {entry}"
         assert "codex-package.json" in code
         # 装完必须校验 entrypoint 和 layout 描述文件都在
-        assert re.search(r'raise\(', code), "install() 必须在 payload 不完整时 raise"
+        assert re.search(r'raise\(', code), "install() must raise when the payload is incomplete"
 
     @pytest.mark.static
     def test_documents_the_cross_namespace_skip(self):
@@ -141,7 +141,7 @@ class TestDesign:
         """
         content = open(PKG_FILE, encoding='utf-8').read()
         assert "namespace" in content and "skips install()" in content, \
-            "install() 上方必须保留 cross-namespace skip 的说明"
+            "the note about the cross-namespace skip above install() must stay"
 
     @pytest.mark.static
     def test_no_os_exists_in_hooks(self):
@@ -153,14 +153,14 @@ class TestDesign:
         """
         code = lua_code()
         assert "os.exists(" not in code, \
-            "os.exists 在 hook runtime 不可用, 用 os.isdir/os.isfile"
+            "os.exists is not available in the hook runtime, use os.isdir/os.isfile"
 
     @pytest.mark.static
     def test_no_deps_needed(self):
         """linux 是 musl target 且 Rust 静态链接，不需要任何 libc 依赖"""
         code = lua_code()
         assert not re.search(r'^\s*deps\s*=', code, re.M), \
-            "codex 是 static-pie 的自包含二进制, 不应声明 deps"
+            "codex is a self-contained static-pie binary and should declare no deps"
 
     @pytest.mark.static
     def test_cn_mirror_present(self):
@@ -168,23 +168,23 @@ class TestDesign:
         code = lua_code()
         assert "gitcode.com/xlings-res/codex" in code
         refs = set(re.findall(r'\["latest"\]\s*=\s*\{\s*ref\s*=\s*"([^"]+)"', code))
-        assert len(refs) == 1, f"三平台 latest.ref 不一致: {refs}"
+        assert len(refs) == 1, f"latest.ref differs between the three platforms: {refs}"
         latest = refs.pop()
         mirrored = re.findall(
             r'\["%s"\]\s*=\s*_(?:linux|macosx|windows)\([^)]*,\s*true\)' % re.escape(latest),
             code)
         assert len(mirrored) == 3, \
-            f"latest={latest} 应在三个平台都开启 CN 镜像, 实际 {len(mirrored)}"
+            f"latest={latest} should have the CN mirror on all three platforms, found {len(mirrored)}"
 
     @pytest.mark.static
     def test_every_version_has_six_checksums(self):
         """每个版本 × 每个平台 × 每个架构都要有 sha256"""
         code = lua_code()
         versions = set(re.findall(r'\["(\d+\.\d+\.\d+)"\]\s*=\s*_(?:linux|macosx|windows)\(', code))
-        assert versions, "没有解析到版本条目"
+        assert versions, "no version entry was parsed"
         shas = re.findall(r'"[0-9a-f]{64}"', code)
         assert len(shas) == len(versions) * 6, \
-            f"{len(versions)} 个版本应有 {len(versions) * 6} 个 sha256, 实际 {len(shas)}"
+            f"{len(versions)} versions should have {len(versions) * 6} sha256, found {len(shas)}"
 
 
 class TestLifecycle:

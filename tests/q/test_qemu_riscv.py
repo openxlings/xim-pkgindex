@@ -62,15 +62,15 @@ class TestStatic:
         for platform, token in EXPECTED_OS_TOKEN.items():
             marker = f"xpack-qemu-riscv-${{version}}-{token}-"
             assert marker in source_text, (
-                f"{platform} 的 source 缺少 xPack 的 OS 拼写 '{token}': "
-                f"期望包含 {marker}")
+                f"the source of {platform} lacks xPack's OS spelling '{token}': "
+                f"expected it to contain {marker}")
 
     @pytest.mark.static
     def test_arch_alias_maps_to_xpack_spelling(self, source_text):
         """arch_alias 必须把 x86_64/aarch64 映射到 xPack 的 x64/arm64."""
         for canonical, alias in EXPECTED_ASSET_ARCH.items():
             assert f'{canonical} = "{alias}"' in source_text, (
-                f"缺少 arch_alias {canonical} -> {alias}")
+                f"arch_alias {canonical} -> {alias} is missing")
 
     @pytest.mark.static
     def test_install_accepts_both_firmware_layouts(self, source_text):
@@ -83,9 +83,9 @@ class TestStatic:
         在 install hook 里中止 —— 这正是这个差异被发现的方式.
         """
         assert 'path.join(dir, "share", "qemu", fw)' in source_text, \
-            "install hook 不再接受 linux/macosx 的 share/qemu 布局"
+            "the install hook no longer accepts the share/qemu layout of linux/macosx"
         assert 'path.join(dir, "share", fw)' in source_text, \
-            "install hook 不再接受 windows 的 share/ 布局"
+            "the install hook no longer accepts the share/ layout of windows"
 
     @pytest.mark.static
     def test_windows_declares_no_arm64_asset(self, source_text):
@@ -96,7 +96,7 @@ class TestStatic:
         """
         windows_block = source_text.split("windows = {", 1)[1]
         assert "aarch64" not in windows_block.split("},\n    },", 1)[0], (
-            "windows 段声明了 aarch64, 但 xPack 没有 win32-arm64 资产")
+            "the windows section declares aarch64, but xPack has no win32-arm64 asset")
 
 
 class TestIndex:
@@ -184,15 +184,15 @@ class TestMirror:
         两个工具都把 `GLOBAL` 当真源读: 版本更新器用它发现新版本, 镜像
         materializer 用它抓要镜像的字节. 把 GLOBAL 指向镜像 = 让镜像镜像自己.
         """
-        assert source_text.count("GLOBAL =") == 3, "三个平台各要一条 GLOBAL"
-        assert source_text.count("CN =") == 3, "三个平台各要一条 CN"
+        assert source_text.count("GLOBAL =") == 3, "each of the three platforms needs a GLOBAL"
+        assert source_text.count("CN =") == 3, "each of the three platforms needs a CN"
         for line in source_text.splitlines():
             stripped = line.strip()
             if stripped.startswith("GLOBAL ="):
-                assert "xpack-dev-tools" in stripped, f"GLOBAL 不是上游: {stripped}"
+                assert "xpack-dev-tools" in stripped, f"GLOBAL is not upstream: {stripped}"
             if stripped.startswith("CN ="):
                 assert "gitcode.com/xlings-res/qemu-riscv" in stripped, \
-                    f"CN 不是 xlings-res 镜像: {stripped}"
+                    f"CN is not the xlings-res mirror: {stripped}"
 
     @pytest.mark.static
     def test_mirror_tag_has_no_v_prefix(self, source_text):
@@ -204,7 +204,7 @@ class TestMirror:
             stripped = line.strip()
             if stripped.startswith("GLOBAL ="):
                 assert "/download/v${version}/" in stripped, \
-                    f"上游 tag 少了 v 前缀: {stripped}"
+                    f"the upstream tag lacks its v prefix: {stripped}"
             if stripped.startswith("CN ="):
                 assert "/download/${version}/" in stripped, \
-                    f"镜像 tag 不该有 v 前缀: {stripped}"
+                    f"the mirror tag should not have a v prefix: {stripped}"

@@ -52,8 +52,8 @@ class XvmClient:
         # xlings 自带; 先 `xlings install xvm`。
         if code == 127 or "command not found" in out:
             raise RuntimeError(
-                f"xvm CLI 不可用 (exit={code}): {out[:120]!r} — "
-                "这是环境缺前置, 不是包未注册; 先 `xlings install xvm`"
+                f"the xvm CLI is not available (exit={code}): {out[:120]!r}. "
+                "This is a missing prerequisite of the environment, not an unregistered package; run `xlings install xvm` first"
             )
         if code != 0 or "missing" in out.lower():
             return None

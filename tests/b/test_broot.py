@@ -52,7 +52,7 @@ def test_shared_archive_matrix():
     """核对四个受支持目标的更新地址、归档校验值与解压依赖"""
     lua = shutil.which("lua5.4") or shutil.which("lua")
     if not lua:
-        pytest.skip("需要 Lua 检查资源矩阵")
+        pytest.skip("Lua is needed to check the resource matrix")
     subprocess.run(
         [lua, "-", str(RECIPE)], check=True, text=True, timeout=10,
         input="""

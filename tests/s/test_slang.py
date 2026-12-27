@@ -74,7 +74,7 @@ class TestResources:
     @pytest.mark.parametrize("platform", sorted(EXPECTED_SOURCES))
     def test_platform_source_template(self, content, platform):
         assert EXPECTED_SOURCES[platform] in content, (
-            f"{platform} 的 source 模板缺失或不匹配: {EXPECTED_SOURCES[platform]}"
+            f"the source template of {platform} is missing or does not match: {EXPECTED_SOURCES[platform]}"
         )
 
     @pytest.mark.static
@@ -83,20 +83,20 @@ class TestResources:
         # 而不是静默装上另一个架构的二进制（正是 V2 要消灭的 V1 缺陷）。
         digests = re.findall(r'(x86_64|aarch64)\s*=\s*"([0-9a-f]{64})"', content)
         assert len(digests) == len(EXPECTED_SOURCES) * len(EXPECTED_ARCHES), (
-            f"期望 {len(EXPECTED_SOURCES) * len(EXPECTED_ARCHES)} 个 per-arch 摘要，"
-            f"实得 {len(digests)}"
+            f"expected {len(EXPECTED_SOURCES) * len(EXPECTED_ARCHES)} per-arch digests, "
+            f"found {len(digests)}"
         )
         for arch in EXPECTED_ARCHES:
             got = [d for a, d in digests if a == arch]
-            assert len(got) == len(EXPECTED_SOURCES), f"{arch} 缺少某个平台的摘要"
+            assert len(got) == len(EXPECTED_SOURCES), f"{arch} lacks the digest of some platform"
             assert len(set(got)) == len(got), (
-                f"{arch} 在不同平台上出现了重复摘要——多半是复制粘贴错误"
+                f"{arch} has the same digest on two platforms, most likely a copy-paste mistake"
             )
 
     @pytest.mark.static
     def test_latest_ref(self, content):
         refs = re.findall(r'\["latest"\]\s*=\s*\{\s*ref\s*=\s*"([^"]+)"\s*\}', content)
-        assert len(refs) == len(EXPECTED_SOURCES), "每个平台都要有 latest -> 具体版本"
+        assert len(refs) == len(EXPECTED_SOURCES), "every platform needs latest -> a concrete version"
         assert set(refs) == {VERSION}
 
     @pytest.mark.static

@@ -67,7 +67,7 @@ class TestStatic:
         """这个包存在的理由: xmake/llvm 链 NEEDED 的两个 soname 必须被注册"""
         code = _code(meta.raw_content)
         for name in ("libtinfo.so.6", "libncurses.so.6"):
-            assert f'"{name}"' in code, f"缺 {name} 的 lib 节点"
+            assert f'"{name}"' in code, f"the lib node of {name} is missing"
 
     @pytest.mark.static
     def test_non_widec_build(self, meta):
@@ -80,10 +80,10 @@ class TestStatic:
         """bin/ 工具 (tic/tput/clear/reset...) 是宿主日常命令, 不注册 shim:
         闭包缺口只关乎 .so; 且实测载荷 bin/ 带构建机绝对 PT_INTERP (见 recipe)"""
         code = _code(meta.raw_content)
-        assert "programs" not in code, "lib-only 包不应有 programs 字段"
+        assert "programs" not in code, "a lib-only package should have no programs field"
         for tool in ("tic", "tput", "clear", "reset"):
             assert not re.search(rf'xvm[.:]\s*add\s*\(\s*"{tool}"', code), \
-                f"不应注册宿主同名工具 {tool}"
+                f"a tool with a host namesake should not be registered: {tool}"
 
     @pytest.mark.static
     def test_placeholder_is_group(self, meta):
@@ -143,14 +143,14 @@ def _payload_dir() -> str:
         hits = sorted(glob.glob(os.path.join(xpkgs_dir(), f"{ns}-x-ncurses", "*")))
         if hits:
             return hits[-1]
-    pytest.fail(f"store 里没有 ncurses 载荷 ({xpkgs_dir()})")
+    pytest.fail(f"no ncurses payload in the store ({xpkgs_dir()})")
 
 
 def _our_loader() -> str:
     hits = sorted(glob.glob(os.path.join(
         xpkgs_dir(), "*-x-glibc", "*", "lib64", "ld-linux-x86-64.so.2")))
     if not hits:
-        pytest.fail("store 里没有 glibc 载荷的 loader (deps 没装上?)")
+        pytest.fail("no loader of a glibc payload in the store (deps not installed?)")
     return hits[-1]
 
 
@@ -160,7 +160,7 @@ def _subos_workspace() -> dict:
         if os.path.isfile(p):
             with open(p, encoding="utf-8") as f:
                 return json.load(f).get("workspace", {})
-    pytest.fail("找不到 subos 的 .xlings.json")
+    pytest.fail("the subos .xlings.json was not found")
 
 
 class TestVerify:
@@ -169,7 +169,7 @@ class TestVerify:
     def test_payload_libs_present(self):
         lib = os.path.join(_payload_dir(), "lib")
         for name in ("libtinfo.so.6", "libncurses.so.6"):
-            assert os.path.exists(os.path.join(lib, name)), f"载荷缺 {name}"
+            assert os.path.exists(os.path.join(lib, name)), f"the payload lacks {name}"
 
     @pytest.mark.verify
     @skip_if_not('linux')
@@ -177,7 +177,7 @@ class TestVerify:
         ws = _subos_workspace()
         for name in ("ncurses", "libtinfo.so.6", "libncurses.so.6"):
             assert name in ws and ws[name].get("active"), \
-                f"xvm workspace 缺节点 {name} (有: {sorted(ws)[:20]})"
+                f"the xvm workspace lacks node {name} (it has: {sorted(ws)[:20]})"
 
     @pytest.mark.verify
     @skip_if_not('linux')
@@ -194,12 +194,12 @@ class TestVerify:
                            capture_output=True, text=True, timeout=15)
         assert r.returncode == 0, r.stderr[:200]
         m = re.search(r"(?:RUNPATH|RPATH).*\[(.*)\]", r.stdout)
-        assert m, f"libtinfo 没有 RUNPATH: {r.stdout[-300:]}"
+        assert m, f"libtinfo has no RUNPATH: {r.stdout[-300:]}"
         home = os.path.realpath(xlings_home())
         bad = [e for e in m.group(1).split(":")
                if e and e != "$ORIGIN"
                and not os.path.realpath(e).startswith(home)]
-        assert not bad, f"RUNPATH 指向了 home 之外 (宿主/构建机路径): {bad}"
+        assert not bad, f"RUNPATH points outside the home (host or build-machine paths): {bad}"
 
     @pytest.mark.verify
     @skip_if_not('linux')
@@ -210,12 +210,12 @@ class TestVerify:
         r = subprocess.run([_our_loader(), "--list", lib],
                            capture_output=True, text=True, timeout=15)
         out = r.stdout + r.stderr
-        assert r.returncode == 0, f"loader --list 失败: {out[-300:]}"
+        assert r.returncode == 0, f"loader --list failed: {out[-300:]}"
         m = re.search(r"libc\.so\.6 => (\S+)", out)
-        assert m, f"--list 没解析 libc.so.6: {out[:300]}"
+        assert m, f"--list did not resolve libc.so.6: {out[:300]}"
         home = os.path.realpath(xlings_home())
         assert os.path.realpath(m.group(1)).startswith(home), \
-            f"libc 解析到了 home 之外: {m.group(1)}"
+            f"libc resolved outside the home: {m.group(1)}"
 
     @pytest.mark.verify
     @skip_if_not('linux')
@@ -226,7 +226,7 @@ class TestVerify:
         INTERP 改写到了本 home 的 glibc —— 这是工具面的形态 X 自包含验收。
         """
         tic = os.path.join(_payload_dir(), "bin", "tic")
-        assert os.path.isfile(tic), "载荷里没有 bin/tic"
+        assert os.path.isfile(tic), "the payload has no bin/tic"
         r = subprocess.run([tic, "-V"], capture_output=True, text=True, timeout=15)
-        assert r.returncode == 0, f"tic -V 失败 (INTERP 没被改写?): {r.stderr[:200]}"
-        assert "ncurses 6.5" in r.stdout, f"版本串不对: {r.stdout[:100]}"
+        assert r.returncode == 0, f"tic -V failed (INTERP not rewritten?): {r.stderr[:200]}"
+        assert "ncurses 6.5" in r.stdout, f"wrong version string: {r.stdout[:100]}"

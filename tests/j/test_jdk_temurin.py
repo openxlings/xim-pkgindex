@@ -66,7 +66,7 @@ class TestStatic:
             _code(meta.raw_content),
         )
         assert len(aliases) == len(PLATFORMS), \
-            f"25.0.4 别名应覆盖 {PLATFORMS}, 实际 {len(aliases)} 个"
+            f"the 25.0.4 alias should cover {PLATFORMS}, found {len(aliases)}"
 
     @pytest.mark.static
     def test_every_resource_has_cn_mirror(self, meta):
@@ -84,21 +84,21 @@ class TestStatic:
             r'|mirrors\.ustc\.edu\.cn/github-release/adoptium/temurin25-binaries)/[^"]+"',
             content)
         shas = re.findall(r'sha256 = "[0-9a-f]{64}"', content)
-        assert len(global_urls) == expected, f"GLOBAL 源数量: {len(global_urls)}"
-        assert len(cn_urls) == expected, f"CN 源数量: {len(cn_urls)}"
-        assert len(shas) == expected, f"sha256 数量: {len(shas)}"
+        assert len(global_urls) == expected, f"number of GLOBAL sources: {len(global_urls)}"
+        assert len(cn_urls) == expected, f"number of CN sources: {len(cn_urls)}"
+        assert len(shas) == expected, f"number of sha256: {len(shas)}"
         # GitCode 的 release API 会把路径里的 `+` 解成空格然后 404, 镜像 tag 用 `_`。
         gitcode = [u for u in cn_urls if "gitcode.com" in u]
-        assert "%2B" not in "".join(gitcode), "CN 镜像 tag 不能带 URL 编码的 '+'"
+        assert "%2B" not in "".join(gitcode), "a CN mirror tag must not carry a URL-encoded '+'"
 
     @pytest.mark.static
     def test_macos_bundle_layout(self, meta):
         """macOS 是 .jdk bundle: bin 在 Contents/Home 下, 不能按 linux 布局搬运"""
         content = _code(meta.raw_content)
         assert re.search(r'os\.host\(\)\s*==\s*"macosx"', content), \
-            "install 必须区分 macosx 布局"
+            "install must handle the macosx layout separately"
         assert re.search(r'"Contents"\s*,\s*"Home"', content), \
-            "macOS payload 必须是 jdk-<ver>/Contents/Home"
+            "the macOS payload must be jdk-<ver>/Contents/Home"
 
     @pytest.mark.static
     def test_shared_names_are_flavor_scoped(self, meta):
@@ -110,17 +110,17 @@ class TestStatic:
         """
         code = _code(meta.raw_content)
         assert re.search(r'flavor\s*=\s*FLAVOR', code), \
-            "共享程序名必须以 flavor 注册 (xvm.add 的 flavor, xpkg §7.2)"
+            "a shared program name must be registered with a flavor (the flavor of xvm.add, xpkg §7.2)"
         assert re.search(r'xvm\.remove\(prog,\s*\{\s*flavor\s*=\s*FLAVOR\s*\}\)', code), \
-            "注销时以同一 flavor 指名"
-        assert "flavor_version" not in code, "版本由 xvm.add 组成, 配方不再手写 <version>-<flavor>"
+            "unregistering names the same flavor"
+        assert "flavor_version" not in code, "xvm.add composes the version; the recipe no longer writes <version>-<flavor> by hand"
         assert 'type = "group"' in code, \
-            "binding root 应为 group 节点, 否则会留下永远失败的孤儿 shim"
+            "the binding root should be a group node, or it leaves an orphan shim that always fails"
 
     @pytest.mark.static
     def test_java_home_registered(self, meta):
         """JDK 只注册 shim 不给 JAVA_HOME 的话, maven/gradle 之类工具找不到它"""
-        assert "JAVA_HOME" in _code(meta.raw_content), "config 应通过 xvm envs 提供 JAVA_HOME"
+        assert "JAVA_HOME" in _code(meta.raw_content), "config should provide JAVA_HOME through xvm envs"
 
 
 class TestIndex:

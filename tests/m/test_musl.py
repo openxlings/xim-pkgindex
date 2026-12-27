@@ -111,14 +111,14 @@ class TestDesign:
         XLINGS_RES 条目不带 checksum，所以这个包用显式 url + sha256。
         """
         code = lua_code()
-        assert "XLINGS_RES" not in code, "libc payload 必须带 sha256, 不能用 XLINGS_RES"
+        assert "XLINGS_RES" not in code, "a libc payload must carry a sha256; XLINGS_RES cannot be used"
         versions = re.findall(r'\["(\d+\.\d+\.\d+)"\]\s*=\s*\{', code)
-        assert versions, "没有解析到版本条目"
+        assert versions, "no version entry was parsed"
         # A version is one url + sha256, or one per architecture.
         per_arch = len(re.findall(r'\b(?:x86_64|aarch64)\s*=\s*\{', code))
         shas = len(re.findall(r'sha256\s*=\s*"[0-9a-f]{64}"', _one_digest(code)))
         assert shas >= len(versions) and shas == len(re.findall(r'GLOBAL\s*=', code)), \
-            f"{len(versions)} 个版本 ({per_arch} 个按架构), sha256 数量不匹配"
+            f"{len(versions)} versions ({per_arch} of them per arch): the number of sha256 does not match"
 
     @pytest.mark.static
     def test_cn_mirror_for_every_version(self):
@@ -168,12 +168,12 @@ class TestDesign:
         """
         code = lua_code()
         assert re.search(r'function __stored_version\(\)', code), \
-            "缺少命名空间感知的版本键 helper"
+            "the namespace-aware version key helper is missing"
         assert re.search(r'ns\s*~=\s*"xim"', code), \
-            "__stored_version 必须只在非主命名空间加前缀"
+            "__stored_version must add the prefix only outside the primary namespace"
         assert re.search(r'xvm\.remove\(lib,\s*v\)', code)
         assert re.search(r'local v = __stored_version\(\)', code), \
-            "uninstall 必须用 __stored_version(),不能用裸 flavor_version()"
+            "uninstall must use __stored_version(), not a bare flavor_version()"
 
     @pytest.mark.static
     def test_binding_root_is_a_group(self):
@@ -196,7 +196,7 @@ class TestDesign:
         """
         code = lua_code()
         assert 'ld-musl-x86_64.so.1' in code and 'ld-musl-aarch64.so.1' in code
-        assert re.search(r'raise\(', code), "install() 必须在 payload 不完整时 raise"
+        assert re.search(r'raise\(', code), "install() must raise when the payload is incomplete"
 
     @pytest.mark.static
     def test_headers_not_scattered_into_shared_usr_include(self):
@@ -230,7 +230,7 @@ def glibc_names():
     """The names glibc.lua registers into the subos's lib/: its list and its loaders."""
     code = lua_code("pkgs/g/glibc.lua")
     m = re.search(r'local glibc_libs = \{(.*?)\n\}', code, re.S)
-    assert m, "glibc.lua 没有 glibc_libs 列表"
+    assert m, "glibc.lua has no glibc_libs list"
     return set(re.findall(r'"([^"]+)"', m.group(1))) | {"ld-linux-x86-64.so.2", "ld-linux-aarch64.so.1"}
 
 
@@ -327,9 +327,9 @@ def subos():
     """gcc (glibc) first, then musl, as the failure was reported; then musl's
     group activated explicitly, which is what installing musl does."""
     ok, out = XlingsClient.install("xim:gcc", timeout=1800)
-    assert ok, f"gcc 安装失败: {out[-400:]}"
+    assert ok, f"gcc install failed: {out[-400:]}"
     ok, out = XlingsClient.install(under_test(PKG), timeout=600)
-    assert ok, f"musl 安装失败: {out[-400:]}"
+    assert ok, f"musl install failed: {out[-400:]}"
     subos = _subos_dir()
     workspace = json.loads((subos / ".xlings.json").read_text())["workspace"]
     version = workspace["musl"]["active"]

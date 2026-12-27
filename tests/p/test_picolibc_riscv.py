@@ -57,8 +57,8 @@ class TestStatic:
         """
         import re
         hashes = set(re.findall(r'sha256 = "([0-9a-f]{64})"', source_text))
-        assert len(hashes) == 1, f"期望全平台同一个 sha256, 实际 {len(hashes)} 个"
-        assert source_text.count("sha256 =") == 3, "linux/macosx/windows 各一条"
+        assert len(hashes) == 1, f"expected one sha256 for every platform, found {len(hashes)}"
+        assert source_text.count("sha256 =") == 3, "one each for linux, macosx and windows"
 
     @pytest.mark.static
     def test_install_hook_checks_the_builtins(self, source_text):
@@ -70,9 +70,9 @@ class TestStatic:
         rv64gc 有硬件 divu。
         """
         assert 'libclang_rt.builtins-' in source_text, \
-            "install hook 不再检查 builtins"
+            "the install hook no longer checks the builtins"
         for _, _, arch in PROFILES:
-            assert f'arch = "{arch}"' in source_text, f"profiles 表缺 {arch}"
+            assert f'arch = "{arch}"' in source_text, f"the profiles table lacks {arch}"
 
     @pytest.mark.static
     def test_target_headers_do_not_enter_the_host_sysroot(self, source_text):
@@ -82,9 +82,9 @@ class TestStatic:
         宿主 libc 被 riscv 的头遮住。config() 只能注册 umbrella 节点。
         """
         assert "subos_sysrootdir" not in source_text, \
-            "目标头绝不能发布进 subos sysroot"
+            "target headers must never be published into the subos sysroot"
         assert "xvm.files" not in source_text, \
-            "目标头绝不能声明成 subos 文件"
+            "target headers must never be declared as subos files"
 
     @pytest.mark.static
     def test_no_auto_update_or_self_mirror(self, source_text):
@@ -139,7 +139,7 @@ class TestVerify:
         """
         roots = [d for d in os.listdir(xpkgs_dir())
                  if d.endswith("-x-picolibc-riscv")]
-        assert roots, "载荷未落盘"
+        assert roots, "the payload is not on disk"
         base = os.path.join(xpkgs_dir(), roots[0])
         version = sorted(os.listdir(base))[-1]
         root = os.path.join(base, version)
@@ -149,6 +149,6 @@ class TestVerify:
             incdir = os.path.join(root, "include", march, mabi)
             for name in REQUIRED_LIB_FILES + [f"libclang_rt.builtins-{arch}.a"]:
                 assert os.path.isfile(os.path.join(libdir, name)), \
-                    f"缺 lib/{march}/{mabi}/{name}"
+                    f"lib/{march}/{mabi}/{name} is missing"
             assert os.path.isfile(os.path.join(incdir, "stdio.h")), \
-                f"缺 include/{march}/{mabi}/stdio.h"
+                f"include/{march}/{mabi}/stdio.h is missing"
