@@ -6,9 +6,15 @@ import sys
 
 
 def _cancelled_without_steps(name, jobs):
-    """A dependency job cancelled before any step is infrastructure, not code."""
+    """A dependency job cancelled before any step is infrastructure, not code.
+
+    A reusable workflow answers once for all its jobs, so a runner that was never
+    acquired for one leg must not excuse another leg that ran and failed.
+    """
     related = [job for job in jobs
                if job.get('name') == name or str(job.get('name', '')).startswith(name + ' / ')]
+    if any(job.get('conclusion') not in ('success', 'skipped', 'cancelled', 'abandoned') for job in related):
+        return False
     cancelled = [job for job in related if job.get('conclusion') in ('cancelled', 'abandoned')]
     return bool(cancelled) and all(not job.get('steps') for job in cancelled)
 

@@ -166,6 +166,14 @@ def test_cancelled_with_zero_steps_is_infra_not_code(result):
                           'install': {'result': result}}, jobs) == []
 
 
+@pytest.mark.parametrize('conclusion', ['failure', 'timed_out', None])
+def test_an_unacquired_leg_does_not_excuse_a_failed_one(conclusion):
+    jobs = [{'name': 'install / install (macosx)', 'conclusion': 'cancelled', 'steps': []},
+            {'name': 'install / install (linux)', 'conclusion': conclusion, 'steps': [{'name': 'run'}]}]
+    assert gate.failures({'plan': {'result': 'success', 'outputs': {'install': 'true'}},
+                          'install': {'result': 'abandoned'}}, jobs) == ['install: abandoned']
+
+
 def test_missing_job_data_falls_back_to_needs_only(tmp_path, capsys):
     assert gate.load_jobs(str(tmp_path / 'missing.json')) is None
     assert 'classifying from needs only' in capsys.readouterr().err
