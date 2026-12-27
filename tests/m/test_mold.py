@@ -19,7 +19,7 @@ from tests.lib.assertions import (
     assert_valid_type,
     assert_valid_xvm_node_kinds,
 )
-from tests.lib.platform_utils import under_test, xlings_home
+from tests.lib.platform_utils import xlings_home
 from tests.lib.xpkg_parser import parse_xpkg
 
 PKG = "mold"
@@ -184,7 +184,7 @@ class TestIndex:
 class TestLifecycle:
     @pytest.mark.lifecycle
     def test_install(self):
-        _xlings("install", under_test(PKG), "-y")
+        _xlings("install", f"rui314:{PKG}", "-y")
 
 
 class TestVerify:

@@ -20,6 +20,7 @@ package = {
     spec = "2",
 
     name = "mold",
+    namespace = "rui314",
     description = "A modern high-speed linker",
     homepage = "https://github.com/rui314/mold",
     authors = {"Rui Ueyama"},

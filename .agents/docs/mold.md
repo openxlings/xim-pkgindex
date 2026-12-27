@@ -3,7 +3,7 @@
 Modern high-speed linker rewritten in Rust. Provides `mold` and `ld.mold` (stable).
 
 - Upstream: https://github.com/rui314/mold (MIT)
-- Namespace: `xim`
+- Namespace: `rui314` (the upstream's owner, who produced the binaries)
 - Platforms: `linux` (`x86_64`, `aarch64`), `macosx` (`aarch64`). `macosx/x86_64` is not published upstream; `windows/x86_64` is omitted until verified on a Windows runner.
 
 ## Source
