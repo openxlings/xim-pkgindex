@@ -74,9 +74,9 @@ def test_a_multi_payload_recipe_asserts_more_than_one_file():
         asserted = set(_asserted_paths(src))
         if len(asserted) < 2:
             bad.append(f"{lua.relative_to(REPO)}: "
-                       f"{len(names)} payload,只断言 {sorted(asserted)}")
+                       f"{len(names)} payloads, only {sorted(asserted)} asserted")
     assert not bad, (
-        "多 payload 的包必须逐个 payload 断言(SKILL.md §2.2.1):\n  "
+        "a package with several payloads must assert each of them (SKILL.md §2.2.1):\n  "
         + "\n  ".join(bad))
 
 
@@ -98,7 +98,7 @@ def test_installed_checks_files_not_directories():
         if "os.isdir" in code:
             bad.append(str(lua.relative_to(REPO)))
     assert not bad, (
-        "installed() 用了 os.isdir —— 目录在不代表能用(SKILL.md §2.2.1):\n  "
+        "installed() uses os.isdir: a directory being there does not mean it works (SKILL.md §2.2.1):\n  "
         + "\n  ".join(bad))
 
 
@@ -120,7 +120,7 @@ def test_the_recipes_this_rule_came_from_still_obey_it():
         src = (REPO / rel).read_text(encoding="utf-8")
         got = set(_asserted_paths(src))
         missing = want - got
-        assert not missing, f"{rel}: installed() 不再断言 {sorted(missing)}"
+        assert not missing, f"{rel}: installed() no longer asserts {sorted(missing)}"
 
 
 @pytest.mark.static
@@ -135,4 +135,4 @@ def test_msvc_still_rejects_a_payload_carrying_vctip():
     code = "\n".join(l for l in src[i:j].splitlines()
                      if not l.lstrip().startswith("--"))
     assert "vctip.exe" in code, (
-        "installed() 不再排除 vctip.exe —— 老机器会永远卸不掉")
+        "installed() no longer excludes vctip.exe: an old machine could never uninstall")

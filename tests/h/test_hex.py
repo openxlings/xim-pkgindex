@@ -48,7 +48,7 @@ class TestStatic:
             text = block.group(0)
             if 'url' in text:
                 assert 'sha256' in text, \
-                    f"per-arch 资源块缺少 sha256: {text[:80]}..."
+                    f"a per-arch resource block has no sha256: {text[:80]}..."
 
 
 class TestIndex:

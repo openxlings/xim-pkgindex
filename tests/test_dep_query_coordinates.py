@@ -133,15 +133,15 @@ def test_dep_install_dir_uses_declared_namespaced_coordinate(pkg_file):
     for _, name in _LITERAL_CALL.findall(code):
         if ":" not in name:
             problems.append(
-                f'dep_install_dir("{name}") 是裸名字。显式依赖 store roots 只认'
-                f' namespaced 坐标,裸名字在那条路径上无解;按声明写成'
-                f' "<ns>:{name}"。')
+                f'dep_install_dir("{name}") is a bare name. Explicit-dependency store roots accept only'
+                f' namespaced coordinates, so a bare name does not resolve there; write it as declared:'
+                f' "<ns>:{name}".')
         elif name not in declared:
             problems.append(
-                f'dep_install_dir("{name}") 问的不是本包声明的依赖'
-                f'(deps: {sorted(declared) or "<none>"})。解析器只记录节点自己的'
-                f' runtime_deps,传递依赖没有记录 —— 要用就要声明,'
-                f'或者改用 tool_payload_dir。')
+                f'dep_install_dir("{name}") asks for a dependency this package does not declare'
+                f' (deps: {sorted(declared) or "<none>"}). The resolver records only a node\'s own'
+                f' runtime_deps and no transitive ones: declare what is used,'
+                f' or use tool_payload_dir instead.')
 
     assert not problems, (
         f"{pkg_file}:\n  " + "\n  ".join(problems))
@@ -170,7 +170,7 @@ def test_variable_argument_call_sites_are_visible():
     }
     unexpected = sorted(set(seen) - known)
     assert not unexpected, (
-        "新增了变量实参的 dep_install_dir 调用点,静态检查无法覆盖它们:\n  "
+        "new dep_install_dir call sites with a variable argument, which the static check cannot cover:\n  "
         + "\n  ".join(unexpected)
-        + "\n人工确认传进去的名字是 namespaced 且已声明,然后把文件加进本测试的"
-          " known 集合。")
+        + "\nConfirm by hand that the names passed in are namespaced and declared, then add the file to "
+          "the known set of this test.")

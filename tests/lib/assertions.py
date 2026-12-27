@@ -31,7 +31,7 @@ def assert_required_fields(meta: XpkgMeta):
         missing.append("type")
     if not meta.spec:
         missing.append("spec")
-    assert not missing, f"缺少必填字段: {', '.join(missing)}"
+    assert not missing, f"required fields are missing: {', '.join(missing)}"
 
 
 def assert_valid_spec(meta: XpkgMeta):
@@ -40,7 +40,7 @@ def assert_valid_spec(meta: XpkgMeta):
         return
     # "3": the hook interface without the compatibility layer, the host landing
     # the download (libxpkg 0.0.68, xlings design 2026-11-27 §9.6).
-    assert meta.spec in ("0", "1", "2", "3"), f"未知 spec 版本: {meta.spec}"
+    assert meta.spec in ("0", "1", "2", "3"), f"unknown spec version: {meta.spec}"
 
 
 def assert_valid_type(meta: XpkgMeta):
@@ -48,7 +48,7 @@ def assert_valid_type(meta: XpkgMeta):
     if meta.is_ref:
         return
     valid = {"package", "script", "config", "template", "bugfix", "subos", "subos-policy"}
-    assert meta.pkg_type in valid, f"未知 type: {meta.pkg_type}, 应为 {valid}"
+    assert meta.pkg_type in valid, f"unknown type: {meta.pkg_type}, expected one of {valid}"
 
 
 def _has_xvm_add_calls(content: str) -> bool:
@@ -137,8 +137,8 @@ def assert_config_registers_package_name(meta: XpkgMeta):
         return
     if not meta.has_config:
         pytest.fail(
-            f"[Spec D3] '{meta.name}': 普通包必须定义 config hook，"
-            f"且在其中通过 xvm.add() 注册包名"
+            f"[Spec D3] '{meta.name}': an ordinary package must define a config hook "
+            f"and register the package name in it with xvm.add()"
         )
 
     content = meta.raw_content
@@ -151,9 +151,9 @@ def assert_config_registers_package_name(meta: XpkgMeta):
     # 无任何 xvm.add 调用 — 必定未注册
     if not _has_xvm_add_calls(content):
         pytest.fail(
-            f"[Spec D1] '{meta.name}': config 中无任何 xvm.add() 调用，"
-            f"package.name 未被注册。"
-            f"\n  fix: 在 config() 中添加 xvm.add(package.name)"
+            f"[Spec D1] '{meta.name}': config calls no xvm.add(), "
+            f"so package.name is not registered."
+            f"\n  fix: add xvm.add(package.name) in config()"
         )
 
     # 策略 1: 直接注册
@@ -165,12 +165,12 @@ def assert_config_registers_package_name(meta: XpkgMeta):
         return
 
     pytest.fail(
-        f"[Spec D1] '{meta.name}': config 中存在 xvm.add() 调用，"
-        f"但未检测到 package.name 被注册。\n"
-        f"  检测了以下模式:\n"
-        f"    1. xvm.add(package.name) 或 xvm.add(\"{meta.name}\", ...)\n"
-        f"    2. \"{meta.name}\" 出现在某个 table 中且该 table 通过 for 循环传入 xvm.add()\n"
-        f"  fix: 在 config() 中显式添加 xvm.add(package.name)"
+        f"[Spec D1] '{meta.name}': config calls xvm.add(), "
+        f"but no registration of package.name was found.\n"
+        f"  Patterns looked for:\n"
+        f"    1. xvm.add(package.name) or xvm.add(\"{meta.name}\", ...)\n"
+        f"    2. \"{meta.name}\" listed in a table that a for loop passes to xvm.add()\n"
+        f"  fix: add xvm.add(package.name) explicitly in config()"
     )
 
 
@@ -183,7 +183,7 @@ def assert_no_typos(lua_path: str):
         content = f.read()
     for pattern, correct in KNOWN_TYPOS.items():
         match = re.search(pattern, content)
-        assert not match, f"拼写错误: '{match.group()}' 应为 '{correct}'"
+        assert not match, f"misspelled: '{match.group()}' should be '{correct}'"
 
 
 # ═══════════════════════════════════════════
@@ -202,21 +202,21 @@ def assert_no_exec_xvm(lua_path: str):
     """不应通过 os.exec 直接调用 xvm add/remove，应使用 xvm.add() API"""
     content = _read_lua(lua_path)
     assert not re.search(r'os\.exec\(.*xvm\s+add', content), \
-        "使用了 os.exec(\"xvm add ...\"), 应改为 xvm.add() API"
+        "uses os.exec(\"xvm add ...\"); use the xvm.add() API"
 
 
 def assert_no_bashrc_modification(lua_path: str):
     """不应修改用户 shell 配置文件"""
     content = _read_lua(lua_path)
     assert not re.search(r'append_bashrc|append_to_shell_profile', content), \
-        "修改了用户 shell 配置 (bashrc/profile), 破坏 subos 隔离"
+        "edits the user's shell configuration (bashrc/profile), which breaks subos isolation"
 
 
 def assert_no_direct_path_modification(lua_path: str):
     """不应直接操作 PATH 环境变量"""
     content = _read_lua(lua_path)
     assert not re.search(r'os\.addenv\(.*PATH|os\.setenv\(.*PATH', content), \
-        "直接操作 PATH 环境变量, 应通过 xvm shim 路由"
+        "changes the PATH environment variable directly; route through xvm shims"
 
 
 def assert_uses_new_api(lua_path: str):
@@ -229,7 +229,7 @@ def assert_uses_new_api(lua_path: str):
         old_apis.append("common")
     if 'import("platform")' in content:
         old_apis.append("platform")
-    assert not old_apis, f"使用旧 API: {', '.join(old_apis)}, 建议迁移到 xim.libxpkg.*"
+    assert not old_apis, f"uses the old API: {', '.join(old_apis)}; move to xim.libxpkg.*"
 
 
 def assert_no_direct_pkg_manager(lua_path: str):
@@ -242,7 +242,7 @@ def assert_no_direct_pkg_manager(lua_path: str):
     ]
     for pat, name in patterns:
         assert not re.search(pat, content), \
-            f"直接调用 {name}, 应通过 deps 声明或 pkgmanager"
+            f"calls {name} directly; declare it in deps or use pkgmanager"
 
 
 # ═══════════════════════════════════════════
@@ -279,7 +279,7 @@ def assert_xim_add_succeeds(lua_path: str):
         assert refused or identical, \
             f"--add-xpkg of a recipe in the reserved namespace '{namespace}' was not refused: {out}"
         return
-    assert ok, f"xlings config --add-xpkg 失败: {out}"
+    assert ok, f"xlings config --add-xpkg failed: {out}"
 
 
 # ═══════════════════════════════════════════
@@ -289,7 +289,7 @@ def assert_xim_add_succeeds(lua_path: str):
 def assert_install_succeeds(pkg_name: str, timeout: int = 180):
     """xlings install 成功"""
     ok, out = XlingsClient.install(pkg_name, timeout=timeout)
-    assert ok, f"安装失败: {out[-200:]}"
+    assert ok, f"install failed: {out[-200:]}"
 
 
 def assert_uninstall_succeeds(pkg_name: str):
@@ -303,7 +303,7 @@ def assert_uninstall_succeeds(pkg_name: str):
     ok, out = XlingsClient.remove(pkg_name)
     if not ok and re.search(r"is required by \d+ installed package", out):
         pytest.skip(f"{pkg_name} is still required by installed packages: {out[-300:]}")
-    assert ok, f"卸载失败: {out[-200:]}"
+    assert ok, f"uninstall failed: {out[-200:]}"
 
 
 # ═══════════════════════════════════════════
@@ -316,7 +316,7 @@ def assert_command_available(cmd: str):
         ["bash", "-l", "-c", f"which {cmd}"],
         capture_output=True, text=True, timeout=5
     )
-    assert r.returncode == 0, f"命令不可用: {cmd}"
+    assert r.returncode == 0, f"command not available: {cmd}"
 
 
 def assert_command_output(cmd: str, contains: str = None, regex: str = None):
@@ -326,26 +326,26 @@ def assert_command_output(cmd: str, contains: str = None, regex: str = None):
         capture_output=True, text=True, timeout=15
     )
     out = r.stdout + r.stderr
-    assert r.returncode == 0, f"命令执行失败 (exit={r.returncode}): {out[:200]}"
+    assert r.returncode == 0, f"command failed (exit={r.returncode}): {out[:200]}"
     if contains:
-        assert contains in out, f"输出中未找到 '{contains}', 实际输出: {out[:200]}"
+        assert contains in out, f"'{contains}' not found in the output, which was: {out[:200]}"
     if regex:
-        assert re.search(regex, out), f"输出不匹配 regex '{regex}', 实际输出: {out[:200]}"
+        assert re.search(regex, out), f"the output does not match the regex '{regex}', it was: {out[:200]}"
 
 
 def assert_xvm_registered(target: str):
     """目标已在 xvm 中注册"""
-    assert XvmClient.is_registered(target), f"xvm 未注册: {target}"
+    assert XvmClient.is_registered(target), f"not registered in xvm: {target}"
 
 
 def assert_xvm_shim_exists(target: str):
     """subos/current/bin 中存在对应 shim"""
-    assert XvmClient.shim_exists(target), f"shim 不存在: {target}"
+    assert XvmClient.shim_exists(target), f"the shim does not exist: {target}"
 
 
 def assert_platform_supported(meta: XpkgMeta, platform: str):
     """包支持指定平台"""
-    assert platform in meta.platforms, f"不支持平台: {platform}, 支持: {list(meta.platforms.keys())}"
+    assert platform in meta.platforms, f"unsupported platform: {platform}, supported: {list(meta.platforms.keys())}"
 
 
 # xlings validates the registration node kind in src/core/xvm/registration.cppm
@@ -376,9 +376,9 @@ def assert_valid_xvm_node_kinds(meta: XpkgMeta):
         if kind not in VALID_XVM_NODE_KINDS
     ]
     assert not bad, (
-        f"xvm.add() 使用了 xlings 不支持的注册类型: {sorted(set(bad))}; "
-        f"合法值为 {sorted(VALID_XVM_NODE_KINDS)}。"
-        f"包名占位符请用 \"group\""
+        f"xvm.add() uses a node kind xlings does not support: {sorted(set(bad))}; "
+        f"the valid values are {sorted(VALID_XVM_NODE_KINDS)}. "
+        f"For a placeholder that carries the package name use \"group\""
     )
 
 
@@ -416,6 +416,6 @@ def assert_pkgconfig_resolves(*pc_names: str):
             capture_output=True, text=True, env=env, timeout=60,
         )
         assert r.returncode == 0, (
-            f"pkg-config 无法解析 '{name}' (仅用 subos 搜索路径 {pcdir}):\n"
+            f"pkg-config cannot resolve '{name}' (searching only the subos path {pcdir}):\n"
             f"{(r.stderr or r.stdout).strip()[:400]}"
         )

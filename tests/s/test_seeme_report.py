@@ -57,6 +57,6 @@ class TestIsolation:
         assert_no_direct_path_modification(PKG_FILE)
 
     @pytest.mark.isolation
-    @pytest.mark.xfail(reason="seeme-report.lua 使用旧 API, 待迁移")
+    @pytest.mark.xfail(reason="seeme-report.lua uses the old API, not migrated yet")
     def test_new_api(self):
         assert_uses_new_api(PKG_FILE)

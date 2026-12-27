@@ -45,10 +45,10 @@ class TestStatic:
         都按同一个摘要校验, 所以"多来源"不会变成"多份可信来源"。
         """
         entries = payload_entries(PKG_FILE)
-        assert entries, "没有解析到任何 payload"
+        assert entries, "no payload was parsed"
         for e in entries:
-            assert e["sha256"], f"{e['name']} 没有 sha256"
-            assert e["urls"], f"{e['name']} 没有任何下载地址"
+            assert e["sha256"], f"{e['name']} has no sha256"
+            assert e["urls"], f"{e['name']} has no download address"
 
     @pytest.mark.static
     def test_both_crt_models_are_shipped(self):
@@ -70,12 +70,12 @@ class TestStatic:
         """
         # 按 TOOLSETS 表分组, 不是扫全文件 —— 见 test_every_toolset_is_complete。
         groups = toolset_payloads(PKG_FILE)
-        assert groups, "TOOLSETS 表里没有解析到 toolset"
+        assert groups, "no toolset was parsed from the TOOLSETS table"
         for toolset, names in groups.items():
             assert any("Desktop.base" in n for n in names), \
-                f"{toolset} 缺静态 CRT payload (.CRT.x64.Desktop.base): {names}"
+                f"{toolset} lacks the static CRT payload (.CRT.x64.Desktop.base): {names}"
             assert any(".CRT.x64.Store.base" in n for n in names), \
-                f"{toolset} 缺动态 CRT payload (.CRT.x64.Store.base): {names}"
+                f"{toolset} lacks the dynamic CRT payload (.CRT.x64.Store.base): {names}"
 
     @pytest.mark.static
     def test_unpacking_pins_the_system_bsdtar(self):
@@ -111,25 +111,25 @@ class TestStatic:
             if not line.lstrip().startswith("--"))
 
         assert 'System32' in code and 'tar.exe' in code, \
-            "解包必须显式用 System32\\tar.exe(bsdtar),不能让 PATH 选到 GNU tar"
+            "unpacking must use System32\\tar.exe (bsdtar) by path, so PATH cannot pick GNU tar"
         assert re.search(r"winpath\(path\.join\([^)]*SystemRoot", code), \
-            "System32 的 exe 路径必须过 winpath(),否则分隔符是混的"
+            "the System32 exe path must go through winpath(), or its separators are mixed"
         assert not re.search(r"['\"]tar\s+-xf", code), \
-            "不能调用裸 `tar` —— PATH 上的可能是读不了 zip 的 GNU tar"
+            "a bare `tar` must not be called: the one on PATH may be a GNU tar that cannot read zip"
         # exe 本身不能加引号:cmd /c 遇到「首个 token 带引号 + 后面还有带引号的
         # 参数」会把最外层那对剥掉, 然后报
         #   The filename, directory name, or volume label syntax is incorrect.
         # 证据很干净:裸 `tar` 时程序跑起来了并自己报错, 加引号时它根本没跑。
         assert "'%s -xf" in code, \
-            "exe 不能加引号 —— cmd /c 会把整行弄坏(参数该加的还是要加)"
+            "the exe must not be quoted: cmd /c then breaks the whole line (arguments are still quoted as needed)"
 
         # 归档与目标目录都必须过 winpath();相对路径依赖 cwd,而
         # system.exec 不继承 os.cd。
         assert 'winpath(path.join(work, e.name))' in code, \
-            "归档参数必须是 winpath 过的绝对路径"
-        assert 'winpath(stage)' in code, "-C 的目标必须是 winpath 过的绝对路径"
+            "the archive argument must be an absolute path through winpath"
+        assert 'winpath(stage)' in code, "the -C target must be an absolute path through winpath"
         assert 'os.cd(' not in code, \
-            "解包不该改 cwd —— system.exec 不继承它,绝对路径本来就不需要"
+            "unpacking should not change the cwd: system.exec does not inherit it, and absolute paths need none"
 
     @pytest.mark.static
     def test_installed_checks_what_a_build_needs(self):
@@ -141,7 +141,7 @@ class TestStatic:
         """
         src = open(PKG_FILE, encoding='utf-8').read()
         for f in ("libcpmt.lib", "msvcprt.lib", "clui.dll"):
-            assert f in src, f"installed() 没有检查 {f}"
+            assert f in src, f"installed() does not check {f}"
 
     @pytest.mark.static
     def test_compiler_resources_are_shipped(self):
@@ -157,7 +157,7 @@ class TestStatic:
         """
         for toolset, names in toolset_payloads(PKG_FILE).items():
             assert any("Res.base" in n for n in names), \
-                f"{toolset} 缺编译器资源 payload (.Tools.*.Res.base): {names}"
+                f"{toolset} lacks the compiler resource payload (.Tools.*.Res.base): {names}"
 
     @pytest.mark.static
     def test_every_toolset_is_complete_and_entries_live_in_TOOLSETS(self):
@@ -172,14 +172,14 @@ class TestStatic:
         """
         groups = toolset_payloads(PKG_FILE)
         assert set(groups) == {"14.44.35207", "14.52.36629"}, \
-            f"TOOLSETS 的 key 不对: {sorted(groups)}"
+            f"wrong keys in TOOLSETS: {sorted(groups)}"
         for toolset, names in groups.items():
-            assert len(names) == len(set(names)), f"{toolset} 有重复条目"
+            assert len(names) == len(set(names)), f"{toolset} has duplicate entries"
             for need in ("Tools.HostX64.TargetX64.base", "CRT.Headers.base",
                          "CRT.x64.Desktop.base", "CRT.Redist", 
                          "CRT.x64.Store.base", "Res.base"):
                 assert any(need in n for n in names), \
-                    f"{toolset} 缺 {need}: {names}"
+                    f"{toolset} lacks {need}: {names}"
 
     @pytest.mark.static
     def test_vctip_is_deleted_after_unpacking(self):
@@ -203,7 +203,7 @@ class TestStatic:
         body = src[src.index("function install()"):]
         code = "\n".join(l for l in body.splitlines()
                           if not l.lstrip().startswith("--"))
-        assert "vctip.exe" in code, "install() 没有删 vctip.exe —— toolset 会卸不掉"
+        assert "vctip.exe" in code, "install() does not delete vctip.exe: the toolset could not be uninstalled"
         assert "fs.remove" in code
 
     @pytest.mark.static
@@ -222,7 +222,7 @@ class TestStatic:
         code = "\n".join(l for l in body.splitlines()
                           if not l.lstrip().startswith("--"))
         assert "vctip.exe" in code, \
-            "installed() 没有排除 vctip.exe —— 老机器会永远卸不掉"
+            "installed() does not exclude vctip.exe: an old machine could never uninstall"
 
     @pytest.mark.static
     def test_mirror_never_replaces_the_official_address(self):
@@ -234,10 +234,10 @@ class TestStatic:
         for e in payload_entries(PKG_FILE):
             official = [u for u in e["urls"]
                         if "download.visualstudio.microsoft.com" in u]
-            assert official, f"{e['name']} 丢掉了官方地址: {e['urls']}"
+            assert official, f"{e['name']} lost its official address: {e['urls']}"
             if len(e["urls"]) > 1:
                 assert e["urls"][-1] == official[-1], \
-                    f"{e['name']} 的官方地址应当是最后的回退"
+                    f"the official address of {e['name']} should be the last fallback"
 
 
 class TestIndex:

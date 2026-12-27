@@ -57,10 +57,10 @@ class TestStatic:
         for version in VERSIONS:
             blocks = re.findall(rf'\["{re.escape(version)}"\]\s*=\s*\{{', code)
             assert len(blocks) == len(PLATFORMS), \
-                f"{version} 版本块应覆盖 {PLATFORMS}, 实际 {len(blocks)} 个"
+                f"the {version} version block should cover {PLATFORMS}, found {len(blocks)}"
         # distro 版本 (zulu25.36.15) 只应出现在归档名里, 不能变成版本键
         assert '["25.36.15"]' not in code and '["21.52.15"]' not in code, \
-            "distro 版本不应作为版本键"
+            "a distro version should not be a version key"
 
     @pytest.mark.static
     def test_every_resource_has_cn_mirror(self, meta):
@@ -70,43 +70,43 @@ class TestStatic:
         cn_urls = re.findall(
             r'CN = "https://gitcode\.com/xlings-res/jdk-zulu/[^"]+"', code)
         shas = re.findall(r'sha256 = "[0-9a-f]{64}"', code)
-        assert len(global_urls) == RESOURCE_COUNT, f"GLOBAL 源数量: {len(global_urls)}"
-        assert len(cn_urls) == RESOURCE_COUNT, f"CN 源数量: {len(cn_urls)}"
-        assert len(shas) == RESOURCE_COUNT, f"sha256 数量: {len(shas)}"
+        assert len(global_urls) == RESOURCE_COUNT, f"number of GLOBAL sources: {len(global_urls)}"
+        assert len(cn_urls) == RESOURCE_COUNT, f"number of CN sources: {len(cn_urls)}"
+        assert len(shas) == RESOURCE_COUNT, f"number of sha256: {len(shas)}"
 
     @pytest.mark.static
     def test_no_crac_or_musl_builds(self, meta):
         """CRaC / musl 是不同产品, 不是架构, 不能混进来"""
         code = _code(meta.raw_content)
-        assert "-crac-" not in code, "CRaC 构建不应出现在资源里"
-        assert "_musl" not in code, "musl 构建不应出现在资源里"
+        assert "-crac-" not in code, "CRaC builds should not appear in the resources"
+        assert "_musl" not in code, "musl builds should not appear in the resources"
 
     @pytest.mark.static
     def test_payload_derived_from_archive(self, meta):
         """解包目录带 distro 版本和 arch, 只能从归档名推导 (hook 里没有 os.arch)"""
         code = _code(meta.raw_content)
-        assert "pkginfo.install_file()" in code, "payload 目录应从归档名推导"
+        assert "pkginfo.install_file()" in code, "the payload directory should come from the archive name"
         assert re.search(r'os\.host\(\)\s*==\s*"macosx"', code), \
-            "install 必须区分 macosx 布局"
+            "install must handle the macosx layout separately"
         assert re.search(r'"Contents"\s*,\s*"Home"', code), \
-            "macOS payload 必须取内层 Contents/Home"
+            "the macOS payload must take the inner Contents/Home"
 
     @pytest.mark.static
     def test_shared_names_are_flavor_scoped(self, meta):
         """java/javac 等是所有 JDK 发行版共享的名字, 必须带 flavor 版本"""
         code = _code(meta.raw_content)
         assert re.search(r'flavor\s*=\s*FLAVOR', code), \
-            "共享程序名必须以 flavor 注册 (xvm.add 的 flavor, xpkg §7.2)"
+            "a shared program name must be registered with a flavor (the flavor of xvm.add, xpkg §7.2)"
         assert re.search(r'xvm\.remove\(prog,\s*\{\s*flavor\s*=\s*FLAVOR\s*\}\)', code), \
-            "注销时以同一 flavor 指名"
-        assert "flavor_version" not in code, "版本由 xvm.add 组成, 配方不再手写 <version>-<flavor>"
+            "unregistering names the same flavor"
+        assert "flavor_version" not in code, "xvm.add composes the version; the recipe no longer writes <version>-<flavor> by hand"
         assert 'type = "group"' in code, \
-            "binding root 应为 group 节点, 否则会留下永远失败的孤儿 shim"
+            "the binding root should be a group node, or it leaves an orphan shim that always fails"
 
     @pytest.mark.static
     def test_java_home_registered(self, meta):
         """JDK 只注册 shim 不给 JAVA_HOME 的话, maven/gradle 之类工具找不到它"""
-        assert "JAVA_HOME" in _code(meta.raw_content), "config 应通过 xvm envs 提供 JAVA_HOME"
+        assert "JAVA_HOME" in _code(meta.raw_content), "config should provide JAVA_HOME through xvm envs"
 
 
 class TestIndex:

@@ -69,7 +69,7 @@ class TestStatic:
         for platform, by_arch in EXPECTED_TRIPLE.items():
             for arch, triple in by_arch.items():
                 assert f'"{triple}"' in source_text, (
-                    f"{platform}/{arch} 的三元组 {triple} 不在 arch_alias 里")
+                    f"triple {triple} of {platform}/{arch} is not in arch_alias")
 
     @pytest.mark.static
     def test_each_platform_carries_its_own_source(self, source_text):
@@ -78,16 +78,16 @@ class TestStatic:
         Linux/macOS 是 `.tar.xz`, Windows 是 `.zip`。写一份根 source 会让
         Windows 静默 404 —— 而 CI 的 Windows 那格只测安装, 测不到 URL 拼装。
         """
-        assert source_text.count("GLOBAL = ") == 3, "三个平台各一条 GLOBAL"
-        assert source_text.count("CN = ") == 3, "三个平台各一条 CN"
-        assert source_text.count(".zip") >= 2, "windows 段没有用 .zip"
+        assert source_text.count("GLOBAL = ") == 3, "one GLOBAL for each of the three platforms"
+        assert source_text.count("CN = ") == 3, "one CN for each of the three platforms"
+        assert source_text.count(".zip") >= 2, "the windows section does not use .zip"
 
     @pytest.mark.static
     def test_windows_declares_no_arm64_asset(self, source_text):
         """上游不发 win32-arm64. 声明它 = 把 x64 归档喂给 arm64 主机."""
         windows_block = source_text.split("windows = {", 1)[1].split("},\n    },", 1)[0]
         assert "aarch64" not in windows_block, (
-            "windows 段声明了 aarch64, 但上游没有 win32-arm64 资产")
+            "the windows section declares aarch64, but upstream has no win32-arm64 asset")
 
     @pytest.mark.static
     def test_install_moves_programs_into_bin(self, source_text):
@@ -98,11 +98,11 @@ class TestStatic:
         程序名而不是拼路径」买到的东西. 载荷若按解包原样留着, 查找会静默落到
         PATH, 捡到那里恰好有的 shim 或系统副本.
         """
-        assert 'os.mkdir(bindir)' in source_text, "install 没有建立 bin/"
+        assert 'os.mkdir(bindir)' in source_text, "install does not create bin/"
         assert 'path.join(bindir, prog .. exe)' in source_text, \
-            "install 没有把程序移进 bin/"
+            "install does not move the program into bin/"
         assert 'raise("probe-rs payload is missing bin/probe-rs"' in source_text, \
-            "install 没有断言 bin/probe-rs 存在, 布局变化会晚很多才现形"
+            "install does not assert that bin/probe-rs exists, so a layout change would surface much later"
 
     @pytest.mark.static
     def test_install_handles_the_flat_windows_archive(self, source_text):
@@ -118,9 +118,9 @@ class TestStatic:
         搬走它会连别的包的文件一起搬走.
         """
         assert 'if os.isfile(path.join(base, exe)) then' in source_text, \
-            "payload_root 不认平铺的 Windows 归档"
+            "payload_root does not recognise the flat Windows archive"
         assert 'os.mv(from, path.join(bindir, prog .. exe))' in source_text, \
-            "install 搬的是目录而不是文件, 平形状下会连累共享解包根"
+            "install moves a directory rather than the files; with a flat archive that drags the shared unpack root along"
 
     @pytest.mark.static
     def test_mirror_tag_prefix(self, source_text):
@@ -132,10 +132,10 @@ class TestStatic:
             stripped = line.strip()
             if stripped.startswith("GLOBAL ="):
                 assert "/releases/download/v${version}/" in stripped, \
-                    f"上游 tag 少了 v 前缀: {stripped}"
+                    f"the upstream tag lacks its v prefix: {stripped}"
             if stripped.startswith("CN ="):
                 assert "/releases/download/${version}/" in stripped, \
-                    f"镜像 tag 不该有 v 前缀: {stripped}"
+                    f"the mirror tag should not have a v prefix: {stripped}"
 
     @pytest.mark.static
     def test_only_probe_rs_is_registered(self, meta):
@@ -145,7 +145,7 @@ class TestStatic:
         东西能驱动它们.
         """
         assert meta.programs == ["probe-rs"], (
-            f"programs 应当只有 probe-rs, 实际是 {meta.programs}")
+            f"programs should be probe-rs only, found {meta.programs}")
 
 
 class TestIndex:

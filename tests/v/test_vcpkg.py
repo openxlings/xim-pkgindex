@@ -47,10 +47,10 @@ class TestStatic:
             m = re.search(
                 rf'{plat}\s*=\s*\{{.*?\["2026\.7\.27"\]\s*=\s*\{{(.*?)\}},?\s*\}},',
                 content, re.DOTALL)
-            assert m, f"未找到 {plat} 的 2026.7.27 版本条目"
+            assert m, f"the 2026.7.27 version entry of {plat} was not found"
             block = m.group(1)
             shas = re.findall(r'=\s*"([0-9a-fA-F]{64})"', block)
-            assert len(shas) >= 2, f"{plat}: 每个受支持架构都应有各自的 sha256, 实际找到 {len(shas)} 个"
+            assert len(shas) >= 2, f"{plat}: every supported arch should have its own sha256, found {len(shas)}"
 
 
 class TestIndex:

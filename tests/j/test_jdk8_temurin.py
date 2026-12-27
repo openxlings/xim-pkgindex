@@ -59,7 +59,7 @@ class TestStatic:
                 code,
             )
             assert len(matches) == len(PLATFORMS), (
-                f"{alias} -> 8.0.512+9 别名应覆盖 {PLATFORMS}, 实际 {len(matches)} 个"
+                f"the {alias} -> 8.0.512+9 alias should cover {PLATFORMS}, found {len(matches)}"
             )
 
     @pytest.mark.static
@@ -75,49 +75,49 @@ class TestStatic:
             code,
         )
         shas = re.findall(r'sha256 = "[0-9a-f]{64}"', code)
-        assert len(gh_urls) == RESOURCE_COUNT, f"GitHub 源数量: {len(gh_urls)}"
-        assert len(cn_urls) == 2, f"TUNA CN 镜像数量(linux.aarch64/windows.x86_64): {len(cn_urls)}"
-        assert len(shas) == RESOURCE_COUNT, f"sha256 数量: {len(shas)}"
+        assert len(gh_urls) == RESOURCE_COUNT, f"number of GitHub sources: {len(gh_urls)}"
+        assert len(cn_urls) == 2, f"number of TUNA CN mirrors (linux.aarch64/windows.x86_64): {len(cn_urls)}"
+        assert len(shas) == RESOURCE_COUNT, f"number of sha256: {len(shas)}"
 
     @pytest.mark.static
     def test_no_jshell_in_jdk8(self, meta):
         """JDK 8 早于 JDK 9 引入的 jshell, programs 与 hooks 不得包含 jshell"""
-        assert "jshell" not in meta.programs, "JDK 8 不包含 jshell"
-        assert "jshell" not in _code(meta.raw_content), "JDK 8 配方代码不应引用 jshell"
+        assert "jshell" not in meta.programs, "JDK 8 has no jshell"
+        assert "jshell" not in _code(meta.raw_content), "the code of a JDK 8 recipe should not name jshell"
 
     @pytest.mark.static
     def test_no_macosx_platform(self, meta):
         """Adoptium 不提供 Temurin 8 macosx aarch64 构建, 且 macos-latest CI 运行在 arm64, 故不声明 xpm.macosx"""
-        assert "macosx" not in meta.platforms, "macosx 应省略 (无 Apple Silicon 构建)"
+        assert "macosx" not in meta.platforms, "macosx should be left out (there is no Apple Silicon build)"
         assert not re.search(r'\bmacosx\s*=', _code(meta.raw_content)), \
-            "xpm 不应声明 macosx 段"
+            "xpm should declare no macosx section"
 
     @pytest.mark.static
     def test_jdk8_dir_layout(self, meta):
         """JDK 8 归档顶层目录为 jdk8u<upd>-b<bld>"""
         code = _code(meta.raw_content)
-        assert "jdk%su%s-b%02d" in code, "必须把 8.0.512+9 映射为 jdk8u512-b09 目录名"
+        assert "jdk%su%s-b%02d" in code, "8.0.512+9 must map to the directory name jdk8u512-b09"
 
     @pytest.mark.static
     def test_shared_names_are_flavor_scoped(self, meta):
         """java/javac/jar/javadoc 是所有 JDK 发行版共享的名字, 必须带 flavor 版本"""
         code = _code(meta.raw_content)
-        assert re.search(r'FLAVOR\s*=\s*"temurin"', code), "FLAVOR 必须为 temurin"
+        assert re.search(r'FLAVOR\s*=\s*"temurin"', code), "FLAVOR must be temurin"
         assert re.search(r'flavor\s*=\s*FLAVOR', code), \
-            "共享程序名必须以 flavor 注册 (xvm.add 的 flavor, xpkg §7.2)"
+            "a shared program name must be registered with a flavor (the flavor of xvm.add, xpkg §7.2)"
         assert re.search(r'xvm\.remove\(prog,\s*\{\s*flavor\s*=\s*FLAVOR\s*\}\)', code), \
-            "注销时以同一 flavor 指名"
-        assert "flavor_version" not in code, "版本由 xvm.add 组成, 配方不再手写 <version>-<flavor>"
+            "unregistering names the same flavor"
+        assert "flavor_version" not in code, "xvm.add composes the version; the recipe no longer writes <version>-<flavor> by hand"
         assert 'binding = "jdk8-temurin@" .. pkginfo.version()' in code or (
             'local binding = "jdk8-temurin@" .. pkginfo.version()' in code
-        ), "binding root 必须是 jdk8-temurin@<version>"
+        ), "the binding root must be jdk8-temurin@<version>"
         assert 'type = "group"' in code, \
-            "binding root 应为 group 节点, 否则会留下永远失败的孤儿 shim"
+            "the binding root should be a group node, or it leaves an orphan shim that always fails"
 
     @pytest.mark.static
     def test_java_home_registered(self, meta):
         """JDK 只注册 shim 不给 JAVA_HOME 的话, maven/gradle 之类工具找不到它"""
-        assert "JAVA_HOME" in _code(meta.raw_content), "config 应通过 xvm envs 提供 JAVA_HOME"
+        assert "JAVA_HOME" in _code(meta.raw_content), "config should provide JAVA_HOME through xvm envs"
 
 
 class TestIndex:

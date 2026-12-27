@@ -87,8 +87,8 @@ class TestSubosPath:
     def test_alias_sysroot_uses_the_marker(self):
         src = open(PKG_FILE, encoding='utf-8').read()
         assert '${XLINGS_DYNAMIC_SUBOS_DIR}' in src, (
-            "alias 的 --sysroot 必须写 xlings 的 marker；"
-            "写死活动 subos 会让其他 subos 里的 g++ 用错头文件"
+            "the alias's --sysroot must name the xlings marker; "
+            "hard-coding the active subos makes g++ in other subos use the wrong headers"
         )
         # marker 必须真的进了 alias，而不是只出现在注释里
         assert "alias_args = ' --sysroot=${XLINGS_DYNAMIC_SUBOS_DIR}'" in src
@@ -100,8 +100,8 @@ class TestSubosPath:
         src = open(PKG_FILE, encoding='utf-8').read()
         alias_region = src.split('-- HEADER axis')[-1].split('xvm.add("xim-gnu-gcc"')[0]
         assert 'subos_sysrootdir' not in alias_region, (
-            "alias 区域不得出现 subos_sysrootdir()：那会把安装时的 subos 烧进"
-            "一个所有 subos 共享的记录里"
+            "the alias block must not call subos_sysrootdir(): it would burn the subos of install time "
+            "into a record that all subos share"
         )
 
     @pytest.mark.static
@@ -109,11 +109,11 @@ class TestSubosPath:
         src = open(PKG_FILE, encoding='utf-8').read()
         # specs 走 rpath + 动态链接器，两者都必须指向 payload
         assert 'pkginfo.install_dir(), "lib64"' in src, (
-            "specs 的 rpath 必须是 payload-direct"
+            "the rpath in specs must be payload-direct"
         )
         assert 'subos_sysrootdir' not in src.split('__rewrite_specs_linux')[-1], (
-            "specs 重写路径里不得出现 subos —— payload 是全 home 共享的，"
-            "而且直接调用 <install_dir>/bin/gcc 时根本不经过任何 subos"
+            "the specs rewrite must not put a subos in a path: the payload is shared by the whole home, "
+            "and calling <install_dir>/bin/gcc directly goes through no subos at all"
         )
 
 
@@ -284,7 +284,7 @@ class TestBorrowedPayload:
         src = open(PKG_FILE, encoding='utf-8').read()
         rewrite = src.split('function __rewrite_specs_linux')[1]
         guard = rewrite.index('not __writable(specs_file)')
-        assert guard < rewrite.index('gcc-specs-config'), "只读判断必须在改写之前"
+        assert guard < rewrite.index('gcc-specs-config'), "the read-only check must come before the rewrite"
         assert '__builds_a_program_that_runs(gcc_bin, ' in rewrite
 
 

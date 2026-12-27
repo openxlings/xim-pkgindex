@@ -1,6 +1,6 @@
 -- Hxlings - Desktop GUI manager for xlings built with mcpp and HuxerUI.
 --
--- Platform and architecture coverage (upstream v0.1.5 release):
+-- Platform and architecture coverage (upstream v0.2.2 release):
 --   linux    x86_64   self-contained mcpp bundle (`hxlings` wrapper + `bin/` + `lib/`)
 --   macosx   aarch64  self-contained mcpp bundle (`hxlings` wrapper + `bin/`)
 --   windows  x86_64   self-contained mcpp bundle (`hxlings.exe` + `hxlings.resources/`)
@@ -35,6 +35,7 @@ package = {
     xvm_enable = true,
     ci = { mirror = true },
 
+    -- The portable Unix asset suffix changed at 0.2.2. Keep the old rows.
     extensions = {
         autoupdate = {
             source = "https://github.com/FarnaHerry/Hxlings/releases",
@@ -42,10 +43,10 @@ package = {
                 GLOBAL = {
                     url = {
                         linux = {
-                            x86_64 = "https://github.com/FarnaHerry/Hxlings/releases/download/v${version}/hxlings-${version}-linux-x86_64.tar.gz",
+                            x86_64 = "https://github.com/FarnaHerry/Hxlings/releases/download/v${version}/hxlings-${version}-linux-x86_64.tar.xz",
                         },
                         macosx = {
-                            aarch64 = "https://github.com/FarnaHerry/Hxlings/releases/download/v${version}/hxlings-${version}-macos-arm64.tar.gz",
+                            aarch64 = "https://github.com/FarnaHerry/Hxlings/releases/download/v${version}/hxlings-${version}-macos-arm64.tar.xz",
                         },
                         windows = {
                             x86_64 = "https://github.com/FarnaHerry/Hxlings/releases/download/v${version}/hxlings-${version}-windows-x86_64.zip",
@@ -59,7 +60,13 @@ package = {
 
     xpm = {
         linux = {
-            ["latest"] = { ref = "0.1.7" },
+            ["latest"] = { ref = "0.2.2" },
+            ["0.2.2"] = {
+                x86_64 = {
+                    url = "https://github.com/FarnaHerry/Hxlings/releases/download/v0.2.2/hxlings-0.2.2-linux-x86_64.tar.xz",
+                    sha256 = "ee0175818cabe97aea77de1325d61793830e6f50b441962161e854d7a0bf737c",
+                },
+            },
             ["0.1.5"] = {
                 revision = 1,
                 x86_64 = {
@@ -75,7 +82,13 @@ package = {
             },
         },
         macosx = {
-            ["latest"] = { ref = "0.1.7" },
+            ["latest"] = { ref = "0.2.2" },
+            ["0.2.2"] = {
+                aarch64 = {
+                    url = "https://github.com/FarnaHerry/Hxlings/releases/download/v0.2.2/hxlings-0.2.2-macos-arm64.tar.xz",
+                    sha256 = "8db5c57661d56f6c2c4b10b7123a11779f17658cee9b4b4f1929fcac77214f34",
+                },
+            },
             ["0.1.5"] = {
                 revision = 1,
                 aarch64 = {
@@ -91,7 +104,13 @@ package = {
             },
         },
         windows = {
-            ["latest"] = { ref = "0.1.7" },
+            ["latest"] = { ref = "0.2.2" },
+            ["0.2.2"] = {
+                x86_64 = {
+                    url = "https://github.com/FarnaHerry/Hxlings/releases/download/v0.2.2/hxlings-0.2.2-windows-x86_64.zip",
+                    sha256 = "b7aa4401537d4b5216827f63967da8c05c2de094a68980271f527e23f1ef25c1",
+                },
+            },
             ["0.1.5"] = {
                 revision = 1,
                 x86_64 = {
@@ -160,8 +179,12 @@ function install()
     local normalized = archive:gsub("\\", "/")
     local parent = normalized:match("^(.*)/[^/]+$") or "."
     local filename = normalized:match("([^/]+)$") or ""
-    local stem = filename:gsub("%.tar%.gz$", ""):gsub("%.tgz$", ""):gsub("%.zip$", "")
+    local stem = filename:gsub("%.tar%.xz$", ""):gsub("%.tar%.gz$", ""):gsub("%.tgz$", ""):gsub("%.zip$", "")
     local is_win = normalized:match("%.zip$") ~= nil
+    local raw_root
+    if filename:match("%.tar%.xz$") then
+        raw_root = filename:match("%-macos%-") and "hxlings-macos-raw" or "hxlings-raw"
+    end
     local extracted = parent .. "/" .. stem
 
     fs.mkdir_p(dir)
@@ -180,11 +203,13 @@ function install()
                 -- exec-quoting-ok: the first token is Windows' built-in tar.exe, which cmd.exe requires unquoted
                 system.exec(string.format('%s -xf "%s" -C "%s"', systar, winpath(archive), winpath(staging)))
             else
-                system.exec(string.format([[tar -xzf "%s" -C "%s"]], normalized, staging))
+                system.exec(string.format([[tar -xf "%s" -C "%s"]], normalized, staging))
             end
             local payload = staging .. "/" .. stem
             if os.isdir(payload) then
                 os.mv(payload, dir)
+            elseif raw_root and os.isdir(staging .. "/" .. raw_root) then
+                os.mv(staging .. "/" .. raw_root, dir)
             elseif os.isfile(staging .. "/hxlings.exe") or os.isfile(staging .. "/hxlings") then
                 os.mv(staging, dir)
             else
