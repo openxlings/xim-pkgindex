@@ -1,0 +1,132 @@
+"""Tests for the onnxruntime package -- the official ONNX Runtime CPU SDK."""
+import glob
+import os
+import re
+import subprocess
+
+import pytest
+from tests.lib.xpkg_parser import parse_xpkg
+from tests.lib.assertions import (
+    assert_required_fields, assert_valid_spec, assert_valid_type,
+    assert_no_typos, assert_no_exec_xvm, assert_no_bashrc_modification,
+    assert_no_direct_path_modification, assert_uses_new_api,
+    assert_xim_add_succeeds, assert_install_succeeds,
+)
+from tests.lib.platform_utils import current_platform, under_test, xpkgs_dir
+
+PKG = "onnxruntime"
+PKG_FILE = "pkgs/o/onnxruntime.lua"
+VERSION = "1.25.1"
+# The files a consumer of the payload reads, per platform the recipe lists.
+FILES = {
+    "linux": (
+        "include/onnxruntime_c_api.h",
+        "lib/libonnxruntime.so",
+        "lib/libstdc++.so.6",
+        "LICENSE",
+    ),
+    "macosx": (
+        "include/onnxruntime_c_api.h",
+        "lib/libonnxruntime.dylib",
+        "LICENSE",
+    ),
+    "windows": (
+        "include/onnxruntime_c_api.h",
+        "lib/onnxruntime.dll",
+        "lib/onnxruntime.lib",
+        "LICENSE",
+    ),
+}
+
+on_listed_platform = pytest.mark.skipif(
+    current_platform() not in FILES, reason=f"the recipe lists {sorted(FILES)}")
+
+
+@pytest.fixture(scope='module')
+def meta():
+    return parse_xpkg(PKG_FILE)
+
+
+def _payload_dir() -> str:
+    for ns in ("xim", "local"):
+        hits = glob.glob(os.path.join(xpkgs_dir(), f"{ns}-x-{PKG}", VERSION))
+        if hits:
+            return hits[0]
+    pytest.fail(f"no {PKG} {VERSION} payload in the store ({xpkgs_dir()})")
+
+
+class TestStatic:
+    @pytest.mark.static
+    def test_required_fields(self, meta):
+        assert_required_fields(meta)
+
+    @pytest.mark.static
+    def test_valid_spec(self, meta):
+        assert_valid_spec(meta)
+
+    @pytest.mark.static
+    def test_valid_type(self, meta):
+        assert_valid_type(meta)
+
+    @pytest.mark.static
+    def test_no_typos(self):
+        assert_no_typos(PKG_FILE)
+
+    @pytest.mark.static
+    def test_every_resource_is_checksummed(self, meta):
+        xpm = meta.raw_content.split("    xpm = {", 1)[1].split("\nimport(", 1)[0]
+        resources = re.findall(r"^\s+url = ", xpm, re.M)
+        sums = re.findall(r'sha256 = "[0-9a-f]{64}"', xpm)
+        assert resources, "the recipe names no download"
+        assert len(sums) == len(resources), f"{len(resources)} downloads, {len(sums)} sha256"
+
+
+class TestIndex:
+    @pytest.mark.index
+    def test_xim_add(self):
+        assert_xim_add_succeeds(PKG_FILE)
+
+
+class TestIsolation:
+    @pytest.mark.isolation
+    def test_no_exec_xvm(self):
+        assert_no_exec_xvm(PKG_FILE)
+
+    @pytest.mark.isolation
+    def test_no_bashrc(self):
+        assert_no_bashrc_modification(PKG_FILE)
+
+    @pytest.mark.isolation
+    def test_no_path_modification(self):
+        assert_no_direct_path_modification(PKG_FILE)
+
+    @pytest.mark.isolation
+    def test_new_api(self):
+        assert_uses_new_api(PKG_FILE)
+
+
+class TestLifecycle:
+    @pytest.mark.lifecycle
+    @on_listed_platform
+    def test_install(self):
+        assert_install_succeeds(under_test(PKG), timeout=600)
+
+
+class TestVerify:
+    @pytest.mark.verify
+    @on_listed_platform
+    def test_payload_files(self):
+        root = _payload_dir()
+        for rel in FILES[current_platform()]:
+            assert os.path.isfile(os.path.join(root, *rel.split("/"))), f"missing {rel}"
+
+    @pytest.mark.verify
+    @pytest.mark.skipif(current_platform() != "linux", reason="ldd on Linux")
+    def test_libraries_resolve(self):
+        root = _payload_dir()
+        for rel in ('lib/libonnxruntime.so',):
+            result = subprocess.run(["ldd", os.path.join(root, *rel.split("/"))],
+                                    capture_output=True, text=True, timeout=60)
+            assert result.returncode == 0, f"ldd {rel} failed: {result.stderr[:200]}"
+            missing = [line.strip() for line in result.stdout.splitlines() if "not found" in line]
+            assert not missing, f"{rel}: {missing}"

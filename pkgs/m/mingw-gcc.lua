@@ -90,16 +90,21 @@ local function is_registerable_bin(pathname)
     return os.isfile(pathname)
 end
 
+-- The programs of bin/, each by its name without `.exe`: `gcc`, the name xim:gcc's entry for
+-- Windows x86_64 chooses this package for and declares (xvm finds `gcc.exe` in bindir). `dir` is
+-- cmd.exe's builtin and reads "/" as its switch, so the directory is given with backslashes
+-- (path.join joins with "/"), as xim:llvm's recipe gives it.
 local function collect_bin_apps(bindir)
     local apps = {}
-    local f = io.popen('dir /b "' .. bindir .. '" 2>nul')
+    local f = io.popen('dir /b "' .. bindir:gsub("/", "\\") .. '" 2>nul')
     if f then
         for name in f:lines() do
             local clean = name:gsub("[\r\n]+$", "")
             if clean ~= "" then
                 local filepath = path.join(bindir, clean)
                 if is_registerable_bin(filepath) then
-                    table.insert(apps, clean)
+                    local program = clean:gsub("%.[eE][xX][eE]$", "")
+                    table.insert(apps, program)
                 end
             end
         end
@@ -140,6 +145,8 @@ function uninstall()
 
     for _, app in ipairs(collect_bin_apps(bindir)) do
         xvm.remove(app)
+        -- The name a recipe before 2026.12.20 registered, with its `.exe`.
+        xvm.remove(app .. ".exe")
     end
 
     return true

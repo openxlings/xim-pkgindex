@@ -106,6 +106,16 @@ class TestStatic:
         assert '__install_home_config()' in text
         assert not re.search(r'res_versioned', text)
 
+    @pytest.mark.static
+    def test_the_install_scripts_payload_is_registered_as_its_image(self, meta):
+        # The bundle's payload has the image in lib/<arch>/ and the entry in bin/. config() runs over it at the
+        # first `self update`; registered by bin/, every program of a project answered as xlings.
+        text = meta.raw_content
+        config = text[text.index("function config()"):text.index("function uninstall()")]
+        image = config.index('os.isfile(path.join(pkginfo.install_dir(), "lib", pkginfo.arch(), "xlings.oke"))')
+        assert 'xvm.add("xlings", { file = "lib/${arch}/xlings.oke", format = "ok" })' in config[image:]
+        assert image < config.index('bindir = path.join(pkginfo.install_dir(), "bin")')
+
 
 class TestIndex:
     @pytest.mark.index

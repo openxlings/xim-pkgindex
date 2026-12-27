@@ -41,20 +41,18 @@
 #   quoted in mcpp#660. The job fails if this leg's build or run fails --
 #   that failure is this gate's entire purpose, not a flake to retry.
 #
-# Environment: MCPP (path to the released mcpp binary), MCPP_VENDORED_XLINGS
-# (the xlings binary that ships beside it), MCPP_HOME (a fresh directory this
-# script owns), BASE_TREE / HEAD_TREE (two checkouts of this index, at the
+# Environment: MCPP (path to the released mcpp), MCPP_HOME (a fresh directory
+# this script owns), BASE_TREE / HEAD_TREE (two checkouts of this index, at the
 # pull request's base and head commits), RUNNER_TEMP.
 set -uo pipefail
 
 : "${MCPP:?}"
-: "${MCPP_VENDORED_XLINGS:?}"
 : "${MCPP_HOME:?}"
 : "${BASE_TREE:?}"
 : "${HEAD_TREE:?}"
 : "${RUNNER_TEMP:?}"
 
-export MCPP_HOME MCPP_VENDORED_XLINGS
+export MCPP_HOME
 
 reading() { printf 'READING %s: %s\n' "$1" "$2"; }
 fail() { echo "::error::$*"; exit 1; }

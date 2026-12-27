@@ -70,9 +70,14 @@ package = {
 `ci.mirror`：改动的包同时声明两者时 lint 会拒绝。镜像不会覆盖你写的 `url`、`ci` 或 `CN`。详见
 [CI：镜像与自动更新](13-ci-mirror-and-update.md)。
 
-重新打包、打补丁的构建，或任何你自己维护的打包，要在 `package` 里设置
-`namespace = "<你的标识>"`，这样它的 id 就是 `<namespace>:<name>@<version>`；资产由你自己托管，
-并在 PR 里写明可复现的过程。
+**命名空间。** 由社区或第三方维护的新包，要在 `package` 里设置 `namespace`，这样它的 id 就是
+`<namespace>:<name>@<version>`。命名空间写的是二进制的产出者：原样发布上游的 release 时用上游的所有者；
+重新打包、打补丁或自己构建的用你自己的标识（资产由你自己托管，并在 PR 里写明可复现的过程）。由官方维护者
+维护的包（所有者名单见 `.github/official-owners.txt`）可以不写，即 `xim`
+（[分发规范](../specs/distribution-policy.md)）。
+
+**二进制**在两个索引里只在本仓库发布：mcpp-index 只放源码或胶水代码，并引用这里的包（同一份规范）。
+每个二进制都要写明来源、产出者、允许再分发的许可和 sha256。
 
 每个架构都要有 sha256。没有权威 hash 时，先保留旧写法，等资源和它的 sidecar 都存在后
 再迁移；不能发布没有 hash 的新官方二进制版本。
@@ -120,6 +125,8 @@ end
   改 `PATH`（隔离测试会让这些失败）。
 - `libs/` 下的共享模块替多个 xpkg 回答同一类问题：`xim.pkgindex.winpath`
   （Windows 程序接受的路径）、`xim.pkgindex.payload`（归档落地，再点名没落地的文件）、
+  `xim.pkgindex.library`（`mcpp pack` 写出的库包、它的描述与映像的运行时，见
+  [openkal 程序](14-openkal-programs.md)）、
   `xim.pkgindex.shortcut`（开始菜单/桌面快捷方式，按契约 best-effort）。
   import 它们而不是拷贝代码；各模块的文件头注释即参考文档。预构建的 MSVC 程序
   若导入表引用 VC++ 运行时 DLL，声明 `xim:vcruntime` 并把它的 `bin/` 拷到可执行
@@ -186,6 +193,29 @@ xlings 不再为配方安装 `xim:patchelf`：调用该程序的配方照旧自�
   此后的版本遵循此规则。
 - 包只由维护者移出索引：变更删除其配方，并在 `.github/removed-packages.txt` 中写明它和原因。
   包 CI 拒绝其他任何删除，更新器分支从不删除配方。
+- 快照是以发布方的发布命名的预发布（`arm-mingw-gcc` 17.0.0-2026.12.19，即 Arm 的
+  v2026.12.19）：破折号后八个以上的十六进制字符被读作提交，对更新器没有发布次序。
+- **部分架构没有的版本，写成列出其余架构的条目。** 不写版本、写范围或 `latest` 的请求在宿主
+  架构的版本中回答（xlings 2026.12.20.1，xpkg §4.4），所以配方在读取时从不删除另一架构没有
+  的版本。没有自身制品的条目以空表写出它的架构（`["0.1.0"] = { x86_64 = {} }`）。
+
+### 程序、版本与 flavor（xlings 2026.12.20.1）
+
+注册的版本是一个程序名与一个版本，只属于一个包：xvm 拒绝注册同一对的第二个包
+（`xvm-ownership-conflict`）。一个程序名有多个发行时：
+
+- **汇总入口负责选择，具体包负责注册。** `xim:gcc` 在 Windows 上只以 `deps` 选择该架构的
+  GCC，没有自身制品（`["16.2.0"] = { x86_64 = {}, deps = { runtime = { "xim:mingw-gcc@16.2.0" } } }`）；
+  GCC 一组由 `mingw-gcc`、`mingw-w64` 与 `arm-mingw-gcc` 注册。汇总入口不注册程序。
+- **汇总入口选中的那一线不带 flavor 注册；** 注册同名程序的其他包声明 flavor，
+  `xvm.add(name, { flavor = "<词>" })`：以字母开头的小写词，版本为 `<版本>-<flavor>`
+  （xpkg §7.2）。已在使用的词不改名：`musl`、`aarch64-musl`、`riscv64-musl`、`zulu`、
+  `temurin`、`corretto`。`xvm.remove(name, { flavor = "<词>" })` 以同样方式指名。
+- **带目标前缀的名字是独立的程序**（`x86_64-w64-mingw32-gcc`、`aarch64-linux-musl-gcc`），
+  以包的版本、不带 flavor 注册。
+- `tests/test_program_versions.py` 拒绝两个配方在同一平台与架构上注册同一程序名与版本。
+  配方在代码里映射的版本它看不到：`mingw-w64` 13.0.0 把 `gcc` 注册为 15.1.0、带前缀的名字
+  注册为 13.0.0，保持已安装用户的现状。
 
 ## 保证包正确的规则
 
@@ -233,6 +263,10 @@ XLINGS_HOME="$TMP_HOME" xlings remove <name> -y
 实际响应及其 sha256。
 
 ## PR
+
+先在自己的 fork 上开 PR 跑通，再向本仓库开 PR，并附上 fork 的运行链接（命令见
+[分发规范](../specs/distribution-policy.md#the-pull-request-g6)）。分支直接在本仓库的维护者和自动更新
+bot 豁免。
 
 描述中写明：
 

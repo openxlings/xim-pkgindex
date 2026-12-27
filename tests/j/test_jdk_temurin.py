@@ -11,9 +11,12 @@ from tests.lib.assertions import (
     assert_command_output, assert_xvm_registered,
 )
 from tests.lib.platform_utils import skip_if_not
+from tests.lib.xvm_client import XvmClient
 
 PKG = "jdk-temurin"
 PKG_FILE = "pkgs/j/jdk-temurin.lua"
+# The flavor the recipe registers java and its tools under (xpkg §7.2).
+FLAVOR = "temurin"
 
 PLATFORMS = ("linux", "macosx", "windows")
 # One resource per (platform, arch): linux x2, macosx x2, windows x1, per full version.
@@ -31,15 +34,6 @@ def _full_versions(content: str) -> set:
     """`25.0.4+7` / `25.0.5.1+2` 这样的完整版本块 (别名 `25.0.4` 不算)"""
     return set(re.findall(
         r'^\s*\["(\d+(?:\.\d+)+\+\d+)"\]\s*=\s*\{\s*$', _code(content), re.M))
-
-
-def _latest() -> str:
-    """文件里 latest 指向的版本; verify 测试装的就是它"""
-    with open(PKG_FILE, encoding="utf-8") as f:
-        refs = set(re.findall(
-            r'\["latest"\]\s*=\s*\{\s*ref\s*=\s*"([^"]+)"\s*\}', _code(f.read())))
-    assert len(refs) == 1, f"latest 指向了多个版本: {sorted(refs)}"
-    return refs.pop()
 
 
 @pytest.fixture(scope='module')
@@ -115,10 +109,11 @@ class TestStatic:
         version), 整个 config 批次失败 —— 等于 Temurin 一装, 别的发行版就装不上。
         """
         code = _code(meta.raw_content)
-        assert re.search(r'version\s*=\s*flavor_version\(\)', code), \
-            "共享程序名必须用 flavor_version() 注册"
-        assert re.search(r'pkginfo\.version\(\)\s*\.\.\s*"-"\s*\.\.\s*FLAVOR', code), \
-            "flavor_version 必须是 <version>-<flavor>"
+        assert re.search(r'flavor\s*=\s*FLAVOR', code), \
+            "共享程序名必须以 flavor 注册 (xvm.add 的 flavor, xpkg §7.2)"
+        assert re.search(r'xvm\.remove\(prog,\s*\{\s*flavor\s*=\s*FLAVOR\s*\}\)', code), \
+            "注销时以同一 flavor 指名"
+        assert "flavor_version" not in code, "版本由 xvm.add 组成, 配方不再手写 <version>-<flavor>"
         assert 'type = "group"' in code, \
             "binding root 应为 group 节点, 否则会留下永远失败的孤儿 shim"
 
@@ -161,18 +156,35 @@ class TestLifecycle:
         assert_install_succeeds(PKG, timeout=420)
 
 
+def _active() -> str:
+    """The Temurin version `java` runs, as the SubOS registers it.
+
+    Not the version `latest` names: the verify step asks for `xim:jdk-temurin` without a version, and a request
+    with no version is answered by an installed version when there is one (xlings 2026.12.19.1
+    and 2026.12.20.2 alike). A dependent that pins an older Temurin (coursier, kotlin, gradle,
+    bundletool) and ran earlier in the same job installed that one first, and it stays."""
+    info = XvmClient.info("java")
+    assert info, "java is not registered in this SubOS"
+    version = info["version"]
+    assert version.endswith("-" + FLAVOR), f"java is {version}, not this distribution's ({FLAVOR})"
+    version = version[: -len(FLAVOR) - 1]
+    with open(PKG_FILE, encoding="utf-8") as f:
+        assert version in _full_versions(f.read()), f"{version} is not a version this recipe declares"
+    return version
+
+
 class TestVerify:
     @pytest.mark.verify
     @skip_if_not('linux')
     def test_java_version(self):
         # java prints its version banner on stderr. Assert the full build
         # string: "25" alone would also match a pre-existing system JDK.
-        assert_command_output("java -version 2>&1", contains=_latest())
+        assert_command_output("java -version 2>&1", contains=_active())
 
     @pytest.mark.verify
     @skip_if_not('linux')
     def test_javac_version(self):
-        assert_command_output("javac -version", contains=_latest().split("+")[0])
+        assert_command_output("javac -version", contains=_active().split("+")[0])
 
     @pytest.mark.verify
     @skip_if_not('linux')

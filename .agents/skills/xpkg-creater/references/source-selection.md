@@ -84,11 +84,15 @@ platform's toolchain, and do not fall back silently to the host's.
 
 ## 5. Namespaces: official vs unofficial
 
-| Case | Namespace | Hosted where |
+A **new** package (packages already published keep their names):
+
+| Who keeps the recipe, and whose binary it is | Namespace | Hosted where |
 |---|---|---|
-| Upstream's own release, repackaged by nobody | none (`xim:<name>`) | Upstream |
-| An official xim package a maintainer builds | none | `xlings-res` (maintainers) |
-| A repack, a patched or rebuilt build, anything a person maintains | `namespace = "<your handle>"` in `package` | Your repository or release |
+| The official maintainers, or an upstream listed in `.github/official-owners.txt` | none (`xim:<name>`) | Upstream, or `xlings-res` for what maintainers build |
+| The community or a third party, an upstream's release as published | `namespace = "<upstream owner>"` | Upstream |
+| A repack, a patched or rebuilt build, anything a person maintains | `namespace = "<your handle>"` | Your repository or release |
+
+The namespace is in `package`, in lower case, and does not change once published.
 
 - The id becomes `<ns>:<name>@<version>`; it never collides with, and is never mistaken for,
   the upstream-based package.

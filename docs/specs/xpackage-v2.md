@@ -599,6 +599,47 @@ manifest export the same values. `doctor` reports every conflict rather than
 resolving it quietly. A variable the **user** already exported wins over a
 `set`; `prepend` still composes with it.
 
+## Run-time families: `exports.runtime.abi`
+
+A package whose files other programs load states the family it provides:
+
+```lua
+exports = { runtime = { abi = "openkal-${arch}", libdirs = { "lib/${arch}" } } }
+```
+
+`abi` is a word, `${arch}` in it and in `libdirs` is the canonical name of the
+home's architecture (`aarch64` where `pkginfo.arch()` says `arm64`), and the
+first entry of `libdirs` (else `lib`) is the family's directory.
+The word is letters, digits and `-_.+`, does not begin with a `.` and is not the
+name of a libc family: `glibc`, `musl` and `gcc-runtime` are recognised by their
+names. From xlings 2026.12.25.1 a home holds `<home>/abi/<word>`, that
+directory at the chosen version of the providing package (the pinned one, else
+the newest installed), on every system
+([xlings, run-time families](https://github.com/openxlings/xlings/blob/main/docs/specs/derived-state.md#9-a-homes-run-time-families)).
+An earlier xlings reads the recipe and makes no such directory.
+
+A program that depends on the package keeps a link `lib/<arch>` beside its
+image, made in `install()` by `library.run_time(<the image's directory>)` of
+`xim.pkgindex.library`, `${arch}` in it as above. It asks `pkginfo.resolved_dep(dep)`:
+`source == "scope"` (from xlings 2026.12.25.1) -> the link names `libdirs[1]`,
+so the program takes the run-time's update without being installed again;
+anything else -> the link names `install_dir/lib/<arch>` of the dependency. The
+link is relative on Linux and macOS and a junction on Windows; where neither can
+be made, the directory is copied.
+
+A plugin of the interface `acme::Filter` is registered as a directory of its
+package's under `lib/openkal/plugins/acme.Filter/` (`.` for `::`), which holds
+what the plugin needs beside it:
+
+```lua
+xvm.files{ src = "lib/x86_64-openkal/shared", dst = "lib/openkal/plugins/acme.Filter/acme-blur",
+           binding = "acme-blur@" .. pkginfo.version() }
+```
+
+Programs find it under `XLINGS_SUBOS_LIB`. `library.config()` of
+`xim.pkgindex.library` does so for a package `mcpp pack` wrote, whose
+`mcpp-package.json` states the interfaces of each image (`files[].provides`).
+
 ## `resolved_deps` — what the resolver decided, for hooks that need it
 
 An xpkg writes a dependency as a **question**:
