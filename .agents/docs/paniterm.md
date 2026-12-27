@@ -1,5 +1,7 @@
 # Paniterm
 
+Namespace `paniterm`, the upstream's owner: the package is `paniterm:paniterm`.
+
 Paniterm is a desktop SSH and terminal client. The command is `paniterm`.
 
 ## Source

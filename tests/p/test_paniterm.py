@@ -23,6 +23,7 @@ def test_portable_release():
     assert_valid_spec(meta)
     assert_valid_type(meta)
     assert meta.name == "paniterm"
+    assert meta.namespace == "paniterm"
     assert meta.has_xvm_enable
     assert set(meta.platforms) == {'macosx', 'windows', 'linux'}
     content = meta.raw_content

@@ -6,6 +6,7 @@ local releases = "https://github.com/Paniterm/Paniterm/releases/download/v0.2.7/
 package = {
     spec = "2",
     name = "paniterm",
+    namespace = "paniterm",
     description = "Cross-platform desktop SSH and terminal client",
     homepage = "https://github.com/Paniterm/Paniterm",
     repo = "https://github.com/Paniterm/Paniterm",
