@@ -46,15 +46,12 @@ class TestStatic:
             assert_platform_supported(meta, plat)
 
     @pytest.mark.static
-    def test_loader_is_pinned_below_the_openkal_0_27_surface(self):
-        # Every published image imports `kal_process_channel`, which openkal
-        # 0.27 removed; okrun 0.8.0 binds only the 0.27 surface and refuses
-        # them at start. Left as `xim:okrun`, an install resolves the newest
-        # loader and gitany does not run (every CI job that sets it up fails).
+    def test_the_loader_runs_the_published_images(self):
+        # The published images import names openkal 0.27 replaced: okrun 0.8.0
+        # to 0.8.6 refuse them at start, 0.9.0 and later run them.
         text = open(PKG_FILE, encoding="utf-8").read()
-        assert re.search(r'^\s*deps = \{ "xim:okrun@0\.7\.5" \},', text, re.M), \
-            "gitany must name okrun 0.7.5 until an image built over openkal 0.27 is published"
-        assert '"xim:okrun" }' not in text
+        assert re.search(r'^\s*deps = \{ "xim:okrun@>=0\.9\.0" \},', text, re.M), \
+            "gitany must take an okrun from 0.9.0 on, the first to bind the names its images import"
 
     @pytest.mark.static
     def test_xvm_node_kinds(self, meta):

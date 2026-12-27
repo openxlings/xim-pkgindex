@@ -52,10 +52,12 @@ class TestStatic:
             return meta.raw_content[start:end]
 
         stable_versions = ("0.4.44", "0.4.43", "0.4.42", "0.4.41", "0.4.40")
+        # The architectures bump_index.py writes for the latest release: Windows on ARM64 from
+        # 2026.12.20.1, whose okb carries the windows-aarch64 runner and door.
         expected_arches = {
             "linux": {"x86_64", "aarch64"},
             "macosx": {"aarch64"},
-            "windows": {"x86_64"},
+            "windows": {"x86_64", "aarch64"},
         }
         for platform, next_platform in (("linux", "macosx"), ("macosx", "windows"), ("windows", None)):
             block = platform_block(platform, next_platform)
@@ -103,6 +105,16 @@ class TestStatic:
         assert 'os.isfile(okb)' in text
         assert '__install_home_config()' in text
         assert not re.search(r'res_versioned', text)
+
+    @pytest.mark.static
+    def test_the_install_scripts_payload_is_registered_as_its_image(self, meta):
+        # The bundle's payload has the image in lib/<arch>/ and the entry in bin/. config() runs over it at the
+        # first `self update`; registered by bin/, every program of a project answered as xlings.
+        text = meta.raw_content
+        config = text[text.index("function config()"):text.index("function uninstall()")]
+        image = config.index('os.isfile(path.join(pkginfo.install_dir(), "lib", pkginfo.arch(), "xlings.oke"))')
+        assert 'xvm.add("xlings", { file = "lib/${arch}/xlings.oke", format = "ok" })' in config[image:]
+        assert image < config.index('bindir = path.join(pkginfo.install_dir(), "bin")')
 
 
 class TestIndex:

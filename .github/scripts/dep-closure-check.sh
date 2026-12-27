@@ -75,6 +75,8 @@ XPKGS="${4:-${XLINGS_HOME:-$HOME/.xlings}/data/xpkgs}"
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
+. "$HERE/own-tools.sh"
+own_tools "${XPKGS%/data/xpkgs}" basename file find grep head patchelf readelf sort tr
 
 say()  { echo "  $*"; }
 fail() { echo "  [FAIL] $*" >&2; }

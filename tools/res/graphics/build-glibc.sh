@@ -153,12 +153,12 @@ TARBALL="$SRC/glibc-$UPSTREAM.tar.xz"
     curl -fsSL --retry 3 -o "$TARBALL" \
         "https://ftp.gnu.org/gnu/glibc/glibc-$UPSTREAM.tar.xz" || fail "download"
 }
-if [[ "$UPSTREAM" == 2.44 ]]; then
-    printf '%s  %s\n' 37f600f2bef3c5e8300147059568b2a2e40a7ad6ccc65ce942556d49429cc667 "$TARBALL" \
-        | sha256sum -c - || fail "source archive SHA256 mismatch"
-else
-    fail "upstream $UPSTREAM has no reviewed source digest"
-fi
+case "$UPSTREAM" in
+    2.34) digest=44d26a1fe20b8853a48f470ead01e4279e869ac149b195dda4e44a195d981ab2 ;;
+    2.44) digest=37f600f2bef3c5e8300147059568b2a2e40a7ad6ccc65ce942556d49429cc667 ;;
+    *)    fail "upstream $UPSTREAM has no reviewed source digest" ;;
+esac
+printf '%s  %s\n' "$digest" "$TARBALL" | sha256sum -c - || fail "source archive SHA256 mismatch"
 BUILDDIR="$SRC/glibc-$UPSTREAM"
 rm -rf "$BUILDDIR"; mkdir -p "$BUILDDIR"
 tar xf "$TARBALL" -C "$BUILDDIR" --strip-components=1 || fail "extract"
@@ -195,6 +195,11 @@ else
     export CC="${XLINGS_GFX_CC:-$SUBOS/bin/gcc}" CXX="${XLINGS_GFX_CXX:-$SUBOS/bin/g++}"
     KERNEL_HEADERS="$SUBOS/usr/include"
 fi
+# C++ makes one program of glibc's own tests and nothing that is installed. That
+# program links the machine's libstdc++, which needs the C library it was built
+# over: of a machine newer than the release built here, `__isoc23_strtoul@GLIBC_2.38`
+# is undefined. A compiler that links nothing has configure leave C++ out.
+[[ "$UPSTREAM" != 2.34 ]] || CXX=false
 command -v "$CC" >/dev/null || fail "compiler not found: $CC"
 [[ -f "$KERNEL_HEADERS/linux/limits.h" ]] || fail "kernel UAPI headers absent: $KERNEL_HEADERS"
 

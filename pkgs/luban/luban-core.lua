@@ -24,8 +24,9 @@ package = {
     xpm = {
         linux = {
             ["latest"] = { ref = "2026.10.16.2" },
-            ["0.1.0"] = {},
-            ["2026.10.11.1"] = {},
+            -- x86_64 alone: they name x86_64-only packages (xpkg §4.4).
+            ["0.1.0"] = { x86_64 = {} },
+            ["2026.10.11.1"] = { x86_64 = {} },
             ["2026.10.11.2"] = { min_client = "2026.10.11.1" },
             ["2026.10.15.1"] = { min_client = "2026.10.11.1" },
             ["2026.10.16.1"] = { min_client = "2026.10.16.1" },
@@ -227,15 +228,6 @@ local editions = {
     },
 }
 
--- 0.1.0 and 2026.10.11.1 name x86_64-only packages: an aarch64 reader
--- refuses them rather than make an environment half.
-local recipe_arch = (os.arch and os.arch())
-if recipe_arch == "aarch64" or recipe_arch == "arm64" then
-    package.xpm.linux["0.1.0"] = nil
-    package.xpm.linux["2026.10.11.1"] = nil
-    editions["0.1.0"] = nil
-    editions["2026.10.11.1"] = nil
-end
 
 local versions = {}
 for v, e in pairs(editions) do

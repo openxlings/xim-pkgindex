@@ -22,7 +22,7 @@ on:
         required: false
         default: "2.44.3"
       revision:
-        description: "the version entry's revision (names the asset and its release tag)"
+        description: "the version entry's revision (names the asset and its release tag; 0: the first build of a version, named by the version alone)"
         required: true
 
 # Two runs of one revision give one digest per architecture (checked on 2.44.3 r6).
@@ -78,7 +78,8 @@ jobs:
           [[ ${#headers[@]} == 1 ]]
           export GLIBC_BUILD_HEADERS="${headers[0]%/linux/limits.h}"
           bash tools/res/graphics/build-glibc.sh "$UPSTREAM" "$VERSION" "$REVISION"
-          python3 .agents/tools/check-glibc-data-inventory.py "$XLINGS_GFX_WORK/dist/glibc-$VERSION-r$REVISION-linux-$XLINGS_GFX_ARCH.tar.gz" --arch "$XLINGS_GFX_ARCH" --revision "$REVISION"
+          release="$VERSION"; [[ "$REVISION" == 0 ]] || release="$VERSION-r$REVISION"
+          python3 .agents/tools/check-glibc-data-inventory.py "$XLINGS_GFX_WORK/dist/glibc-$release-linux-$XLINGS_GFX_ARCH.tar.gz" --version "$VERSION" --arch "$XLINGS_GFX_ARCH" --revision "$REVISION"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: glibc-${{ inputs.version }}-r${{ inputs.revision }}-linux-${{ matrix.arch }}

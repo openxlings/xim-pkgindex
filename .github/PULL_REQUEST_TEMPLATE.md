@@ -4,11 +4,22 @@
 
 <!-- The package or change, the platforms and architectures it covers. -->
 
+## Fork CI
+
+<!-- Open the pull request on your fork first (docs/specs/distribution-policy.md, G6), then fill this in.
+先在自己的 fork 上开 PR 跑通，再填这里。Maintainers with a branch here and bots write N/A. -->
+
+- Fork PR:
+- Run | 运行链接:
+- Head SHA:
+- Result | 结果:
+
 ## Resources | 资源
 
 <!-- Source and its tier (upstream / official repository / well-known third party), version,
-mirror or "none", sha256s and how you checked them. Unofficial packaging: the namespace and
-the reproducible process. -->
+mirror or "none", sha256s and how you checked them. A binary: who produced it, and the licence
+that permits redistributing it. Unofficial packaging: the namespace and the reproducible
+process. -->
 
 ## Environment | 环境影响
 

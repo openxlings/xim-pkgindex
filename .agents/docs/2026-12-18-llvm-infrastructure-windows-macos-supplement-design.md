@@ -1129,7 +1129,7 @@ was verified only from archive metadata locally, and what was not run.
    on `x86_64-windows-msvc`; std module precompiles; `import std`/containers/
    threads/atomics/filesystem/random_device/exceptions probes link and run;
    ABI/config and libcxxabi subset documented.
-10. **mcpp engine fix (external gate, not delivered here)**: issue #1100 is
+10. **mcpp engine fix (external gate; released in 2026.12.20.1, see §8.13)**: issue #1100 is
     filed with reproduction and expected behaviour. The Windows claim for
     `llvm.libcxx@23.1.3.1` opens only after an upstream release confines the PE
     exception/TLS flags to non-MSVC rows and graph libc++ on
@@ -1904,8 +1904,65 @@ install lacks a file a consumer needs.
   its floor moved to xlings 2026.12.18.1 (mcpp-community/mcpp#1102 tracks the bump). The
   `candidate llvm:libclang` Linux checks fail for a reason unrelated to this change (a bare
   `mcpp test` does not build the member's plugin target; mcpp-index#1073).
-- **Not done, blocked outside this repository**: the Windows bindings of `llvm.dev` and
-  `llvm.libclang` and `llvm.libcxx` 23.1.3.1 on Windows. Their CI legs would hit the same
-  xlings floor as the macOS ones and could not be run before an mcpp release carries a newer
-  xlings; the libc++ Windows work also needs the mcpp engine fix filed as mcpp#1100. A binding
-  that nothing can run would be a claim without a check, so it waits for that release.
+- **Not done at the time, blocked outside this repository**: the Windows bindings of
+  `llvm.dev` and `llvm.libclang` and `llvm.libcxx` 23.1.3.1 on Windows. Their CI legs would hit
+  the same xlings floor as the macOS ones, and the libc++ Windows work needed the mcpp engine
+  fix filed as mcpp#1100. A binding that nothing can run would be a claim without a check, so it
+  waited for an mcpp release. That release is recorded in §8.13.
+
+### 8.13 The mcpp release that was waited for, and what running against it found (2026-12-20)
+
+mcpp v2026.12.20.1 and v2026.12.20.2 (published 2026-12-20; v2026.12.18.1 carried neither fix)
+lift both blockers of §8.12, which the macOS bindings then confirmed by running:
+
+| Blocker | State in v2026.12.20.2 | Evidence |
+|---|---|---|
+| Bundled xlings below the index floor (mcpp#1102) | **Lifted.** The linked libxlings is xlings 2026.12.20.x, above the floor 2026.12.18.1 of the xim index. | the macOS kit installs from the xim index in CI |
+| PE graph-runtime flags on the MSVC ABI (mcpp#1100) | **Lifted in code** (`is_pe() && !is_msvc_env()`); not yet exercised, since no Windows binding exists. | `modules/toolchain-model/src/model.cppm` at the tag |
+| Issues | #1100 and #1102 closed. | GitHub |
+
+**macOS: verified.** mcpplibs/mcpp-index#1113 adds a job that installs mcpp 2026.12.20.2 with
+`mcpp-community/setup-mcpp@v1` (1.0.2) and runs `llvm-dev`, `llvm-libclang` and
+`llvm-libclang-cmake` on macos-15: all three pass. The workspace job skips them on macOS, the
+three known-red rows are gone and mcpp-index#1072 is closed.
+
+What running them found, which reading the release could not:
+
+- **Two defects of the macOS bindings of §8.12 themselves**, never seen because the members
+  were red before they linked: the `wanted` pattern needed a character between `libLLVM` (and
+  `libclang-cpp`) and `.dylib`, so the unversioned names `-lLLVM` and `-lclang-cpp` find were
+  not in the farm; and the farm check looked only at the versioned name. Fixed in the same pull
+  request, with the unversioned name now checked.
+- **The 23.1.3 macOS kit has an empty `LLVM_DEFAULT_TARGET_TRIPLE`** (`llvm/Config/llvm-config.h`;
+  `LLVM_HOST_TRIPLE` is `arm64-apple-darwin24.6.0`). A tool that names no target, the kit's own
+  clang included, sees `unknown target triple 'unknown'`. The libclang check now passes
+  `--target=<LLVM_HOST_TRIPLE>`; the kit is unchanged, because a published asset is never
+  replaced. Open item O7: set `-DLLVM_DEFAULT_TARGET_TRIPLE=<host>` in
+  `build-llvm-family-native.py` and republish as a new revision, if the kit should work as a
+  compiler driver without `--target`.
+- **mcpp 2026.12.20.x is not a drop-in pin for the whole index.** A full sweep with every job on
+  2026.12.20.2 (mcpplibs/mcpp-index#1110, closed) failed on Linux, macOS and Windows for reasons
+  that have nothing to do with LLVM: a packed program's loader loses its execute bit and a
+  Windows pack copy fails with ENOSYS (mcpp-community/mcpp#1113); on a glibc-2.43 runner the
+  install hooks of `compat.libffi`, `compat.libdrm` and `compat.expat` report their files
+  missing; `compat.openssl` calls `dep_install_dir("make")`, which the newer libxpkg refuses;
+  and on the Linux llvm leg `llvm-libclang-cmake` stops at `mcpp.plugins ... install path
+  missing after fetch`, which the old pin does not (probe run, mcpp-index#1112, closed) and a
+  local run did not reproduce. So the pin of the workspace stays at 2026.12.13.2, and only the
+  macOS kit consumers use the new release. The release also has no per-platform archive any more
+  (openkal bundle, okb and `install.sh`), so any job that moves installs mcpp with setup-mcpp
+  (which needed a fix of its own, mcpp-community/setup-mcpp#3: an mcpp that reuses xlings
+  refuses `mcpp self config --mirror`, and the action took the refusal for a failure).
+
+**Not done, and now for reasons of this repository's own work, not of a blocker:**
+
+1. The Windows bindings of `llvm.dev` and `llvm.libclang` over the static kit, with
+   `xim:vcruntime` declared (D11). They need a consumer contract for static libraries (no
+   `-lLLVM`), a Windows leg of the `llvm-native` job, and a first real run.
+2. `mcpplibs/libcxx` 23.1.3.1 and the Windows `llvm.libcxx` row. Gate 10 of §5.1 is open but not
+   met: the claim needs a run of the graph libc++ on a Windows runner through target side,
+   headers, std module, link, report and ABI tag.
+3. Moving the rest of the index to a 2026.12.20.x mcpp, when the items above are fixed in mcpp.
+
+Unchanged: no Windows `libllvm` (D10, §8.10), and mcpp-index#1073 (`candidate llvm:libclang` on
+Linux) stays open.

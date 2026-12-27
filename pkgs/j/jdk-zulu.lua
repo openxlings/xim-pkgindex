@@ -165,9 +165,6 @@ import("xim.libxpkg.log")
 local PROGRAMS = { "java", "javac", "jar", "javadoc", "jshell" }
 local FLAVOR = "zulu"
 
-local function flavor_version()
-    return pkginfo.version() .. "-" .. FLAVOR
-end
 
 -- Zulu's payload directory is always the archive name minus its extension:
 --
@@ -236,15 +233,15 @@ function config()
     for _, prog in ipairs(PROGRAMS) do
         xvm.add(prog, {
             bindir = bindir,
-            version = flavor_version(),
+            flavor = FLAVOR,
             binding = binding,
             envs = env,
         })
     end
 
     log.info("jdk-zulu: JAVA_HOME = %s", java_home)
-    log.info("jdk-zulu: java/javac/jar/javadoc/jshell registered as %s; other JDK tools live in %s",
-             flavor_version(), bindir)
+    log.info("jdk-zulu: java/javac/jar/javadoc/jshell registered as %s, flavor %s; other JDK tools live in %s",
+             pkginfo.version(), FLAVOR, bindir)
 
     return true
 end
@@ -253,7 +250,7 @@ function uninstall()
     -- Version-scoped: another installed version, or another JDK distribution
     -- sharing these names, must keep its own nodes.
     for _, prog in ipairs(PROGRAMS) do
-        xvm.remove(prog, flavor_version())
+        xvm.remove(prog, { flavor = FLAVOR })
     end
     xvm.remove("jdk-zulu", pkginfo.version())
     return true
