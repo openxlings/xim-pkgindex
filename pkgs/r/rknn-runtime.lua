@@ -3,7 +3,7 @@
 -- Every file is Rockchip's own, from airockchip/rknn-toolkit2 at the commit of the release's tag. The
 -- repository attaches nothing to its releases and its tree is gigabytes, so the entry downloads the
 -- runtime library and install() downloads the other files of the same commit, each checked by its
--- sha256. Nothing is rehosted, so there is no CN mirror: neither licence (the RKNN SDK License at 2.5.0,
+-- sha256, with the index's curl (a declared build dependency, not the machine's). Nothing is rehosted, so there is no CN mirror: neither licence (the RKNN SDK License at 2.5.0,
 -- Rockchip's copyright statement at 2.3.2) expressly permits redistributing the unmodified files.
 --
 -- mcpp-index's compat.rknn binds this payload. A new version is added by hand: its commit, its
@@ -24,7 +24,10 @@ package = {
 
     xpm = {
         linux = {
-            deps = { runtime = { "xim:gcc-runtime@15.1.0", "xim:glibc" } },
+            deps = {
+                runtime = { "xim:gcc-runtime@15.1.0", "xim:glibc" },
+                build = { "xim:curl@8.22.0" },
+            },
             exports = { runtime = { libdirs = { "lib" } } },
             ["latest"] = { ref = "2.5.0" },
             ["2.5.0"] = {
@@ -78,12 +81,29 @@ local RELEASES = {
     },
 }
 
+-- The index's curl looks for Debian's CA bundle. A system that keeps it elsewhere has to name it, as
+-- curl.lua does for the command it registers.
+local function ca_option()
+    if os.isfile("/etc/ssl/certs/ca-certificates.crt") then return "" end
+    for _, file in ipairs({ "/etc/pki/tls/certs/ca-bundle.crt", "/etc/ssl/ca-bundle.pem", "/etc/ssl/cert.pem" }) do
+        if os.isfile(file) then return "--cacert " .. shell.quote(file) .. " " end
+    end
+    return ""
+end
+
 function install()
     local release = RELEASES[pkginfo.version()]
     if not release then
         log.error("rknn-runtime: no file list for %s", pkginfo.version())
         return false
     end
+    local dep = pkginfo.build_dep("curl")
+    local curl = dep and path.join(dep.path, "bin", "curl")
+    if not curl or not os.isfile(curl) then
+        log.error("rknn-runtime: the declared curl@8.22.0 is unavailable")
+        return false
+    end
+    local download = shell.quote(curl) .. " -fsSL --retry 3 " .. ca_option() .. "-o "
     local dir = pkginfo.install_dir()
     os.tryrm(dir)
     os.mkdir(dir)
@@ -93,8 +113,7 @@ function install()
     for _, file in ipairs(release.files) do
         local into, source, sha256 = file[1], file[2], file[3]
         local to = path.join(dir, into, path.filename(source))
-        system.exec("curl -fsSL --retry 3 -o " .. shell.quote(to) .. " "
-            .. shell.quote(RAW .. release.commit .. "/" .. source))
+        system.exec(download .. shell.quote(to) .. " " .. shell.quote(RAW .. release.commit .. "/" .. source))
         system.exec("echo " .. shell.quote(sha256 .. "  " .. to) .. " | sha256sum -c -")
     end
     return true
