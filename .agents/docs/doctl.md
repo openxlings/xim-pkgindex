@@ -3,7 +3,7 @@
 Official command line interface for the DigitalOcean API; provides `doctl`, `status = "stable"`.
 
 - Upstream: https://github.com/digitalocean/doctl (Apache-2.0)
-- Namespace: `xim`
+- Namespace: `digitalocean` (the upstream's owner, who produced the binaries)
 - Platforms: `linux` (`x86_64`, `aarch64`), `macosx` (`x86_64`, `aarch64`), `windows` (`x86_64`, `aarch64`). Upstream also publishes `linux-386` and `windows-386`, which are outside xlings' `archs` matrix.
 
 ## Source

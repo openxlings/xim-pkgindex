@@ -27,7 +27,7 @@ from tests.lib.assertions import (
     assert_valid_xvm_node_kinds,
     assert_xvm_registered,
 )
-from tests.lib.platform_utils import skip_if_not, under_test, xlings_home
+from tests.lib.platform_utils import skip_if_not, xlings_home
 
 PKG = "doctl"
 PKG_FILE = "pkgs/d/doctl.lua"
@@ -276,7 +276,7 @@ class TestIsolation:
 class TestLifecycle:
     @pytest.mark.lifecycle
     def test_install(self):
-        _run_xlings("install", under_test(PKG), "-y", timeout=180)
+        _run_xlings("install", f"digitalocean:{PKG}", "-y", timeout=180)
 
 
 @skip_if_not("linux")

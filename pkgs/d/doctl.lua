@@ -16,6 +16,7 @@ package = {
     spec = "2",
 
     name = "doctl",
+    namespace = "digitalocean",
     description = "Official command line interface for the DigitalOcean API",
     homepage = "https://docs.digitalocean.com/reference/doctl/",
     licenses = {"Apache-2.0"},
