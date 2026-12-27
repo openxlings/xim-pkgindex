@@ -168,7 +168,7 @@ pkg_install_dirs() {
         [[ -d "$d" ]] || continue
         local name
         name=$(basename "$d")
-        if [[ "$name" =~ ^[a-z]+-x-${pkg}$ ]]; then
+        if [[ "$name" =~ ^[A-Za-z0-9_.-]+-x-${pkg}$ ]]; then
             printf '%s\n' "$d"
         fi
     done

@@ -54,7 +54,7 @@ function Get-PkgInstallDirs([string]$pkgName) {
     if (-not (Test-Path $xpkgsDir)) { return @() }
     # xlings stores installs under <xpkgs>/<ns>-x-<name>/<version>/
     return Get-ChildItem $xpkgsDir -Directory -ErrorAction SilentlyContinue |
-        Where-Object { $_.Name -match "^[a-z]+-x-$([regex]::Escape($pkgName))$" }
+        Where-Object { $_.Name -match "^[A-Za-z0-9_.-]+-x-$([regex]::Escape($pkgName))$" }
 }
 
 function Test-MetadataOnlyOwnerMigration([string]$relFile) {
