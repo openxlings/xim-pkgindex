@@ -34,10 +34,12 @@ own `index_repos` are added to it, never instead of it.
 | a default sub-index | `awesome:...`, `scode:...`, `d2x:...` | `xim-indexrepos.lua` here |
 | a third-party or private index | `ros2:...` | the user's `index_repos` |
 
-A bare name (`gcc`) is looked up in the main indexes first; only when none has it
-are sub-indexes searched. An explicit namespace (`xim:gcc`) searches exactly that
-index. Two main indexes answering the same bare name is an error asking for the
-namespace.
+A bare name (`gcc`) is the package without a namespace: `xim`'s. Where `xim` has none
+of that name, it is the only other package called so, and several are an error that
+names each of them (xlings 2026.12.28.1 and later; before, a name with several
+packages was an error in every case). The main indexes are looked up first, and
+sub-indexes only when none of them has the name. An explicit namespace (`xim:gcc`)
+is exactly that package.
 
 A dependency an xpkg here declares without a namespace means **this index's**
 package of that name.
