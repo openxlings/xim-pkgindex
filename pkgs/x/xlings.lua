@@ -3566,6 +3566,13 @@ function config()
                 bindir = pkginfo.install_dir(),
             })
         end
+    elseif supports_ok_format() and os.isfile(path.join(pkginfo.install_dir(), "lib", pkginfo.arch(), "xlings.oke")) then
+        -- The payload the install script places (the release's bundle, `xlings self install`): the image in
+        -- lib/<arch>/, and in bin/ the entry that starts it. Registered as that install registers it. `self update`
+        -- right after it runs this config() over that payload, and registered bin/: the entry then started its own
+        -- file under its own name, and in a project every program answered as xlings.
+        xvm.add("xlings", { file = "lib/${arch}/xlings.oke", format = "ok" })
+        __install_home_config()
     else
         xvm.add("xlings", {
             bindir = path.join(pkginfo.install_dir(), "bin"),
