@@ -41,6 +41,10 @@ if [[ -z "$XLINGS_CMD" || ! -x "$XLINGS_CMD" ]]; then
     exit 1
 fi
 
+. "$WORKSPACE_ROOT/.github/scripts/own-tools.sh"
+own_tools "$XLINGS_HOME_DIR" awk basename comm cp cut dirname env file find grep head join mkdir mktemp mv patchelf \
+    python3 readelf readlink rm sed sort tail tee timeout touch tr uname wc
+
 cyan() { printf '\033[1;36m%s\033[0m\n' "$*"; }
 gray() { printf '\033[0;37m%s\033[0m\n' "$*"; }
 green() { printf '\033[0;32m%s\033[0m\n' "$*"; }
@@ -60,7 +64,7 @@ shim_set() {
     {
         for entry in "$SHIM_DIR"/* "$SHIM_DIR"/.[!.]*; do
             [[ -e "$entry" || -L "$entry" ]] || continue
-            basename -- "$entry"
+            printf '%s\n' "${entry##*/}"
         done
     } | sort
 }
@@ -131,7 +135,11 @@ check_others_files() {
     local rel_file="$1" own_dirs="$2" before="$3" what="${4:-uninstall}"
     local gone own line lost=""
     # A link whose path is gone; one an install replaced (the last claimant wins) is not gone.
-    gone=$(LC_ALL=C join -t $'\t' -v 1 <(printf '%s\n' "$before") <(farm_links | cut -f1) || true)
+    gone=$(LC_ALL=C join -t $'\t' -v 1 <(printf '%s\n' "$before") <(farm_links | cut -f1)) || {
+        log_fail "the SubOS's files before and after could not be compared"
+        failures+=("$rel_file (others-files)")
+        return
+    }
     for own in $own_dirs; do
         gone=$(grep -vF -- "/$(basename -- "$own")/" <<<"$gone" || true)
     done

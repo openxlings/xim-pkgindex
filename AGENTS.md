@@ -41,8 +41,12 @@ the skills (see "Read next"), the reasons in `docs/`.
   or placed by the xpkg, not taken from the machine. Relying on the host needs a strong reason,
   written in the xpkg's header comment and the pull request; "it runs on my machine" is not one
   (see `source-selection.md`, "Closing the dependencies").
-- **Unofficial packaging** (a repack, a patched build, a personal packaging) sets
-  `namespace = "<your handle>"`: its id is `<ns>:<name>@<version>`.
+- **Namespace**: a new package that the community or a third party maintains sets `namespace`, and
+  the id is `<ns>:<name>@<version>`. It names who produced the binaries: the upstream's owner for
+  its release as published, your handle for a repack, a patched build or your own packaging.
+  A package the official maintainers keep (`.github/official-owners.txt`) may leave it out.
+- **Binaries are published here**, not in mcpp-index, which refers to them. State their source,
+  producer, redistribution licence and sha256 (`docs/specs/distribution-policy.md`).
 - **Luban OS** (`pkgs/luban/`, `libs/luban*.lua`): bug fixes only, verified locally; a feature
   starts as an issue.
 - **Verify** in an isolated `XLINGS_HOME` (never your own), run the program, and say what you could
@@ -52,6 +56,8 @@ the skills (see "Read next"), the reasons in `docs/`.
 
 - Never push to `main`; one concern per pull request; commits `<type>(<scope>): <description>`;
   contributors do not merge. Fill the pull request template.
+- **Fork first**: a contributor opens the pull request on the fork, lets it pass, then opens it
+  here and links it (`pr-workflow`, step 4). Maintainers with a branch here and bots are exempt.
 - A **new** package adds `.agents/docs/<name>.md`; a version bump adds nothing.
 - `Authorship: ai-and-human` or `by-human` in every description (agents write `ai-and-human`); `Agent:` and `Model:` are optional and may
   stay blank. A workflow turns these and the changed files into labels (hints, not checks): do not

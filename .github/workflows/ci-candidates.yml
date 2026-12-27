@@ -124,7 +124,7 @@ jobs:
       env:
         XLINGS_NON_INTERACTIVE: '1'
       run: |
-        curl -fsSL "https://raw.githubusercontent.com/openxlings/xlings/$XLINGS_VERSION/tools/other/quick_install.sh" | bash
+        curl -fsSL --retry 5 --retry-all-errors "https://raw.githubusercontent.com/openxlings/xlings/$XLINGS_VERSION/tools/other/quick_install.sh" | bash
         echo "$HOME/.xlings/bin" >> "$GITHUB_PATH"
         echo "$HOME/.xlings/subos/default/bin" >> "$GITHUB_PATH"
     - name: Install xlings on Windows
@@ -133,7 +133,7 @@ jobs:
       env:
         XLINGS_NON_INTERACTIVE: '1'
       run: |
-        iex (Invoke-WebRequest -Uri "https://raw.githubusercontent.com/openxlings/xlings/$env:XLINGS_VERSION/tools/other/quick_install.ps1" -UseBasicParsing).Content
+        iex (Invoke-WebRequest -Uri "https://raw.githubusercontent.com/openxlings/xlings/$env:XLINGS_VERSION/tools/other/quick_install.ps1" -UseBasicParsing -MaximumRetryCount 5 -RetryIntervalSec 5).Content
         Add-Content $env:GITHUB_PATH "$env:USERPROFILE\.xlings\bin"
         Add-Content $env:GITHUB_PATH "$env:USERPROFILE\.xlings\subos\default\bin"
     - name: Install, verify and remove the exact candidate

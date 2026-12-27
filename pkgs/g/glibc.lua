@@ -127,6 +127,33 @@ package = {
             -- reverse, so every 2.39-built payload in the index runs
             -- unchanged under 2.44.
             ["latest"] = { ref = "2.44.3" },
+            -- 2.34: TO BUILD OVER, NOT TO RUN ON BY DEFAULT.
+            --
+            -- What is linked over a C library asks for that release or a later one
+            -- of whoever runs it. A library made over 2.34 serves Ubuntu 22.04,
+            -- Debian 12 and RHEL 9 with their own glibc, and it is the oldest that
+            -- the libc++ of this index's llvm runs on; its gcc's libstdc++ needs
+            -- 2.38. A project states it: `sysroot = "xim:glibc@2.34"` (mcpp).
+            --
+            -- The recipe, the isolation patches and the relocation are those of
+            -- 2.44.3 revision 6; one patch more adds the C.UTF-8 locale, which
+            -- upstream has from 2.35.
+            ["2.34"] = {
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/glibc/releases/download/2.34/glibc-2.34-linux-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/glibc/releases/download/2.34/glibc-2.34-linux-x86_64.tar.gz",
+                    },
+                    sha256 = "f86640f15bb0784d6bc131d9073e7077a0f707503fe0de52a0064176ff1ad7f8",
+                },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/glibc/releases/download/2.34/glibc-2.34-linux-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/glibc/releases/download/2.34/glibc-2.34-linux-aarch64.tar.gz",
+                    },
+                    sha256 = "092a266c267289f92f08513cd7d81a6888932da87f0e9588c7d5b6f4563c2722",
+                },
+            },
             ["2.39"] = {
                 -- Revision 1: the hooks of 2.44.3 revision 5 (linker scripts by file name).
                 revision = 1,
