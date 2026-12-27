@@ -96,6 +96,7 @@ package = {
 }
 
 import("xim.libxpkg.pkginfo")
+import("xim.libxpkg.path")
 import("xim.libxpkg.xvm")
 
 function install()

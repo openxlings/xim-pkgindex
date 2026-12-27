@@ -53,7 +53,7 @@ class TestStatic:
         platforms = (
             ("linux", "        macosx = {", {"x86_64", "aarch64"}),
             ("macosx", "        windows = {", {"aarch64"}),
-            ("windows", "\n        },\n    },", {"x86_64"}),
+            ("windows", "\n        },\n    },", {"x86_64", "aarch64"}),
         )
         for platform, next_marker, expected_arches in platforms:
             block = platform_block(platform, next_marker)

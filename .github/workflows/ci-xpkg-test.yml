@@ -64,6 +64,7 @@ jobs:
           bash .github/scripts/check-dep-namespace.sh
           bash .github/scripts/check-revision.sh --cn-resources "$RUNNER_TEMP/cn-resources.tsv"
           bash .github/scripts/check-arch.sh
+          python3 .github/scripts/check-namespace-reminder.py
 
       # The CN address of every version and architecture this change adds on the
       # xlings-res mirror is read back (check-revision.lua --cn-resources lists
@@ -197,7 +198,7 @@ jobs:
 
       - uses: ./.github/actions/setup-xlings
         with:
-          version: v2026.12.19.1
+          version: v2026.12.20.2
           xlings_sha: ${{ inputs.xlings_sha }}
 
       # 先 update 再 overlay, 且之后不得再 update —— update 会重拉发布

@@ -16,7 +16,8 @@ import pytest
 
 from tests.lib.platform_utils import project_root
 
-ENTRY = re.compile(r'\["(\d{4}\.\d+\.\d+\.\d+)"\] = \{ min_client = "([^"]+)" \}')
+# An entry may state its architectures before its min_client (`{ x86_64 = {}, min_client = ... }`).
+ENTRY = re.compile(r'\["(\d{4}\.\d+\.\d+\.\d+)"\] = \{ (?:\w+ = \{\}, )*min_client = "([^"]+)" \}')
 BLOCK = re.compile(r'\n    \["(\d{4}\.\d+\.\d+\.\d+)"\] = \{')
 
 

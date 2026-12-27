@@ -34,9 +34,12 @@ then tell the user the pull request, the CI state, the issues you filed and what
 2. **Which source?** Walk the order in `references/source-selection.md`: the upstream's
    release, then its official repository, then a well-known third-party release. Note the
    URLs of every platform and architecture it publishes.
-3. **Is it official?** If the thing is a repack, a patched build or your own packaging, it needs
-   `namespace = "<your handle>"` and your own hosting (see the reference). If it is generally
-   useful, open an issue asking maintainers to host it on `xlings-res` instead.
+3. **Whose namespace?** A new package that the community or a third party maintains needs
+   `namespace`: who produced the binaries (the upstream's owner for its release as published,
+   your handle for a repack, a patched build or your own packaging, which you also host). One the
+   official maintainers keep may leave it out (see the reference, and
+   `docs/specs/distribution-policy.md`). If a build of yours is generally useful, open an issue
+   asking maintainers to host it on `xlings-res` instead.
 4. **Static or dynamic?** Prefer the official static or musl artifact. A dynamic glibc one is
    fine and declares its dependencies.
 5. **Does it need compiling at install?** Then it is not an xpkg for this index: open an issue.
@@ -168,9 +171,10 @@ entry to the existing note's revision log.
 
 ## 7. Pull request
 
-Follow `pr-workflow`. The description gives: what the package is and its platforms; source,
-version, mirror and sha256s; whether install/config/uninstall change the user's environment;
-the commands you ran and their results; what you did not run.
+Follow `pr-workflow`: on your fork first, then here with the fork's run linked. The description
+gives: what the package is and its platforms; source, version, mirror and sha256s; for a binary,
+who produced it and the licence that permits redistributing it; whether install/config/uninstall
+change the user's environment; the commands you ran and their results; what you did not run.
 
 ## 8. Stuck?
 

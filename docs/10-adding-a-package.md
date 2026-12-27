@@ -78,9 +78,17 @@ users fetch that copy only once a `CN` leg points to it. Leave `ci.mirror` out i
 CN mirror in `url`: the lint rejects a changed package that declares both. A mirror never overwrites a
 `url`, `ci` or `CN` you wrote. Details: [CI: Mirror and Update](13-ci-mirror-and-update.md).
 
-A repack, a patched build or any packaging you maintain yourself sets
-`namespace = "<your handle>"` in `package`, so its id is `<namespace>:<name>@<version>`; host
-the asset yourself and give its reproducible process in the pull request.
+**Namespace.** A new package that the community or a third party maintains sets
+`namespace` in `package`, so its id is `<namespace>:<name>@<version>`. The namespace names
+who produced the binaries: an upstream's release published as it is takes the upstream's owner;
+a repack, a patched build or a build of your own takes your handle (host the asset yourself and
+give its reproducible process in the pull request). A package the official maintainers keep
+(owners in `.github/official-owners.txt`) may leave it out, and is then `xim`
+([Distribution policy](specs/distribution-policy.md)).
+
+**Binaries** are published here and nowhere else in the two indexes: mcpp-index holds source or
+glue and refers to the package (the same policy). State where each binary comes from, who
+produced it, the licence that permits redistributing it, and its sha256.
 
 Every architecture has its sha256. Without an authoritative hash, keep the old
 form until the resource and its sidecar exist; never publish a new official
@@ -136,7 +144,9 @@ end
 - Shared modules under `libs/` answer what several xpkgs would otherwise spell
   each its own way: `xim.pkgindex.winpath` (a path a Windows program accepts),
   `xim.pkgindex.payload` (landing the archive, then naming any file that did not
-  land) and `xim.pkgindex.shortcut` (a Start Menu or Desktop entry, best-effort
+  land), `xim.pkgindex.library` (a library `mcpp pack` wrote, its descriptions
+  and the run-time of its images: [openkal programs](14-openkal-programs.md))
+  and `xim.pkgindex.shortcut` (a Start Menu or Desktop entry, best-effort
   by contract). Import one instead of copying the code; the modules' headers are
   the reference. A prebuilt MSVC program whose import tables name the VC++
   runtime DLLs declares `xim:vcruntime` and copies its `bin/` beside the
@@ -219,6 +229,40 @@ that version, recipes that call `patchelf` stay as they are.
 - A package leaves the index only by the maintainers: the change deletes its
   recipe and names it, with the reason, in `.github/removed-packages.txt`.
   Package CI refuses any other deletion, and an updater branch never deletes.
+- A snapshot is a prerelease named by its publisher's release (`arm-mingw-gcc`
+  17.0.0-2026.12.19, Arm's v2026.12.19): eight or more hex digits after a dash
+  read as a commit, which has no release order for the updater.
+- **A version some architectures lack is an entry that lists the others.** A
+  request with no version, a range or `latest` is answered among the versions
+  of the host's architecture (xlings 2026.12.20.1, xpkg §4.4), so a recipe
+  never deletes, when it is read, the versions another architecture lacks.
+  An entry with no artifact of its own states its architectures with empty
+  tables (`["0.1.0"] = { x86_64 = {} }`).
+
+### Programs, versions and flavors (xlings 2026.12.20.1)
+
+A registered version is a program name and a version, and one package holds
+it: xvm refuses a second package that registers the same pair
+(`xvm-ownership-conflict`). One program name, several distributions:
+
+- **An aggregate entry chooses; the concrete package registers.** `xim:gcc`
+  on Windows only chooses the GCC of the architecture by `deps`, with no
+  artifact of its own (`["16.2.0"] = { x86_64 = {}, deps = { runtime = {
+  "xim:mingw-gcc@16.2.0" } } }`); `mingw-gcc`, `mingw-w64` and `arm-mingw-gcc`
+  register the GCC group. An aggregate entry registers no program.
+- **The line an aggregate entry chooses registers with no flavor;** every
+  other package that registers the same names states a flavor,
+  `xvm.add(name, { flavor = "<word>" })`: a lowercase word that begins with a
+  letter, the version then `<version>-<flavor>` (xpkg §7.2). The words in use
+  are not renamed: `musl`, `aarch64-musl`, `riscv64-musl`, `zulu`, `temurin`,
+  `corretto`. `xvm.remove(name, { flavor = "<word>" })` names it the same way.
+- **A target-prefixed name is its own program** (`x86_64-w64-mingw32-gcc`,
+  `aarch64-linux-musl-gcc`), registered at the package's version with no
+  flavor.
+- `tests/test_program_versions.py` refuses a program name and version that two
+  recipes register on one platform and architecture. A version a recipe maps
+  in code is not seen by it: `mingw-w64` 13.0.0 registers `gcc` as 15.1.0 and
+  its prefixed names as 13.0.0, kept as installed users have them.
 
 ## Rules that keep packages correct
 
@@ -278,6 +322,10 @@ For several architectures, check the resolution on x86_64 and aarch64; for
 mirrors, the real GLOBAL and CN responses and their sha256s.
 
 ## The pull request
+
+Open it on your fork first, let it pass, then open it here and link the fork's run
+([Distribution policy](specs/distribution-policy.md#the-pull-request-g6) has the commands).
+Maintainers whose branch is in this repository, and the update bot, are exempt.
 
 The description gives:
 
