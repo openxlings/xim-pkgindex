@@ -233,7 +233,8 @@ class TestBinaryRelocation:
         assert cn_url == "https://gitcode.com/xlings-res/glibc" + suffix
         # Every architecture reads every version; the older ones state x86_64 alone, and a
         # request is answered among the versions of the host's architecture (xpkg §4.4).
-        assert {"2.39", "2.44", "2.44.2", version} <= set(keys.split(","))
+        assert {"2.34", "2.39", "2.44", "2.44.2", version} <= set(keys.split(","))
+        assert "x86_64 = {" in recipe_entry("2.34") and "aarch64 = {" in recipe_entry("2.34")
         for older in ("2.39", "2.44", "2.44.2"):
             entry = recipe_entry(older)
             assert "x86_64 = {" in entry and "aarch64" not in entry, older

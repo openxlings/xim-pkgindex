@@ -13,8 +13,9 @@ REQUIRED = ('share/zoneinfo/Asia/Tokyo', 'share/zoneinfo/Etc/UTC',
             'LICENSE', 'TZDATA-LICENSE', 'PROVENANCE.txt', 'ELF-MANIFEST.txt')
 
 
-def inspect(archive, architecture, revision):
-    root = f'glibc-2.44.3-r{revision}-linux-{architecture}'
+def inspect(archive, architecture, revision, version='2.44.3'):
+    # Revision 0 is the first build of a version, whose asset has no `-rN`.
+    root = f'glibc-{version}' + (f'-r{revision}' if revision else '') + f'-linux-{architecture}'
     with tarfile.open(archive) as stream:
         members = {m.name.rstrip('/'): m for m in stream.getmembers()}
         def owned_nonempty_file(name):
@@ -56,8 +57,9 @@ def main():
     parser.add_argument('archive', type=Path)
     parser.add_argument('--arch', choices=('x86_64', 'aarch64'), required=True)
     parser.add_argument('--revision', type=int, required=True)
+    parser.add_argument('--version', default='2.44.3', help='the index key the asset is published under')
     args = parser.parse_args()
-    report = inspect(args.archive, args.arch, args.revision)
+    report = inspect(args.archive, args.arch, args.revision, args.version)
     print(json.dumps(report, indent=2))
     raise SystemExit(1 if report['status'] != 'passed' else 0)
 
