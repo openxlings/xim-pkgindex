@@ -23,6 +23,7 @@ def test_portable_release():
     assert_valid_spec(meta)
     assert_valid_type(meta)
     assert meta.name == "rumdl"
+    assert meta.namespace == "rvben"
     assert meta.has_xvm_enable
     assert set(meta.platforms) == {'macosx', 'linux'}
     content = meta.raw_content

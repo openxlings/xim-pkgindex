@@ -4,6 +4,7 @@
 package = {
     spec = "3",
     name = "rumdl",
+    namespace = "rvben",
     description = "Rust-based Markdown linter and formatter",
     homepage = "https://rumdl.dev/",
     repo = "https://github.com/rvben/rumdl",

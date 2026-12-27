@@ -1,5 +1,7 @@
 # rumdl
 
+Namespace `rvben`, the upstream's owner: the package is `rvben:rumdl`.
+
 The stable `rumdl` command lints and formats Markdown.
 
 ## Source
