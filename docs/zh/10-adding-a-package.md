@@ -70,9 +70,14 @@ package = {
 `ci.mirror`：改动的包同时声明两者时 lint 会拒绝。镜像不会覆盖你写的 `url`、`ci` 或 `CN`。详见
 [CI：镜像与自动更新](13-ci-mirror-and-update.md)。
 
-重新打包、打补丁的构建，或任何你自己维护的打包，要在 `package` 里设置
-`namespace = "<你的标识>"`，这样它的 id 就是 `<namespace>:<name>@<version>`；资产由你自己托管，
-并在 PR 里写明可复现的过程。
+**命名空间。** 由社区或第三方维护的新包，要在 `package` 里设置 `namespace`，这样它的 id 就是
+`<namespace>:<name>@<version>`。命名空间写的是二进制的产出者：原样发布上游的 release 时用上游的所有者；
+重新打包、打补丁或自己构建的用你自己的标识（资产由你自己托管，并在 PR 里写明可复现的过程）。由官方维护者
+维护的包（所有者名单见 `.github/official-owners.txt`）可以不写，即 `xim`
+（[分发规范](../specs/distribution-policy.md)）。
+
+**二进制**在两个索引里只在本仓库发布：mcpp-index 只放源码或胶水代码，并引用这里的包（同一份规范）。
+每个二进制都要写明来源、产出者、允许再分发的许可和 sha256。
 
 每个架构都要有 sha256。没有权威 hash 时，先保留旧写法，等资源和它的 sidecar 都存在后
 再迁移；不能发布没有 hash 的新官方二进制版本。
@@ -120,6 +125,8 @@ end
   改 `PATH`（隔离测试会让这些失败）。
 - `libs/` 下的共享模块替多个 xpkg 回答同一类问题：`xim.pkgindex.winpath`
   （Windows 程序接受的路径）、`xim.pkgindex.payload`（归档落地，再点名没落地的文件）、
+  `xim.pkgindex.library`（`mcpp pack` 写出的库包、它的描述与映像的运行时，见
+  [openkal 程序](14-openkal-programs.md)）、
   `xim.pkgindex.shortcut`（开始菜单/桌面快捷方式，按契约 best-effort）。
   import 它们而不是拷贝代码；各模块的文件头注释即参考文档。预构建的 MSVC 程序
   若导入表引用 VC++ 运行时 DLL，声明 `xim:vcruntime` 并把它的 `bin/` 拷到可执行
@@ -256,6 +263,10 @@ XLINGS_HOME="$TMP_HOME" xlings remove <name> -y
 实际响应及其 sha256。
 
 ## PR
+
+先在自己的 fork 上开 PR 跑通，再向本仓库开 PR，并附上 fork 的运行链接（命令见
+[分发规范](../specs/distribution-policy.md#the-pull-request-g6)）。分支直接在本仓库的维护者和自动更新
+bot 豁免。
 
 描述中写明：
 

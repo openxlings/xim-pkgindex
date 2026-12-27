@@ -54,18 +54,39 @@ git commit -m "<type>(<scope>): <description>"
 `docs(agents): add AGENTS.md`. One concern per pull request; split unrelated changes into
 separate branches, each on the latest `main`.
 
-### 4. Push and open the pull request
+### 4. Push and open the pull request: your fork first
+
+A contributor whose branch is in a fork opens the pull request **on the fork** first, lets it
+pass, then opens it on the index from the same branch. The fork's `main` is not touched.
 
 ```bash
+# once: enable Actions on the fork (a fork has them off)
+git fetch upstream main                               # upstream = openxlings/xim-pkgindex
+git push origin upstream/main:refs/heads/ci-base      # the base to compare against, on the fork
 git push -u origin <branch>
-gh pr create --base main --title "<commit-style title>" --body-file <description.md>
+gh pr create --repo <you>/xim-pkgindex --base ci-base --head <branch> --body-file <description.md>
+gh pr checks <number> --repo <you>/xim-pkgindex       # passed: `required` green, the rest green or skipped
+gh pr create --repo openxlings/xim-pkgindex --base main --head <you>:<branch> \
+    --title "<commit-style title>" --body-file <description.md>
 ```
+
+The description of the index's pull request links the fork's one, its run and the head SHA
+(the template's Fork CI section). A later push updates both; update the link and the SHA. After a
+rebase, push `ci-base` again. Close the fork pull request when the index's one is merged. A
+failure of infrastructure the change does not touch is listed with its link and the reason.
+
+Exempt: maintainers whose branch is in `openxlings/xim-pkgindex`, and the update bot. They push the
+branch and open the pull request here directly, and write `N/A` under Fork CI.
+
+The rule is G6 of `docs/specs/distribution-policy.md`.
 
 The description states:
 
 - **what** the package or change is, and the platforms and architectures it covers;
+- **Fork CI**: the fork's pull request, its run, the head SHA and the result (or `N/A` if exempt);
 - **resources**: the source and its tier, the version, the mirror (or "none"), the sha256s and how
-  you checked them; for unofficial packaging the namespace and the reproducible process;
+  you checked them; for a binary, who produced it and the licence that permits redistributing
+  it; for unofficial packaging the namespace and the reproducible process;
 - **environment**: whether install, config or uninstall touch the user's system, shell profile,
   `PATH` or configuration;
 - **what you ran**: commands, pytest, the isolated install per platform, with results;

@@ -98,7 +98,7 @@ runs:
         XLINGS_NON_INTERACTIVE: '1'
       run: |
         $ErrorActionPreference = 'Stop'
-        iex (Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/openxlings/xlings/8f255c05c069157318a8803be8587729f6b5f7ba/tools/other/quick_install.ps1' -UseBasicParsing).Content
+        iex (Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/openxlings/xlings/8f255c05c069157318a8803be8587729f6b5f7ba/tools/other/quick_install.ps1' -UseBasicParsing -MaximumRetryCount 5 -RetryIntervalSec 5).Content
         $homeDir = "$env:USERPROFILE\.xlings"
         if (-not (Test-Path "$homeDir\bin\xlings.exe")) { throw 'xlings executable missing' }
         Add-Content $env:GITHUB_ENV "XLINGS_HOME=$homeDir"
