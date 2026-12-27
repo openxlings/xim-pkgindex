@@ -13,4 +13,4 @@ os.environ.setdefault("LUA_INIT", "@" + _MODULE_NAMES)
 
 def pytest_configure(config):
     for mark in ["static", "index", "isolation", "lifecycle", "verify"]:
-        config.addinivalue_line("markers", f"{mark}: L{['static','index','isolation','lifecycle','verify'].index(mark)} 测试层级")
+        config.addinivalue_line("markers", f"{mark}: test layer L{['static','index','isolation','lifecycle','verify'].index(mark)}")

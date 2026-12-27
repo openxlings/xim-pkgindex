@@ -64,9 +64,9 @@ class TestStatic:
         install() 里用 (build, docs/10-adding-a-package.md, Dependencies)。"""
         deps = declared_deps(PKG_FILE)
         for plat in ("windows", "linux", "macosx"):
-            assert "xim:qt@6.11.1" in deps[plat]["runtime"], f"{plat} 缺 xim:qt@6.11.1 依赖"
-            assert "xim:7zip" in deps[plat]["build"], f"{plat} 缺 xim:7zip build 依赖"
-            assert "xim:7zip" not in deps[plat]["runtime"], f"{plat} 把 xim:7zip 声明成了 runtime 依赖"
+            assert "xim:qt@6.11.1" in deps[plat]["runtime"], f"{plat} lacks the xim:qt@6.11.1 dependency"
+            assert "xim:7zip" in deps[plat]["build"], f"{plat} lacks the xim:7zip build dependency"
+            assert "xim:7zip" not in deps[plat]["runtime"], f"{plat} declares xim:7zip as a runtime dependency"
 
     @pytest.mark.static
     def test_linux_declares_the_loader_so_its_tools_run(self, meta):
@@ -75,16 +75,16 @@ class TestStatic:
         loader 和 RUNPATH=$ORIGIN/../lib 启动, 找不到 xim:qt 的 Qt 库, 回落到发行版自己的
         libQt6Core 或报 GLIBC_2.43 not found。"""
         deps = declared_deps(PKG_FILE)
-        assert "xim:glibc" in deps["linux"]["runtime"], "linux 缺 xim:glibc (没有它不会 elfpatch)"
+        assert "xim:glibc" in deps["linux"]["runtime"], "linux lacks xim:glibc (without it there is no elfpatch)"
         assert "xim:qt@6.11.1" in deps["linux"]["runtime"]
         # elfpatch 写入的 RPATH 只含这里直接声明的包, 不含 xim:qt 的传递依赖: 本包的 ELF
         # 直接用到的库必须在这里再声明 (qsb 缺 libxkbcommon.so.0 就是这个原因)
         for dep in ("xim:gcc-runtime", "xim:libglvnd", "xim:libxkbcommon", "xim:libX11",
                     "xim:libXext", "xim:libXrandr", "xim:libdrm", "xim:wayland", "xim:zlib", "xim:glib"):
-            assert dep in deps["linux"]["runtime"], f"linux 缺 {dep}"
+            assert dep in deps["linux"]["runtime"], f"linux lacks {dep}"
         # 这个闭包只有 Linux 需要: Windows/macOS 不声明 loader
         for plat in ("windows", "macosx"):
-            assert "xim:glibc" not in deps[plat]["runtime"], f"{plat} 不该声明 xim:glibc"
+            assert "xim:glibc" not in deps[plat]["runtime"], f"{plat} should not declare xim:glibc"
 
     @pytest.mark.static
     def test_linux_runtime_closure_is_versioned_and_marked(self, meta):
@@ -92,13 +92,13 @@ class TestStatic:
         Windows/macOS 已装的 128-160 MB 载荷不会被判为过期而重下。"""
         raw = meta.raw_content
         m = re.search(r'linux\s*=\s*\{.*?\n        \},', raw, re.DOTALL)
-        assert m, "找不到 linux 块"
+        assert m, "the linux block was not found"
         block = m.group(0)
-        assert re.search(r'\["6\.11\.1"\]\s*=\s*\{\s*revision\s*=\s*1\s*\}', block), "linux 的 6.11.1 未声明 revision = 1"
+        assert re.search(r'\["6\.11\.1"\]\s*=\s*\{\s*revision\s*=\s*1\s*\}', block), "6.11.1 of linux does not declare revision = 1"
         assert re.search(r'exports\s*=\s*\{\s*runtime\s*=\s*\{\s*libdirs\s*=\s*\{\s*"lib"', block)
         for plat in ("windows", "macosx"):
             mm = re.search(rf'{plat}\s*=\s*\{{.*?\n        \}},', raw, re.DOTALL)
-            assert mm and "revision" not in mm.group(0), f"{plat} 不该变 revision"
+            assert mm and "revision" not in mm.group(0), f"the revision of {plat} should not change"
         assert 'pkginfo.platform() == "linux" then qtsdk.mark_runtime(marker_path())' in raw
         assert 'pkginfo.platform() == "linux" and not qtsdk.runtime_current(marker)' in raw
 
@@ -112,14 +112,14 @@ class TestStatic:
         body = _addons_table()
         for plat, expect_n in EXPECTED_ADDON_COUNT.items():
             m = re.search(rf'\["{plat}"\]\s*=\s*\{{(.*?)\n    \}},', body, re.DOTALL)
-            assert m, f"ADDONS 里没有 {plat}"
+            assert m, f"ADDONS has no {plat}"
             block = m.group(1)
             entries = re.findall(
                 r'\{\s*module\s*=\s*"([^"]+)"\s*,\s*name\s*=\s*"([^"]+)"\s*,'
                 r'\s*path\s*=\s*"([^"]+)"\s*,\s*sha256\s*=\s*"([0-9a-fA-F]{64})"\s*\}',
                 block)
             assert len(entries) == expect_n, (
-                f"{plat}: 期望 {expect_n} 个 archive 条目, 实际解析到 {len(entries)}"
+                f"{plat}: expected {expect_n} archive entries, parsed {len(entries)}"
             )
 
     @pytest.mark.static
@@ -131,7 +131,7 @@ class TestStatic:
         for plat in EXPECTED_ADDON_COUNT:
             m = re.search(rf'\["{plat}"\]\s*=\s*\{{(.*?)\n    \}},', body, re.DOTALL)
             mods = re.findall(r'module\s*=\s*"([^"]+)"', m.group(1))
-            assert len(mods) == len(set(mods)), f"{plat}: 出现重复 module: {mods}"
+            assert len(mods) == len(set(mods)), f"{plat}: duplicate module: {mods}"
 
 
 class TestIndex:
@@ -221,7 +221,7 @@ class TestVerify:
         r = subprocess.run([os.path.join(d, "bin", "qsb"), "--qt6", "-o", str(out), str(src)],
                             capture_output=True, text=True, timeout=60)
         assert r.returncode == 0, f"qsb failed: {r.stderr}"
-        assert out.is_file() and out.stat().st_size > 0, "qsb 没有写出 .qsb"
+        assert out.is_file() and out.stat().st_size > 0, "qsb did not write the .qsb"
 
     @pytest.mark.verify
     @skip_if_not('linux')
@@ -232,7 +232,7 @@ class TestVerify:
         exe = os.path.join(d, "bin", "qsb")
         prog = subprocess.run(["readelf", "-l", exe], capture_output=True, text=True).stdout
         m = re.search(r"Requesting program interpreter: (\S+?)\]", prog)
-        assert m, f"没有解释器: {prog[:300]}"
-        assert not m.group(1).startswith("/lib64/"), f"解释器仍是系统的: {m.group(1)}"
+        assert m, f"no interpreter: {prog[:300]}"
+        assert not m.group(1).startswith("/lib64/"), f"the interpreter is still the system's: {m.group(1)}"
         dyn = subprocess.run(["readelf", "-d", exe], capture_output=True, text=True).stdout
-        assert "xim-x-qt" in dyn, f"RUNPATH/RPATH 没有 xim:qt 的 lib: {dyn}"
+        assert "xim-x-qt" in dyn, f"RUNPATH/RPATH lacks the lib of xim:qt: {dyn}"

@@ -45,10 +45,10 @@ class TestStatic:
         都按同一个摘要校验, 所以"多来源"不会变成"多份可信来源"。
         """
         entries = payload_entries(PKG_FILE)
-        assert entries, "没有解析到任何 payload"
+        assert entries, "no payload was parsed"
         for e in entries:
-            assert e["sha256"], f"{e['name']} 没有 sha256"
-            assert e["urls"], f"{e['name']} 没有任何下载地址"
+            assert e["sha256"], f"{e['name']} has no sha256"
+            assert e["urls"], f"{e['name']} has no download address"
 
     @pytest.mark.static
     def test_the_core_win32_import_libraries_are_shipped(self):
@@ -67,7 +67,7 @@ class TestStatic:
         """
         names = [e["name"] for e in payload_entries(PKG_FILE)]
         assert any("Store Apps Libs" in n and "Managed" not in n for n in names), \
-            f"缺核心 Win32 导入库的 MSI(Store Apps Libs): {names}"
+            f"the MSI with the core Win32 import libraries (Store Apps Libs) is missing: {names}"
 
     @pytest.mark.static
     def test_every_header_and_tool_msi_named_store_apps_is_shipped(self):
@@ -96,9 +96,9 @@ class TestStatic:
         def has(frag):
             return any(frag in n for n in names)
 
-        assert has("Store Apps Headers-"), f"缺 um 头 (Store Apps Headers): {names}"
-        assert has("Store Apps Headers OnecoreUap"), f"缺 shared 头 (OnecoreUap): {names}"
-        assert has("Store Apps Tools"), f"缺 rc.exe/mt.exe (Store Apps Tools): {names}"
+        assert has("Store Apps Headers-"), f"um headers missing (Store Apps Headers): {names}"
+        assert has("Store Apps Headers OnecoreUap"), f"shared headers missing (OnecoreUap): {names}"
+        assert has("Store Apps Tools"), f"rc.exe/mt.exe missing (Store Apps Tools): {names}"
 
     @pytest.mark.static
     def test_required_files_covers_every_payload_that_matters(self):
@@ -117,7 +117,7 @@ class TestStatic:
                          if not l.lstrip().startswith("--"))
         for f in ("corecrt.h", "winnt.h", "windef.h", "kernel32.lib",
                   "gdi32.lib", "rc.exe", "mt.exe"):
-            assert f in code, f"required_files() 没覆盖 {f}"
+            assert f in code, f"required_files() does not cover {f}"
 
     @pytest.mark.static
     def test_installed_asserts_files_not_directories(self):
@@ -140,9 +140,9 @@ class TestStatic:
         code = "\n".join(l for l in body.splitlines()
                          if not l.lstrip().startswith("--"))
         for f in ("corecrt.h", "kernel32.lib", "rc.exe"):
-            assert f in code, f"installed() 没有按文件名检查 {f}"
+            assert f in code, f"installed() does not check {f} by file name"
         assert "os.isdir" not in code, \
-            "installed() 不该用 os.isdir —— 目录存在不代表里面有链接需要的文件"
+            "installed() should not use os.isdir: a directory being there does not mean the files needed to link are in it"
 
     @pytest.mark.static
     def test_mirror_never_replaces_the_official_address(self):
@@ -153,10 +153,10 @@ class TestStatic:
         for e in payload_entries(PKG_FILE):
             official = [u for u in e["urls"]
                         if "download.visualstudio.microsoft.com" in u]
-            assert official, f"{e['name']} 丢掉了官方地址: {e['urls']}"
+            assert official, f"{e['name']} lost its official address: {e['urls']}"
             if len(e["urls"]) > 1:
                 assert e["urls"][-1] == official[-1], \
-                    f"{e['name']} 的官方地址应当是最后的回退"
+                    f"the official address of {e['name']} should be the last fallback"
 
     @pytest.mark.static
     def test_local_file_name_comes_from_entry_name_not_the_url(self):
@@ -169,12 +169,12 @@ class TestStatic:
         """
         src = open(PKG_FILE, encoding='utf-8').read()
         assert 'path.join(dir, entry.name)' in src, \
-            "fetch_verified 必须用 entry.name 作为落盘文件名"
+            "fetch_verified must use entry.name as the file name on disk"
         for e in payload_entries(PKG_FILE):
             mirrored = [u for u in e["urls"] if "gitcode.com" in u]
             if mirrored and e["name"].endswith(".cab"):
                 assert mirrored[0].endswith(".cab.bin"), \
-                    f"{e['name']} 的镜像地址扩展名不对: {mirrored[0]}"
+                    f"wrong extension on the mirror address of {e['name']}: {mirrored[0]}"
 
 
 class TestIndex:

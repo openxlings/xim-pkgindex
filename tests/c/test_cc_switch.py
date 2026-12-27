@@ -40,7 +40,7 @@ class TestStatic:
     @pytest.mark.static
     def test_all_platforms_declared(self, meta):
         for plat in ("linux", "windows", "macosx"):
-            assert meta.platforms.get(plat), f"xpm 缺少 {plat} 平台"
+            assert meta.platforms.get(plat), f"xpm has no {plat} platform"
 
 
 class TestIndex:
@@ -86,13 +86,13 @@ class TestDesign:
         content = open(PKG_FILE, encoding='utf-8').read()
         assert "gitcode.com/xlings-res/cc-switch" in content
         refs = set(re.findall(r'\["latest"\]\s*=\s*\{\s*ref\s*=\s*"([^"]+)"', content))
-        assert len(refs) == 1, f"三平台 latest.ref 不一致: {refs}"
+        assert len(refs) == 1, f"latest.ref differs between the three platforms: {refs}"
         latest = refs.pop()
         mirrored = re.findall(
             r'\["%s"\]\s*=\s*_(?:linux|macosx|windows)\([^)]*,\s*true\)' % re.escape(latest),
             content)
         assert len(mirrored) == 3, \
-            f"latest={latest} 应在三个平台都开启 CN 镜像, 实际 {len(mirrored)}"
+            f"latest={latest} should have the CN mirror on all three platforms, found {len(mirrored)}"
 
     @pytest.mark.static
     def test_single_executable_layout(self):

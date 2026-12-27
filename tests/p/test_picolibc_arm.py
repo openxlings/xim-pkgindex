@@ -66,8 +66,8 @@ class TestStatic:
         """载荷是目标代码, 与宿主无关 ⇒ 三个平台必须是同一个 sha256."""
         import re
         hashes = set(re.findall(r'sha256 = "([0-9a-f]{64})"', source_text))
-        assert len(hashes) == 1, f"期望全平台同一个 sha256, 实际 {len(hashes)} 个"
-        assert source_text.count("sha256 =") == 3, "linux/macosx/windows 各一条"
+        assert len(hashes) == 1, f"expected one sha256 for every platform, found {len(hashes)}"
+        assert source_text.count("sha256 =") == 3, "one each for linux, macosx and windows"
 
     @pytest.mark.static
     def test_every_profile_is_keyed_by_triple(self, source_text):
@@ -77,11 +77,11 @@ class TestStatic:
         `<march>/<mabi>` 做键 = 软硬浮点静默互相覆盖, 构建期毫无迹象。
         """
         for triple, _ in PROFILES:
-            assert f'triple = "{triple}"' in source_text, f"profiles 表缺 {triple}"
+            assert f'triple = "{triple}"' in source_text, f"the profiles table lacks {triple}"
         assert 'path.join(dir, "lib", p.triple)' in source_text, \
-            "install 不是按三元组找 lib 目录"
+            "install does not look up the lib directory by triple"
         assert "p.march" not in source_text and "p.mabi" not in source_text, \
-            "还在用 <march>/<mabi> 做键, 软硬浮点会互相覆盖"
+            "still keyed by <march>/<mabi>: soft and hard float would overwrite each other"
 
     @pytest.mark.static
     def test_install_hook_checks_the_builtins(self, source_text):
@@ -92,17 +92,17 @@ class TestStatic:
         ninja 报 "no work to do"。所以它以 `armv6m-none-eabi` 构建、产出
         `libclang_rt.builtins-armv6m.a`, 再以 mcpp 会索取的名字存进载荷。
         """
-        assert 'libclang_rt.builtins-' in source_text, "install hook 不再检查 builtins"
+        assert 'libclang_rt.builtins-' in source_text, "the install hook no longer checks the builtins"
         for _, arch in PROFILES:
-            assert f'arch = "{arch}"' in source_text, f"profiles 表缺 {arch}"
+            assert f'arch = "{arch}"' in source_text, f"the profiles table lacks {arch}"
 
     @pytest.mark.static
     def test_target_headers_do_not_enter_the_host_sysroot(self, source_text):
         """这些是 thumb*-none-eabi 的**目标**头, 不是宿主库的头."""
         assert "subos_sysrootdir" not in source_text, \
-            "目标头绝不能发布进 subos sysroot"
+            "target headers must never be published into the subos sysroot"
         assert "xvm.files" not in source_text, \
-            "目标头绝不能声明成 subos 文件"
+            "target headers must never be declared as subos files"
 
     @pytest.mark.static
     def test_no_auto_update_or_self_mirror(self, source_text):
@@ -153,7 +153,7 @@ class TestVerify:
         """
         roots = [d for d in os.listdir(xpkgs_dir())
                  if d.endswith("-x-picolibc-arm")]
-        assert roots, "载荷未落盘"
+        assert roots, "the payload is not on disk"
         base = os.path.join(xpkgs_dir(), roots[0])
         version = sorted(os.listdir(base))[-1]
         root = os.path.join(base, version)
@@ -163,9 +163,9 @@ class TestVerify:
             incdir = os.path.join(root, "include", triple)
             for name in REQUIRED_LIB_FILES + [f"libclang_rt.builtins-{arch}.a"]:
                 assert os.path.isfile(os.path.join(libdir, name)), \
-                    f"缺 lib/{triple}/{name}"
+                    f"lib/{triple}/{name} is missing"
             assert os.path.isfile(os.path.join(incdir, "stdio.h")), \
-                f"缺 include/{triple}/stdio.h"
+                f"include/{triple}/stdio.h is missing"
 
     @pytest.mark.verify
     @skip_if_not('linux')
@@ -178,7 +178,7 @@ class TestVerify:
         """
         roots = [d for d in os.listdir(xpkgs_dir())
                  if d.endswith("-x-picolibc-arm")]
-        assert roots, "载荷未落盘"
+        assert roots, "the payload is not on disk"
         base = os.path.join(xpkgs_dir(), roots[0])
         version = sorted(os.listdir(base))[-1]
         root = os.path.join(base, version)
@@ -188,4 +188,4 @@ class TestVerify:
             a = open(os.path.join(root, "lib", soft, "libc.a"), "rb").read()
             b = open(os.path.join(root, "lib", hard, "libc.a"), "rb").read()
             assert a != b, (
-                f"{soft} 与 {hard} 的 libc.a 完全相同 —— 两档塌成了一份")
+                f"libc.a of {soft} and of {hard} are identical: the two profiles collapsed into one")

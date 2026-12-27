@@ -64,7 +64,7 @@ class TestStatic:
                 code,
             )
             assert len(aliases) == len(PLATFORMS), \
-                f"{plain} -> {full} 别名应覆盖 {PLATFORMS}, 实际 {len(aliases)} 个"
+                f"the {plain} -> {full} alias should cover {PLATFORMS}, found {len(aliases)}"
 
     @pytest.mark.static
     def test_cn_mirror_matches_published_versions(self, meta):
@@ -82,25 +82,25 @@ class TestStatic:
         pending = re.findall(
             r'url = "https://corretto\.aws/[^"]*17\.0\.20\.12\.1[^"]*"', code)
         assert len(global_urls) == len(MIRRORED_VERSIONS) * 5, \
-            f"GLOBAL 源数量: {len(global_urls)}"
+            f"number of GLOBAL sources: {len(global_urls)}"
         assert len(cn_urls) == len(MIRRORED_VERSIONS) * 5, \
-            f"CN 源数量: {len(cn_urls)}"
-        assert len(shas) == RESOURCE_COUNT, f"sha256 数量: {len(shas)}"
+            f"number of CN sources: {len(cn_urls)}"
+        assert len(shas) == RESOURCE_COUNT, f"number of sha256: {len(shas)}"
         assert len(pending) == 5, \
-            f"17.0.20.12.1 应有 5 个单 url 资源(镜像未发布): {len(pending)}"
+            f"17.0.20.12.1 should have 5 single-url resources (mirror not published): {len(pending)}"
 
     @pytest.mark.static
     def test_payload_layout_per_platform(self, meta):
         """三个平台的解包目录名各不相同, 缺任何一支都会装成空目录"""
         code = _code(meta.raw_content)
         assert '"amazon-corretto-" .. (feature or version) .. ".jdk"' in code, \
-            "macOS 是 .jdk bundle, 目录名只带 feature 版本"
+            "macOS ships a .jdk bundle whose directory name carries only the feature version"
         assert re.search(r'"Contents"\s*,\s*"Home"', code), \
-            "macOS payload 必须取内层 Contents/Home"
+            "the macOS payload must take the inner Contents/Home"
         assert '"jdk" .. java_version .. "_" .. build' in code, \
-            "windows 目录名是 jdk<java version>_<build>"
+            "the windows directory name is jdk<java version>_<build>"
         assert "archive_stem()" in code, \
-            "linux 目录名带 arch, 只能从归档名推导 (hook 里没有 os.arch)"
+            "the linux directory name carries the arch and can only come from the archive name (the hook has no os.arch)"
 
     @pytest.mark.static
     def test_shared_names_are_flavor_scoped(self, meta):
@@ -112,17 +112,17 @@ class TestStatic:
         """
         code = _code(meta.raw_content)
         assert re.search(r'flavor\s*=\s*FLAVOR', code), \
-            "共享程序名必须以 flavor 注册 (xvm.add 的 flavor, xpkg §7.2)"
+            "a shared program name must be registered with a flavor (the flavor of xvm.add, xpkg §7.2)"
         assert re.search(r'xvm\.remove\(prog,\s*\{\s*flavor\s*=\s*FLAVOR\s*\}\)', code), \
-            "注销时以同一 flavor 指名"
-        assert "flavor_version" not in code, "版本由 xvm.add 组成, 配方不再手写 <version>-<flavor>"
+            "unregistering names the same flavor"
+        assert "flavor_version" not in code, "xvm.add composes the version; the recipe no longer writes <version>-<flavor> by hand"
         assert 'type = "group"' in code, \
-            "binding root 应为 group 节点, 否则会留下永远失败的孤儿 shim"
+            "the binding root should be a group node, or it leaves an orphan shim that always fails"
 
     @pytest.mark.static
     def test_java_home_registered(self, meta):
         """JDK 只注册 shim 不给 JAVA_HOME 的话, maven/gradle 之类工具找不到它"""
-        assert "JAVA_HOME" in _code(meta.raw_content), "config 应通过 xvm envs 提供 JAVA_HOME"
+        assert "JAVA_HOME" in _code(meta.raw_content), "config should provide JAVA_HOME through xvm envs"
 
 
 class TestIndex:

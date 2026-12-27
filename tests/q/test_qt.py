@@ -62,12 +62,12 @@ class TestStatic:
     def test_linux_declares_its_runtime_closure(self, meta):
         """Qt 的 Linux 库按 SONAME 依赖 glib、libdbus、xcb 等，由依赖声明提供并写入 RUNPATH。"""
         m = re.search(r'linux\s*=\s*\{\s*deps\s*=\s*\{(.*?)\n            \}', meta.raw_content, re.DOTALL)
-        assert m, "linux 平台没有 deps 列表"
+        assert m, "the linux platform has no deps list"
         for dep in ("xim:glibc", "xim:glib", "xim:zstd", "xim:zlib", "xim:dbus", "xim:fontconfig",
                     "xim:freetype", "xim:libX11", "xim:libxkbcommon", "xim:libglvnd",
                     "xim:libxcb", "xim:xcb-util-wm", "xim:gcc-runtime", "xim:wayland",
                     "xim:krb5", "xim:brotli"):
-            assert f'"{dep}"' in m.group(1), f"linux deps 缺少 {dep}"
+            assert f'"{dep}"' in m.group(1), f"the linux deps lack {dep}"
         assert re.search(r'exports\s*=\s*\{\s*runtime\s*=\s*\{\s*libdirs\s*=\s*\{\s*"lib"', meta.raw_content)
         assert "qtsdk.mark_runtime(marker_path())" in meta.raw_content
         # plugins no provider serves are removed, so D2 holds under the xlings loader
@@ -85,7 +85,7 @@ class TestStatic:
         assert 'module = "vcruntime"' not in src
         assert '"bin", "msvcp140.dll"' not in src
         assert re.search(r'\["6\.11\.1"\]\s*=\s*\{\s*revision\s*=\s*1\s*\}', meta.raw_content), \
-            "windows 的 6.11.1 条目未声明 revision = 1"
+            "the 6.11.1 entry of windows does not declare revision = 1"
 
     @pytest.mark.static
     def test_declares_7zip_dependency(self, meta):
@@ -94,8 +94,8 @@ class TestStatic:
         用户的 PATH 上 (docs/10-adding-a-package.md, Dependencies)。"""
         deps = declared_deps(PKG_FILE)
         for plat in ("windows", "linux", "macosx"):
-            assert "xim:7zip" in deps[plat]["build"], f"{plat} 平台缺少 xim:7zip build 依赖"
-            assert "xim:7zip" not in deps[plat]["runtime"], f"{plat} 平台把 xim:7zip 声明成了 runtime 依赖"
+            assert "xim:7zip" in deps[plat]["build"], f"the {plat} platform lacks the xim:7zip build dependency"
+            assert "xim:7zip" not in deps[plat]["runtime"], f"the {plat} platform declares xim:7zip as a runtime dependency"
 
     @pytest.mark.static
     def test_base_table_has_every_platform_and_field(self):
@@ -106,14 +106,14 @@ class TestStatic:
         body = _base_table()
         for plat, expect_n in EXPECTED_BASE_COUNT.items():
             m = re.search(rf'\["{plat}"\]\s*=\s*\{{(.*?)\n    \}},', body, re.DOTALL)
-            assert m, f"BASE 里没有 {plat}"
+            assert m, f"BASE has no {plat}"
             block = m.group(1)
             entries = re.findall(
                 r'\{\s*module\s*=\s*"([^"]+)"\s*,\s*name\s*=\s*"([^"]+)"\s*,'
                 r'\s*path\s*=\s*"([^"]+)"\s*,\s*sha256\s*=\s*"([0-9a-fA-F]{64})"\s*\}',
                 block)
             assert len(entries) == expect_n, (
-                f"{plat}: 期望 {expect_n} 个 archive 条目, 实际解析到 {len(entries)}"
+                f"{plat}: expected {expect_n} archive entries, parsed {len(entries)}"
             )
 
     @pytest.mark.static
@@ -126,13 +126,13 @@ class TestStatic:
         path = os.path.join(project_root(), "libs/qtsdk.lua")
         src = open(path, encoding="utf-8").read()
         m = re.search(r'local FLAT_MODULE_SUBDIR = \{(.*?)\n\}', src, re.DOTALL)
-        assert m, "没找到 FLAT_MODULE_SUBDIR"
+        assert m, "FLAT_MODULE_SUBDIR was not found"
         flat_modules = re.findall(r'(\w+)\s*=\s*"(?:lib|bin)"', m.group(1))
-        assert flat_modules, "FLAT_MODULE_SUBDIR 是空的"
+        assert flat_modules, "FLAT_MODULE_SUBDIR is empty"
         body = _base_table()
         for mod in flat_modules:
             assert re.search(rf'module\s*=\s*"{mod}"', body), (
-                f"FLAT_MODULE_SUBDIR 里的 '{mod}' 在 BASE 表里找不到对应条目"
+                f"'{mod}' of FLAT_MODULE_SUBDIR has no entry in the BASE table"
             )
 
 
