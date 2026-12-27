@@ -11,7 +11,18 @@ package = {
     mcpp = "mcpp.toml",
     xpm = {
         linux = {
-            ["latest"] = { ref = "5.0.0" },
+            ["latest"] = { ref = "5.0.0.1" },
+            ["5.0.0.1"] = {
+                url = {
+                    GLOBAL = "https://github.com/xlings-res/opencv/releases/download/5.0.0.1/opencv-5.0.0.1-linux-${arch}.tar.gz",
+                    CN = "https://gitcode.com/xlings-res-1/opencv/releases/download/5.0.0.1/opencv-5.0.0.1-linux-${arch}.tar.gz",
+                },
+                sha256 = {
+                    ["aarch64"] = "ced4737edefc723f9684ccc8d33f7c64f6f7c7f21f8eaf9b332abbda5c498784",
+                    ["x86_64"] = "ee4debf628365235812abb0309aa5f5e37894cdf4900d57dc82330a4cf55dfcf",
+                },
+                deps = { "xim:ffmpeg-dev@>=8.1.2", "xim:glibc@>=2.38" },
+            },
             ["5.0.0"] = {
                 revision = 1,
                 url = {
@@ -24,7 +35,17 @@ package = {
             },
         },
         macosx = {
-            ["latest"] = { ref = "5.0.0" },
+            ["latest"] = { ref = "5.0.0.1" },
+            ["5.0.0.1"] = {
+                url = {
+                    GLOBAL = "https://github.com/xlings-res/opencv/releases/download/5.0.0.1/opencv-5.0.0.1-macos-${arch}.tar.gz",
+                    CN = "https://gitcode.com/xlings-res-1/opencv/releases/download/5.0.0.1/opencv-5.0.0.1-macos-${arch}.tar.gz",
+                },
+                sha256 = {
+                    ["aarch64"] = "c2c70376d758025cc9e14a2223dd4353ebc6b4218183f4efe67805185191019f",
+                },
+                deps = { "xim:ffmpeg-dev@>=8.1.2" },
+            },
             ["5.0.0"] = {
                 url = {
                     GLOBAL = "https://github.com/xlings-res/opencv/releases/download/5.0.0/opencv-5.0.0-macos-${arch}.tar.gz",
@@ -36,7 +57,18 @@ package = {
             },
         },
         windows = {
-            ["latest"] = { ref = "5.0.0" },
+            ["latest"] = { ref = "5.0.0.1" },
+            ["5.0.0.1"] = {
+                url = {
+                    GLOBAL = "https://github.com/xlings-res/opencv/releases/download/5.0.0.1/opencv-5.0.0.1-windows-${arch}.tar.gz",
+                    CN = "https://gitcode.com/xlings-res-1/opencv/releases/download/5.0.0.1/opencv-5.0.0.1-windows-${arch}.tar.gz",
+                },
+                sha256 = {
+                    ["aarch64"] = "c8079121b4c0797af82a93569338467b534f0e99e1312939318cea0932a6f77e",
+                    ["x86_64"] = "2a33ede455840545d08cbc8b84b2e1b6fa6912ec343272aa431c7f501c6c776a",
+                },
+                deps = { "xim:ffmpeg-dev@>=8.1.2" },
+            },
             ["5.0.0"] = {
                 url = {
                     GLOBAL = "https://github.com/xlings-res/opencv/releases/download/5.0.0/opencv-5.0.0-windows-${arch}.tar.gz",
@@ -53,7 +85,7 @@ package = {
 import("xim.pkgindex.library")
 
 -- the leg whose .pc and .cps an environment of each system is shown
-local legs = { ["macosx-aarch64"] = "lib/aarch64-macos", ["windows-x86_64"] = "lib/x86_64-windows-msvc" }
+local legs = { ["linux-aarch64"] = "lib/aarch64-linux-gnu", ["macosx-aarch64"] = "lib/aarch64-macos", ["windows-aarch64"] = "lib/aarch64-windows-msvc", ["windows-x86_64"] = "lib/x86_64-windows-msvc" }
 
 function install()
     return library.install(legs)
