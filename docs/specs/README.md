@@ -10,6 +10,7 @@ use them; these say exactly what is accepted.
 | [V2 changelog](xpackage-v2-changelog.md) | what changed in V2 and in its tooling |
 | [Template](xpackage-template.lua) | a V2 xpkg to copy |
 | [url-template](url-template.md) | the legacy opt-in for automatic version updates |
+| [Distribution policy](distribution-policy.md) | where binaries are published, package namespaces, the fork-first pull request |
 | [Legacy V1](legacy/V1/xpackage-spec.md), [V0](legacy/V0/xpackage-spec.md) | earlier formats, still read by clients; deprecated, not translated |
 
 How an index is distributed to clients, and how a snapshot names the clients it

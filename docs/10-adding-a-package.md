@@ -78,9 +78,17 @@ users fetch that copy only once a `CN` leg points to it. Leave `ci.mirror` out i
 CN mirror in `url`: the lint rejects a changed package that declares both. A mirror never overwrites a
 `url`, `ci` or `CN` you wrote. Details: [CI: Mirror and Update](13-ci-mirror-and-update.md).
 
-A repack, a patched build or any packaging you maintain yourself sets
-`namespace = "<your handle>"` in `package`, so its id is `<namespace>:<name>@<version>`; host
-the asset yourself and give its reproducible process in the pull request.
+**Namespace.** A new package that the community or a third party maintains sets
+`namespace` in `package`, so its id is `<namespace>:<name>@<version>`. The namespace names
+who produced the binaries: an upstream's release published as it is takes the upstream's owner;
+a repack, a patched build or a build of your own takes your handle (host the asset yourself and
+give its reproducible process in the pull request). A package the official maintainers keep
+(owners in `.github/official-owners.txt`) may leave it out, and is then `xim`
+([Distribution policy](specs/distribution-policy.md)).
+
+**Binaries** are published here and nowhere else in the two indexes: mcpp-index holds source or
+glue and refers to the package (the same policy). State where each binary comes from, who
+produced it, the licence that permits redistributing it, and its sha256.
 
 Every architecture has its sha256. Without an authoritative hash, keep the old
 form until the resource and its sidecar exist; never publish a new official
@@ -314,6 +322,10 @@ For several architectures, check the resolution on x86_64 and aarch64; for
 mirrors, the real GLOBAL and CN responses and their sha256s.
 
 ## The pull request
+
+Open it on your fork first, let it pass, then open it here and link the fork's run
+([Distribution policy](specs/distribution-policy.md#the-pull-request-g6) has the commands).
+Maintainers whose branch is in this repository, and the update bot, are exempt.
 
 The description gives:
 
