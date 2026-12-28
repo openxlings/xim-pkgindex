@@ -11,12 +11,12 @@
   },
   {
     "what": "kernel-virt",
-    "version": "6.12.112-r3",
+    "version": "6.12.112-r4",
     "arch": "x86_64"
   },
   {
     "what": "kernel-virt",
-    "version": "6.12.112-r3",
+    "version": "6.12.112-r4",
     "arch": "aarch64"
   },
   {
