@@ -1,4 +1,6 @@
 package = {
+    -- macOS and Windows have it from r4 on (below); Linux carries the revisions before it.
+    platform_versions_diverge = true,
     spec = "1",
 
     homepage = "https://www.kernel.org",
@@ -24,7 +26,17 @@ package = {
     -- machine need; a real machine's hardware is linux-kernel's (generic).
     xpm = {
         linux = {
-            ["latest"] = { ref = "6.12.112-r3" },
+            ["latest"] = { ref = "6.12.112-r4" },
+            -- r4: kernel-virt.config adds what an environment inside a machine asks for -- overlayfs (its root
+            -- is layers), memory and processor limits for a group of processes, program formats of its own --
+            -- and pvpanic and virtio's sound card. The same 6.12.112 source.
+            ["6.12.112-r4"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    x86_64 = "405bb9541ecf8fffda107bbf406825b7190fdeeb4e3975f1062d7cc2cd68acdd",
+                    aarch64 = "e344e4c91d4b79bcc6d11b5de035d22306427e3aee8931c77a1c866b0cd47978",
+                },
+            },
             -- r3: kernel-virt.config adds DRM, virtio-gpu, the fbdev emulation
             -- and sync files, built in -- a machine's GPU through virgl when its
             -- host's qemu has GL (xlings design 2026-10-20 WuXian §7.5). The
@@ -68,6 +80,29 @@ package = {
                 },
             },
         },
+        -- THE SAME ARCHIVES WHERE THE HOST IS NO LINUX: a machine of Luban's boots this kernel there too, by the
+        -- system's own hypervisor (docs/12-systems.md of luban-os/luban), and it is a file that nothing of the
+        -- host runs. A machine is of its host's architecture: aarch64 on macOS, x86_64 on Windows.
+        macosx = {
+            ["latest"] = { ref = "6.12.112-r4" },
+            ["6.12.112-r4"] = {
+                url = {
+                    GLOBAL = "https://github.com/xlings-res/linux-kernel-virt/releases/download/6.12.112-r4/linux-kernel-virt-6.12.112-r4-linux-aarch64.tar.gz",
+                    CN = "https://gitcode.com/xlings-res/linux-kernel-virt/releases/download/6.12.112-r4/linux-kernel-virt-6.12.112-r4-linux-aarch64.tar.gz",
+                },
+                sha256 = { aarch64 = "e344e4c91d4b79bcc6d11b5de035d22306427e3aee8931c77a1c866b0cd47978" },
+            },
+        },
+        windows = {
+            ["latest"] = { ref = "6.12.112-r4" },
+            ["6.12.112-r4"] = {
+                url = {
+                    GLOBAL = "https://github.com/xlings-res/linux-kernel-virt/releases/download/6.12.112-r4/linux-kernel-virt-6.12.112-r4-linux-x86_64.tar.gz",
+                    CN = "https://gitcode.com/xlings-res/linux-kernel-virt/releases/download/6.12.112-r4/linux-kernel-virt-6.12.112-r4-linux-x86_64.tar.gz",
+                },
+                sha256 = { x86_64 = "405bb9541ecf8fffda107bbf406825b7190fdeeb4e3975f1062d7cc2cd68acdd" },
+            },
+        },
     },
 }
 
@@ -91,6 +126,8 @@ function install()
             os.mv(payload, dir)
         end
     end
+    -- Elsewhere no root is projected from it: who starts a machine opens the file.
+    if not is_host("linux") then return os.isfile(path.join(modules_dir(), "vmlinuz")) end
     -- Its own name for the scope's lib/ (linux-kernel's is vmlinuz): two
     -- kernels in one scope are two names, not two sources for one.
     local own = path.join(modules_dir(), "vmlinuz-virt")
@@ -99,6 +136,7 @@ function install()
 end
 
 function config()
+    if not is_host("linux") then return true end
     -- A library entry, not a program: a root's projection takes the
     -- payload's lib/modules from it.
     xvm.add("linux-kernel-virt", {
@@ -111,6 +149,6 @@ function config()
 end
 
 function uninstall()
-    xvm.remove("linux-kernel-virt")
+    if is_host("linux") then xvm.remove("linux-kernel-virt") end
     return true
 end
