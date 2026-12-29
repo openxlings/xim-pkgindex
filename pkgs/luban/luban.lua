@@ -2,10 +2,10 @@ package = {
     spec = "1",
 
     name = "luban",
-    description = "luban: the Luban OS command -- environments, machines and images of this home",
+    description = "luban: programs and agents, each in an environment that says what it finds, what it may reach and what becomes of its changes; systems and machines made from the same",
 
-    homepage = "https://github.com/openxlings/xlings",
-    repo = "https://github.com/openxlings/xlings",
+    homepage = "https://github.com/luban-os/luban",
+    repo = "https://github.com/luban-os/luban",
     licenses = {"Apache-2.0"},
 
     type = "package",
@@ -14,14 +14,20 @@ package = {
     categories = {"tools", "luban", "subos"},
     keywords = {"luban", "luban-os", "subos", "environment", "machine", "image"},
 
-    -- The luban command (openxlings/xlings, apps/luban), released with xlings
-    -- at the same date version as its own payload: bin/luban of that xlings
-    -- archive (tools/luban_release.sh; mirrored to xlings-res/luban). Static,
-    -- like xlings. It drives the xlings of the home it runs in (the one beside
-    -- it, else $XLINGS_HOME/bin/xlings). An xlings home also carries a luban in
-    -- <home>/bin; this package puts luban in the routing table, so it is on the
-    -- PATH every shell of the home has -- cmd, Git Bash, a PowerShell that runs
-    -- no profile -- and is managed like every other program.
+    -- TWO PROGRAMS OF ONE NAME, one after the other. From 2026.12.28.1 it is luban-os/luban's own release: ok images,
+    -- the same bytes on every system, and beside them what starts them. A payload is the directory
+    -- luban-<version>-<os>-<arch>/, and `luban` alone is registered, so that it is on the PATH every shell of the
+    -- home has -- cmd, Git Bash, a PowerShell that runs no profile.
+    --   bin/okrun         the loader of images
+    --   bin/luban         a link to it (Windows: luban.exe, a copy), with its launch record luban.okrun
+    --   lib/<arch>/*.oke  luban, luban-init, luban-service, luban-agent
+    --   bin/openhal-*     the providers of processors, windows, graphics cards and sound, of this system
+    --   lib/<arch>/machine/  macOS and Windows: what the Linux of a person's systems begins with
+    -- A machine's kernel is a package of its own, xim:linux-kernel-virt, which who makes one is told of.
+    --
+    -- Up to 2026.12.5.2 it is the command that was released with xlings (openxlings/xlings, apps/luban), one static
+    -- program that drives the xlings of the home it runs in. Its systems are worked in by the newer one, but for the
+    -- first one it made in a home, which comes over by `luban export` and `luban import` (luban-os/luban, CHANGELOG).
     programs = {"luban"},
     xvm_enable = true,
 
@@ -33,7 +39,14 @@ package = {
 
     xpm = {
         linux = {
-            ["latest"] = { ref = "2026.12.5.2" },
+            ["latest"] = { ref = "2026.12.28.1" },
+            ["2026.12.28.1"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    aarch64 = "41468b38c50f36461ba3d9456407cab62549c36385f1f0055d5e0f9b45a76552",
+                    x86_64 = "68f0117c912ab762f75dada311432727c29c587528861fb6082b27c5c58fe561",
+                },
+            },
             ["2026.12.5.2"] = {
                 url = "XLINGS_RES",
                 sha256 = {
@@ -225,7 +238,13 @@ package = {
             },
         },
         macosx = {
-            ["latest"] = { ref = "2026.12.5.2" },
+            ["latest"] = { ref = "2026.12.28.1" },
+            ["2026.12.28.1"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    aarch64 = "b89ff6acb38bef47a867d415bf091e0771e9b2e27c8178f4ddce99d4f363b533",
+                },
+            },
             ["2026.12.5.2"] = {
                 url = "XLINGS_RES",
                 sha256 = {
@@ -390,7 +409,13 @@ package = {
             },
         },
         windows = {
-            ["latest"] = { ref = "2026.12.5.2" },
+            ["latest"] = { ref = "2026.12.28.1" },
+            ["2026.12.28.1"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    x86_64 = "4eb44aaed8f8b3349670ae346c264f3f72459a3ed067081645bd1f99f47de4df",
+                },
+            },
             ["2026.12.5.2"] = {
                 url = "XLINGS_RES",
                 sha256 = {

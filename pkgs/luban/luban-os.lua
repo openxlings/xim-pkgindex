@@ -5,7 +5,7 @@ package = {
     spec = "1",
 
     name = "luban-os",
-    description = "Luban OS: the systems of this home in a window -- a list, then a system's console or desktop, and a management panel",
+    description = "Luban OS: the systems of this home in a window -- a list, then a system's console or desktop, and a management panel. Not updated any more: it works with luban 2026.12.5.2",
 
     homepage = "https://github.com/openxlings/xlings",
     repo = "https://github.com/openxlings/xlings",
