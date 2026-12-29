@@ -602,7 +602,11 @@ function install()
 end
 
 function config()
-    xvm.add("luban", { bindir = path.join(pkginfo.install_dir(), "bin") })
+    local at = { bindir = path.join(pkginfo.install_dir(), "bin") }
+    -- luban.exe is a copy of the loader, which finds luban.okrun beside it by the name it is started under. Up to
+    -- xlings 2026.12.29.1 a start by its record gives it the shim's path for that name; by its file it is its own.
+    if is_host("windows") then at.alias = "luban.exe" end
+    xvm.add("luban", at)
     return true
 end
 
