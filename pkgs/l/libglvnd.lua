@@ -59,7 +59,9 @@ package = {
                 -- 2: libGLX.so.0 reaches the vendor directory through its own
                 -- DT_RUNPATH, written in process (elf.edit); a host vendor is
                 -- served by the runtime loader's cache (xlings 2026.12.18.1).
+                -- floor: an r0 install was patched only on a host that had a patchelf.
                 revision = 2,
+                floor = 1,
             },
             ["1.7.0"] = {
                 x86_64 = {

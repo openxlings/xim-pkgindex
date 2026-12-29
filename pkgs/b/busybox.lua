@@ -44,6 +44,7 @@ package = {
                 -- 2: x86_64 gains a CN leg (the same bytes on xlings-res's
                 -- GitCode); a published entry changes only with its revision.
                 revision = 2,
+                floor = 1,
                 x86_64 = {
                     url = {
                         GLOBAL = "https://busybox.net/downloads/binaries/1.35.0-x86_64-linux-musl/busybox",

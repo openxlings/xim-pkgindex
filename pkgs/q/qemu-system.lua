@@ -82,6 +82,7 @@ package = {
                 -- r3: built 9.2.4-r2 -- virtfs (9p), so a Luban machine boots
                 -- the environment itself (`luban enter <n> --mode machine`).
                 revision = 3,
+                floor = 3,
             },
         },
     },

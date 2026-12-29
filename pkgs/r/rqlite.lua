@@ -66,7 +66,9 @@ package = {
                     x86_64 = "3bf0f1dba46b4d069ef3c49dc1fe1d1a05d5ad9d16d1de9daa4afea1f0203038",
                     aarch64 = "a26bb98755bb608cff457e3d0a2161bca42dbe8bc507a6373595c04d44d576f9",
                 },
+                -- floor: an older client's patchelf broke the aarch64 binaries.
                 revision = 2,
+                floor = 2,
             },
             ["10.8.1"] = {
                 arch_alias = {

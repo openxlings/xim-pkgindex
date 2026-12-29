@@ -93,6 +93,7 @@ package = {
             ["latest"] = { ref = "2.44.3" },
             ["2.44.3"] = {
                 revision = 3,
+                floor = 3,
                 url = {
                     GLOBAL = "https://github.com/xlings-res/aarch64-linux-gnu-sysroot/releases/download/2.44.3-r3/aarch64-linux-gnu-sysroot-2.44.3-r3.tar.xz",
                     CN = "https://gitcode.com/xlings-res/aarch64-linux-gnu-sysroot/releases/download/2.44.3-r3/aarch64-linux-gnu-sysroot-2.44.3-r3.tar.xz",
@@ -111,6 +112,7 @@ package = {
             ["latest"] = { ref = "2.44.3" },
             ["2.44.3"] = {
                 revision = 3,
+                floor = 3,
                 url = {
                     GLOBAL = "https://github.com/xlings-res/aarch64-linux-gnu-sysroot/releases/download/2.44.3-r3/aarch64-linux-gnu-sysroot-2.44.3-r3.tar.xz",
                     CN = "https://gitcode.com/xlings-res/aarch64-linux-gnu-sysroot/releases/download/2.44.3-r3/aarch64-linux-gnu-sysroot-2.44.3-r3.tar.xz",
@@ -126,6 +128,7 @@ package = {
             ["latest"] = { ref = "2.44.3" },
             ["2.44.3"] = {
                 revision = 3,
+                floor = 3,
                 url = {
                     GLOBAL = "https://github.com/xlings-res/aarch64-linux-gnu-sysroot/releases/download/2.44.3-r3/aarch64-linux-gnu-sysroot-2.44.3-r3.tar.xz",
                     CN = "https://gitcode.com/xlings-res/aarch64-linux-gnu-sysroot/releases/download/2.44.3-r3/aarch64-linux-gnu-sysroot-2.44.3-r3.tar.xz",

@@ -73,6 +73,7 @@ package = {
                 -- lib/vmlinuz, and two sources for one link refused the
                 -- scope's next sysroot update.
                 revision = 1,
+                floor = 1,
                 url = "XLINGS_RES",
                 sha256 = {
                     x86_64 = "2bc2642c524ea758ac44bc8a6044c9a66b41e65921522cdf369e210679ffa8a9",

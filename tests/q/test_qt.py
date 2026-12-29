@@ -84,8 +84,8 @@ class TestStatic:
         src = open(os.path.join(project_root(), PKG_FILE), encoding="utf-8").read()
         assert 'module = "vcruntime"' not in src
         assert '"bin", "msvcp140.dll"' not in src
-        assert re.search(r'\["6\.11\.1"\]\s*=\s*\{\s*revision\s*=\s*1\s*\}', meta.raw_content), \
-            "the 6.11.1 entry of windows does not declare revision = 1"
+        assert re.search(r'\["6\.11\.1"\]\s*=\s*\{\s*revision\s*=\s*1\s*,\s*floor\s*=\s*1\s*\}', meta.raw_content), \
+            "the 6.11.1 entry of windows does not declare revision = 1 and floor = 1"
 
     @pytest.mark.static
     def test_declares_7zip_dependency(self, meta):

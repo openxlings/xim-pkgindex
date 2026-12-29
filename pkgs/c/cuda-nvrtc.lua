@@ -72,6 +72,7 @@ package = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "sbsa" },
                 -- 1: the archive unchanged; the GCC runtime is declared (deps above).
                 revision = 1,
+                floor = 1,
                 sha256 = {
                     aarch64  = "d0502b25799be62a50b743c640e94a1722d20b1ee4ab70d697d71750f04d3b8a",
                     x86_64   = "9e8f78278215babd1236b137252424ca7912c185bd093201f5d97f7dd763b74a",
@@ -81,6 +82,7 @@ package = {
                 arch_alias = { x86_64 = "x86_64", aarch64 = "sbsa" },
                 -- 1: the archive unchanged; the GCC runtime is declared (deps above).
                 revision = 1,
+                floor = 1,
                 sha256 = {
                     aarch64  = "fb2d50c791465f333fc2236d2419170cf7a7886f48dd9b967a10f8233c686029",
                     x86_64   = "82913658363892dbc0f2638b070476234476e06e084fed60db861cb7e161a6af",

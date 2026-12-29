@@ -81,6 +81,7 @@ package = {
                 -- 1: same asset; the payload is now elfpatched (glibc dep
                 -- above), which rewrites its ELF files -- so it reinstalls.
                 revision = 1,
+                floor = 1,
                 x86_64 = {
                     url = {
                         GLOBAL = "https://github.com/xlings-res/pango/releases/download/1.52.1/pango-1.52.1-linux-x86_64.tar.gz",

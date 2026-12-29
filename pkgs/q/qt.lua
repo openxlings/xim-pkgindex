@@ -100,7 +100,7 @@ package = {
             -- toolset's, and the tools in bin/ start with the toolset's runtime
             -- that mcpp puts first on every action's PATH; xlings replaces a
             -- payload of revision 0 on its next use.
-            ["6.11.1"] = { revision = 1 },
+            ["6.11.1"] = { revision = 1, floor = 1 },
         },
         linux = {
             deps = {
@@ -138,7 +138,7 @@ package = {
             -- line in its archive marker, and installed() says so -- but
             -- xlings asks the revision, not installed(), whether an
             -- installed payload is current (xlings#632 §3). This replaces it.
-            ["6.11.1"] = { revision = 1 },
+            ["6.11.1"] = { revision = 1, floor = 1 },
         },
         macosx = {
             deps = { build = { "xim:7zip" } },

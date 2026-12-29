@@ -50,6 +50,7 @@ package = {
                 -- 1: its checks written where a system's self-check reads them (xlings design 2026-10-21 §6.1);
                 -- its loader searches only its tree (xlings design 2026-10-21 J12).
                 revision = 1,
+                floor = 1,
                 url = "XLINGS_RES",
                 sha256 = {
                     x86_64 = "a2f1f153e0521853fe4c33bb2220a4c605413f95513865b70c946465d210cc7c",

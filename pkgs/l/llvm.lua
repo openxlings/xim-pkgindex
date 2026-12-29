@@ -145,7 +145,9 @@ package = {
             -- revision 3 archives, unchanged; their lld already answers to
             -- every name the driver asks for.
             ["23.1.3"] = {
+                -- floor: r1 lacks the windows-gnu builtins and r2 installs nothing.
                 revision = 4,
+                floor = 3,
                 x86_64 = {
                     url = {
                         GLOBAL = "https://github.com/xlings-res/llvm/releases/download/23.1.3-r3/llvm-23.1.3-r3-linux-x86_64.tar.gz",
@@ -213,7 +215,9 @@ package = {
             -- Revision 4: the revision 3 archive, unchanged (the linux
             -- section's note).
             ["23.1.3"] = {
+                -- floor: r1 lacks the windows-gnu builtins and r2 installs nothing.
                 revision = 4,
+                floor = 3,
                 url = {
                     GLOBAL = "https://github.com/xlings-res/llvm/releases/download/23.1.3-r3/llvm-23.1.3-r3-macosx-arm64.tar.xz",
                     CN     = "https://gitcode.com/xlings-res/llvm/releases/download/23.1.3-r3/llvm-23.1.3-r3-macosx-arm64.tar.xz",

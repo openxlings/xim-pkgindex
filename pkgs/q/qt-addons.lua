@@ -123,7 +123,7 @@ package = {
             -- declared (no elfpatch) has no `runtime` line in its archive marker
             -- and installed() says so; the revision is what replaces it on a
             -- machine that holds revision 0 (as qt-base.lua's 6.11.1 entry).
-            ["6.11.1"] = { revision = 1 },
+            ["6.11.1"] = { revision = 1, floor = 1 },
         },
         macosx = {
             deps = { runtime = { "xim:qt@6.11.1" }, build = { "xim:7zip" } },

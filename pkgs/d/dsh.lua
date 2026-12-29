@@ -139,7 +139,7 @@ package = {
             -- it); pty.node checked where node-pty loads it (its prebuilds).
             -- r2: what a root accepts -- the shim in dsh's own payload, and
             -- sharp's RPATH kept inside it.
-            ["0.1.0-rc.6"] = { revision = 2 },
+            ["0.1.0-rc.6"] = { revision = 2, floor = 2 },
             ["0.1.0-rc.3"] = {},
         },
         macosx = {

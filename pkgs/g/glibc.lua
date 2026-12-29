@@ -368,7 +368,9 @@ package = {
             -- build-glibc.sh). An older asset still gets C.utf8 compiled at
             -- install. The r4 asset stays published unchanged.
             ["2.44.3"] = {
+                -- floor: older payloads lack the timezone and locale data revision 3 ships.
                 revision = 6,
+                floor = 3,
                 x86_64 = {
                     url = {
                         GLOBAL = "https://github.com/xlings-res/glibc/releases/download/2.44.3-r6/glibc-2.44.3-r6-linux-x86_64.tar.gz",
