@@ -3,7 +3,7 @@
 Noema is a lightweight multi-Agent <-> multi-IM channel bridge managed with `xlings subos`, distributed as a dual-arch openkal `.okb` bundle with prebuilt web assets. Provides the `noema` command (`status = "dev"`).
 
 - Upstream: https://github.com/ACG-j/noema (MIT)
-- Namespace: `xim`
+- Namespace: `acg-j` (the upstream's owner, who produced the binaries). The package id is `acg-j:noema`.
 - Platforms: `linux` (`x86_64`, `aarch64`), `macosx` (`x86_64`, `aarch64`), `windows` (`x86_64`, `aarch64`) — single universal `.okb` archive
 
 ## Source

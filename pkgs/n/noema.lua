@@ -26,6 +26,7 @@ local versions = {
 package = {
     spec = "2",
     name = "noema",
+    namespace = "acg-j",
     description = "Noema: lightweight multi-Agent <-> multi-IM channel bridge managed with xlings subos (dual-arch openkal .okb bundle)",
     type = "package",
 

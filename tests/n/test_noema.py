@@ -12,7 +12,8 @@ from tests.lib.assertions import (
 )
 from tests.lib.platform_utils import skip_if_not
 
-PKG = "noema"
+NAMESPACE = "acg-j"
+PKG = f"{NAMESPACE}:noema"
 PKG_FILE = "pkgs/n/noema.lua"
 
 
@@ -25,6 +26,7 @@ class TestStatic:
     @pytest.mark.static
     def test_required_fields(self, meta):
         assert_required_fields(meta)
+        assert meta.namespace == NAMESPACE
 
     @pytest.mark.static
     def test_valid_spec(self, meta):
