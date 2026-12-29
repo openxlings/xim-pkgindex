@@ -28,7 +28,17 @@ package = {
     xvm_enable = true,
     xpm = {
         linux = {
-            ["latest"] = { ref = "0.11.6" },
+            ["latest"] = { ref = "0.11.8" },
+            ["0.11.8"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpp-community/mtest/releases/download/v0.11.8/mtest-0.11.8-openkal-bundle-all.tar.gz",
+                    CN = "https://gitcode.com/xlings-res/mtest/releases/download/v0.11.8/mtest-0.11.8-openkal-bundle-all.tar.gz",
+                },
+                sha256 = {
+                    ["aarch64"] = "250950530790041008c46dedecebcd070c39e80eb63472f297cd4653f6f67e27",
+                    ["x86_64"] = "250950530790041008c46dedecebcd070c39e80eb63472f297cd4653f6f67e27",
+                },
+            },
             ["0.11.6"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpp-community/mtest/releases/download/v0.11.6/mtest-0.11.6-openkal-bundle-all.tar.gz",
@@ -251,7 +261,17 @@ package = {
             },
         },
         macosx = {
-            ["latest"] = { ref = "0.11.6" },
+            ["latest"] = { ref = "0.11.8" },
+            ["0.11.8"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpp-community/mtest/releases/download/v0.11.8/mtest-0.11.8-openkal-bundle-all.tar.gz",
+                    CN = "https://gitcode.com/xlings-res/mtest/releases/download/v0.11.8/mtest-0.11.8-openkal-bundle-all.tar.gz",
+                },
+                sha256 = {
+                    ["aarch64"] = "250950530790041008c46dedecebcd070c39e80eb63472f297cd4653f6f67e27",
+                    ["x86_64"] = "250950530790041008c46dedecebcd070c39e80eb63472f297cd4653f6f67e27",
+                },
+            },
             ["0.11.6"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpp-community/mtest/releases/download/v0.11.6/mtest-0.11.6-openkal-bundle-all.tar.gz",
@@ -465,7 +485,17 @@ package = {
             },
         },
         windows = {
-            ["latest"] = { ref = "0.11.6" },
+            ["latest"] = { ref = "0.11.8" },
+            ["0.11.8"] = {
+                url = {
+                    GLOBAL = "https://github.com/mcpp-community/mtest/releases/download/v0.11.8/mtest-0.11.8-openkal-bundle-all.tar.gz",
+                    CN = "https://gitcode.com/xlings-res/mtest/releases/download/v0.11.8/mtest-0.11.8-openkal-bundle-all.tar.gz",
+                },
+                sha256 = {
+                    ["aarch64"] = "250950530790041008c46dedecebcd070c39e80eb63472f297cd4653f6f67e27",
+                    ["x86_64"] = "250950530790041008c46dedecebcd070c39e80eb63472f297cd4653f6f67e27",
+                },
+            },
             ["0.11.6"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpp-community/mtest/releases/download/v0.11.6/mtest-0.11.6-openkal-bundle-all.tar.gz",
