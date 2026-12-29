@@ -112,9 +112,11 @@ xpkg 只有在以下各项都成立后才引用一个资源：
 5. **已发布的资源永不改变。** 重新构建（补丁、前缀、布局修正、去掉硬链接）以新的 tag 和
    资产名 `<version>-r<N>` 发布，版本项的 `revision` 改为 N。旧资产原样保留：缓存了索引的
    客户端仍持有它的 hash。`.github/scripts/check-revision.lua` 拒绝资源变化而 revision 未提高
-   的改动。重新构建修复的是所有已装载荷都有的缺陷时，同时把版本项的 `floor` 提到 N；不是这种
-   情况（去掉硬链接、只为某个平台调整布局）时不动它，已装的载荷继续可用
-   （[`floor`](../specs/xpackage-v2.md#floor--the-oldest-installed-revision-still-usable)）。
+   的改动，也拒绝提高 revision 而不写 `floor` 的改动。重新构建修复的是已装载荷对依赖方的错误
+   （加载器或重定位错误，导出目录、库名或 ABI 的变化，依赖方需要而缺失的文件）时，写
+   `floor = N`；不是这种情况（去掉硬链接、只为某个平台调整布局）时保持版本项原有的 floor
+   （原来没有则写 `0`），已装的载荷继续可用
+   （[何时提高 `floor`](../specs/xpackage-v2.md#when-to-raise-floor)）。
 
 ## xlings 的发布
 

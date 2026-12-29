@@ -163,8 +163,9 @@ entry to the existing note's revision log.
 - A new version: add the version entry, move `latest` forward, change nothing else. If the
   xpkg has `extensions.autoupdate`, the updater usually does this for you: check its
   pull request instead of writing a competing one.
-- A fix to what a hook installs: raise that entry's `revision` (and `floor` only as the spec
-  says); `.github/scripts/check-revision.sh` checks it.
+- A fix to what a hook installs: raise that entry's `revision` and state `floor` beside it
+  (raise it as docs/specs/xpackage-v2.md, "When to raise `floor`", says; otherwise keep the
+  old value, `0` where there was none); `.github/scripts/check-revision.sh` checks both.
 - A published version entry never changes (its url, sha256, what its hooks install): a fix is a
   new `revision` or a new version.
 - Do not migrate an old xpkg's style, and do not touch other versions' entries.

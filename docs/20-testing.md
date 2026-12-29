@@ -157,6 +157,7 @@ Some rules span every xpkg, and each has its own test or script:
 | a published Luban version's output never changes | `tests/test_luban_published.py` |
 | a changed resource raises `revision` | `.github/scripts/check-revision.lua` |
 | `floor` is an integer within `0 ≤ floor ≤ revision`, on the version entry | `.github/scripts/check-revision.lua` |
+| a raised `revision`, or a new entry with one, states `floor` | `.github/scripts/check-revision.lua` |
 | a dependency's namespace resolves in this index | `.github/scripts/check-dep-namespace.sh` |
 | no host package manager in workflows or scripts | `tools/lint_host_deps.sh` |
 | the docs' structure and links | `tests/test_docs.py` |

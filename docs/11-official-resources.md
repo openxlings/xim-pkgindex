@@ -143,10 +143,13 @@ A resource is named by an xpkg only after all of these hold:
    `<version>-r<N>`, and the version entry's `revision` becomes N. The old asset
    stays as it is: a client with a cached index still holds its hash.
    `.github/scripts/check-revision.lua` refuses a changed resource without a
-   higher revision. A rebuild that fixes a defect every installed payload has
-   also raises the entry's `floor` to N; one that does not (a hard link
-   removed, a layout change for one platform) leaves it, and installed payloads
-   keep working ([`floor`](specs/xpackage-v2.md#floor--the-oldest-installed-revision-still-usable)).
+   higher revision, and a raised revision without `floor`. A rebuild that fixes
+   what an installed payload gets wrong for its dependents (a loader or
+   relocation error, changed exported directories, library names or ABI, a
+   missing file a dependent needs) states `floor = N`; one that does not (a hard
+   link removed, a layout change for one platform) keeps the floor the entry
+   had, `0` where it had none, and installed payloads keep working
+   ([when to raise `floor`](specs/xpackage-v2.md#when-to-raise-floor)).
 
 ## The xlings release
 

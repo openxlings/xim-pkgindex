@@ -146,6 +146,7 @@ class TestVerify:
 | 已发布的 Luban 版本输出不变 | `tests/test_luban_published.py` |
 | 资源变化时提高 `revision` | `.github/scripts/check-revision.lua` |
 | `floor` 是 `0 ≤ floor ≤ revision` 的整数，写在版本项上 | `.github/scripts/check-revision.lua` |
+| 提高 `revision`，或新增带 `revision` 的版本项，须写 `floor` | `.github/scripts/check-revision.lua` |
 | 依赖的命名空间在本索引中可解析 | `.github/scripts/check-dep-namespace.sh` |
 | workflow 和脚本中不调用宿主包管理器 | `tools/lint_host_deps.sh` |
 | 文档的结构与链接 | `tests/test_docs.py` |
