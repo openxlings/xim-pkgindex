@@ -259,7 +259,8 @@ def equivalent_entries(base, reviewed=False):
     one never raises a revision), and the ones that only gained a mirror of the
     same bytes under a raised revision (`mirrored`: the CN leg added after
     publication, read in the sandbox, so a base whose URL a function computed
-    compares too). Empty without Lua 5.3+, and then a changed text is a
+    compares too), and the ones whose floor alone rose (`floored`: an existing
+    revision found to have repaired older payloads). Empty without Lua 5.3+, and then a changed text is a
     changed entry, as before."""
     lua = _lua()
     if not lua:
@@ -269,7 +270,7 @@ def equivalent_entries(base, reviewed=False):
     found = set()
     for line in result.stdout.splitlines():
         parts = line.split('\t')
-        if len(parts) == 4 and (parts[0] == 'equivalent' or (reviewed and parts[0] in ('revised', 'mirrored'))):
+        if len(parts) == 4 and (parts[0] == 'equivalent' or (reviewed and parts[0] in ('revised', 'mirrored', 'floored'))):
             found.add((parts[1], parts[2], parts[3]))
     return found
 
@@ -348,6 +349,8 @@ def _reviewed_mirror_addition(before, after):
             if not all(url.startswith("https://") for url in new_urls - old_urls):
                 return False
             old_rest, new_rest = dict(old_plain), dict(new_plain)
+            if old_rest.pop("floor", 0) != new_rest.pop("floor", 0):
+                return False
             old_rest.pop("url", None); old_rest.pop("revision", None)
             new_rest.pop("url", None); new_rest.pop("revision", None)
             if old_rest != new_rest:

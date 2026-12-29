@@ -25,6 +25,13 @@
 --     something else;
 --   * the revision must never decrease.
 --
+-- An entry whose revision the change raises, and a new entry with a revision
+-- above 0, must state `floor` (docs/specs/xpackage-v2.md, "`floor`"): any
+-- valid value, 0 included. A client keeps an installed dependency at or above
+-- the floor, so whether older payloads stay usable is decided with the raise
+-- rather than left to the default. An entry whose revision the change does not
+-- raise is not asked, whether it states a floor or not.
+--
 -- For every version entry in a changed recipe, new ones included, `revision`
 -- must be a non-negative integer when present, must sit on the version entry
 -- itself (not inside a per-arch map, where no client reads it), and must not
@@ -60,7 +67,8 @@
 --
 -- `--equivalent` also prints `equivalent<TAB><file><TAB><platform><TAB><version>`
 -- for every compared entry whose text may differ while every architecture
--- still gets the same resource at the same revision and floor: a change of
+-- still gets the same resource at the same revision and floor (an absent floor
+-- and `floor = 0` are the same floor): a change of
 -- form only (a digest written per architecture, a URL picked by os.arch()
 -- written as a template). The published-version guard of the updater
 -- (autoupdate-ci.py guard) reads those as unchanged. It prints
@@ -70,7 +78,10 @@
 -- `mirrored<TAB>...` for an entry whose revision rose while every architecture
 -- kept its digest and every URL it had, and gained an https mirror (a CN leg
 -- added after publication), which the guard also reads as unchanged in a
--- reviewed change only.
+-- reviewed change only. It prints `floored<TAB>...` for an entry whose every
+-- architecture still gets the same resource at the same revision and whose
+-- floor rose (an existing revision found to have repaired older payloads),
+-- which the guard reads as unchanged in a reviewed change only.
 --
 -- `--cn-resources <file>` writes `<file>\t<platform>\t<version>\t<arch>\t<url>`
 -- for every architecture whose CN address on the xlings-res mirror
@@ -493,6 +504,12 @@ local function entries_of(pkg)
     return out
 end
 
+-- The floor a client reads: the stated non-negative integer, else 0.
+local function floor_of(entry)
+    local f = type(entry) == "table" and rawget(entry, "floor") or nil
+    return (math.type(f) == "integer" and f >= 0) and f or 0
+end
+
 -- ── the check ──────────────────────────────────────────────────────────
 local function usage()
     io.stderr:write("usage: check-revision.lua --base <ref> [--head <ref>] [--equivalent] "
@@ -633,6 +650,30 @@ for _, file in ipairs(changed) do
                 end
 
                 local old = base_entries[plat] and base_entries[plat][ver]
+
+                -- A raised revision, or a new entry that states one, decides
+                -- its floor. An entry that did not load on the base is not
+                -- asked: whether it was raised cannot be told.
+                if not is_alias(entry) and type(entry) == "table"
+                   and rawget(entry, "floor") == nil
+                   and not (on_base and not base_pkg) then
+                    local known = old ~= nil and not is_alias(old)
+                    local before = known and revision_of(old) or 0
+                    if head_rev > before then
+                        local what = known
+                            and string.format("revision raised from %d to %d", before, head_rev)
+                            or string.format("new entry with revision %d", head_rev)
+                        local kept = known and floor_of(old) or 0
+                        err(file, string.format(
+                            "%s: %s and no `floor` is stated. Write `floor = N` below "
+                            .. "`revision = %d`: N = %d when an installed payload of an "
+                            .. "earlier revision does not work, or works wrongly, for what "
+                            .. "depends on it, and `floor = %d` when such payloads stay "
+                            .. "usable (docs/specs/xpackage-v2.md, \"floor\").",
+                            where, what, head_rev, head_rev, kept))
+                    end
+                end
+
                 if old ~= nil and not is_alias(old) and not is_alias(entry) then
                     compared = compared + 1
                     local base_rev = revision_of(old)
@@ -643,15 +684,18 @@ for _, file in ipairs(changed) do
                             .. "entry for a different payload and reinstall it.",
                             where, base_rev, head_rev, base_rev))
                     elseif not resource_changed(old, base_pkg, plat, ver, loaded) then
-                        local same_floor = rawget(type(entry) == "table" and entry or {}, "floor")
-                            == rawget(type(old) == "table" and old or {}, "floor")
-                        if same_floor then
+                        local kind = nil
+                        if floor_of(entry) == floor_of(old) then
+                            kind = head_rev == base_rev and "equivalent" or "revised"
+                        elseif head_rev == base_rev and floor_of(entry) > floor_of(old) then
+                            kind = "floored"
+                        end
+                        if kind then
                             equivalent[#equivalent + 1] = string.format("%s\t%s\t%s\t%s",
-                                head_rev == base_rev and "equivalent" or "revised", file, plat, ver)
+                                kind, file, plat, ver)
                         end
                     elseif head_rev > base_rev
-                           and rawget(type(entry) == "table" and entry or {}, "floor")
-                               == rawget(type(old) == "table" and old or {}, "floor")
+                           and floor_of(entry) == floor_of(old)
                            and mirrors_added(old, base_pkg, plat, ver, loaded) then
                         equivalent[#equivalent + 1] = string.format("mirrored\t%s\t%s\t%s",
                             file, plat, ver)

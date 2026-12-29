@@ -9,7 +9,9 @@ The rule under test: an entry that exists on the base may change its resource
 (url, mirror urls, sha256, per-arch map, res) only together with a higher
 `revision`; a revision never decreases, is a non-negative integer when
 present, sits on the version entry, and is absent from `ref` aliases.
-`floor` follows the same placement rules and never exceeds the revision.
+`floor` follows the same placement rules and never exceeds the revision. An
+entry whose revision a change raises, and a new entry with a revision above 0,
+state `floor`.
 """
 from pathlib import Path
 import shutil
@@ -127,7 +129,8 @@ class TestRevisionCheck:
     def test_sha256_change_with_revision_passes(self):
         code, out = check(edit('url = "https://example.org/foo-1.0.0.tar.gz",\n                sha256 = "aaaa",',
                                'url = "https://example.org/foo-1.0.0-r1.tar.gz",\n'
-                               '                sha256 = "ffff",\n                revision = 1,'))
+                               '                sha256 = "ffff",\n                revision = 1,\n'
+                               '                floor = 0,'))
         assert code == 0, out
 
     def test_mirror_url_change_without_revision_fails(self):
@@ -140,7 +143,7 @@ class TestRevisionCheck:
         changed = edit('sha256 = "dddd"', 'sha256 = "9999"')
         code, out = check(changed)
         assert code == 1 and 'xpm.linux["2.0.0"]' in out, out
-        code, out = check(edit('sha256 = "9999" },', 'sha256 = "9999" },\n                revision = 1,',
+        code, out = check(edit('sha256 = "9999" },', 'sha256 = "9999" },\n                revision = 1, floor = 0,',
                                changed))
         assert code == 0, out
 
@@ -149,7 +152,7 @@ class TestRevisionCheck:
         code, out = check(edit('["3.0.0"] = "XLINGS_RES"', '["3.0.0"] = ' + table))
         assert code == 1 and 'xpm.linux["3.0.0"]' in out, out
         code, out = check(edit('["3.0.0"] = "XLINGS_RES"',
-                               '["3.0.0"] = { res = true, sha256 = { x86_64 = "1234" }, revision = 1 }'))
+                               '["3.0.0"] = { res = true, sha256 = { x86_64 = "1234" }, revision = 1, floor = 0 }'))
         assert code == 0, out
 
     @pytest.mark.parametrize("value", ['"1"', "-1", "1.0", "true"])
@@ -181,7 +184,7 @@ class TestRevisionCheck:
     def test_revision_raised_without_resource_change_passes(self):
         # A hook change that alters the installed files: allowed, and the
         # only way to ship one.
-        code, out = check(edit("revision = 2,", "revision = 3,"))
+        code, out = check(edit("revision = 2,", "revision = 3,\n                floor = 0,"))
         assert code == 0, out
 
     def test_min_client_is_not_part_of_the_resource(self):
@@ -245,7 +248,8 @@ class TestRevisionCheck:
 
     def test_new_recipe_is_validated_not_compared(self):
         # A recipe the base does not have: nothing to compare, still validated.
-        code, out = check(BASE, base_text=None)
+        # Its entry with a revision states a floor, as every new one does.
+        code, out = check(edit("revision = 2,", "revision = 2, floor = 0,"), base_text=None)
         assert code == 0 and "0 published entries compared" in out, out
         code, out = check(edit("revision = 2,", 'revision = "2",'), base_text=None)
         assert code == 1 and "is not a non-negative integer" in out, out
@@ -253,6 +257,68 @@ class TestRevisionCheck:
     def test_recipe_that_does_not_load_fails(self):
         code, out = check(BASE + "\nthis is not lua\n")
         assert code == 1 and "cannot load recipe" in out, out
+
+
+@needs_lua
+@pytest.mark.static
+class TestFloorIsDecidedWithARaise:
+    """A raised revision states `floor`; an entry that is not raised is not asked."""
+
+    def test_a_raised_revision_without_floor_fails_naming_what_to_write(self):
+        code, out = check(edit("revision = 2,", "revision = 3,"))
+        assert code == 1, out
+        assert '::error file=pkgs/f/foo.lua::pkgs/f/foo.lua xpm.linux["4.0.0"]' in out, out
+        assert "revision raised from 2 to 3 and no `floor` is stated" in out, out
+        assert "Write `floor = N` below `revision = 3`: N = 3" in out, out
+        assert "`floor = 0` when such payloads stay usable" in out, out
+
+    @pytest.mark.parametrize("floor", [0, 2, 3])
+    def test_a_raised_revision_with_any_valid_floor_passes(self, floor):
+        code, out = check(edit("revision = 2,", f"revision = 3,\n                floor = {floor},"))
+        assert code == 0, out
+
+    def test_the_old_floor_kept_under_a_raised_revision_passes(self):
+        base = edit("revision = 2,", "revision = 2,\n                floor = 1,")
+        code, out = check(edit("revision = 2,", "revision = 3,", base), base)
+        assert code == 0, out
+
+    def test_an_entry_that_is_not_raised_needs_no_floor(self):
+        # 4.0.0 is at revision 2 without a floor; another entry changes.
+        code, out = check(edit('sha256 = "aaaa",', 'sha256 = "aaaa",\n                min_client = "2026.10.16.1",'))
+        assert code == 0, out
+
+    def test_a_new_entry_with_a_revision_needs_a_floor(self):
+        added = ('["3.0.0"] = "XLINGS_RES",\n'
+                 '            ["5.0.0"] = { url = "https://example.org/5", sha256 = "5555", revision = 1%s },')
+        code, out = check(edit('["3.0.0"] = "XLINGS_RES",', added % ""))
+        assert code == 1, out
+        assert 'xpm.linux["5.0.0"]: new entry with revision 1 and no `floor`' in out, out
+        code, out = check(edit('["3.0.0"] = "XLINGS_RES",', added % ", floor = 0"))
+        assert code == 0, out
+
+    def test_a_new_recipe_with_a_revision_needs_a_floor(self):
+        code, out = check(BASE, base_text=None)
+        assert code == 1 and 'xpm.linux["4.0.0"]: new entry with revision 2' in out, out
+        code, out = check(edit("revision = 2,", "revision = 2,\n                floor = 0,"), base_text=None)
+        assert code == 0, out
+
+    def test_a_risen_floor_alone_is_listed_as_floored(self):
+        code, out = check(edit("revision = 2,", "revision = 2,\n                floor = 2,"),
+                          extra=["--equivalent"])
+        assert code == 0, out
+        assert "floored\tpkgs/f/foo.lua\tlinux\t4.0.0" in out, out
+
+    def test_floor_zero_and_no_floor_are_the_same_floor(self):
+        code, out = check(edit("revision = 2,", "revision = 2,\n                floor = 0,"),
+                          extra=["--equivalent"])
+        assert code == 0, out
+        assert "equivalent\tpkgs/f/foo.lua\tlinux\t4.0.0" in out, out
+
+    def test_a_lowered_floor_is_not_listed(self):
+        base = edit("revision = 2,", "revision = 2,\n                floor = 2,")
+        code, out = check(edit("floor = 2,", "floor = 1,", base), base, extra=["--equivalent"])
+        assert code == 0, out
+        assert "\tlinux\t4.0.0" not in out, out
 
 
 @needs_lua
@@ -345,7 +411,8 @@ class TestPerArchitectureIdentity:
         # change only; a change of form alone stays `equivalent`.
         base = '''package={name="foo",archs={"x86_64"},xpm={linux={
           ["1"]={url="https://ex/foo-1.tar.gz",sha256="aaaa"}}}}'''
-        code, out = check(base.replace('sha256="aaaa"}', 'sha256="aaaa",revision=1}'), base, extra=["--equivalent"])
+        code, out = check(base.replace('sha256="aaaa"}', 'sha256="aaaa",revision=1,floor=0}'), base,
+                          extra=["--equivalent"])
         assert code == 0, out
         assert "revised\tpkgs/f/foo.lua\tlinux\t1" in out, out
         code, out = check(base.replace('sha256="aaaa"}', 'sha256={x86_64="aaaa"}}'), base, extra=["--equivalent"])
@@ -362,7 +429,7 @@ package={name="foo",archs={"x86_64"},xpm={linux={
           ["1"]={url=url("1"),sha256="aaaa"}}}}'''
         head = base.replace('url=url("1"),sha256="aaaa"}',
                             'url={GLOBAL="https://ex/foo-1.tar.gz",CN="https://cn.ex/foo-1.tar.gz"},'
-                            'sha256="aaaa",revision=1}')
+                            'sha256="aaaa",revision=1,floor=0}')
         code, out = check(head, base, extra=["--equivalent"])
         assert code == 0, out
         assert "mirrored\tpkgs/f/foo.lua\tlinux\t1" in out, out
@@ -380,7 +447,7 @@ package={name="foo",archs={"x86_64"},xpm={linux={
           ["1"]={url="https://ex/foo-1.tar.gz",sha256="aaaa"}}}}'''
         head = base.replace('url="https://ex/foo-1.tar.gz",sha256="aaaa"}',
                             'url={GLOBAL="https://ex/foo-1.tar.gz",CN="https://cn.ex/foo-1.tar.gz"},'
-                            'sha256="aaaa",revision=1}')
+                            'sha256="aaaa",revision=1,floor=0}')
         code, out = check(head.replace(*change), base, extra=["--equivalent"])
         assert code == 0, out
         assert "mirrored\t" not in out, out
@@ -411,7 +478,7 @@ package={name="foo",archs={"x86_64"},xpm={linux={
 
     def test_hook_revision_on_parent_preserves_archive_identity(self):
         old = 'url = "https://example.org/foo-1.0.0.tar.gz",\n                sha256 = "aaaa",'
-        head = edit(old, 'revision=1,\n                x86_64={url="https://example.org/foo-1.0.0.tar.gz",sha256="aaaa"},')
+        head = edit(old, 'revision=1, floor=0,\n                x86_64={url="https://example.org/foo-1.0.0.tar.gz",sha256="aaaa"},')
         code, out = check(head)
         assert code == 0, out
         assert "5 published entries compared" in out
