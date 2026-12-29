@@ -19,11 +19,11 @@
 --   https://downloads.claude.ai/claude-code-releases/<version>/manifest.json
 --     carries the authoritative per-platform sha256. Every hash below was
 --     taken from there; the ones for the mirrored versions (2.1.222,
---     2.1.258, 2.1.281, 2.1.317, 2.1.322, 2.1.332, 2.1.354) were
---     re-verified against the downloaded bytes before the CN mirror was
---     published.
+--     2.1.258, 2.1.281, 2.1.317, 2.1.322, 2.1.332, 2.1.354, 2.1.358)
+--     were re-verified against the downloaded bytes before the CN mirror
+--     was published.
 --
---   https://downloads.claude.ai/claude-code-releases/latest  -> "2.1.353"
+--   https://downloads.claude.ai/claude-code-releases/latest  -> "2.1.358"
 --   https://downloads.claude.ai/claude-code-releases/stable  -> "2.1.352"
 --
 -- Linux deliberately uses the **glibc** asset, not `linux-x64-musl`: the
@@ -80,8 +80,8 @@
 --          new mirror — each asset is ~318-351 MB, and older pins are rare
 --          enough not to be worth ~2 GB of mirror per release. Previously
 --          mirrored versions keep their CN entry (the assets stay up), so
---          2.1.222, 2.1.258, 2.1.281, 2.1.317, 2.1.322 and 2.1.332 still
---          resolve through the mirror too.
+--          2.1.222, 2.1.258, 2.1.281, 2.1.317, 2.1.322, 2.1.332 and 2.1.354
+--          still resolve through the mirror too.
 
 local _CC_GLOBAL = "https://downloads.claude.ai/claude-code-releases"
 local _CC_CN = "https://gitcode.com/xlings-res/claude/releases/download"
@@ -158,7 +158,10 @@ package = {
 
     xpm = {
         linux = {
-            ["latest"] = { ref = "2.1.354" },
+            ["latest"] = { ref = "2.1.358" },
+            ["2.1.358"] = _linux("2.1.358",
+                "b4867406bbf4053e627d466a46dde08b509962e4f0cd240deefc08ed440617d5",
+                "8e28298e689f84b8fbe66f09ecf9acade601a50383a2bf4631bb33dd1c21c401", true),
             ["2.1.354"] = _linux("2.1.354",
                 "90de4f327e39b750d9592f5c5254b398f43b5dbc6faa91dc688b7006966ed7e5",
                 "55193c39ec51dd1c4629b69717761f1ce4ff2fa1f119f8d9d99e5a23c27546ef", true),
@@ -224,7 +227,10 @@ package = {
                 "1fec8c8369606b4a6c00af963354b7d48aee793ed5db378fe4cf280149f3190a"),
         },
         macosx = {
-            ["latest"] = { ref = "2.1.354" },
+            ["latest"] = { ref = "2.1.358" },
+            ["2.1.358"] = _macosx("2.1.358",
+                "eecc86ad5372e942031159798bd6a37d2652a57fc750fabde95469ee72310870",
+                "82c0947e258f28cc8531d6d37fb367f06f2731c9bc06368a54038250c34b8d89", true),
             ["2.1.354"] = _macosx("2.1.354",
                 "671920b2761e3bb95c2c2392d7500e1452d49662102b76c9e1125dbd00adf479",
                 "249230c523fc20284f09e5f944511769cc4662a0e5799b37dbe545bd8d887618", true),
@@ -284,7 +290,10 @@ package = {
                 "2e8667322e0bd104087df2a8857f176acc75d7091aa02828825dfeb4a5708531"),
         },
         windows = {
-            ["latest"] = { ref = "2.1.354" },
+            ["latest"] = { ref = "2.1.358" },
+            ["2.1.358"] = _windows("2.1.358",
+                "3aa9da6362ba934b2fd096415918aab8281aa8c9d0fd03341477de9fbfaf5454",
+                "bc9602da2682680a21fdd6452c4abf99551d1cb2b119401a739c87b6fb370c1e", true),
             ["2.1.354"] = _windows("2.1.354",
                 "93abcc68fac0d2ae8fd38ad83a4e87318b899e441faf9ab1403632f380bd874f",
                 "1c114c837ef64aad71ed479f94650ae7779a4310d3d9a3386948507ed550e6e3", true),
