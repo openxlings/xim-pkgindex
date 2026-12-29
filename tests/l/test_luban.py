@@ -50,3 +50,8 @@ class TestStatic:
         assert 'programs = {"luban"}' in source
         assert 'xvm.add("luban"' in source
         assert 'xvm.remove("luban")' in source
+
+    @pytest.mark.static
+    def test_windows_starts_it_by_its_file(self, source):
+        """Given the shim's path as its name, the copy of the loader finds no launch record beside it."""
+        assert 'if is_host("windows") then at.alias = "luban.exe" end' in source
