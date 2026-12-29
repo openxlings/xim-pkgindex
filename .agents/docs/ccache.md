@@ -3,7 +3,7 @@
 Fast C/C++ compiler cache; provides `ccache`, `status = "stable"`.
 
 - Upstream: https://github.com/ccache/ccache (GPL-3.0-or-later)
-- Namespace: `xim`
+- Namespace: `ccache` (the upstream's owner, who produced the binaries). The package id is `ccache:ccache`.
 - Platforms: `linux` (`x86_64`, `aarch64`), `macosx` (`x86_64`, `aarch64`), `windows` (`x86_64`, `aarch64`). Upstream also publishes `glibc`, `riscv64`, `s390x`, and `.tar.xz` variants, which are outside xlings' `archs` matrix.
 
 ## Source
@@ -44,4 +44,4 @@ Fast C/C++ compiler cache; provides `ccache`, `status = "stable"`.
 
 ## Revision log
 
-- 2026-12-26 — added at `4.14.4`: initial `spec = "2"` recipe covering Linux (`x86_64`, `aarch64` musl-static), macOS (universal `x86_64` + `arm64`), and Windows (`x86_64`, `aarch64`).
+- 2026-12-26 — added at `4.14.4`: initial `spec = "2"` recipe covering Linux (`x86_64`, `aarch64` musl-static), macOS (universal `x86_64` + `arm64`), and Windows (`x86_64`, `aarch64`). `namespace = "ccache"` (distribution policy X1; upstream owner `ccache/ccache`).

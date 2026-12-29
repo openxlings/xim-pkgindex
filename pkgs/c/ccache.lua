@@ -18,6 +18,7 @@ package = {
     spec = "2",
 
     name = "ccache",
+    namespace = "ccache",
     description = "Fast C/C++ compiler cache",
     homepage = "https://ccache.dev/",
     licenses = {"GPL-3.0-or-later"},

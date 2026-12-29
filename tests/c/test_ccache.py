@@ -24,7 +24,7 @@ from tests.lib.assertions import (
     assert_valid_xvm_node_kinds,
     assert_xvm_registered,
 )
-from tests.lib.platform_utils import skip_if_not, under_test, xlings_home
+from tests.lib.platform_utils import skip_if_not, xlings_home
 
 PKG = "ccache"
 PKG_FILE = "pkgs/c/ccache.lua"
@@ -73,6 +73,7 @@ class TestStatic:
     @pytest.mark.static
     def test_required_fields(self, meta):
         assert_required_fields(meta)
+        assert meta.namespace == "ccache"
 
     @pytest.mark.static
     def test_valid_spec(self, meta):
@@ -107,6 +108,7 @@ import = function() end
 assert(loadfile(arg[1]))()
 assert(package.spec == "2", "spec must be 2")
 assert(package.xvm_enable == true, "xvm_enable must be true")
+assert(package.namespace == "ccache", "namespace must be the upstream owner")
 assert(package.programs and #package.programs == 1 and package.programs[1] == "ccache")
 
 local au = assert(package.extensions and package.extensions.autoupdate, "missing extensions.autoupdate")
@@ -288,7 +290,7 @@ class TestIsolation:
 class TestLifecycle:
     @pytest.mark.lifecycle
     def test_install(self):
-        _run_xlings("install", under_test(PKG), "-y", timeout=180)
+        _run_xlings("install", f"ccache:{PKG}", "-y", timeout=180)
 
 
 @skip_if_not("linux")
