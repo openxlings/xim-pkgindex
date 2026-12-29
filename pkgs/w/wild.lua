@@ -12,6 +12,7 @@ package = {
     spec = "2",
 
     name = "wild",
+    namespace = "wild-linker",
     description = "A very fast linker for Linux and WebAssembly",
     homepage = "https://github.com/wild-linker/wild",
     authors = {"David Lattimore"},

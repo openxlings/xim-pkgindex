@@ -19,7 +19,7 @@ from tests.lib.assertions import (
     assert_valid_type,
     assert_valid_xvm_node_kinds,
 )
-from tests.lib.platform_utils import under_test, xlings_home
+from tests.lib.platform_utils import xlings_home
 from tests.lib.xpkg_parser import parse_xpkg
 
 PKG = "wild"
@@ -71,6 +71,7 @@ class TestStatic:
 import = function() end
 dofile(arg[1])
 assert(package.spec == "2" and package.name == "wild")
+assert(package.namespace == "wild-linker")
 assert(package.licenses[1] == "Apache-2.0" and package.licenses[2] == "MIT")
 assert(package.xvm_enable)
 assert(#package.programs == 1 and package.programs[1] == "wild")
@@ -174,7 +175,7 @@ class TestIndex:
 class TestLifecycle:
     @pytest.mark.lifecycle
     def test_install(self):
-        _xlings("install", under_test(PKG), "-y")
+        _xlings("install", f"wild-linker:{PKG}", "-y")
 
 
 class TestVerify:

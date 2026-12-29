@@ -3,7 +3,7 @@
 A very fast linker for Linux and WebAssembly. Provides `wild` (stable).
 
 - Upstream: https://github.com/wild-linker/wild (Apache-2.0 OR MIT)
-- Namespace: `xim`
+- Namespace: `wild-linker` (the upstream's owner, who produced the binaries)
 - Platforms: `linux` (`x86_64`, `aarch64`). Upstream publishes Linux binaries only (no macOS/Windows). `riscv64gc` is omitted because it was not tested on this runner.
 
 ## Source
