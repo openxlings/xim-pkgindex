@@ -83,7 +83,9 @@ package = {
             source = "https://github.com/shader-slang/slang/releases/download/v${version}/slang-${version}-linux-${arch}.${ext}",
             ["latest"] = { ref = "2026.22.1" },
             ["2026.14.1"] = {
+                -- floor: a payload of revision 0 can hold the `lib/` of a package installed before it.
                 revision = 1,
+                floor = 1,
                 sha256 = {
                     x86_64  = "21f2d7847385a770e569fb61b1507a7794d742d97850bce0432bff0032ca005f",
                     aarch64 = "438325c6529ba658f571614d9d551cdff09e730836d29c26c290afc8ed996985",
@@ -91,6 +93,7 @@ package = {
             },
             ["2026.20"] = {
                 revision = 1,
+                floor = 1,
                 x86_64 = {
                     url = "https://github.com/shader-slang/slang/releases/download/v2026.20/slang-2026.20-linux-x86_64.tar.gz",
                     sha256 = "e863e568c204810d6e8bc31852f056aef6763c55ea9925db2db7affa060347c9",
@@ -102,6 +105,7 @@ package = {
             },
             ["2026.22"] = {
                 revision = 1,
+                floor = 1,
                 x86_64 = {
                     url = "https://github.com/shader-slang/slang/releases/download/v2026.22/slang-2026.22-linux-x86_64.tar.gz",
                     sha256 = "a877b75c6ec515f5d8bf66ea4bae4f0a5ba85050b9540c2046670285808347e6",
@@ -127,6 +131,7 @@ package = {
             ["latest"] = { ref = "2026.22.1" },
             ["2026.14.1"] = {
                 revision = 1,
+                floor = 1,
                 sha256 = {
                     aarch64 = "92da7ab6226dd951037cd85397f830ae78fe40fbbb8928882e0b2654e468fdd4",
                     x86_64  = "adc5e179f5584ca572293e93612df9f0b6be8a46dcb53622238efc7a62b1da2f",
@@ -134,6 +139,7 @@ package = {
             },
             ["2026.20"] = {
                 revision = 1,
+                floor = 1,
                 aarch64 = {
                     url = "https://github.com/shader-slang/slang/releases/download/v2026.20/slang-2026.20-macos-aarch64.tar.gz",
                     sha256 = "07fa8833fdbb343c3674c84fdd885910f495f3daaaa0c732b32980151e8b58c4",
@@ -145,6 +151,7 @@ package = {
             },
             ["2026.22"] = {
                 revision = 1,
+                floor = 1,
                 aarch64 = {
                     url = "https://github.com/shader-slang/slang/releases/download/v2026.22/slang-2026.22-macos-aarch64.tar.gz",
                     sha256 = "885b5bd9a79a1ae81fdb92212f5f7c785001f870d45c39f9bb5df01339db3fea",
@@ -170,6 +177,7 @@ package = {
             ["latest"] = { ref = "2026.22.1" },
             ["2026.14.1"] = {
                 revision = 1,
+                floor = 1,
                 sha256 = {
                     x86_64  = "5ed0a59d650a0af0aca45d5db4e083b3d8fb5cea05748747dd95dfbe9c580658",
                     aarch64 = "5067047bb35ae5675b06a3467d0b302d9816727450a803cb3770660bef684f37",
@@ -177,6 +185,7 @@ package = {
             },
             ["2026.20"] = {
                 revision = 1,
+                floor = 1,
                 x86_64 = {
                     url = "https://github.com/shader-slang/slang/releases/download/v2026.20/slang-2026.20-windows-x86_64.zip",
                     sha256 = "e6dd32bbddf1720ebb4e679d55e9635ce792865a5bd84f3d2cd9af28647c0174",
@@ -188,6 +197,7 @@ package = {
             },
             ["2026.22"] = {
                 revision = 1,
+                floor = 1,
                 x86_64 = {
                     url = "https://github.com/shader-slang/slang/releases/download/v2026.22/slang-2026.22-windows-x86_64.zip",
                     sha256 = "dd0c4a86bd44cdb7e9cf712af0c8ebf2fff1bba19fa5e3c128ff87384e8ff17b",

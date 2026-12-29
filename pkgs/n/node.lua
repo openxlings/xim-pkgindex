@@ -392,6 +392,7 @@ package = {
                 -- 1: the glibc compat libraries are added to node's NEEDED through the host's ELF writer
                 -- (config()), where patchelf broke the file the client's elfpatch wrote (xlings#605).
                 revision = 1,
+                floor = 1,
                 x86_64 = {
                     url = {
                         GLOBAL = "https://nodejs.org/dist/v26.13.1/node-v26.13.1-linux-x64.tar.xz",

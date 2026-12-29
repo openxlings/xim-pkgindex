@@ -68,7 +68,9 @@ package = {
                     x86_64 = "abf5c99a3702cce8d3c7fa2cccd3ac205076ae0f2e45bced24a42a68821702d6",
                     aarch64 = "458248f2b3abab9c5e0a5b9df12cdcd1a966b355ddd5f3244a5eb47d17d33412",
                 },
+                -- floor: before this the shim pointed at no program and every run failed.
                 revision = 2,
+                floor = 2,
             },
             ["2.72.0"] = {
                 arch_alias = {
@@ -93,7 +95,9 @@ package = {
                     x86_64 = "6e503980ac268b072259f00e5c439eb90a420535f3593704c096b5b3bea64199",
                     aarch64 = "6e503980ac268b072259f00e5c439eb90a420535f3593704c096b5b3bea64199",
                 },
+                -- floor: before this the shim pointed at no program and every run failed.
                 revision = 2,
+                floor = 2,
             },
             ["2.72.0"] = {
                 url = "https://github.com/fastfetch-cli/fastfetch/releases/download/2.72.0/fastfetch-macos-universal.tar.gz",

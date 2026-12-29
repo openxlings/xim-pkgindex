@@ -222,7 +222,8 @@ wanted; nothing publishes after a merge or a version bump:
 
 The mirror does not rewrite the package's `url`: a `CN` leg that points at the
 mirror is a separate reviewed change. On a published version it keeps every URL
-and the sha256 the entry had, adds only https addresses, and raises `revision`;
+and the sha256 the entry had, adds only https addresses, raises `revision`, and
+states the `floor` the entry had (`0` where it had none);
 the revision gate names such an entry `mirrored` (it reads the entry in the
 recipe sandbox, so a URL the recipe computes compares too), and the
 published-version guard accepts it in a reviewed change only. Clients fall back between `GLOBAL` and

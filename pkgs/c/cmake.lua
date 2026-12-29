@@ -100,6 +100,7 @@ package = {
             ["4.5.0"] = {
                 -- 1: an install hook, so clients up to 2026.12.5.3 relocate it (elfpatch).
                 revision = 1,
+                floor = 1,
                 x86_64 = {
                     url = "https://github.com/Kitware/CMake/releases/download/v4.5.0/cmake-4.5.0-linux-x86_64.tar.gz",
                     sha256 = "81f0d5b0960fb6adc8197030ffc827fba937640d51e73e39e0e9e40d88c66f6f",
@@ -112,6 +113,7 @@ package = {
             ["4.4.2"] = {
                 -- 1: an install hook, so clients up to 2026.12.5.3 relocate it (elfpatch).
                 revision = 1,
+                floor = 1,
                 url = "XLINGS_RES",
                 sha256 = {
                     x86_64 = "3ada9a3f5d8a85413579bdd0ea6aa8e8da86efdd6d15c91a1afa517f2021956c",
@@ -120,12 +122,14 @@ package = {
             ["4.0.2"] = {
                 -- 1: an install hook, so clients up to 2026.12.5.3 relocate it (elfpatch).
                 revision = 1,
+                floor = 1,
                 url = "XLINGS_RES",
                 sha256 = { x86_64 = "80940e81de61584fe4eedd3c40adc597d7c5b76ad8709668007b467a3c2a36c7" },
             },
             ["4.5.1"] = {
                 -- 1: an install hook, so clients up to 2026.12.5.3 relocate it (elfpatch).
                 revision = 1,
+                floor = 1,
                 x86_64 = {
                     url = "https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-linux-x86_64.tar.gz",
                     sha256 = "83b71181fb62b4fe8f26067a9321448572e7a43bd04ff6c7f54a24c33698f16d",

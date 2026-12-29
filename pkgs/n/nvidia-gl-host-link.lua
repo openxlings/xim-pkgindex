@@ -179,7 +179,8 @@ package = {
             ["0.2.0"] = { },
             -- 1: install() and config() resolve patchelf by its declared
             -- coordinate and run it through system.run (xim-pkgindex#2097).
-            ["0.1.4"] = { revision = 1 },
+            -- floor: an r0 install was patched only on a host that had a patchelf.
+            ["0.1.4"] = { revision = 1, floor = 1 },
             ["0.1.3"] = { },
             ["0.1.2"] = { },
             ["0.1.1"] = { },

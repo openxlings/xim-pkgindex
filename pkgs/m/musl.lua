@@ -132,6 +132,7 @@ package = {
                 -- machine's musl-gcc lib/ as its RPATH (install()).
                 -- 2: the link files leave lib/ for usr/lib/musl (config()).
                 revision = 2,
+                floor = 2,
                 url = {
                     GLOBAL = "https://github.com/xlings-res/musl/releases/download/1.2.6/musl-1.2.6-linux-x86_64.tar.gz",
                     CN     = "https://gitcode.com/xlings-res/musl/releases/download/1.2.6/musl-1.2.6-linux-x86_64.tar.gz",
@@ -143,6 +144,7 @@ package = {
                 -- machine's musl-gcc lib/ as its RPATH (install()).
                 -- 2: the link files leave lib/ for usr/lib/musl (config()).
                 revision = 2,
+                floor = 2,
                 x86_64 = {
                     url = {
                         GLOBAL = "https://github.com/xlings-res/musl/releases/download/1.2.5/musl-1.2.5-linux-x86_64.tar.gz",

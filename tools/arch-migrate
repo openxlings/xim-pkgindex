@@ -858,15 +858,25 @@ def rewrite_entry(text: str, version: str, hashes: dict[str, str] | None = None,
 
 
 def _bump(body: str, inner: str) -> str:
+    """`body` with its revision raised. A raised revision states its floor; an
+    entry that had none keeps every installed payload usable (`floor = 0`)."""
     m = re.search(r"\brevision\s*=\s*(\d+)", body)
     if m:
-        return body[:m.start(1)] + str(int(m.group(1)) + 1) + body[m.end(1):]
+        head, tail = body[:m.start(1)] + str(int(m.group(1)) + 1), body[m.end(1):]
+        if re.search(r"\bfloor\s*=", re.sub(r"--[^\n]*", "", body)):
+            return head + tail
+        if "\n" not in body:
+            return head + ", floor = 0" + tail
+        line = head[head.rfind("\n") + 1:]
+        indent = line[:len(line) - len(line.lstrip())]
+        comma = "," if tail.startswith(",") else ""
+        return head + f",\n{indent}floor = 0" + comma + tail[len(comma):]
     head = body.rstrip()[:-1].rstrip()
     ind = inner[:-4]
     if "\n" in body:
         sep = "" if head.endswith((",", "{")) else ","
-        return head + sep + f"\n{inner}revision = 1,\n{ind}}}"
-    return head + ", revision = 1 }"
+        return head + sep + f"\n{inner}revision = 1,\n{inner}floor = 0,\n{ind}}}"
+    return head + ", revision = 1, floor = 0 }"
 
 
 def _swap_between(a: str, b: str) -> tuple[str, str] | None:
@@ -936,7 +946,8 @@ def cmd_bump_flagged(args) -> int:
     one artifact it had was given to every architecture the package listed,
     changed what an aarch64 client installs: the gate asks for a higher
     revision, and a client that installed x86_64 bytes on aarch64 is offered
-    the right ones (`floor` stays: x86_64 payloads remain current).
+    the right ones (`floor` stays: x86_64 payloads remain current; an entry
+    that states none is given `floor = 0`).
     """
     gate = ROOT / ".github/scripts/check-revision.sh"
     run = subprocess.run(["bash", str(gate)], cwd=ROOT, capture_output=True, text=True,

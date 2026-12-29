@@ -232,10 +232,26 @@ def test_rewrites_keep_bytes_and_name_architectures(scratch):
     e = linux.entries["1.1.0"]
     assert set(e.archs) == {"x86_64", "aarch64"} and e.archs["aarch64"]["sha256"] == H2
     assert e.raw["revision"] == 2
+    # A raised revision states its floor, which check-revision.lua asks for.
+    assert e.raw["floor"] == 0
     assert xa.check_k1("foo.lua", pkg) == []
     # The rest of the recipe is untouched.
     assert text.endswith("function install() return true end\n")
     assert 'macosx = {\n            ["1.0.0"] = { url = "https://example.org/foo-1.0.0-darwin.tar.gz"' in text
+
+
+@pytest.mark.static
+@pytest.mark.parametrize("body, inner, expected", [
+    ('{ url = "u" }', "    ", '{ url = "u", revision = 1, floor = 0 }'),
+    ('{ revision = 1 }', "    ", '{ revision = 2, floor = 0 }'),
+    ('{ revision = 2, floor = 1 }', "    ", '{ revision = 3, floor = 1 }'),
+    ('{\n    revision = 1,\n    url = "u",\n}', "    ",
+     '{\n    revision = 2,\n    floor = 0,\n    url = "u",\n}'),
+    ('{\n    -- floor = 0 is the default\n    revision = 1\n}', "    ",
+     '{\n    -- floor = 0 is the default\n    revision = 2,\n    floor = 0\n}'),
+])
+def test_a_bumped_entry_keeps_its_floor_or_states_zero(body, inner, expected):
+    assert am._bump(body, inner) == expected
 
 
 @pytest.mark.static

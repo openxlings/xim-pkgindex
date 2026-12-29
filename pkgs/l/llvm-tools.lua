@@ -76,6 +76,7 @@ package = {
             ["20.1.7"] = {
                 -- 1: an install hook, so clients up to 2026.12.5.3 relocate it (elfpatch).
                 revision = 1,
+                floor = 1,
                 x86_64 = {
                     url = {
                         GLOBAL = "https://github.com/xlings-res/llvm/releases/download/20.1.7/llvm-tools-20.1.7-linux-x86_64.tar.gz",
@@ -87,6 +88,7 @@ package = {
             ["22.1.8"] = {
                 -- 1: an install hook, so clients up to 2026.12.5.3 relocate it (elfpatch).
                 revision = 1,
+                floor = 1,
                 x86_64 = {
                     url = {
                         GLOBAL = "https://github.com/xlings-res/llvm/releases/download/22.1.8/llvm-tools-22.1.8-linux-x86_64.tar.gz",
@@ -98,6 +100,7 @@ package = {
             ["23.1.3"] = {
                 -- 1: an install hook, so clients up to 2026.12.5.3 relocate it (elfpatch).
                 revision = 1,
+                floor = 1,
                 x86_64 = {
                     url = {
                         GLOBAL = "https://github.com/xlings-res/llvm/releases/download/23.1.3/llvm-tools-23.1.3-linux-x86_64.tar.gz",

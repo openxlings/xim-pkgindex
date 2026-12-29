@@ -48,7 +48,9 @@ package = {
         windows = {
             ["latest"] = { ref = "3.45.3" },
             ["3.45.3"] = {
+                -- floor: revision 1 adds the ARM64 libraries, without which nothing links on that architecture.
                 revision = 1,
+                floor = 1,
                 ["aarch64"] = {
                     url = {
                         GLOBAL = "https://github.com/xlings-res/sqlite-dev/releases/download/3.45.3-r1/sqlite-dev-3.45.3-r1-windows-aarch64.tar.gz",

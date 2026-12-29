@@ -465,6 +465,31 @@ revision reads as the revision in the reference implementation (libxpkg ≥
 0.0.65); a value that is not a non-negative integer reads as 0. The index CI
 rejects both.
 
+### When to raise `floor`
+
+A client may keep an installed payload at or above the floor, in particular one
+that another package depends on. A revision that repaired such a payload and
+states no floor therefore leaves it broken where it is installed.
+
+Raise `floor` to the revision when a payload of an earlier revision does not
+work, or works wrongly, for what depends on it:
+
+- a loader or relocation error: a payload not relocated, a wrong interpreter or
+  run path;
+- changed exported directories, library names, loader or ABI;
+- files a dependent now needs (a `std` module, a plugin's library), or files a
+  payload must not carry (a compiler runtime in a library);
+- what `config()` declares, where the scope the earlier recipe configured is
+  wrong for a dependent (a link that makes a later sysroot update refuse).
+
+Leave it where an installed payload keeps working: a mirror added, an artifact
+for another architecture, a desktop entry, a completion, a self-check line. With
+a revision above 1, the floor is the highest revision that repaired something.
+
+A change that raises an entry's `revision`, or adds an entry with a revision
+above 0, states `floor` in that entry, `0` included; the index CI refuses one
+that does not.
+
 ### The client contract
 
 - **Record** the revision that was installed, with the payload. A record that
@@ -475,10 +500,13 @@ rejects both.
 - **Use** a usable payload. A command that only uses packages (a build, a run)
   does not replace it; a payload that is not usable is replaced before use.
 - **Replace** a payload that is not current when the user asks for the package
-  explicitly (an install), and state the reason (`revision 0 -> 1`). The
-  dependencies an install plans are replaced the same way: the new payload was
-  written against the index's current closure. A failed replacement leaves the
-  previous payload in place.
+  explicitly (an install), and state the reason (`revision 0 -> 1`). A failed
+  replacement leaves the previous payload in place.
+- **Keep** a usable payload that an install needs as a dependency: it is neither
+  downloaded nor configured again, and what the package installed against it
+  exports is read from the xpkg kept with that payload. One below the floor is
+  replaced. xlings before 2026.12.29.2 replaces every dependency that is not
+  current.
 
 A client that predates `floor` ignores the key and treats a payload that is not
 current as it did before (xlings before 2026.10.17.1 reports it as not
@@ -497,9 +525,11 @@ client ever pairs new bytes with an old hash.
 a pull request changes: a changed resource (url, mirror urls, sha256, per-arch
 map, `res`) without a higher revision fails, as does a revision that decreases,
 is not a non-negative integer, sits inside a per-arch map or on an alias, and a
-`floor` that is malformed, misplaced or above the entry's revision. A hook
+`floor` that is malformed, misplaced or above the entry's revision, and a
+raised revision, or a new entry with one, that states no `floor`. An existing
+entry whose revision a pull request does not raise is not asked for one. A hook
 change is not visible to it; whether one alters the installed files is decided
-in review, and so is the floor.
+in review, and so is the value of the floor.
 
 ## `extensions` — data for other programs
 

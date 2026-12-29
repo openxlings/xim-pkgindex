@@ -62,6 +62,7 @@ package = {
                 -- dlopen()s too, is declared: it was reached only as a
                 -- dependency of an Xcursor or Xrandr loaded before it.
                 revision = 2,
+                floor = 1,
                 x86_64 = {
                     url = {
                         GLOBAL = "https://github.com/xlings-res/slint/releases/download/1.19.0/slint-1.19.0-default-linux-x86_64.tar.gz",

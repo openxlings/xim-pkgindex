@@ -53,6 +53,7 @@ libxpkg or CI (then open an issue in that repository and say so in your PR).
 | Symptom | Likely cause | Check | Fix |
 |---|---|---|---|
 | `check-revision` fails | Changed a published entry or the payload under the same resource without a `revision` | Read the check's message; diff the entry | Raise `revision` (new asset: new tag `<ver>-r<N>`) |
+| `check-revision` says no `floor` is stated | A raised `revision`, or a new entry with one | Read `docs/specs/xpackage-v2.md`, "When to raise `floor`" | Write `floor = N` if older payloads must be replaced, else the old floor (`0`) |
 | Installing on macOS/Windows gives version `ref` / "Only HTTPS is supported" | A platform section is `{ ref = "linux" }` | `tests/test_platform_table_reuse.py` | `local versions = {...}` named in each section |
 | `latest` moved backwards or to an unverified version | Added an old version and re-pointed `latest` | Diff the `latest` ref | `latest` only advances, only to a version you verified |
 | sha256 mismatch on a mirror | The mirror is stale or not the same bytes | Download GLOBAL and CN, `sha256sum` both | Drop CN, or wait for the mirror; do not edit the hash to match a mirror |

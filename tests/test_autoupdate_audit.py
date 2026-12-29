@@ -329,6 +329,25 @@ def test_a_reviewed_mirror_addition_to_a_computed_url(index):
         module.guard(base)
 
 
+def test_a_reviewed_change_may_raise_a_floor_alone(index):
+    """An existing revision found to have repaired older payloads states its
+    floor (`floored`): no new revision, and never by an automatic change."""
+    published = PUBLISHED.replace('url = "https://example.org/foo-1.0.0.tar.gz",',
+                                  'revision = 1,\n            url = "https://example.org/foo-1.0.0.tar.gz",')
+    module, base = _guarded(index, published, published.replace('revision = 1,', 'revision = 1,\n            floor = 1,'))
+    if not module.equivalent_entries(base, reviewed=True):
+        pytest.skip("no Lua 5.3+ interpreter")
+    assert module.guard(base, reviewed=True)['status'] == 'preserved'
+    with pytest.raises(module.Invalid, match='existing version changed'):
+        module.guard(base)
+
+
+def test_a_reviewed_mirror_addition_states_floor_zero(index):
+    stated = mirrored().replace('revision = 1,', 'revision = 1,\n            floor = 0,')
+    module, base = _guarded(index, PUBLISHED, stated)
+    assert module.guard(base, reviewed=True)['status'] == 'preserved'
+
+
 def test_a_reviewed_change_cannot_replace_the_published_url(index):
     replaced = PUBLISHED.replace('https://example.org/foo-1.0.0.tar.gz',
                                  'https://gitcode.com/xlings-res-1/foo/releases/download/v1.0.0/foo-1.0.0.tar.gz')

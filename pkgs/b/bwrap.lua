@@ -78,7 +78,9 @@ package = {
             ["latest"] = { ref = "0.11.2" },
             ["0.11.2"] = {
                 -- r1: installed as an ordinary binary (no setuid).
+                -- floor: a setuid bwrap (r0) refuses overlay mounts.
                 revision = 1,
+                floor = 1,
                 url = "XLINGS_RES",
                 sha256 = {
                     x86_64 = "bfde1f680ae057b2cbe44e22fa67f79b17e86668301e0c2b4ff725024fd65ff2",

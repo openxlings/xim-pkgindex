@@ -359,7 +359,7 @@ package = {
             -- absolute path, so lld links through a SubOS sysroot (every
             -- Rust program: rustc links with its own lld), and config()
             -- links `libm-2.44.a`, the archive `libm.a` names. Payloads
-            -- installed at revision 4 still link with GNU ld; `floor` stays.
+            -- installed at revision 4 link with GNU ld only: `floor` is 5.
             -- Revision 6 is a new asset (2.44.3-r6): the locales xlings needs
             -- (C, en_US, zh_CN, UTF-8) are compiled when the payload is built
             -- and shipped in lib/locale, so the install no longer runs
@@ -368,7 +368,9 @@ package = {
             -- build-glibc.sh). An older asset still gets C.utf8 compiled at
             -- install. The r4 asset stays published unchanged.
             ["2.44.3"] = {
+                -- floor: revision 3 ships the timezone and locale data, revision 5 what lld needs to link.
                 revision = 6,
+                floor = 5,
                 x86_64 = {
                     url = {
                         GLOBAL = "https://github.com/xlings-res/glibc/releases/download/2.44.3-r6/glibc-2.44.3-r6-linux-x86_64.tar.gz",

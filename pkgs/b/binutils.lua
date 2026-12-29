@@ -74,6 +74,7 @@ package = {
                 -- 1: the ld wrapper gives an executable on the environment's
                 -- runtime the farm as its run path (config(), #532).
                 revision = 1,
+                floor = 1,
             },
             -- SAME ARTIFACT, NEW KEY. The bytes are identical to 2.42 -- the
             -- sha256 below is the 2.42 tarball's -- and the only thing that
@@ -115,6 +116,7 @@ package = {
                 -- 3: the ld wrapper gives an executable on the environment's
                 -- runtime the farm as its run path (config(), #532).
                 revision = 3,
+                floor = 3,
             },
             ["2.42"] = {
                 url = "XLINGS_RES",

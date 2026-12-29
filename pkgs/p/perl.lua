@@ -131,6 +131,7 @@ package = {
                 },
                 -- 1: the scripts' shebangs name this payload's perl (install()).
                 revision = 1,
+                floor = 1,
             },
         },
         macosx = {

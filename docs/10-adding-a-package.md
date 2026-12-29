@@ -220,6 +220,12 @@ that version, recipes that call `patchelf` stay as they are.
   dependencies, a corrected archive, a changed layout — is a `revision` of that
   version entry with a new asset (`<version>-r<N>`), never a new version key
   ([XPackage V2](specs/xpackage-v2.md#revision--a-packaging-change-under-an-unchanged-version)).
+- A raised `revision` states `floor` beside it, the oldest installed revision
+  still usable; the index CI asks for it. It is the new revision after a repair
+  an installed payload needs (a loader or relocation error, changed exported
+  directories, library names or ABI, a file a dependent now needs), and
+  otherwise the floor the entry had, `0` where it had none
+  ([when to raise `floor`](specs/xpackage-v2.md#when-to-raise-floor)).
 - A build from another source tree — an upstream version with a correction
   upstream has not released — is a key of its own with a prerelease marker
   (`ninja` 1.13.2-mcpp.1).
@@ -276,8 +282,9 @@ it: xvm refuses a second package that registers the same pair
   no `ci`.
 - **What config does is versioned by `revision`.** A change to what `config()`
   registers, links, declares or writes raises the version entry's `revision`, or
-  scopes that already configured it never see the change. `config()` never
-  writes scope-specific data into the shared payload.
+  scopes that already configured it never see the change; `floor` rises with it
+  where the scope the earlier recipe configured is wrong for a dependent.
+  `config()` never writes scope-specific data into the shared payload.
 - **A prebuilt native program is fetched as it is, not picked by a script.** Prefer
   a platform archive taken directly (`esbuild`, `codex`); where a package manager
   is the only distribution, install with its install scripts off and choose the

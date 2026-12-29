@@ -48,7 +48,9 @@ package = {
         windows = {
             ["latest"] = { ref = "1.4" },
             ["1.4"] = {
+                -- floor: revision 1 adds the ARM64 libraries, without which nothing links on that architecture.
                 revision = 1,
+                floor = 1,
                 ["aarch64"] = {
                     url = {
                         GLOBAL = "https://github.com/xlings-res/zlib-dev/releases/download/1.4-r1/zlib-dev-1.4-r1-windows-aarch64.tar.gz",

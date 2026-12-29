@@ -187,6 +187,10 @@ xlings 不再为配方安装 `xim:patchelf`：调用该程序的配方照旧自�
 - 同一上游版本的重新打包 —— 以其他依赖重建、修正归档、改变布局 —— 是该版本项的
   `revision`，配新的资源（`<版本>-r<N>`），不新增版本键
   （[XPackage V2](../specs/xpackage-v2.md#revision--a-packaging-change-under-an-unchanged-version)）。
+- 提高 `revision` 时在其旁写 `floor`，即仍可使用的最旧已装 revision；索引 CI 要求写它。已装载荷
+  需要这次修复时（加载器或重定位错误，导出目录、库名或 ABI 变化，依赖方现在需要某个文件）写新的
+  revision，否则写版本项原有的 floor，原来没有则写 `0`
+  （[何时提高 `floor`](../specs/xpackage-v2.md#when-to-raise-floor)）。
 - 来自另一源码树的构建 —— 带有上游尚未发布的修正的上游版本 —— 使用自己的键，并带预发布
   标记（`ninja` 1.13.2-mcpp.1）。
 - 已发布的键不改名、不删除。此规则之前的键保持原样（`binutils` 2.42.1，即 2.42 的载荷）；
@@ -225,8 +229,8 @@ xlings 不再为配方安装 `xim:patchelf`：调用该程序的配方照旧自�
 - **目标 sysroot 不是宿主库。** 交叉或裸机 sysroot（`picolibc-riscv`）的头文件绝不进 SubOS 的
   `usr/include`，所有平台用同一个 sha256（它的字节与宿主无关），并且不设 `ci`。
 - **config 的效果由 `revision` 标识。** 改变 `config()` 注册、链接、声明或写出的内容时，
-  提高版本项的 `revision`，否则已经配置过的 scope 永远看不到变化。`config()` 不把 scope
-  相关的数据写进共享的载荷。
+  提高版本项的 `revision`，否则已经配置过的 scope 永远看不到变化；旧配方配置出的 scope 对依赖方
+  是错的时，`floor` 一并提高。`config()` 不把 scope 相关的数据写进共享的载荷。
 - **预编译的原生程序原样取来，不由脚本挑选。** 优先直接取平台归档（`esbuild`、`codex`）；只有包管理器一种分发方式时，
   关掉它的安装脚本、在 xpkg 里选定平台包（`bun`、`openclaw`）。运行自己下载的二进制的脚本，运行时 xlings 还没有改写它的
   loader：在没有 `/lib64/ld-linux-x86-64.so.2` 的宿主上（Alpine；Windows、macOS 上每一次安装都经过的 Luban host machine）

@@ -23,6 +23,13 @@ introduced with **XPackage Spec V2 (multi-arch)**. Requires **xlings ≥ 0.4.61*
   (openxlings/xlings#621). See
   [`xpackage-v2.md`](./xpackage-v2.md#revision--a-packaging-change-under-an-unchanged-version).
 
+- **`floor` is stated with every raised revision** (2026-12-29). A change that
+  raises an entry's `revision`, or adds an entry with a revision above 0, states
+  `floor`; `.github/scripts/check-revision.lua` refuses one that does not.
+  Entries published earlier state the floor where a revision repaired installed
+  payloads. See
+  [`xpackage-v2.md`](./xpackage-v2.md#when-to-raise-floor).
+
 - **`extensions` at the package level** (2026-10-19). A table keyed by a
   registered namespace (first: `luban`), data for the program that namespace
   names, kept and handed on unchanged by libxpkg ≥ 0.0.66 and xlings ≥
