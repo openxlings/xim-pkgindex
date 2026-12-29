@@ -133,8 +133,7 @@ local function owned_in_store(candidate, dir)
 end
 
 local function read_symlink(link)
-    local readlink = pkginfo.platform() == "macosx" and "/usr/bin/readlink" or "readlink"
-    local res = system.run(shell.join({readlink, link}))
+    local res = system.run(shell.join({"/usr/bin/readlink", link}))
     return ((res and res.out) or ""):gsub("[\r\n]+$", "")
 end
 

@@ -500,10 +500,13 @@ that does not.
 - **Use** a usable payload. A command that only uses packages (a build, a run)
   does not replace it; a payload that is not usable is replaced before use.
 - **Replace** a payload that is not current when the user asks for the package
-  explicitly (an install), and state the reason (`revision 0 -> 1`). The
-  dependencies an install plans are replaced the same way: the new payload was
-  written against the index's current closure. A failed replacement leaves the
-  previous payload in place.
+  explicitly (an install), and state the reason (`revision 0 -> 1`). A failed
+  replacement leaves the previous payload in place.
+- **Keep** a usable payload that an install needs as a dependency: it is neither
+  downloaded nor configured again, and what the package installed against it
+  exports is read from the xpkg kept with that payload. One below the floor is
+  replaced. xlings before 2026.12.29.2 replaces every dependency that is not
+  current.
 
 A client that predates `floor` ignores the key and treats a payload that is not
 current as it did before (xlings before 2026.10.17.1 reports it as not
