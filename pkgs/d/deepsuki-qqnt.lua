@@ -13,6 +13,9 @@ local SHA256_0_4_2 = "84f477d635511b7ea34fd57a436f7efd97e176f28e1ada7dfee2bef464
 local versions = {
     ["latest"] = { ref = "0.4.2" },
     ["0.4.2"] = {
+        -- The bundle's libokrt imports oki_at_end, which the client's loader
+        -- has from 2026.12.26.1: an older client takes 0.4.1.
+        min_client = "2026.12.26.1",
         url = {
             GLOBAL = "https://github.com/xiaojiang233/DeepSukiQQNT/releases/download/v0.4.2/qqnt_onebot-openkal.tar.gz",
         },

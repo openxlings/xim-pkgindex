@@ -18,6 +18,8 @@ DeepSuki QQNT is an NTQQ protocol adapter and OneBot 11 server distributed as a 
 
 The archive ships `openkal/deepsuki-qqnt-0.4.2.okb` containing both `x86_64/qqnt_onebot.oke` and `aarch64/qqnt_onebot.oke` plus `okb.json`. No host dynamic libraries or external `xim:okrun` dependency are declared because `xvm.add(..., { file = "deepsuki-qqnt.okb", format = "ok" })` runs the bundle via the client's embedded `libokrun`.
 
+`0.4.2` states `min_client = "2026.12.26.1"`: its `libokrt.okso` imports `oki_at_end`, which the client's loader has from that release. An older client installs `0.4.1` when no version is named.
+
 ## What the hooks do
 
 - install: locates `deepsuki-qqnt-<version>.okb` inside the unpacked archive (`openkal/` or top-level) and copies it to `<install_dir>/deepsuki-qqnt.okb`.
