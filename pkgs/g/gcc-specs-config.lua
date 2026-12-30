@@ -115,7 +115,7 @@ function xpkg_main(gcc_bin, ...)
         { plain = true }
     )
 
-    log.warn(string.format(
+    log.info(string.format(
         "Replacing dynamic linker in specs: %s -> %s",
         old_dynamic_linker, cmds["--dynamic-linker"]
     ))
