@@ -8,9 +8,19 @@
 -- Upstream GLOBAL release only; no CN mirror is verified yet.
 
 local SHA256_0_4_1 = "f4f5b5ab0b452d1d2af96c7feb935236bdccc8031343be56c80362693cb87cb7"
+local SHA256_0_4_2 = "84f477d635511b7ea34fd57a436f7efd97e176f28e1ada7dfee2bef464f97ad5"
 
 local versions = {
-    ["latest"] = { ref = "0.4.1" },
+    ["latest"] = { ref = "0.4.2" },
+    ["0.4.2"] = {
+        url = {
+            GLOBAL = "https://github.com/xiaojiang233/DeepSukiQQNT/releases/download/v0.4.2/qqnt_onebot-openkal.tar.gz",
+        },
+        sha256 = {
+            x86_64 = SHA256_0_4_2,
+            aarch64 = SHA256_0_4_2,
+        },
+    },
     ["0.4.1"] = {
         url = {
             GLOBAL = "https://github.com/xiaojiang233/DeepSukiQQNT/releases/download/v0.4.1/qqnt_onebot-openkal.tar.gz",
