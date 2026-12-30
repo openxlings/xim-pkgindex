@@ -90,6 +90,15 @@ import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.fs")
 
+-- Every directory below DIR may be written: nothing can be taken out of one that is only read.
+local function _writable(dir)
+    if not fs.is_dir(dir) then return end
+    fs.chmod(dir, "755")
+    for _, entry in ipairs(fs.list(dir)) do
+        if entry.type == "dir" then _writable(entry.path) end
+    end
+end
+
 function install()
     local dir = pkginfo.install_dir()
     local run = pkginfo.install_file()
@@ -103,9 +112,8 @@ function install()
     -- previous install fails on every one of them -- measured, several hundred
     -- `Permission denied` lines and a directory left half-deleted. Restoring
     -- write permission first is what makes reinstall and uninstall work at
-    -- all; `|| true` because the directory legitimately does not exist on a
-    -- first install.
-    system.exec("sh -c \"chmod -R u+w '" .. dir .. "' 2>/dev/null || true\"")
+    -- all; on a first install there is no directory yet.
+    _writable(dir)
     os.tryrm(dir)
     os.mkdir(dir)
 
@@ -173,7 +181,7 @@ function uninstall()
     -- directories make it undeletable, and `xlings remove` leaves a partial
     -- tree that the next install then cannot replace either.
     local dir = pkginfo.install_dir()
-    system.exec("sh -c \"chmod -R u+w '" .. dir .. "' 2>/dev/null || true\"")
+    _writable(dir)
     os.tryrm(dir)
     return true
 end
