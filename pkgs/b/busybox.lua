@@ -67,30 +67,31 @@ package = {
     },
 }
 
+import("xim.libxpkg.fs")
+import("xim.libxpkg.path")
 import("xim.libxpkg.pkginfo")
+import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.log")
 
 function install()
-    -- The download is a bare ELF (no archive). xlings parks it at
-    -- pkginfo.install_file() inside the runtime download dir; we move
-    -- it under install_dir/bin/busybox and chmod +x. (xlings does set
-    -- 0644 on plain downloads; the binary needs to be executable.)
-    os.tryrm(pkginfo.install_dir())
+    -- The download is a bare ELF (no archive), the payload's bin/busybox.
     local bindir = path.join(pkginfo.install_dir(), "bin")
-    os.mkdir(bindir)
     local target = path.join(bindir, "busybox")
-    os.mv(pkginfo.install_file(), target)
-    os.execute('chmod +x "' .. target .. '"')
+    fs.remove(pkginfo.install_dir())
+    fs.mkdir(bindir)
+    fs.copy(pkginfo.install_file(), target)
+    fs.chmod(target, "755")
     -- One relative link per applet beside the binary (bin/sh -> busybox).
     -- Only `busybox` is registered, so a home's PATH gains nothing; a ROOT
     -- made from this payload (xlings subos new --rootfs) puts a package's
     -- bin/ into its /usr/bin, and gets sh, ls, init, mount... the way a
-    -- distribution would. Done by busybox's own shell: no host shell needed.
-    os.execute(string.format(
-        '"%s" sh -c \'cd "$1" && for a in $(./busybox --list); do [ "$a" = busybox ] || ln -sf busybox "$a"; done\' _ "%s"',
-        target, bindir))
-    return os.isfile(path.join(bindir, "sh"))
+    -- distribution would. No shell takes part: on a system without one this
+    -- payload is what the hooks of every other recipe get their shell from.
+    for applet in system.exec({ target, "--list" }, { capture = true }):gmatch("[^\r\n]+") do
+        if applet ~= "busybox" then fs.symlink("busybox", path.join(bindir, applet)) end
+    end
+    return fs.is_file(path.join(bindir, "sh"))
 end
 
 function config()
