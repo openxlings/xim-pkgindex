@@ -25,14 +25,10 @@ package = {
             ["2026.2.26"] = {},
         },
         macosx = {
-            -- brew is pulled in on macOS because several OpenClaw skills
-            -- (channel daemons, the ffmpeg-backed mlx-tts vendor binary,
-            -- the local podman/docker container runtime that
-            -- `openclaw --container` drives) expect Homebrew-managed
-            -- system libs to be reachable. Linux/Windows users typically
-            -- install those via the distro/winget; macOS is the platform
-            -- where brew is the de-facto answer.
-            deps = {"xim:node", "xim:npm", "xim:brew"},
+            -- What some of its skills use besides (ffmpeg, a container
+            -- runtime) is each user's to choose, here as on Linux and
+            -- Windows: `xlings install brew` where Homebrew is wanted.
+            deps = {"xim:node", "xim:npm"},
             ["latest"] = { ref = "2026.5.7" },
             ["2026.5.7"] = {},
             ["2026.2.26"] = {},

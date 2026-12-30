@@ -27,8 +27,10 @@ package = {
             ["gnu"] = {},
         },
         macosx = {
-            deps = { "xim:brew" },
-            ["latest"] = {},
+            -- The index's own clang and libc++: nothing here needs Homebrew.
+            deps = { "xim:llvm" },
+            ["latest"] = { ref = "llvm" },
+            ["llvm"] = {},
         },
     },
 }
@@ -38,12 +40,9 @@ import("xim.libxpkg.system")
 import("xim.libxpkg.pkgmanager")
 
 function installed()
-    if pkginfo.platform() == "macosx" then
-        local output = system.run("gcc --version").out
-        if not output then
-            output = system.run("clang --version").out
-        end
-        return output ~= nil
+    if pkginfo.version() == "llvm" then
+        local output = system.run("clang --version").out
+        return output ~= nil and string.find(output, "clang", 1, true) ~= nil
     elseif pkginfo.version() == "msvc" then
         -- Check for MSVC cl.exe via vswhere or PATH
         local output = system.run("where cl 2>nul").out or system.run("cl 2>&1").out
@@ -57,9 +56,7 @@ function installed()
 end
 
 function install()
-    if pkginfo.platform() == "macosx" then
-        pkgmanager.install("gcc")
-    elseif pkginfo.version() == "msvc" then
+    if pkginfo.version() == "msvc" then
         pkgmanager.install("msvc@2022")
     else
         -- install by deps
@@ -68,8 +65,8 @@ function install()
 end
 
 function uninstall()
-    if pkginfo.platform() == "macosx" then
-        pkgmanager.remove("gcc")
+    if pkginfo.version() == "llvm" then
+        pkgmanager.remove("llvm")
     elseif pkginfo.version() == "msvc" then
         pkgmanager.remove("msvc@2022")
     elseif pkginfo.version() == "mingw" then
