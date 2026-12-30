@@ -280,6 +280,12 @@ it: xvm refuses a second package that registers the same pair
   (`picolibc-riscv`) never puts its headers into the SubOS's `usr/include`, uses
   one sha256 for every platform (its bytes do not depend on the host), and sets
   no `ci`.
+- **A hook asks the host, not a program of the system.** `fs.chmod(path, "+x")`,
+  `fs.extract(archive, dir [, { strip = n }])`, `fs.copy`, `fs.move`, `fs.symlink` and
+  `fs.list` answer alike on every system, take a value as it is, and work where there is
+  no `chmod`, `tar` or `unzip` (`tests/test_hooks_use_the_host.py`). What a SubOS is
+  given is declared, not copied: `sysroot.declare_headers_tree`,
+  `sysroot.declare_pkgconfig`.
 - **What config does is versioned by `revision`.** A change to what `config()`
   registers, links, declares or writes raises the version entry's `revision`, or
   scopes that already configured it never see the change; `floor` rises with it

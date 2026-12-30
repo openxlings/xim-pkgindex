@@ -228,6 +228,11 @@ xlings 不再为配方安装 `xim:patchelf`：调用该程序的配方照旧自�
   （`tests/test_no_compiler_runtime_in_payloads.py`）。
 - **目标 sysroot 不是宿主库。** 交叉或裸机 sysroot（`picolibc-riscv`）的头文件绝不进 SubOS 的
   `usr/include`，所有平台用同一个 sha256（它的字节与宿主无关），并且不设 `ci`。
+- **钩子请宿主完成操作，不启动系统的程序。** `fs.chmod(path, "+x")`、
+  `fs.extract(archive, dir [, { strip = n }])`、`fs.copy`、`fs.move`、`fs.symlink` 与 `fs.list`
+  在每个系统上答复相同，按原样接受传入的值，在没有 `chmod`、`tar`、`unzip` 的系统上同样可用
+  （`tests/test_hooks_use_the_host.py`）。放进 SubOS 的内容用声明，不用复制：
+  `sysroot.declare_headers_tree`、`sysroot.declare_pkgconfig`。
 - **config 的效果由 `revision` 标识。** 改变 `config()` 注册、链接、声明或写出的内容时，
   提高版本项的 `revision`，否则已经配置过的 scope 永远看不到变化；旧配方配置出的 scope 对依赖方
   是错的时，`floor` 一并提高。`config()` 不把 scope 相关的数据写进共享的载荷。
