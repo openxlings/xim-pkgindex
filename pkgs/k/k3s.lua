@@ -49,7 +49,6 @@ package = {
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
-import("xim.libxpkg.system")
 import("xim.libxpkg.fs")
 
 -- Upstream release assets are bare Linux executables (`k3s` for amd64 and

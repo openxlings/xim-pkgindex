@@ -53,7 +53,6 @@ import("xim.libxpkg.xvm")
 import("xim.libxpkg.log")
 import("xim.libxpkg.fs")
 import("xim.libxpkg.path")
-import("xim.libxpkg.system")
 
 local host_installers = { "extlinux", "syslinux", "syslinux-nomtools" }
 

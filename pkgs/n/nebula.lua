@@ -94,10 +94,6 @@ local function join(dir, name)
     return dir .. "/" .. name
 end
 
-local function quote(value)
-    return '"' .. tostring(value):gsub('"', '\\"') .. '"'
-end
-
 function installed()
     local dir = pkginfo.install_dir()
     for _, name in ipairs(required_files()) do
@@ -131,7 +127,7 @@ function install()
         elseif os.isfile(extracted .. "/nebula") and os.isfile(extracted .. "/nebula-cert") then
             root = extracted .. "/"
         else
-            os.exec("tar -xzf " .. quote(archive))
+            fs.extract(archive, ".")
         end
         os.mv(root .. "nebula", join(dir, "nebula"))
         os.mv(root .. "nebula-cert", join(dir, "nebula-cert"))

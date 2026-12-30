@@ -107,6 +107,7 @@ package = {
     },
 }
 
+import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 
@@ -132,7 +133,10 @@ function install()
     -- Its own name for the scope's lib/ (linux-kernel's is vmlinuz): two
     -- kernels in one scope are two names, not two sources for one.
     local own = path.join(modules_dir(), "vmlinuz-virt")
-    if not os.isfile(own) then os.execute(string.format([[ln -sf vmlinuz "%s"]], own)) end
+    if not os.isfile(own) then
+        fs.remove(own)
+        fs.symlink("vmlinuz", own)
+    end
     return os.isfile(path.join(modules_dir(), "vmlinuz")) and os.isfile(own)
 end
 

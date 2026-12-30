@@ -79,7 +79,9 @@ local function copy_payload(src, dst)
         system.exec(string.format('xcopy "%s\\*" "%s\\" /E /I /Y /Q',
             winpath(src), winpath(dst)))
     else
-        system.exec(string.format('cp -a "%s"/. "%s"/', src, dst))
+        for _, entry in ipairs(fs.list(src)) do
+            fs.copy(entry.path, path.join(dst, entry.name), { replace = true })
+        end
     end
 end
 

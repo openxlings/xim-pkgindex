@@ -77,7 +77,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -120,7 +119,7 @@ function install()
     os.tryrm(dir)
     fs.mkdir_p(dir)
     if os.isfile(archive) then
-        system.exec(string.format('tar -xzf "%s" -C "%s" asdf', archive, dir))
+        fs.extract(archive, dir)
     elseif os.isfile(parent .. "/asdf") then
         os.mv(parent .. "/asdf", dir .. "/asdf")
     else

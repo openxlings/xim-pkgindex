@@ -64,7 +64,6 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.fs")
-import("xim.libxpkg.system")
 import("xim.pkgindex.payload")
 
 local function required_files(windows)

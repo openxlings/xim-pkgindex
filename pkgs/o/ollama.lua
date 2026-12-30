@@ -213,7 +213,8 @@ function __link_cuda_backends()
 
     for _, cuda_dir in ipairs(cuda_dirs) do
         local link = path.join(cuda_dir, "libcuda.so.1")
-        system.exec(string.format([[ln -sf "%s" "%s"]], sentinel, link))
+        fs.remove(link)
+        fs.symlink(sentinel, link)
         log.info("ollama: linked %s/libcuda.so.1 → %s",
                  path.filename(cuda_dir), sentinel)
     end

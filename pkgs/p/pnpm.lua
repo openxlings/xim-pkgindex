@@ -314,7 +314,6 @@ package = {
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
-import("xim.libxpkg.system")
 import("xim.libxpkg.fs")
 
 -- 11+ tarball / zip layouts (verified via tar -tzf / unzip -l):

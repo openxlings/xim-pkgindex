@@ -108,7 +108,7 @@ function install()
         -- bunx is the same program by another name, as the postinstall links it.
         local bunx = path.join(modules, "bun", "bin", "bunx.exe")
         os.tryrm(bunx)
-        os.exec(string.format([[ln -s bun.exe "%s"]], bunx))
+        fs.symlink("bun.exe", bunx)
         -- aarch64: the automatic pass writes the interpreter AND an RPATH, and
         -- the RPATH is what this binary does not survive -- patchelf grows and
         -- moves .dynamic, and the program segfaults before main (measured

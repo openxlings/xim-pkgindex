@@ -68,7 +68,6 @@ package = {
 import("xim.libxpkg.fs")
 import("xim.libxpkg.log")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 

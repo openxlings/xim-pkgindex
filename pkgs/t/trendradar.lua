@@ -133,7 +133,7 @@ function __write_subos_shim(name)
     local target = path.join(pkginfo.install_dir(), "bin", name)
     os.mkdir(__subos_bindir())
     os.tryrm(shim)
-    system.exec(string.format([[ln -s "%s" "%s"]], target, shim))
+    fs.symlink(target, shim)
 end
 
 function __remove_subos_shim(name)

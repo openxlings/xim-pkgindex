@@ -131,7 +131,6 @@ package = {
 
 import("xim.libxpkg.log")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.fs")
 -- elfpatch import removed: predicate-driven auto-patch (post 2026-05-02

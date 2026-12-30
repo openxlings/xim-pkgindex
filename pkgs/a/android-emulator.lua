@@ -599,14 +599,8 @@ function install()
         os.tryrm(sdk_root)
         os.mkdir(sdk_root)
 
-        -- `ln -sf` THROUGH THE SHELL, NOT `os.ln`: xmake's lua has no
-        -- `os.ln` helper (the same absence `libcuda-host-link.lua` and
-        -- `nvidia-video-host-link.lua` both note for the identical reason).
-        -- `-f` is harmless: `sdk_root` was just freshly created above.
-        system.exec(string.format([[ln -sf "%s" "%s"]],
-                                   dir, path.join(sdk_root, "emulator")))
-        system.exec(string.format([[ln -sf "%s" "%s"]],
-                                   pt_dir, path.join(sdk_root, "platform-tools")))
+        fs.symlink(dir, path.join(sdk_root, "emulator"))
+        fs.symlink(pt_dir, path.join(sdk_root, "platform-tools"))
 
         if not os.isfile(path.join(sdk_root, "emulator", "emulator" .. exe)) then
             raise("android-emulator: sdk-root/emulator/emulator" .. exe
