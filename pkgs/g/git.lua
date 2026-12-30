@@ -83,6 +83,7 @@ import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.system")
 import("xim.libxpkg.log")
+import("xim.libxpkg.fs")
 
 function install()
     if is_host("windows") then
@@ -102,10 +103,7 @@ function install()
         -- this package's install_dir on shared-cache hosts.
         os.tryrm(pkginfo.install_dir())
         os.mkdir(pkginfo.install_dir())
-        system.exec(string.format(
-            [[tar -xzf "%s" -C "%s"]],
-            pkginfo.install_file(), pkginfo.install_dir()
-        ))
+        fs.extract(pkginfo.install_file(), pkginfo.install_dir())
     end
     return true
 end

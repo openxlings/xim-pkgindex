@@ -93,7 +93,7 @@ function install()
         if windows then
             payload.unpack{}
         else
-            system.exec(string.format('tar -xJf "%s" -C "%s"', archive, dir))
+            fs.extract(archive, dir)
         end
     else
         local parent = archive:match("^(.*)/[^/]+$") or "."

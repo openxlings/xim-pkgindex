@@ -144,6 +144,7 @@ end
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 import("xim.pkgindex.payload")
 import("xim.pkgindex.selfcontain")
 
@@ -153,7 +154,7 @@ end
 
 local function chmod_x(file)
     if os.isfile(file) then
-        system.exec(string.format('chmod +x "%s"', file))
+        fs.chmod(file, "+x")
     end
 end
 

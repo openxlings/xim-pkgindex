@@ -303,6 +303,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.log")
+import("xim.libxpkg.fs")
 
 -- The one internal directory name every host's archive shares (measured
 -- above). A future revision bump changes this string along with the
@@ -401,7 +402,7 @@ function install()
                   .. os.host())
         end
         if not is_host("windows") then
-            os.exec("chmod 755 \"" .. bin .. "\"")
+            fs.chmod(bin, "755")
         end
     end
 
@@ -413,7 +414,7 @@ function install()
                   .. "build-tools for " .. os.host())
         end
         if not is_host("windows") then
-            os.exec("chmod 755 \"" .. launcher .. "\"")
+            fs.chmod(launcher, "755")
         end
     end
 
@@ -443,7 +444,7 @@ function install()
             end
             f:write(text)
             f:close()
-            os.iorun('chmod +x "' .. wrapper .. '"')
+            pcall(fs.chmod, wrapper, "+x")
 
             if not os.isfile(wrapper) then
                 raise("android-build-tools: " .. wrapper .. " was not written")

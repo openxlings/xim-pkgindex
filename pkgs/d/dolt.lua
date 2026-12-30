@@ -182,7 +182,7 @@ local function _unpack_fallback(archive, normalized, parent, candidates, dir, is
                                   systar, archive:gsub("/", "\\"), dir:gsub("/", "\\")))
     elseif (not is_win) and os.isfile(archive) then
         fs.mkdir_p(dir)
-        system.exec(string.format('tar -xzf "%s" --strip-components=1 -C "%s"', normalized, dir))
+        fs.extract(normalized, dir, { strip = 1 })
     else
         error("dolt: neither extracted directory nor archive (" .. archive .. ") exists")
     end
@@ -232,13 +232,13 @@ function install()
             strip = 1,
         }
         if not is_win then
-            system.exec(string.format('chmod +x "%s"', dir .. "/" .. exe))
+            fs.chmod(dir .. "/" .. exe, "+x")
         end
         payload.require({ exe })
     else
         _unpack_fallback(archive, normalized, parent, candidates, dir, is_win)
         if not is_win and os.isfile(dir .. "/" .. exe) then
-            system.exec(string.format('chmod +x "%s"', dir .. "/" .. exe))
+            fs.chmod(dir .. "/" .. exe, "+x")
         end
         if not os.isfile(dir .. "/" .. exe) then
             error("dolt: required executable missing at " .. dir .. "/" .. exe)

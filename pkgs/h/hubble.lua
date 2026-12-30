@@ -97,7 +97,7 @@ function install()
     fs.mkdir_p(dir)
     os.mv(parent .. "/" .. exe, dir .. "/" .. exe)
     if not windows then
-        system.exec(string.format('chmod +x "%s"', dir .. "/" .. exe))
+        fs.chmod(dir .. "/" .. exe, "+x")
     end
     payload.require({ exe })
     return true

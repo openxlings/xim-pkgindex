@@ -56,6 +56,7 @@ import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.log")
 import("xim.libxpkg.elfpatch")
+import("xim.libxpkg.fs")
 
 -- On Linux the platform binary is chosen here, not by bun's npm postinstall.
 -- That script runs the binary it picks to see that it works, before xlings
@@ -103,7 +104,7 @@ function install()
         end
         os.tryrm(selected)
         os.cp(binary, selected)
-        os.exec(string.format([[chmod 755 "%s"]], selected))
+        fs.chmod(selected, "755")
         -- bunx is the same program by another name, as the postinstall links it.
         local bunx = path.join(modules, "bun", "bin", "bunx.exe")
         os.tryrm(bunx)

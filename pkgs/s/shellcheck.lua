@@ -162,7 +162,7 @@ function install()
         end
     else
         payload.unpack{ extracted = top_dir }
-        system.exec(string.format('chmod +x "%s"', dir .. "/shellcheck"))
+        fs.chmod(dir .. "/shellcheck", "+x")
     end
 
     payload.require({ exe })

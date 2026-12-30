@@ -153,13 +153,13 @@ function install()
         system.exec(string.format('%s -xf "%s" -C "%s"',
                                   systar, winpath.native(archive), winpath.native(dir)))
     elseif os.isfile(archive) then
-        system.exec(string.format('unzip -q -o "%s" -d "%s"', archive, dir))
+        fs.extract(archive, dir)
     else
         error("protoc: archive not found at " .. archive)
     end
 
     if not is_win and os.isfile(dir .. "/" .. exe_rel) then
-        system.exec(string.format('chmod +x "%s"', dir .. "/" .. exe_rel))
+        fs.chmod(dir .. "/" .. exe_rel, "+x")
     end
 
     payload.require({ exe_rel, "include/google/protobuf/timestamp.proto" })

@@ -77,7 +77,7 @@ function install()
     fs.mkdir_p(dir)
     os.mv(src, target)
     if exe == "docker-compose" then
-        system.exec(string.format('chmod +x "%s"', target))
+        fs.chmod(target, "+x")
     end
     return payload.require({exe})
 end

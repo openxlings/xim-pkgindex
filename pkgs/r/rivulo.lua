@@ -75,6 +75,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 import("xim.pkgindex.payload")
 
 local macos_prefix = "Rivulo.app/Contents/MacOS"
@@ -109,8 +110,8 @@ function install()
 
     if not is_host("windows") then
         local bin = is_host("macosx") and path.join(dir, macos_prefix) or dir
-        system.exec(string.format('chmod +x "%s" "%s"',
-            path.join(bin, "rivulo"), path.join(bin, "engines", "aria2-next")))
+        fs.chmod(path.join(bin, "rivulo"), "+x")
+        fs.chmod(path.join(bin, "engines", "aria2-next"), "+x")
     end
     return true
 end

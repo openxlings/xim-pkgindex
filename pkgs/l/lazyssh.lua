@@ -102,7 +102,7 @@ function install()
     if windows then
         payload.unpack{}
     else
-        system.exec(string.format([[tar -xzf "%s" -C "%s"]], archive, dir))
+        fs.extract(archive, dir)
     end
     payload.require({exe, "LICENSE", "README.md"})
     fs.mkdir_p(dir .. "/bin")

@@ -82,7 +82,7 @@ function install()
     fs.mkdir_p(dir)
 
     if os.isfile(archive) then
-        system.exec(string.format([[tar -xzf "%s" -C "%s"]], normalized, dir))
+        fs.extract(normalized, dir)
     else
         for _, name in ipairs(PAYLOAD_FILES) do
             if not os.isfile(parent .. "/" .. name) then
@@ -97,7 +97,7 @@ function install()
     if not os.isfile(dir .. "/registry") then
         error("distribution: extracted registry executable is missing")
     end
-    system.exec(string.format([[chmod +x "%s"]], dir .. "/registry"))
+    fs.chmod(dir .. "/registry", "+x")
     return payload.require(PAYLOAD_FILES)
 end
 

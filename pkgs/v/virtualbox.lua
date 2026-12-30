@@ -63,6 +63,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.log")
+import("xim.libxpkg.fs")
 
 function installed()
     -- Check OUR xpkgs install only — never a system/distro VirtualBox on PATH
@@ -83,7 +84,7 @@ function install()
         os.mv(srcdir, idir)
     else
         os.mkdir(idir)
-        os.exec(string.format([[tar xzf "%s" -C "%s" --strip-components=1]], pkginfo.install_file(), idir))
+        fs.extract(pkginfo.install_file(), idir, { strip = 1 })
     end
     return true
 end

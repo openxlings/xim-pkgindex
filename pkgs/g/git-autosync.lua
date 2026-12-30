@@ -39,6 +39,7 @@ end
 -- xscript code area
 
 import("xim.libxpkg.json")
+import("xim.libxpkg.fs")
 
 local __git_autosync_sh = [[
 #!/bin/bash
@@ -88,7 +89,7 @@ function config_file_check()
 
     if not os.isfile(get_git_autosync_sh_file()) then
         io.writefile(get_git_autosync_sh_file(), __git_autosync_sh)
-        os.exec(string.format('chmod +x "%s"', get_git_autosync_sh_file()))
+        fs.chmod(get_git_autosync_sh_file(), "+x")
     end
 
     if not os.isfile(get_crontab_file()) then

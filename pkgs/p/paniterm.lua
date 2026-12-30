@@ -72,6 +72,7 @@ import("xim.libxpkg.elfpatch")
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 import("xim.pkgindex.payload")
 
 local bundle = "Paniterm.app"
@@ -120,7 +121,7 @@ function install()
     end
     payload.require(required())
     if is_host("linux") then
-        system.exec("chmod +x " .. quote(dir .. "/paniterm"))
+        fs.chmod(dir .. "/paniterm", "+x")
         -- The archived ELFs name the CI runner's glibc interpreter.
         -- Match the bundled libc and loader without changing the launcher.
         local loader = dir .. "/lib/ld-linux-x86-64.so.2"

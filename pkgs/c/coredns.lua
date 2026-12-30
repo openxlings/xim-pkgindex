@@ -94,7 +94,7 @@ function install()
         os.tryrm(dir)
         fs.mkdir_p(dir)
         os.mv(source, dir .. "/" .. binary)
-        system.exec(string.format([[chmod +x "%s"]], dir .. "/" .. binary))
+        fs.chmod(dir .. "/" .. binary, "+x")
     end
 
     payload.require{binary}

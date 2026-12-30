@@ -105,7 +105,7 @@ function install()
         os.tryrm(dir)
         fs.mkdir_p(dir)
         os.mv(parent .. "/tflint", dir .. "/tflint")
-        system.exec(string.format('chmod +x "%s/tflint"', dir))
+        fs.chmod(dir .. "/tflint", "+x")
     end
     return payload.require(files)
 end

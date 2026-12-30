@@ -71,7 +71,7 @@ function install()
         error("httprobe: extracted binary not found in " .. parent)
     end
     if not windows then
-        system.exec(string.format('chmod +x "%s"', dir .. "/" .. exe))
+        fs.chmod(dir .. "/" .. exe, "+x")
     end
     if archive:find("httprobe-linux-", 1, true) then
         -- Like gron, preserve this old Go ELF's writable .dynamic segment:

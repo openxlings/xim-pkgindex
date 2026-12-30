@@ -114,7 +114,7 @@ function install()
             system.exec(string.format('%s\\System32\\tar.exe -xzf "%s" -C "%s"',
                 root, winpath.native(archive), winpath.native(dir)))
         else
-            system.exec(string.format('tar -xzf "%s" -C "%s"', archive, dir))
+            fs.extract(archive, dir)
         end
     else
         -- The client may have already extracted the flat tarball beside it.
@@ -125,7 +125,7 @@ function install()
     end
     payload.require(files)
     if not windows then
-        system.exec(string.format('chmod +x "%s"', dir .. "/" .. exe))
+        fs.chmod(dir .. "/" .. exe, "+x")
     end
     return true
 end

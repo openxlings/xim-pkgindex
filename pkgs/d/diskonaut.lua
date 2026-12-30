@@ -69,7 +69,7 @@ function install()
     os.tryrm(dir)
     fs.mkdir_p(dir)
     -- Extract into the package root, not the shared flat-archive staging area.
-    system.exec(string.format('tar -xzf "%s" -C "%s"', archive, dir))
+    fs.extract(archive, dir)
     payload.require({"diskonaut"})
     return true
 end

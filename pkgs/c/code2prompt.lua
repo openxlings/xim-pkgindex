@@ -110,7 +110,7 @@ function install()
     os.mv(source, target)
 
     if target:match("%.exe$") == nil then
-        system.exec(string.format([[chmod +x "%s"]], target))
+        fs.chmod(target, "+x")
     end
 
     if not os.isfile(target) then

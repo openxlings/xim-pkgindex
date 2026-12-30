@@ -96,7 +96,7 @@ function install()
         local dir = pkginfo.install_dir()
         os.tryrm(dir)
         fs.mkdir_p(dir)
-        system.exec(string.format('tar -xzf "%s" -C "%s"', archive, dir))
+        fs.extract(archive, dir)
     end
     payload.require(required_files(is_win and "gws.exe" or "gws"))
     return true

@@ -126,7 +126,7 @@ function install()
     -- Copy the raw file without unpacking or consuming the verified cache.
     os.cp(source, target)
     if not windows then
-        system.exec(string.format([[chmod +x "%s"]], target))
+        fs.chmod(target, "+x")
     end
     if not os.isfile(target) then
         error("tailwindcss: executable missing after install: " .. target)

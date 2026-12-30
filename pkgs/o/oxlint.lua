@@ -196,7 +196,7 @@ function install()
         end
     else
         if os.isfile(archive) then
-            system.exec(string.format([[tar -xzf "%s" -C "%s"]], normalized, dir))
+            fs.extract(normalized, dir)
         elseif os.isfile(parent .. "/" .. extracted_bin) then
             os.mv(parent .. "/" .. extracted_bin, dir .. "/" .. target_bin)
         else
@@ -208,7 +208,7 @@ function install()
         os.mv(dir .. "/" .. extracted_bin, dir .. "/" .. target_bin)
     end
     if not is_win and os.isfile(dir .. "/" .. target_bin) then
-        system.exec(string.format([[chmod +x "%s"]], dir .. "/" .. target_bin))
+        fs.chmod(dir .. "/" .. target_bin, "+x")
     end
 
     payload.require({ target_bin })

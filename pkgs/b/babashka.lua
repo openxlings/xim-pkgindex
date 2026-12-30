@@ -131,8 +131,8 @@ function install()
     else
         os.tryrm(dir)
         fs.mkdir_p(dir)
-        system.exec(string.format('tar -xzf "%s" -C "%s"', archive, dir))
-        system.exec(string.format('chmod +x "%s/bb"', dir))
+        fs.extract(archive, dir)
+        fs.chmod(dir .. "/bb", "+x")
     end
     payload.require(required_files(is_win))
     return true

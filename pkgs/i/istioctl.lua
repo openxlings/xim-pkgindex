@@ -78,7 +78,7 @@ function install()
             payload.unpack{}
         else
             fs.mkdir_p(dir)
-            system.exec(string.format('tar -xzf "%s" -C "%s"', normalized, dir))
+            fs.extract(normalized, dir)
         end
     elseif os.isfile(parent .. "/" .. exe) then
         fs.mkdir_p(dir)
@@ -89,7 +89,7 @@ function install()
 
     payload.require(required_files())
     if exe == "istioctl" then
-        system.exec(string.format('chmod +x "%s/istioctl"', dir))
+        fs.chmod(dir .. "/istioctl", "+x")
     end
     return true
 end

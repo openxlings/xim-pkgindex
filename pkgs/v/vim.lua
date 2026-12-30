@@ -84,6 +84,7 @@ package = {
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 
 function install()
     os.tryrm(pkginfo.install_dir())
@@ -96,7 +97,7 @@ function install()
     os.mkdir(path.join(pkginfo.install_dir(), "bin"))
     local dst = path.join(pkginfo.install_dir(), "bin", "vim")
     os.mv(file, dst)
-    os.exec("chmod +x " .. dst)
+    fs.chmod(dst, "+x")
     return true
 end
 

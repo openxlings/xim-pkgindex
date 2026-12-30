@@ -121,13 +121,13 @@ function install()
     local is_win = normalized:match("%.zip$") ~= nil
 
     if not is_win and normalized:match("%.tar%.xz$") and not os.isdir(parent .. "/" .. stem) and os.isfile(archive) then
-        system.exec(string.format('tar -xJf "%s" -C "%s"', archive, parent))
+        fs.extract(archive, parent)
     end
 
     payload.unpack{ extracted = stem, strip = 1 }
 
     if not is_win and os.isfile(dir .. "/watchexec") then
-        system.exec(string.format('chmod +x "%s"', dir .. "/watchexec"))
+        fs.chmod(dir .. "/watchexec", "+x")
     end
 
     if is_win and pkginfo.dep_install_dir then

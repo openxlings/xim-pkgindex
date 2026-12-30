@@ -121,8 +121,8 @@ function install()
         -- Extract flat .tar.gz directly into install_dir so files never mix
         -- with other flat archives in the shared runtimedir.
         fs.mkdir_p(dir)
-        system.exec(string.format('tar -xf "%s" -C "%s"', archive, dir))
-        system.exec(string.format('chmod +x "%s"', dir .. "/stern"))
+        fs.extract(archive, dir)
+        fs.chmod(dir .. "/stern", "+x")
     elseif os.isfile(parent .. "/stern") then
         fs.mkdir_p(dir)
         for _, f in ipairs({ "stern", "LICENSE" }) do
@@ -130,7 +130,7 @@ function install()
                 os.mv(parent .. "/" .. f, dir .. "/" .. f)
             end
         end
-        system.exec(string.format('chmod +x "%s"', dir .. "/stern"))
+        fs.chmod(dir .. "/stern", "+x")
     else
         error("stern: archive not found at " .. archive)
     end

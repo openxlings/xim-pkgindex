@@ -166,7 +166,7 @@ function install()
 
     local binary = dir .. "/tbls" .. ext
     if not is_win and os.isfile(binary) then
-        system.exec(string.format([[chmod +x "%s"]], binary))
+        fs.chmod(binary, "+x")
     end
     payload.require(files)
     return true

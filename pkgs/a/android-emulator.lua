@@ -455,6 +455,7 @@ import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.log")
 import("xim.libxpkg.system")
+import("xim.libxpkg.fs")
 
 -- The `emulator` wrapper install() writes into `bin/` on every host but
 -- Windows (see the header's "THE EMULATOR SIGSEGVS" section). Shaped
@@ -512,7 +513,7 @@ function install()
               .. os.host())
     end
     if not is_host("windows") then
-        os.exec("chmod 755 \"" .. emu .. "\"")
+        fs.chmod(emu, "755")
     end
 
     -- The one host-arch gate worth asserting at install time rather than
@@ -628,7 +629,7 @@ function install()
         end
         f:write(text)
         f:close()
-        os.iorun('chmod +x "' .. wrapper .. '"')
+        pcall(fs.chmod, wrapper, "+x")
 
         if not os.isfile(wrapper) then
             raise("android-emulator: " .. wrapper .. " was not written")

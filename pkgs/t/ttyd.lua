@@ -95,7 +95,7 @@ function install()
     os.tryrm(dir)
     fs.mkdir_p(dir)
     os.mv(src, target)
-    system.exec(string.format([[chmod +x "%s"]], target))
+    fs.chmod(target, "+x")
 
     if not os.isfile(target) then
         error("ttyd: executable missing after install at " .. target)

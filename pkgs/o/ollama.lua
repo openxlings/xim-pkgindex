@@ -104,6 +104,7 @@ import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.system")
 import("xim.libxpkg.log")
+import("xim.libxpkg.fs")
 
 -- Archive layouts (per-platform, top-level entries):
 --   linux .tgz   → bin/ollama          + lib/ollama/...
@@ -127,10 +128,7 @@ function install()
             archive, pkginfo.install_dir()
         ))
     else
-        system.exec(string.format(
-            [[tar -xzf "%s" -C "%s"]],
-            archive, pkginfo.install_dir()
-        ))
+        fs.extract(archive, pkginfo.install_dir())
         -- linux, not "not windows".
         --
         -- Both of these are linux-only: the CUDA sentinel

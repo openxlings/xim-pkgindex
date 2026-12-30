@@ -358,6 +358,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.system")
+import("xim.libxpkg.fs")
 
 function install()
     os.tryrm(pkginfo.install_dir())
@@ -371,7 +372,7 @@ function install()
     io.writefile(config, "startup:\n  checkUpdate: false\n")
 
     if not is_host("windows") then
-        system.exec(string.format([[chmod +x "%s"]], target))
+        fs.chmod(target, "+x")
     end
 
     return os.isfile(target) and io.readfile(config) == "startup:\n  checkUpdate: false\n"

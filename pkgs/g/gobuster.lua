@@ -90,7 +90,7 @@ function install()
     end
 
     if not windows then
-        system.exec(string.format('chmod +x "%s/gobuster"', dir))
+        fs.chmod(dir .. "/gobuster", "+x")
     end
     return payload.require(files)
 end

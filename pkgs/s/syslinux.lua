@@ -69,7 +69,7 @@ function install()
     fs.copy(path.join(pkginfo.install_dir(), "bios/linux/syslinux"),         path.join(bindir, "syslinux"), { replace = true })
     fs.copy(path.join(pkginfo.install_dir(), "bios/linux/syslinux-nomtools"), path.join(bindir, "syslinux-nomtools"), { replace = true })
     for _, p in ipairs(host_installers) do
-        system.run('chmod +x "' .. path.join(bindir, p) .. '"')
+        pcall(fs.chmod, path.join(bindir, p), "+x")
     end
     return true
 end

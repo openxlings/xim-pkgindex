@@ -186,7 +186,7 @@ function install()
                 -- Let payload.unpack extract flat zip via %SystemRoot%\System32\tar.exe.
                 payload.unpack{}
             elseif normalized:match("%.zip$") and os.isfile(archive) then
-                system.exec(string.format('unzip -q -o "%s" -d "%s"', archive, dir))
+                fs.extract(archive, dir)
             else
                 error("ast-grep: failed to locate or extract binaries from " .. archive)
             end
@@ -202,7 +202,8 @@ function install()
     end
 
     if not is_win then
-        system.exec(string.format('chmod +x "%s" "%s"', dir .. "/ast-grep", dir .. "/sg"))
+        fs.chmod(dir .. "/ast-grep", "+x")
+        fs.chmod(dir .. "/sg", "+x")
     end
 
     payload.require(bins)

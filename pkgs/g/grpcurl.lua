@@ -153,7 +153,7 @@ function install()
     end
 
     if not is_win then
-        system.exec(string.format('chmod +x "%s"', dir .. "/" .. exe))
+        fs.chmod(dir .. "/" .. exe, "+x")
     end
 
     payload.require({ exe, "LICENSE" })

@@ -159,7 +159,7 @@ function install()
         end
     else
         if os.isfile(archive) then
-            system.exec(string.format([[tar -xzf "%s" -C "%s"]], normalized, dir))
+            fs.extract(normalized, dir)
         elseif os.isfile(parent .. "/" .. exe) then
             for _, f in ipairs(required_files(exe)) do
                 if os.isfile(parent .. "/" .. f) then
@@ -170,7 +170,7 @@ function install()
             error("migrate: neither archive (" .. archive .. ") nor extracted binary exists")
         end
         if os.isfile(dir .. "/" .. exe) then
-            system.exec(string.format([[chmod +x "%s"]], dir .. "/" .. exe))
+            fs.chmod(dir .. "/" .. exe, "+x")
         end
     end
 

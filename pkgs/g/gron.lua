@@ -142,7 +142,7 @@ function install()
         error("gron: extracted binary not found in " .. parent)
     end
     if not windows then
-        system.exec(string.format('chmod +x "%s"', dir .. "/" .. exe))
+        fs.chmod(dir .. "/" .. exe, "+x")
     end
     if archive:find("gron-linux-", 1, true) then
         assert(type(elfpatch.skip) == "function"

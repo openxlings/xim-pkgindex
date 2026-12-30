@@ -80,6 +80,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 
 function __source_dir()
     return path.join(pkginfo.install_dir(), "source")
@@ -124,7 +125,7 @@ cd "%s" || exit $?
 exec "%s" "$@"
 ]], __source_dir(), target)
     io.writefile(wrapper, script)
-    system.exec(string.format([[chmod +x "%s"]], wrapper))
+    fs.chmod(wrapper, "+x")
 end
 
 function __write_subos_shim(name)

@@ -179,7 +179,7 @@ function install()
     end
 
     if not is_win and os.isfile(dir .. "/cloudflared") then
-        system.exec(string.format([[chmod +x "%s"]], dir .. "/cloudflared"))
+        fs.chmod(dir .. "/cloudflared", "+x")
     end
 
     payload.require({ exe })

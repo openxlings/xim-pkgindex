@@ -33,6 +33,7 @@ import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.system")
 import("xim.libxpkg.log")
+import("xim.libxpkg.fs")
 
 local function quote(value)
     return "'" .. value:gsub("'", "'\\''") .. "'"
@@ -54,7 +55,8 @@ function install()
     assert(launcher:write("#!/bin/sh\nexec ", quote(dir .. "/rustdesk.AppImage"),
         " --appimage-extract-and-run \"$@\"\n"))
     assert(launcher:close())
-    system.exec("chmod 0755 " .. quote(dir .. "/rustdesk.AppImage") .. " " .. quote(dir .. "/bin/rustdesk"))
+    fs.chmod(dir .. "/rustdesk.AppImage", "0755")
+    fs.chmod(dir .. "/bin/rustdesk", "0755")
 
     assert(installed(), "rustdesk: missing AppImage or launcher")
     return true

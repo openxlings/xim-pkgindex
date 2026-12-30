@@ -81,7 +81,7 @@ function install()
     os.tryrm(dir)
     fs.mkdir_p(dir)
     os.mv(pkginfo.install_file(), target)
-    system.exec(string.format([[chmod +x "%s"]], target))
+    fs.chmod(target, "+x")
     if not os.isfile(target) then
         error("headscale: executable missing after install at " .. target)
     end

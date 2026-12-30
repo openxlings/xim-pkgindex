@@ -95,7 +95,7 @@ function install()
     else
         os.tryrm(dir)
         fs.mkdir_p(dir)
-        system.exec(string.format('unzip -oq "%s" -d "%s"', archive, dir))
+        fs.extract(archive, dir)
     end
     return payload.require({ executable() })
 end

@@ -68,6 +68,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 import("xim.pkgindex.payload")
 
 local function required_files()
@@ -92,7 +93,7 @@ function install()
         os.mkdir(dir)
         os.mv(src, dir .. "/waybackurls")
         payload.require({ "waybackurls" })
-        system.exec(string.format([[chmod +x "%s"]], dir .. "/waybackurls"))
+        fs.chmod(dir .. "/waybackurls", "+x")
     end
     return true
 end

@@ -88,6 +88,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 
 function install()
     local dir = pkginfo.install_dir()
@@ -114,7 +115,7 @@ function install()
     local fakehome = path.join(dir, ".install-home")
     os.mkdir(fakehome)
 
-    system.exec("chmod +x " .. run)
+    fs.chmod(run, "+x")
     -- `--quiet` accepts the EULA and skips every prompt, which is the only way
     -- an unattended install is possible. `--install-path` is the final store
     -- directory because the installer bakes absolute symlinks (see the header).

@@ -115,7 +115,7 @@ function install()
         if is_win then
             payload.unpack{}
         else
-            system.exec(string.format('tar -xzf "%s" -C "%s"', normalized, dir))
+            fs.extract(normalized, dir)
         end
     else
         -- Some client versions leave extracted files in place of the archive.
@@ -127,7 +127,7 @@ function install()
     end
     payload.require({ exe, "LICENSE" })
     if not is_win then
-        system.exec(string.format('chmod +x "%s"', dir .. "/" .. exe))
+        fs.chmod(dir .. "/" .. exe, "+x")
     end
     return true
 end

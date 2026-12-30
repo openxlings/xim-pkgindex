@@ -39,6 +39,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.system")
+import("xim.libxpkg.fs")
 import("xim.pkgindex.payload")
 
 local required_files = {"supercronic"}
@@ -53,7 +54,7 @@ function install()
     os.tryrm(dir)
     os.mkdir(dir)
     os.mv(pkginfo.install_file(), target)
-    system.exec(string.format('chmod +x "%s"', target))
+    fs.chmod(target, "+x")
     return payload.require(required_files)
 end
 

@@ -91,6 +91,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 
 function install()
     local dir = pkginfo.install_dir()
@@ -112,7 +113,7 @@ function install()
     -- `system.exec`, not `os.run`: the xim Lua sandbox does not expose the
     -- latter, and the failure is a nil-field call from inside the hook rather
     -- than anything that names chmod.
-    system.exec("chmod +x " .. dst)
+    fs.chmod(dst, "+x")
 
     -- Asserted, not assumed. A user-mode emulator that unpacks and then
     -- cannot run is the failure this package exists to remove, and finding

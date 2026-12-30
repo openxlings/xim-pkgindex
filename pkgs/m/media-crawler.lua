@@ -51,6 +51,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.system")
+import("xim.libxpkg.fs")
 
 function __source_dir()
     local archive = pkginfo.install_file()
@@ -106,7 +107,7 @@ cd "%s"
 exec .venv/bin/python main.py "$@"
 ]], installdir))
     end
-    os.exec(string.format([[chmod +x "%s"]], launcher))
+    fs.chmod(launcher, "+x")
 
     return true
 end

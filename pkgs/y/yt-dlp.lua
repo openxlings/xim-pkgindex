@@ -129,13 +129,13 @@ function install()
     fs.mkdir_p(dir)
 
     if tostring(src):lower():match("%.zip$") then
-        system.exec(string.format([[unzip -q -o "%s" -d "%s"]], src, dir))
+        fs.extract(src, dir)
         local mac_bin = dir .. "/yt-dlp_macos"
         local target = dir .. "/yt-dlp"
         if os.isfile(mac_bin) then
             os.mv(mac_bin, target)
         end
-        system.exec(string.format([[chmod +x "%s"]], target))
+        fs.chmod(target, "+x")
         if not os.isfile(target) then
             error("yt-dlp: executable missing after install at " .. target)
         end
@@ -145,7 +145,7 @@ function install()
     local target = dir .. (is_win and "/yt-dlp.exe" or "/yt-dlp")
     os.mv(src, target)
     if not is_win then
-        system.exec(string.format([[chmod +x "%s"]], target))
+        fs.chmod(target, "+x")
     end
     if not os.isfile(target) then
         error("yt-dlp: executable missing after install at " .. target)

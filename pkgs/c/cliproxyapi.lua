@@ -134,7 +134,7 @@ function install()
         for _, file in ipairs(required_files(binary)) do
             os.mv(parent .. "/" .. file, dir .. "/" .. file)
         end
-        system.exec(string.format([[chmod +x "%s"]], dir .. "/" .. binary))
+        fs.chmod(dir .. "/" .. binary, "+x")
     end
 
     payload.require(required_files(binary))

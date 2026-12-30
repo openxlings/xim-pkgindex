@@ -110,7 +110,7 @@ function install()
             os.cp(src, dir .. "/" .. files[i + 1])
         end
     else
-        system.exec(string.format('chmod +x "%s/tldr"', dir))
+        fs.chmod(dir .. "/tldr", "+x")
     end
     return payload.require(files)
 end

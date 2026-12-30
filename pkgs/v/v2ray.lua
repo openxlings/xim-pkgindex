@@ -114,7 +114,7 @@ function install()
             payload.unpack{}
         elseif os.isfile(archive) then
             fs.mkdir_p(dir)
-            system.exec(string.format('unzip -q -o "%s" -d "%s"', archive, dir))
+            fs.extract(archive, dir)
         else
             fs.mkdir_p(dir)
             for _, file in ipairs(files) do
@@ -135,7 +135,7 @@ function install()
     assert(license:write(LICENSE))
     assert(license:close())
     if not windows then
-        system.exec(string.format('chmod +x "%s/v2ray"', dir))
+        fs.chmod(dir .. "/v2ray", "+x")
     end
     payload.require(files)
     return true

@@ -114,7 +114,7 @@ function install()
             end
             os.mv(source, dir .. "/" .. file)
         end
-        system.exec(string.format('chmod +x "%s/mosdns"', dir))
+        fs.chmod(dir .. "/mosdns", "+x")
     end
     return payload.require(required_files(exe))
 end

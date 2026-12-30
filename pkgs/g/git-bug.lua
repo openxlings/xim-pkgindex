@@ -86,7 +86,7 @@ function install()
     fs.mkdir_p(dir)
     os.mv(file, target)
     if not windows then
-        system.exec(string.format([[chmod +x "%s"]], target))
+        fs.chmod(target, "+x")
     end
     if not os.isfile(target) then
         error("git-bug: executable missing after install at " .. target)

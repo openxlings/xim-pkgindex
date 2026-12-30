@@ -80,6 +80,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 import("xim.pkgindex.payload")
 
 local function executable_name()
@@ -104,7 +105,7 @@ function install()
         assert(os.isfile(exe), "openlist: release archive is missing " .. exe)
         os.mkdir(dir)
         os.mv(exe, dir .. "/" .. exe)
-        system.exec(string.format('chmod +x "%s"', dir .. "/" .. exe))
+        fs.chmod(dir .. "/" .. exe, "+x")
     end
 
     payload.require({exe})

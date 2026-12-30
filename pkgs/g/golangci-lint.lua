@@ -150,13 +150,13 @@ function install()
     elseif os.isfile(archive) then
         os.tryrm(dir)
         fs.mkdir_p(dir)
-        system.exec(string.format([[tar -xzf "%s" --strip-components=1 -C "%s"]], normalized, dir))
+        fs.extract(normalized, dir, { strip = 1 })
     else
         error("golangci-lint: neither extracted directory (" .. parent .. "/" .. stem .. ") nor archive (" .. archive .. ") exists")
     end
 
     if not is_win and os.isfile(dir .. "/golangci-lint") then
-        system.exec(string.format([[chmod +x "%s"]], dir .. "/golangci-lint"))
+        fs.chmod(dir .. "/golangci-lint", "+x")
     end
 
     payload.require(required_files(exe))

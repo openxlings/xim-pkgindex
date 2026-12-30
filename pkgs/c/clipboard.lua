@@ -79,7 +79,7 @@ function install()
     fs.mkdir_p(dir)
     system.exec(quote(unpacker.path .. "/7zz") .. " x -y " .. quote(archive) .. " -o" .. quote(dir))
     payload.require(files)
-    system.exec("chmod 0755 " .. quote(dir .. "/bin/cb"))
+    fs.chmod(dir .. "/bin/cb", "0755")
     selfcontain.seal(dir, { "bin", "lib" })
     return payload.require(files)
 end

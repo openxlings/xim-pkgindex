@@ -65,6 +65,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 
 local function winpath(p)
     return (p:gsub("/", "\\"))
@@ -100,7 +101,7 @@ function install()
         or path.join(dir, is_host("windows") and "llm-switch.exe" or "llm-switch")
     if not is_host("windows") then
         -- Archive extraction does not reliably preserve executable bits.
-        system.exec(string.format('chmod +x "%s"', exe))
+        fs.chmod(exe, "+x")
     end
     return os.isfile(exe)
 end

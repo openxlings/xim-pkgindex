@@ -96,9 +96,9 @@ function install()
     fs.mkdir_p(dir)
     -- The archive has no wrapper directory. Extract every member, rather than
     -- moving only the executable out of the shared download directory.
-    system.exec(string.format('tar -xzf "%s" -C "%s"', archive, dir))
+    fs.extract(archive, dir)
     payload.require(required_files)
-    system.exec(string.format('chmod +x "%s/kube-bench"', dir))
+    fs.chmod(dir .. "/kube-bench", "+x")
     return true
 end
 

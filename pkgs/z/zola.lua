@@ -159,14 +159,14 @@ function install()
         -- directly into install_dir so files from unrelated flat packages in the
         -- shared download directory cannot leak into this payload.
         if os.isfile(archive) then
-            system.exec(string.format([[tar -xzf "%s" -C "%s"]], normalized, dir))
+            fs.extract(normalized, dir)
         elseif os.isfile(parent .. "/zola") then
             os.mv(parent .. "/zola", dir .. "/zola")
         else
             error("zola: neither archive (" .. archive .. ") nor extracted binary exists")
         end
         if os.isfile(dir .. "/zola") then
-            system.exec(string.format([[chmod +x "%s"]], dir .. "/zola"))
+            fs.chmod(dir .. "/zola", "+x")
         end
     end
 

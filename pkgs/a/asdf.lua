@@ -127,7 +127,7 @@ function install()
         error("asdf: neither release archive nor extracted asdf binary exists")
     end
     payload.require({ "asdf" })
-    system.exec(string.format('chmod +x "%s/asdf"', dir))
+    fs.chmod(dir .. "/asdf", "+x")
     local license = assert(io.open(dir .. "/LICENSE", "w"))
     assert(license:write(LICENSE))
     assert(license:close())

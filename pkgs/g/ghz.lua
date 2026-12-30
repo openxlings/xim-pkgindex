@@ -97,7 +97,7 @@ function install()
         -- The tarballs are flat: extract only this archive, not the cache directory.
         os.tryrm(dir)
         fs.mkdir_p(dir)
-        system.exec(string.format('tar -xzf "%s" -C "%s"', archive, dir))
+        fs.extract(archive, dir)
     end
     payload.require(required_files(windows and ".exe" or ""))
     return true

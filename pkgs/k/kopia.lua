@@ -146,13 +146,13 @@ function install()
     elseif os.isfile(archive) then
         os.tryrm(dir)
         fs.mkdir_p(dir)
-        system.exec(string.format('tar -xzf "%s" --strip-components=1 -C "%s"', archive, dir))
+        fs.extract(archive, dir, { strip = 1 })
     else
         error("kopia: archive or extracted directory (" .. stem .. ") not found in " .. parent)
     end
 
     if not is_win and os.isfile(dir .. "/kopia") then
-        system.exec(string.format('chmod +x "%s"', dir .. "/kopia"))
+        fs.chmod(dir .. "/kopia", "+x")
     end
 
     payload.require({ exe })

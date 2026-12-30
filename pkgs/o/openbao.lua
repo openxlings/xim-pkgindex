@@ -96,8 +96,8 @@ function install()
     else
         os.tryrm(dir)
         fs.mkdir_p(dir)
-        system.exec(string.format('tar -xzf "%s" -C "%s"', archive, dir))
-        system.exec(string.format('chmod +x "%s/bao"', dir))
+        fs.extract(archive, dir)
+        fs.chmod(dir .. "/bao", "+x")
     end
     payload.require({ exe })
     return true

@@ -67,6 +67,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 
 local function winpath(p)
     return (p:gsub("/", "\\"))
@@ -106,8 +107,8 @@ function install()
 
     local exe = path.join(dir, is_host("windows") and "apitab.exe" or "apitab")
     if not is_host("windows") then
-        system.exec(string.format('chmod +x "%s" "%s"',
-            exe, path.join(dir, "engines", "k6")))
+        fs.chmod(exe, "+x")
+        fs.chmod(path.join(dir, "engines", "k6"), "+x")
     end
     return os.isfile(exe)
 end

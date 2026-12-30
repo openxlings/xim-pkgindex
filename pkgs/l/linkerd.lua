@@ -79,7 +79,7 @@ function install()
     local target = dir .. "/" .. executable()
     os.mv(src, target)
     if not is_host("windows") then
-        system.exec(string.format('chmod +x "%s"', target))
+        fs.chmod(target, "+x")
     end
     return payload.require{ executable() }
 end

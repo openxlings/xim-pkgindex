@@ -50,6 +50,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.system")
+import("xim.libxpkg.fs")
 
 -- Upstream release assets are bare Linux executables (`k3s` for amd64 and
 -- `k3s-arm64` for arm64), not archives. The package manager stores plain
@@ -63,7 +64,7 @@ function install()
 
     local target = install_dir .. "/k3s"
     os.mv(pkginfo.install_file(), target)
-    system.exec(string.format([[chmod +x "%s"]], target))
+    fs.chmod(target, "+x")
     assert(os.isfile(target), "k3s: missing installed executable")
     return true
 end

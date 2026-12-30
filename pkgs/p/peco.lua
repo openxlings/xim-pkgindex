@@ -89,9 +89,9 @@ function install()
         if is_windows then
             payload.unpack{}
         elseif is_zip then
-            system.exec(string.format('unzip -q -o "%s" -d "%s"', normalized, dir))
+            fs.extract(normalized, dir)
         else
-            system.exec(string.format('tar -xzf "%s" -C "%s"', normalized, dir))
+            fs.extract(normalized, dir)
         end
     elseif os.isfile(pre_extracted) then
         os.mv(pre_extracted, dir .. "/" .. executable)
@@ -100,7 +100,7 @@ function install()
     end
 
     if not is_windows then
-        system.exec(string.format('chmod +x "%s"', dir .. "/" .. executable))
+        fs.chmod(dir .. "/" .. executable, "+x")
     end
     payload.require({executable})
     return true

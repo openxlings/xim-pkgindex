@@ -84,6 +84,7 @@ package = {
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 
 function install()
     -- Bake the installed system image as the default -sysdir: the payload's
@@ -107,7 +108,7 @@ function install()
 exec "$(dirname "$0")/android-run.real" "$@"
 ]==], img))
     f:close()
-    os.iorun('chmod +x "' .. real .. '"')
+    pcall(fs.chmod, real, "+x")
     return true
 end
 

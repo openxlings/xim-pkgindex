@@ -164,7 +164,7 @@ function install()
             error("pkl: no CRT DLLs found in " .. crt .. "/bin")
         end
     else
-        system.exec(string.format([[chmod +x "%s"]], target))
+        fs.chmod(target, "+x")
     end
 
     if not os.isfile(target) then

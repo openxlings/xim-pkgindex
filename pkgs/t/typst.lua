@@ -126,7 +126,7 @@ function install()
     local is_win = normalized:match("%.zip$") ~= nil
 
     if not is_win and normalized:match("%.tar%.xz$") and not os.isdir(parent .. "/" .. stem) and os.isfile(archive) then
-        system.exec(string.format('tar -xJf "%s" -C "%s"', archive, parent))
+        fs.extract(archive, parent)
     end
 
     payload.unpack{ extracted = stem, strip = 1 }

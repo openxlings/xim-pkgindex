@@ -114,7 +114,7 @@ function install()
             os.cp(dll, dir .. "/bin")
         end
     else
-        system.exec(string.format([[chmod +x "%s"]], dir .. "/bin/" .. executable))
+        fs.chmod(dir .. "/bin/" .. executable, "+x")
     end
     payload.require(required_files())
     if source:find("sshs-linux-arm64", 1, true) then

@@ -91,7 +91,7 @@ function install()
 
     if os.isfile(archive) then
         -- The upstream tarball is flat. Extract only this asset into the package root.
-        system.exec(string.format([[tar -xzf "%s" -C "%s"]], normalized, dir))
+        fs.extract(normalized, dir)
     else
         -- Some clients leave tar contents extracted beside the archive already.
         for _, name in ipairs(REQUIRED_FILES) do
@@ -103,7 +103,7 @@ function install()
         end
     end
 
-    system.exec(string.format([[chmod +x "%s/karmadactl"]], dir))
+    fs.chmod(dir .. "/karmadactl", "+x")
     payload.require(REQUIRED_FILES)
     return true
 end

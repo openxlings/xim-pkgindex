@@ -112,17 +112,17 @@ function install()
         if nested then
             local tarball = parent .. "/" .. nested
             if not os.isfile(tarball) then
-                system.exec(string.format('unzip -q -o "%s" -d "%s"', archive, dir))
+                fs.extract(archive, dir)
                 tarball = dir .. "/" .. nested
             end
-            system.exec(string.format('tar -xzf "%s" -C "%s"', tarball, dir))
+            fs.extract(tarball, dir)
             os.tryrm(dir .. "/" .. nested)
         elseif os.isfile(parent .. "/rustscan") then
             os.mv(parent .. "/rustscan", dir .. "/rustscan")
         else
-            system.exec(string.format('unzip -q -o "%s" -d "%s"', archive, dir))
+            fs.extract(archive, dir)
         end
-        system.exec(string.format('chmod +x "%s/rustscan"', dir))
+        fs.chmod(dir .. "/rustscan", "+x")
     end
     payload.require(files)
     return true

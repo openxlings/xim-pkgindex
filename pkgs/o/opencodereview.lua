@@ -150,7 +150,7 @@ function install()
     fs.mkdir_p(dir)
     os.mv(src, dir .. "/" .. exe)
     if exe == "ocr" then
-        os.exec(string.format('chmod +x "%s"', dir .. "/" .. exe))
+        fs.chmod(dir .. "/" .. exe, "+x")
     end
     if not os.isfile(dir .. "/" .. exe) then
         error("opencodereview: installation did not produce " .. dir .. "/" .. exe)

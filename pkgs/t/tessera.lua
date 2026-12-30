@@ -79,7 +79,7 @@ function install()
     local dir = pkginfo.install_dir()
     os.tryrm(dir)
     fs.mkdir_p(dir)
-    system.exec(string.format('tar -xzf "%s" -C "%s"', archive, dir))
+    fs.extract(archive, dir)
 
     if archive:find("linux-", 1, true) then
         -- Go's amd64 ELF has a writable .dynamic segment. Adding an RPATH with

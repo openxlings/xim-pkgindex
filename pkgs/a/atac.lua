@@ -95,7 +95,7 @@ function install()
     else
         -- The tarballs contain one executable at the archive root.
         fs.mkdir_p(dir)
-        system.exec(string.format('tar -xzf "%s" -C "%s"', archive, dir))
+        fs.extract(archive, dir)
     end
     payload.require(required_files())
     return true

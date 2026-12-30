@@ -155,13 +155,13 @@ function install()
         else
             -- Extract flat .tar.gz directly into install_dir so files never mix
             -- with other flat archives in the shared download directory.
-            system.exec(string.format('tar -xzf "%s" -C "%s"', normalized, dir))
-            system.exec(string.format('chmod +x "%s"', dir .. "/kubeseal"))
+            fs.extract(normalized, dir)
+            fs.chmod(dir .. "/kubeseal", "+x")
         end
     elseif os.isfile(parent .. "/" .. exe) then
         os.mv(parent .. "/" .. exe, dir .. "/" .. exe)
         if not is_win then
-            system.exec(string.format('chmod +x "%s"', dir .. "/kubeseal"))
+            fs.chmod(dir .. "/kubeseal", "+x")
         end
     else
         error("kubeseal: neither archive (" .. archive .. ") nor extracted binary exists")

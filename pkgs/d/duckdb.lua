@@ -160,7 +160,7 @@ function install()
     end
 
     if found == "duckdb" then
-        system.exec(string.format('chmod +x "%s"', dir .. "/" .. found))
+        fs.chmod(dir .. "/" .. found, "+x")
     end
 
     payload.require({ found })

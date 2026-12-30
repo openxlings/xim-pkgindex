@@ -119,6 +119,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.log")
+import("xim.libxpkg.fs")
 
 local JAR = "coursier.jar"
 local LAUNCHED = {"cs", "coursier"}
@@ -216,7 +217,7 @@ function install()
             if not f then raise("coursier: cannot write " .. launcher) end
             f:write(string.format(POSIX_LAUNCHER, jdk_home, jar))
             f:close()
-            os.iorun('chmod +x "' .. launcher .. '"')
+            pcall(fs.chmod, launcher, "+x")
             local ok = try { function() return os.iorun('bash -n "' .. launcher .. '"') end }
             if ok == nil then raise("coursier: " .. launcher .. " is not valid shell") end
         end

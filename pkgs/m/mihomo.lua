@@ -113,7 +113,7 @@ function install()
         else
             error("mihomo: archive not found: " .. archive)
         end
-        system.exec(string.format('chmod +x "%s"', target))
+        fs.chmod(target, "+x")
     end
     payload.require({ exe })
     return true

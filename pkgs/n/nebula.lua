@@ -118,7 +118,7 @@ function install()
         payload.unpack{}
     elseif archive:match("%.zip$") then
         -- The macOS release is a flat universal-binary zip.
-        os.exec("unzip -o " .. quote(archive) .. " -d " .. quote(dir))
+        fs.extract(archive, dir)
     else
         -- Linux tarballs contain two files at their root. xlings may already
         -- have unpacked them beside the archive; otherwise unpack the verified

@@ -88,6 +88,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 
 local function winpath(p)
     return (p:gsub("/", "\\"))
@@ -105,7 +106,7 @@ end
 
 local function chmod_if_file(filename)
     if os.isfile(filename) then
-        system.exec(string.format('chmod +x "%s"', filename))
+        fs.chmod(filename, "+x")
     end
 end
 

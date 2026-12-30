@@ -177,6 +177,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.system")
+import("xim.libxpkg.fs")
 
 function install()
     local dir = pkginfo.install_dir()
@@ -198,7 +199,7 @@ function install()
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$quote = [char]34; $process = Start-Process -FilePath '%s' -ArgumentList ('x ' + $quote + '%s' + $quote + ' -o' + $quote + '%s' + $quote + ' -y') -Wait -NoNewWindow -PassThru; exit $process.ExitCode"
 ]], powershell_escape(seven_zip), powershell_escape(archive), powershell_escape(staging)))
     else
-        system.exec(string.format([[tar -xzf "%s" -C "%s"]], archive, staging))
+        fs.extract(archive, staging)
     end
 
     -- Unix assets wrap the payload in pi/; Windows assets contain pi.exe at
@@ -219,7 +220,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "$quote = [char]34; $proc
 
     local executable = path.join(dest, is_host("windows") and "pi.exe" or "pi")
     if not is_host("windows") then
-        system.exec(string.format([[chmod +x "%s"]], executable))
+        fs.chmod(executable, "+x")
     end
     os.tryrm(staging)
 

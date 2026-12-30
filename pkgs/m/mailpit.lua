@@ -134,7 +134,7 @@ function install()
             end
             os.mv(parent .. "/" .. file, dir .. "/" .. file)
         end
-        system.exec(string.format('chmod +x "%s/mailpit"', dir))
+        fs.chmod(dir .. "/mailpit", "+x")
     end
     return payload.require { exe, "LICENSE", "README.md" }
 end

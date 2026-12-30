@@ -117,6 +117,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 import("xim.pkgindex.payload")
 
 local PLUGINS = {
@@ -146,11 +147,11 @@ function install()
     payload.unpack{ extracted = is_win and nil or stem }
 
     if not is_win then
-        system.exec(string.format('chmod +x "%s"', dir .. "/nu"))
+        fs.chmod(dir .. "/nu", "+x")
         for _, plugin in ipairs(PLUGINS) do
             local p = dir .. "/" .. plugin
             if os.isfile(p) then
-                system.exec(string.format('chmod +x "%s"', p))
+                fs.chmod(p, "+x")
             end
         end
     end

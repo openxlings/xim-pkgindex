@@ -138,7 +138,7 @@ local function _unpack_fallback(archive, normalized, parent, stem, dir, is_win)
                                   systar, archive:gsub("/", "\\"), dir:gsub("/", "\\")))
     elseif (not is_win) and os.isfile(archive) then
         fs.mkdir_p(dir)
-        system.exec(string.format([[tar -xzf "%s" --strip-components=1 -C "%s"]], normalized, dir))
+        fs.extract(normalized, dir, { strip = 1 })
     else
         error("gum: neither extracted directory (" .. src .. ") nor archive (" .. archive .. ") exists")
     end
@@ -176,13 +176,13 @@ function install()
     if type(payload.unpack) == "function" and (is_win or os.isdir(src)) then
         payload.unpack{ extracted = stem, strip = 1 }
         if not is_win then
-            system.exec(string.format([[chmod +x "%s"]], dir .. "/gum"))
+            fs.chmod(dir .. "/gum", "+x")
         end
         payload.require({ exe, "LICENSE" })
     else
         _unpack_fallback(archive, normalized, parent, stem, dir, is_win)
         if not is_win and os.isfile(dir .. "/gum") then
-            system.exec(string.format([[chmod +x "%s"]], dir .. "/gum"))
+            fs.chmod(dir .. "/gum", "+x")
         end
         if not (os.isfile(dir .. "/" .. exe) and os.isfile(dir .. "/LICENSE")) then
             error("gum: required payload files missing in " .. dir)

@@ -103,7 +103,7 @@ function install()
     local target = dir .. "/" .. binary_name()
     os.cp(source, target)
     if binary_name() ~= "gomplate.exe" then
-        system.exec('chmod 0755 "' .. target .. '"')
+        fs.chmod(target, "0755")
     end
     return payload.require({ binary_name() })
 end

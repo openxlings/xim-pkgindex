@@ -625,6 +625,7 @@ import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.system")
 import("xim.libxpkg.log")
+import("xim.libxpkg.fs")
 
 -- The two ABI directory names this recipe's versions currently produce.
 -- Checked both because install() does not otherwise know which version
@@ -864,7 +865,7 @@ function install()
                           .. "layout may have changed")
                 end
             end
-            system.exec("chmod +x " .. path.join(qroot, "bin", "linker64"))
+            fs.chmod(path.join(qroot, "bin", "linker64"), "+x")
         end
     end
 
@@ -872,7 +873,7 @@ function install()
     -- key, since the emulator, not the ABI, decides where an image boots.
     io.writefile(path.join(dir, "dirun.toml"), DIRUN_PROFILE)
     io.writefile(path.join(dir, "start-avd.sh"), START_AVD)
-    system.exec("chmod +x " .. path.join(dir, "start-avd.sh"))
+    fs.chmod(path.join(dir, "start-avd.sh"), "+x")
 
     return true
 end

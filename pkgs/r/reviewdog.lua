@@ -126,7 +126,7 @@ function install()
             -- exec-quoting-ok: cmd.exe must see the system tar executable as its first token
             system.exec(string.format('%s -xf "%s" -C "%s"', systar, winpath.native(archive), winpath.native(dir)))
         else
-            system.exec(string.format('tar -xf "%s" -C "%s"', archive, dir))
+            fs.extract(archive, dir)
         end
     elseif os.isfile(parent .. "/reviewdog" .. ext) then
         for _, file in ipairs(required_files(ext)) do
@@ -136,7 +136,7 @@ function install()
         error("reviewdog: archive not found at " .. archive)
     end
     if not windows then
-        system.exec(string.format('chmod +x "%s/reviewdog"', dir))
+        fs.chmod(dir .. "/reviewdog", "+x")
     end
     return payload.require(required_files(ext))
 end

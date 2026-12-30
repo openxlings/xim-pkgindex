@@ -279,7 +279,7 @@ function write_ld_wrapper()
         'exec "$real" -rpath-link "$XLINGS_SUBOS_LIB" "$@" --disable-new-dtags -rpath "$XLINGS_SUBOS_LIB"',
         "",
     }, "\n"))
-    os.exec("chmod +x " .. __shq(wrapper))
+    fs.chmod(wrapper, "+x")
 
     -- Assert, do not assume. A wrapper that was not written is
     -- indistinguishable from one that works until someone tries to link a

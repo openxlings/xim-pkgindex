@@ -79,7 +79,7 @@ function install()
     fs.mkdir_p(dir)
     os.mv(src, target)
     if exe == "bombardier" then
-        system.exec(string.format([[chmod +x "%s"]], target))
+        fs.chmod(target, "+x")
     end
     payload.require{ exe }
     return true

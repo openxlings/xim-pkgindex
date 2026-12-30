@@ -153,9 +153,9 @@ function install()
         -- Extract this archive only, never the shared flat runtimedir.
         os.tryrm(dir)
         fs.mkdir_p(dir)
-        system.exec(string.format('tar -xzf "%s" -C "%s"', archive, dir))
+        fs.extract(archive, dir)
         if os.isfile(dir .. "/fabric") then
-            system.exec(string.format('chmod +x "%s/fabric"', dir))
+            fs.chmod(dir .. "/fabric", "+x")
         end
     end
     payload.require(required_files(is_win and "fabric.exe" or "fabric"))

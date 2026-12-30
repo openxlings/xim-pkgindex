@@ -203,7 +203,7 @@ function install()
             error("meilisearch: no CRT DLLs found in " .. crt .. "/bin")
         end
     else
-        system.exec(string.format('chmod +x "%s"', target))
+        fs.chmod(target, "+x")
     end
 
     payload.require({ exe })

@@ -141,6 +141,7 @@ package = {
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 
 function install()
     -- The download is the program itself; there is nothing to extract.
@@ -149,7 +150,7 @@ function install()
 
     local exe_name = is_host("windows") and "bazel.exe" or "bazel"
     if not is_host("windows") then
-        os.exec("chmod +x " .. pkginfo.install_file())
+        fs.chmod(pkginfo.install_file(), "+x")
     end
 
     os.mv(pkginfo.install_file(), path.join(pkginfo.install_dir(), exe_name))

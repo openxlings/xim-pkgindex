@@ -135,9 +135,9 @@ function install()
         fs.mkdir_p(dir)
         if os.isfile(archive) then
             if normalized:match("%.zip$") then
-                system.exec(string.format('unzip -q -o "%s" -d "%s"', archive, dir))
+                fs.extract(archive, dir)
             else
-                system.exec(string.format('tar -xzf "%s" -C "%s"', archive, dir))
+                fs.extract(archive, dir)
             end
         else
             for _, file in ipairs(files) do
@@ -145,7 +145,7 @@ function install()
                 if os.isfile(source) then os.mv(source, dir .. "/" .. file) end
             end
         end
-        system.exec(string.format('chmod +x "%s/coder"', dir))
+        fs.chmod(dir .. "/coder", "+x")
     end
     payload.require(files)
     return true

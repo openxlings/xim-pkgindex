@@ -124,6 +124,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.log")
+import("xim.libxpkg.fs")
 
 -- Why every launcher below hardcodes NVM_DIR instead of taking it from the
 -- shim's `envs`: xvm merges env values PATH-style. `merge_shim_env_value`
@@ -286,9 +287,9 @@ function install()
         }
         for file, content in pairs(launchers) do
             io.writefile(file, content)
-            os.execute('chmod +x "' .. file .. '"')
+            pcall(fs.chmod, file, "+x")
         end
-        os.execute('chmod +x "' .. path.join(install_dir, "nvm-exec") .. '"')
+        pcall(fs.chmod, path.join(install_dir, "nvm-exec"), "+x")
     end
 
     return true

@@ -146,7 +146,7 @@ function install()
         os.tryrm(stage)
         os.tryrm(dir)
         fs.mkdir_p(stage)
-        local ok = pcall(system.exec, string.format('unzip -q -o "%s" -d "%s"', archive, stage))
+        local ok = pcall(fs.extract, archive, stage)
         local extracted = stage .. "/" .. stem
         if ok and os.isdir(extracted) then
             local dst_parent = dir:match("^(.*)/[^/]+$")
@@ -156,14 +156,14 @@ function install()
         else
             os.tryrm(stage)
             fs.mkdir_p(dir)
-            system.exec(string.format('tar -xf "%s" --strip-components=1 -C "%s"', archive, dir))
+            fs.extract(archive, dir, { strip = 1 })
         end
     else
         error("nats: archive or extracted directory (" .. stem .. ") not found in " .. parent)
     end
 
     if not is_win and os.isfile(dir .. "/nats") then
-        system.exec(string.format('chmod +x "%s"', dir .. "/nats"))
+        fs.chmod(dir .. "/nats", "+x")
     end
 
     payload.require({ exe, "LICENSE" })

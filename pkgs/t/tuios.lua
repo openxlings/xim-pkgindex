@@ -98,8 +98,8 @@ function install()
         system.exec(string.format('%s\\System32\\tar.exe -xzf "%s" -C "%s"',
             root, winpath.native(archive), winpath.native(dir)))
     else
-        system.exec(string.format('tar -xzf "%s" -C "%s"', archive, dir))
-        system.exec(string.format('chmod +x "%s/tuios"', dir))
+        fs.extract(archive, dir)
+        fs.chmod(dir .. "/tuios", "+x")
     end
     return payload.require(required_files())
 end

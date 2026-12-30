@@ -216,7 +216,7 @@ function install()
         end
         f:write(string.format(POSIX_LAUNCHER, php_home, phar_dst))
         f:close()
-        system.exec(string.format([[chmod +x "%s"]], launcher))
+        fs.chmod(launcher, "+x")
         system.exec(string.format([[bash -n "%s"]], launcher))
     end
 

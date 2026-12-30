@@ -118,6 +118,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.system")
+import("xim.libxpkg.fs")
 
 local function _is_windows_payload(file)
     return tostring(file):lower():match("%.exe$") ~= nil
@@ -138,7 +139,7 @@ function install()
     os.mkdir(dir)
     os.mv(src, target)
     if not is_win then
-        system.exec(string.format([[chmod +x "%s"]], target))
+        fs.chmod(target, "+x")
     end
     if not os.isfile(target) then
         error("yq: executable missing after install at " .. target)

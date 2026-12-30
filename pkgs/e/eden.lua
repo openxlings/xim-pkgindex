@@ -52,6 +52,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 
 local function quote(s)
     return "'" .. s:gsub("'", "'\\''") .. "'"
@@ -83,9 +84,9 @@ function install()
             f:write("#!/bin/sh\nexec ", quote(dir .. "/eden.AppImage"),
                 " --appimage-extract-and-run ", name, " \"$@\"\n")
             f:close()
-            system.exec("chmod 0755 " .. quote(dir .. "/bin/" .. name))
+            fs.chmod(dir .. "/bin/" .. name, "0755")
         end
-        system.exec("chmod 0755 " .. quote(dir .. "/eden.AppImage"))
+        fs.chmod(dir .. "/eden.AppImage", "0755")
     elseif archive:match("%.zip$") then
         for _, name in ipairs({"eden.exe", "eden-cli.exe", "LICENSE.txt", "LICENSES", "README.md"}) do
             os.cp(parent .. "/" .. name, dir .. "/" .. name)

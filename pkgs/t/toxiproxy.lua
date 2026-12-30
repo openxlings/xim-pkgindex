@@ -108,7 +108,7 @@ function install()
         system.exec(string.format('"%s" -xzf "%s" -C "%s"',
             tar, winpath.native(archive), winpath.native(dir)))
     else
-        system.exec(string.format('tar -xzf "%s" -C "%s"', archive, dir))
+        fs.extract(archive, dir)
     end
 
     local names = os.isfile(dir .. "/toxiproxy-server.exe") and WINDOWS_BINARIES or BINARIES

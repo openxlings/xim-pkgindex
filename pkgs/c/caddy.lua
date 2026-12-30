@@ -154,7 +154,7 @@ function install()
                 os.mv(parent .. "/" .. f, dir .. "/" .. f)
             end
         end
-        system.exec(string.format([[chmod +x "%s"]], dir .. "/caddy"))
+        fs.chmod(dir .. "/caddy", "+x")
     end
 
     if not installed() then

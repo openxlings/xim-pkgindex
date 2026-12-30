@@ -81,7 +81,7 @@ function install()
     if not os.isfile(target) then
         error("clickhouse: executable missing after extraction at " .. target)
     end
-    system.exec(string.format([[chmod +x "%s"]], target))
+    fs.chmod(target, "+x")
     return true
 end
 

@@ -139,9 +139,9 @@ function install()
         if not os.isfile(archive) then
             error("ffuf: archive not found: " .. archive)
         end
-        system.exec(string.format([[tar -xzf "%s" -C "%s"]], normalized, dir))
+        fs.extract(normalized, dir)
         if os.isfile(dir .. "/ffuf") then
-            system.exec(string.format([[chmod +x "%s"]], dir .. "/ffuf"))
+            fs.chmod(dir .. "/ffuf", "+x")
         end
     end
 

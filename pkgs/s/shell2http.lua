@@ -98,7 +98,7 @@ function install()
         -- These archives are flat: do not move the shared extraction directory.
         os.tryrm(dir)
         fs.mkdir_p(dir)
-        system.exec(string.format('tar -xzf "%s" -C "%s"', archive, dir))
+        fs.extract(archive, dir)
     end
     payload.require(required_files(windows and "shell2http.exe" or "shell2http"))
     return true

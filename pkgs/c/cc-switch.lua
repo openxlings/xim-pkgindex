@@ -138,6 +138,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.system")
+import("xim.libxpkg.fs")
 
 -- Layout per platform:
 --   Linux: the download is the AppImage itself (a single self-contained
@@ -170,7 +171,7 @@ function install()
     else
         os.mv(pkginfo.install_file(),
               path.join(pkginfo.install_dir(), "cc-switch"))
-        system.exec("chmod +x " .. path.join(pkginfo.install_dir(), "cc-switch"))
+        fs.chmod(path.join(pkginfo.install_dir(), "cc-switch"), "+x")
     end
 
     return true

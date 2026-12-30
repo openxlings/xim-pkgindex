@@ -259,6 +259,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.system")
+import("xim.libxpkg.fs")
 
 function install()
     -- The download is the AppImage itself -- a single ELF, no archive to
@@ -278,7 +279,7 @@ function install()
     os.mv(downloaded, target)
     -- `system.exec`, not `os.exec`: the xim Lua sandbox does not expose
     -- the latter (see qemu-user-aarch64.lua for the same substitution).
-    system.exec(string.format([[chmod +x "%s"]], target))
+    fs.chmod(target, "+x")
 
     -- Carve the embedded type-2 runtime stub out of the binary we just
     -- installed instead of fetching type2-runtime's own release -- see
@@ -320,7 +321,7 @@ function install()
     local runtime_dst = path.join(pkginfo.install_dir(), runtime_name)
     system.exec(string.format([[dd if="%s" of="%s" bs=%d count=1 status=none]],
                                target, runtime_dst, offset))
-    system.exec(string.format([[chmod +x "%s"]], runtime_dst))
+    fs.chmod(runtime_dst, "+x")
 
     -- Assert on the artifact, not the intent (docs/V2/xpackage-spec.md,
     -- rule R4): confirm byte `offset` really is a squashfs boundary, so a

@@ -126,7 +126,7 @@ function install()
     local exe = is_win and "packer.exe" or "packer"
 
     if not is_win and os.isfile(dir .. "/" .. exe) then
-        system.exec(string.format('chmod +x "%s"', dir .. "/" .. exe))
+        fs.chmod(dir .. "/" .. exe, "+x")
     end
 
     payload.require({ exe, "LICENSE.txt" })

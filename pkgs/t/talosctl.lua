@@ -113,7 +113,7 @@ function install()
     fs.mkdir_p(dir)
     os.mv(pkginfo.install_file(), dir .. "/" .. files[1])
     if files[1] ~= "talosctl.exe" then
-        system.exec(string.format('chmod +x "%s/talosctl"', dir))
+        fs.chmod(dir .. "/talosctl", "+x")
     end
     return payload.require(files)
 end

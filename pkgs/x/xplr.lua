@@ -80,7 +80,7 @@ function install()
     fs.mkdir_p(dir)
     -- Re-extract the flat archive rather than moving the shared download directory.
     if os.isfile(archive) then
-        system.exec(string.format('tar -xzf "%s" -C "%s"', archive, dir))
+        fs.extract(archive, dir)
     elseif os.isfile(parent .. "/xplr") then
         os.mv(parent .. "/xplr", dir .. "/xplr")
     else
@@ -89,7 +89,7 @@ function install()
     if not installed() then
         error("xplr: missing executable in " .. dir)
     end
-    system.exec(string.format('chmod +x "%s/xplr"', dir))
+    fs.chmod(dir .. "/xplr", "+x")
     return true
 end
 

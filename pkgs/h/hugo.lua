@@ -197,21 +197,21 @@ function install()
             error("hugo: neither pkg archive (" .. archive .. ") nor extracted binary exists")
         end
         if os.isfile(dir .. "/hugo") then
-            system.exec(string.format([[chmod +x "%s"]], dir .. "/hugo"))
+            fs.chmod(dir .. "/hugo", "+x")
         end
     else
         -- Upstream Linux archives are flat (no top-level wrapper directory). Extract
         -- directly into install_dir so files from unrelated flat packages in the
         -- shared download directory cannot leak into this payload.
         if os.isfile(archive) then
-            system.exec(string.format([[tar -xzf "%s" -C "%s"]], normalized, dir))
+            fs.extract(normalized, dir)
         elseif os.isfile(parent .. "/hugo") then
             os.mv(parent .. "/hugo", dir .. "/hugo")
         else
             error("hugo: neither archive (" .. archive .. ") nor extracted binary exists")
         end
         if os.isfile(dir .. "/hugo") then
-            system.exec(string.format([[chmod +x "%s"]], dir .. "/hugo"))
+            fs.chmod(dir .. "/hugo", "+x")
         end
     end
 

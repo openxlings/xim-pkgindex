@@ -224,14 +224,14 @@ function install()
         os.tryrm(dir)
         fs.mkdir_p(dir)
         if os.isfile(archive) then
-            system.exec(string.format([[tar -xzf "%s" -C "%s"]], normalized, dir))
+            fs.extract(normalized, dir)
         elseif os.isfile(parent .. "/" .. exe) then
             _move_preextracted(parent, dir, exe)
         else
             error("croc: neither archive (" .. archive .. ") nor extracted binary exists")
         end
         if os.isfile(dir .. "/" .. exe) then
-            system.exec(string.format([[chmod +x "%s"]], dir .. "/" .. exe))
+            fs.chmod(dir .. "/" .. exe, "+x")
         end
     end
 

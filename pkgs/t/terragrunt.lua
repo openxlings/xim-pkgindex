@@ -190,7 +190,7 @@ function install()
     if is_win then
         payload.unpack{}
     else
-        system.exec(string.format('tar -xzf "%s" -C "%s"', normalized, dir))
+        fs.extract(normalized, dir)
     end
 
     if not _normalize_binary(dir, exe, is_win) then
@@ -198,7 +198,7 @@ function install()
     end
 
     if not is_win and os.isfile(dir .. "/" .. exe) then
-        system.exec(string.format('chmod +x "%s"', dir .. "/" .. exe))
+        fs.chmod(dir .. "/" .. exe, "+x")
     end
 
     payload.require({ exe })

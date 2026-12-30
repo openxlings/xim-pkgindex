@@ -149,9 +149,9 @@ function install()
         if not os.isfile(archive) then
             error("grype: archive not found: " .. archive)
         end
-        system.exec(string.format([[tar -xzf "%s" -C "%s"]], normalized, dir))
+        fs.extract(normalized, dir)
         if os.isfile(dir .. "/grype") then
-            system.exec(string.format([[chmod +x "%s"]], dir .. "/grype"))
+            fs.chmod(dir .. "/grype", "+x")
         end
     end
 

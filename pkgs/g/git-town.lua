@@ -94,8 +94,8 @@ function install()
         local dir = pkginfo.install_dir()
         os.tryrm(dir)
         fs.mkdir_p(dir)
-        system.exec(string.format([[tar -xzf "%s" -C "%s"]], archive, dir))
-        system.exec(string.format([[chmod +x "%s/git-town"]], dir))
+        fs.extract(archive, dir)
+        fs.chmod(dir .. "/git-town", "+x")
     end
     payload.require(required_files(is_win and "git-town.exe" or "git-town"))
     return true
