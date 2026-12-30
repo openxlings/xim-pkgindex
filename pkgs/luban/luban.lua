@@ -39,7 +39,14 @@ package = {
 
     xpm = {
         linux = {
-            ["latest"] = { ref = "2026.12.29.1" },
+            ["latest"] = { ref = "2026.12.30.1" },
+            ["2026.12.30.1"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    aarch64 = "aa66dc0bf209c8597948af5f7f76bfffe630fbdc86cf4d2e4f340cf5b0e63302",
+                    x86_64 = "8074434193cec14d1cedbe7be067cd254d60ebbd9585814679bafdae8d902a02",
+                },
+            },
             ["2026.12.29.1"] = {
                 url = "XLINGS_RES",
                 sha256 = {
@@ -245,7 +252,13 @@ package = {
             },
         },
         macosx = {
-            ["latest"] = { ref = "2026.12.29.1" },
+            ["latest"] = { ref = "2026.12.30.1" },
+            ["2026.12.30.1"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    aarch64 = "9cf3d69ea74f3f1368231efde46f3d5ceb4707a97e26aa2e5e262846c8a91ae9",
+                },
+            },
             ["2026.12.29.1"] = {
                 url = "XLINGS_RES",
                 sha256 = {
@@ -422,7 +435,13 @@ package = {
             },
         },
         windows = {
-            ["latest"] = { ref = "2026.12.29.1" },
+            ["latest"] = { ref = "2026.12.30.1" },
+            ["2026.12.30.1"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    x86_64 = "c7cfd46dedefceaab5a9878ca8b37a4d49744fb2078cae8655ef82b8e0471994",
+                },
+            },
             ["2026.12.29.1"] = {
                 url = "XLINGS_RES",
                 sha256 = {
