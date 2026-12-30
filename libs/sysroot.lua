@@ -284,6 +284,23 @@ function sysroot.__declare_tree(install_dir, src_rel, dst_rel, binding, depth)
     end
 end
 
+-- Take away what an earlier revision of a recipe COPIED from SRC_REL of its payload into DST_REL of the SubOS, before
+-- the same names are declared: an asset is never put in the place of a file that nothing accounts for. A link is a
+-- registration's, and stays.
+function sysroot.drop_copies(install_dir, src_rel, dst_rel, depth)
+    local src = path.join(install_dir, src_rel)
+    local dst = path.join(system.subos_sysrootdir(), dst_rel)
+    if (depth or 0) > 8 or not fs.is_dir(src) or fs.is_symlink(dst) then return end
+    for _, name in ipairs(sysroot.entries(src)) do
+        local copy = path.join(dst, name)
+        if fs.is_dir(path.join(src, name)) then
+            sysroot.drop_copies(install_dir, path.join(src_rel, name), path.join(dst_rel, name), (depth or 0) + 1)
+        elseif fs.is_file(copy) and not fs.is_symlink(copy) then
+            fs.remove(copy)
+        end
+    end
+end
+
 -- Install headers from SRC_DIR into DST_DIR — strictly non-recursive.
 --
 -- Only the immediate children of SRC_DIR are processed. Each entry

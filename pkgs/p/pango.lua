@@ -80,7 +80,7 @@ package = {
             ["1.52.1"] = {
                 -- 1: same asset; the payload is now elfpatched (glibc dep
                 -- above), which rewrites its ELF files -- so it reinstalls.
-                revision = 1,
+                revision = 2,
                 floor = 1,
                 x86_64 = {
                     url = {
@@ -102,7 +102,6 @@ package = {
 }
 
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.fs")
 import("xim.libxpkg.path")
@@ -137,28 +136,16 @@ function config()
             xvm.add(lib, { type = "lib", bindir = libdir, filename = lib, alias = lib, binding = binding })
         end
     end
-    local sysroot = system.subos_sysrootdir()
-    local sys_inc = path.join(sysroot, "usr/include")
-    fs.mkdir(sys_inc)
-    system.exec(string.format("sh -c 'cp -a \"%s\"/include/* \"%s\"/ 2>/dev/null || true'", idir, sys_inc))
-    local sys_pc = path.join(sysroot, "usr/lib/pkgconfig")
-    fs.mkdir(sys_pc)
-    -- The payload's .pc files were already pointed at the payload in
-    -- install(); copying them verbatim is what keeps that the only answer.
-    system.exec(string.format(
-        "sh -c 'for pc in \"%s\"/lib/pkgconfig/*.pc; do [ -f \"$pc\" ] && cp -f \"$pc\" \"%s\"/; done'",
-        idir, sys_pc
-    ))
+    -- Links into the payload, each the registration's: a removal takes them away with it. They were copies before.
+    sysroot.drop_copies(idir, "include", "usr/include")
+    sysroot.drop_copies(idir, "lib/pkgconfig", "usr/lib/pkgconfig")
+    sysroot.declare_headers_tree(idir, "include", "usr/include", binding)
+    sysroot.declare_pkgconfig(idir, "lib/pkgconfig", binding)
     return true
 end
 
 function uninstall()
     xvm.remove(package.name)
     for _, lib in ipairs(libs) do xvm.remove(lib) end
-    local sysroot = system.subos_sysrootdir()
-    system.exec(string.format(
-        "sh -c 'rm -rf \"%s\"/usr/include/pango-1.0; rm -f \"%s\"/usr/lib/pkgconfig/pango.pc \"%s\"/usr/lib/pkgconfig/pangocairo.pc \"%s\"/usr/lib/pkgconfig/pangoft2.pc'",
-        sysroot, sysroot, sysroot, sysroot
-    ))
     return true
 end
