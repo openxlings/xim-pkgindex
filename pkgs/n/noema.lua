@@ -9,9 +9,19 @@
 -- Upstream GLOBAL release only; no CN mirror is verified yet.
 
 local SHA256_0_0_1_RC1 = "44a2bd27ffcbd7e3530d6e306b5516dc62fc8df59219f4a1150bb63dace87680"
+local SHA256_0_0_1_RC2 = "391397a082eaef34bd66fe50d1bb81f2b2a3b73f34df40261ef7b12c2ef1ee02"
 
 local versions = {
-    ["latest"] = { ref = "0.0.1-rc1" },
+    ["latest"] = { ref = "0.0.1-rc2" },
+    ["0.0.1-rc2"] = {
+        url = {
+            GLOBAL = "https://github.com/ACG-j/noema/releases/download/v0.0.1-rc2/noema-openkal.tar.gz",
+        },
+        sha256 = {
+            x86_64 = SHA256_0_0_1_RC2,
+            aarch64 = SHA256_0_0_1_RC2,
+        },
+    },
     ["0.0.1-rc1"] = {
         url = {
             GLOBAL = "https://github.com/ACG-j/noema/releases/download/v0.0.1-rc1/noema-openkal.tar.gz",
