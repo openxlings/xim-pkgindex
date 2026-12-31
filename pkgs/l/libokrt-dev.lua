@@ -23,7 +23,17 @@ package = {
 
     xpm = {
         linux = {
-            ["latest"] = { ref = "1.0.2" },
+            ["latest"] = { ref = "1.0.3" },
+            ["1.0.3"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.3/libokrt-dev-1.0.3.tar.gz",
+                    CN = "https://gitcode.com/xlings-res-3/libokrt/releases/download/1.0.3/libokrt-dev-1.0.3.tar.gz",
+                },
+                sha256 = {
+                    ["aarch64"] = "713dba1f2c96051ab8d1d61cdadc0aa78f6c58091f72e2f6e2e0eb9a2cb1050b",
+                    ["x86_64"] = "713dba1f2c96051ab8d1d61cdadc0aa78f6c58091f72e2f6e2e0eb9a2cb1050b",
+                },
+            },
             ["1.0.2"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.2/libokrt-dev-1.0.2.tar.gz",
@@ -56,7 +66,14 @@ package = {
             },
         },
         macosx = {
-            ["latest"] = { ref = "1.0.2" },
+            ["latest"] = { ref = "1.0.3" },
+            ["1.0.3"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.3/libokrt-dev-1.0.3.tar.gz",
+                    CN = "https://gitcode.com/xlings-res-3/libokrt/releases/download/1.0.3/libokrt-dev-1.0.3.tar.gz",
+                },
+                sha256 = "713dba1f2c96051ab8d1d61cdadc0aa78f6c58091f72e2f6e2e0eb9a2cb1050b",
+            },
             ["1.0.2"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.2/libokrt-dev-1.0.2.tar.gz",
@@ -80,7 +97,14 @@ package = {
             },
         },
         windows = {
-            ["latest"] = { ref = "1.0.2" },
+            ["latest"] = { ref = "1.0.3" },
+            ["1.0.3"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.3/libokrt-dev-1.0.3.tar.gz",
+                    CN = "https://gitcode.com/xlings-res-3/libokrt/releases/download/1.0.3/libokrt-dev-1.0.3.tar.gz",
+                },
+                sha256 = "713dba1f2c96051ab8d1d61cdadc0aa78f6c58091f72e2f6e2e0eb9a2cb1050b",
+            },
             ["1.0.2"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.2/libokrt-dev-1.0.2.tar.gz",
