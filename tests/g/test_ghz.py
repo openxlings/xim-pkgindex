@@ -1,8 +1,10 @@
 """ghz and ghz-web: isolated registration and offline input validation."""
 import os
 from pathlib import Path
+import platform
 import re
 import subprocess
+import sys
 
 import pytest
 
@@ -28,6 +30,10 @@ from tests.lib.xvm_client import XvmClient
 PKG_FILE = "pkgs/g/ghz.lua"
 VERSION = "0.121.0"
 PROGRAMS = ("ghz", "ghz-web")
+# Upstream's Linux ARM64 archive has the x86_64 ghz-web.
+HAS_WEB = not (sys.platform.startswith("linux") and platform.machine() in ("aarch64", "arm64"))
+HERE = PROGRAMS if HAS_WEB else ("ghz",)
+WEB = pytest.mark.skipif(not HAS_WEB, reason="upstream's Linux ARM64 archive has the x86_64 ghz-web")
 
 
 @pytest.fixture(scope="module")
@@ -86,7 +92,7 @@ def installed_tools():
     if not subos:
         subos = "current" if (base / "current").is_dir() else "default"
     suffix = ".exe" if os.name == "nt" else ""
-    shims = {name: base / subos / "bin" / (name + suffix) for name in PROGRAMS}
+    shims = {name: base / subos / "bin" / (name + suffix) for name in HERE}
     try:
         for shim in shims.values():
             assert shim.is_file(), f"Missing installed SubOS shim: {shim}"
@@ -107,7 +113,7 @@ def run_tool(shim, *args):
 
 
 @pytest.mark.lifecycle
-@pytest.mark.parametrize("name", PROGRAMS)
+@pytest.mark.parametrize("name", HERE)
 def test_release_registration(installed_tools, name):
     info = XvmClient.info(name)
     assert info is not None
@@ -115,7 +121,7 @@ def test_release_registration(installed_tools, name):
 
 
 @pytest.mark.verify
-@pytest.mark.parametrize("name,flag", [("ghz", "--version"), ("ghz-web", "-v")])
+@pytest.mark.parametrize("name,flag", [("ghz", "--version"), pytest.param("ghz-web", "-v", marks=WEB)])
 def test_program_versions(installed_tools, name, flag):
     result = run_tool(installed_tools[name], flag)
     assert result.returncode == 0, result.stderr
@@ -135,6 +141,7 @@ def test_missing_proto_is_rejected_offline(installed_tools, tmp_path):
     assert "open " in result.stderr.lower()
 
 
+@WEB
 @pytest.mark.verify
 def test_web_rejects_invalid_json_before_starting(installed_tools, tmp_path):
     config = tmp_path / "invalid.json"
