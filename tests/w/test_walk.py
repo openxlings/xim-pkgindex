@@ -116,6 +116,7 @@ local mods = {
             install_dir = function() return cur_install_dir end,
         }
     end,
+    ["xim.libxpkg.fs"] = function() end,
     ["xim.libxpkg.system"] = function()
         system = { exec = function(cmd) table.insert(execs, cmd) end }
     end,
@@ -191,7 +192,7 @@ class TestIsolation:
     def test_only_portable_libxpkg_imports(self, meta):
         assert_uses_new_api(PKG_FILE)
         assert set(meta.imports) <= {
-            "xim.libxpkg.pkginfo", "xim.libxpkg.system", "xim.libxpkg.xvm",
+            "xim.libxpkg.pkginfo", "xim.libxpkg.fs", "xim.libxpkg.xvm",
         }
         assert not re.search(r"\b(?:path\.|is_host\(|os\.(?:host|arch|curdir|execv)\(|raise\()",
                              meta.raw_content)

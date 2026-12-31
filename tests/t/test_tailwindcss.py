@@ -191,7 +191,7 @@ class TestIsolation:
         source = (REPO / PKG_FILE).read_text(encoding="utf-8")
         assert set(re.findall(r'import\("([^"]+)"\)', source)) == {
             "xim.libxpkg.fs", "xim.libxpkg.pkginfo",
-            "xim.libxpkg.system", "xim.libxpkg.xvm",
+            "xim.libxpkg.fs", "xim.libxpkg.xvm",
         }
         assert not re.search(r'\b(?:path\.|is_host\(|os\.host\(|os\.execv\(|os\.curdir\(|raise\(|core\.)', source)
 

@@ -81,7 +81,7 @@ package = {
             ["2.53.0-1"] = {
                 url = "XLINGS_RES",
                 sha256 = {
-                    aarch64 = "e482ed2cf5135cbaad4e7d918fb01a98b15f08bb9b53f5f77155b1c4daed0757",
+                    aarch64 = "dcfb3c675074d7dad4abdae462835eb92d3e463fae8f687a469f9519075d1b8b",
                 },
             },
         },

@@ -106,7 +106,7 @@ class TestResources:
         (libggml-cuda.so, which names libcuda.so.1) into slang's payload."""
         code = "\n".join(ln for ln in content.splitlines()
                          if not ln.lstrip().startswith("--"))
-        assert 'tar -xf "%s" -C "%s"' in code
+        assert "fs.extract(" in code
         assert 'os.mv(p, path.join(dir, name))' not in code
 
     @pytest.mark.static

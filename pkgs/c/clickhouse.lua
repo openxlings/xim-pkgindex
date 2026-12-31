@@ -72,7 +72,7 @@ function install()
         local unpacked = dir .. ".unpack"
         fs.remove(unpacked)
         fs.extract(normalized, unpacked)
-        fs.move(path.join(unpacked, root, "usr/bin/clickhouse"), target)
+        fs.move(unpacked .. "/" .. root .. "/usr/bin/clickhouse", target)
         fs.remove(unpacked)
     else
         error("clickhouse: neither common-static archive nor extracted executable exists")

@@ -80,7 +80,7 @@ class TestIsolation:
 
     def test_native_api_boundary(self, meta):
         assert set(meta.imports) == {
-            "xim.libxpkg.fs", "xim.libxpkg.pkginfo", "xim.libxpkg.system",
+            "xim.libxpkg.fs", "xim.libxpkg.pkginfo", "xim.libxpkg.fs",
             "xim.libxpkg.xvm", "xim.pkgindex.payload",
         }
         assert not re.search(r"\b(?:path\.|is_host\(|os\.host\(|raise\()", meta.raw_content)

@@ -156,7 +156,7 @@ def test_flat_archive_install_and_xvm_hooks(meta):
     assert 'return archive:match("%.zip$") and "openlist.exe" or "openlist"' in source
     assert "payload.unpack{}" in source
     assert 'assert(os.isfile(exe), "openlist: release archive is missing " .. exe)' in source
-    assert 'system.exec(string.format(\'chmod +x "%s"\'' in source
+    assert "fs.chmod(" in source
     assert "payload.require({exe})" in source
     assert 'xvm.add("openlist", { bindir = dir })' in source
     assert 'xvm.remove("openlist")' in source
@@ -173,7 +173,7 @@ def test_subos_compliance(meta):
     ):
         check(PKG_FILE)
     assert set(meta.imports) <= {
-        "xim.libxpkg.pkginfo", "xim.libxpkg.system", "xim.libxpkg.xvm",
+        "xim.libxpkg.pkginfo", "xim.libxpkg.fs", "xim.libxpkg.xvm",
         "xim.pkgindex.payload",
     }
     assert not re.search(

@@ -230,8 +230,7 @@ class TestSdkRootFix:
     def test_sdk_root_built_from_two_symlinks(self, source_text):
         code = re.sub(r'--.*', '', source_text)
         assert 'sdk-root' in code
-        assert re.search(r'ln -sf', code), "no ln -sf (os.ln does not exist)"
-        assert code.count('ln -sf') >= 2, "expected one symlink per sibling"
+        assert code.count('fs.symlink(') >= 2, "expected one symlink per sibling"
 
     @pytest.mark.static
     def test_wrapper_defaults_env_without_overriding_caller(self, source_text):

@@ -59,7 +59,7 @@ class TestStatic:
         assert meta.programs == [PKG]
         assert set(meta.platforms) == {"linux", "windows"}
         assert set(meta.imports) == {
-            "xim.libxpkg.pkginfo", "xim.libxpkg.system", "xim.libxpkg.xvm",
+            "xim.libxpkg.fs", "xim.libxpkg.pkginfo", "xim.libxpkg.xvm",
             "xim.pkgindex.payload",
         }
 
@@ -169,7 +169,7 @@ class TestIsolation:
         assert_no_direct_pkg_manager(PKG_FILE)
         assert_uses_new_api(PKG_FILE)
         assert set(meta.imports) <= {
-            "xim.libxpkg.pkginfo", "xim.libxpkg.system", "xim.libxpkg.xvm",
+            "xim.libxpkg.fs", "xim.libxpkg.pkginfo", "xim.libxpkg.xvm",
             "xim.pkgindex.payload",
         }
         assert not re.search(r"\b(?:path\.|is_host\(|os\.host\(|raise\()", meta.raw_content)

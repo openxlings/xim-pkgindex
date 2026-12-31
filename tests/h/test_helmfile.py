@@ -164,7 +164,7 @@ log = { info = function() end }
 system = {
     exec = function(cmd)
         table.insert(execs, cmd)
-        if cmd:match("^tar %-xf") then
+        if cmd:match("^tar %-xz?f") then
             files["/xpkgs/helmfile/1.8.5/helmfile"] = true
             files["/xpkgs/helmfile/1.8.5/LICENSE"] = true
         end
@@ -180,7 +180,7 @@ assert(not installed())
 assert(install())
 assert(installed())
 assert(#execs == 2)
-assert(execs[1] == 'tar -xf "/cache/helmfile_1.8.5_linux_amd64.tar.gz" -C "/xpkgs/helmfile/1.8.5"')
+assert(execs[1] == 'tar -xzf "/cache/helmfile_1.8.5_linux_amd64.tar.gz" -C "/xpkgs/helmfile/1.8.5"')
 assert(execs[2] == 'chmod +x "/xpkgs/helmfile/1.8.5/helmfile"')
 
 files["/xpkgs/helmfile/1.8.5/helmfile"] = nil

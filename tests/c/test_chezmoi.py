@@ -169,7 +169,7 @@ class TestIsolation:
         source = (ROOT / PKG_FILE).read_text()
         imports = re.findall(r'import\("([^"]+)"\)', source)
         assert set(imports) == {"xim.libxpkg.fs", "xim.libxpkg.pkginfo",
-                                "xim.libxpkg.system", "xim.libxpkg.xvm",
+                                "xim.libxpkg.fs", "xim.libxpkg.xvm",
                                 "xim.pkgindex.payload"}
         assert not re.search(r'\b(?:path\.|os\.(?:host|curdir|execv)\(|is_host\(|raise\()', source)
         assert "os.getenv" not in source and "io." not in source

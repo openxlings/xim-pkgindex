@@ -65,7 +65,7 @@ class TestStatic:
         installer and the extension `wix build` loads.
         """
         source = open(PKG_FILE, encoding="utf-8").read()
-        digests = [line for line in source.splitlines() if "sha256 =" in line]
+        digests = [line for line in source.splitlines() if 'sha256 = "' in line]
         assert len(digests) == 4, f"expected 4 payload digests, found {len(digests)}"
         for line in digests:
             hexpart = line.split('"')[1]

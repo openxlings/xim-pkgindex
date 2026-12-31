@@ -147,7 +147,7 @@ end
 fs = { mkdir_p = function() end }
 system = { exec = function(cmd)
     table.insert(commands, cmd)
-    if cmd:find(" -xf ", 1, true) then
+    if cmd:find("%-xz?f ") then
         files[dir .. "/revive" .. ext], files[dir .. "/LICENSE"] = true, true
         if not omit_readme then files[dir .. "/README.md"] = true end
     end
@@ -170,7 +170,7 @@ for _, platform in ipairs({"linux", "darwin", "windows"}) do
         if win then
             assert(commands[1] == 'C:\\Windows\\System32\\tar.exe -xf "' .. winpath.native(archive) .. '" -C "' .. winpath.native(dir) .. '"')
         else
-            assert(commands[1] == 'tar -xf "' .. archive .. '" -C "' .. dir .. '"')
+            assert(commands[1] == 'tar -xzf "' .. archive .. '" -C "' .. dir .. '"')
             assert(commands[2] == 'chmod +x "' .. dir .. '/revive"')
         end
         assert(config() and adds[1][1] == "revive" and adds[1][2].bindir == dir)

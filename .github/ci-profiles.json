@@ -206,6 +206,19 @@
       "tests/fixtures/luban_network_probe.cpp"
     ]
   },
+  "luban_pair": {
+    "workflow": "luban-pair.yml",
+    "direct_only": true,
+    "paths": [
+      ".github/scripts/pair-check.py",
+      ".github/workflows/luban-pair.yml",
+      "pkgs/b/busybox.lua",
+      "pkgs/luban/luban.lua",
+      "pkgs/luban/luban-tiny.lua",
+      "pkgs/luban/tiny.lua",
+      "pkgs/x/xlings.lua"
+    ]
+  },
   "glibc_root_runtime": {
     "workflow": "glibc-root-runtime.yml",
     "paths": [

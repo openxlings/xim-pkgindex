@@ -178,7 +178,7 @@ def test_isolation(check):
 def test_portable_imports():
     source = (ROOT / PKG_FILE).read_text(encoding="utf-8")
     assert set(re.findall(r'import\("([^"]+)"\)', source)) == {
-        "xim.libxpkg.fs", "xim.libxpkg.pkginfo", "xim.libxpkg.system",
+        "xim.libxpkg.fs", "xim.libxpkg.pkginfo", "xim.libxpkg.fs",
         "xim.libxpkg.xvm", "xim.pkgindex.payload",
     }
     assert not re.search(r'\b(?:path\.|os\.host\(|os\.arch\(|raise\(|is_host\()', source)

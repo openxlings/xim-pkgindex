@@ -175,7 +175,7 @@ class TestIsolation:
         assert imports == {
             "xim.libxpkg.fs",
             "xim.libxpkg.pkginfo",
-            "xim.libxpkg.system",
+            "xim.libxpkg.fs",
             "xim.libxpkg.xvm",
             "xim.pkgindex.payload",
         }

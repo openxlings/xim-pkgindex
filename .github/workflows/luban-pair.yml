@@ -1,0 +1,57 @@
+name: The pair of xlings and luban
+
+# The xlings and the luban this index gives a new machine, used together
+# (.github/scripts/pair-check.py): a system is made, entered, installed in,
+# rolled back, upgraded and removed, and every command either program suggests
+# on the way is carried out. Each of them passed its own tests while the
+# command one named did not exist in the other (openxlings/xlings#820).
+on:
+  workflow_call:
+    inputs:
+      base_sha:
+        type: string
+        default: ''
+      head_sha:
+        type: string
+        default: ''
+  workflow_dispatch:
+    inputs:
+      xlings_sha:
+        description: 'an openxlings/xlings commit whose CI build is used in place of the xlings of this index'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  pair:
+    name: pair (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup-xlings
+        with:
+          xlings_sha: ${{ inputs.xlings_sha }}
+      - name: The pair, from this checkout as the index
+        env:
+          XLINGS_NON_INTERACTIVE: '1'
+          CANDIDATE: ${{ inputs.xlings_sha }}
+        run: |
+          xlings config --index-repo "xim:$GITHUB_WORKSPACE"
+          xlings update
+          [ -n "$CANDIDATE" ] || xlings self update
+          xlings install -y luban
+          xlings --version; luban --version
+      - name: Namespaces for an ordinary user
+        run: |
+          xlings install -y bwrap
+          xlings self doctor --isolation || xlings self doctor --isolation --fix -y
+      - name: Used together
+        run: python3 .github/scripts/pair-check.py --summary "$GITHUB_STEP_SUMMARY"

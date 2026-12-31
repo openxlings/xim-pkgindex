@@ -160,7 +160,7 @@ log = { info = function() end }
 system = {
     exec = function(cmd)
         table.insert(execs, cmd)
-        if cmd:match("^tar %-xf") then
+        if cmd:match("^tar %-xz?f") then
             files["/xpkgs/crane/" .. ver .. "/crane"] = true
             files["/xpkgs/crane/" .. ver .. "/gcrane"] = true
             files["/xpkgs/crane/" .. ver .. "/krane"] = true
@@ -178,7 +178,7 @@ assert(not installed())
 assert(install())
 assert(installed())
 assert(#execs == 4)
-assert(execs[1] == 'tar -xf "/cache/go-containerregistry_Linux_x86_64.tar.gz" -C "/xpkgs/crane/' .. ver .. '"')
+assert(execs[1] == 'tar -xzf "/cache/go-containerregistry_Linux_x86_64.tar.gz" -C "/xpkgs/crane/' .. ver .. '"')
 assert(execs[2] == 'chmod +x "/xpkgs/crane/' .. ver .. '/crane"')
 assert(execs[3] == 'chmod +x "/xpkgs/crane/' .. ver .. '/gcrane"')
 assert(execs[4] == 'chmod +x "/xpkgs/crane/' .. ver .. '/krane"')

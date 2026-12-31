@@ -164,7 +164,7 @@ log = { info = function() end }
 system = {
     exec = function(cmd)
         table.insert(execs, cmd)
-        if cmd:match("^tar %-xf") then
+        if cmd:match("^tar %-xz?f") then
             files["/xpkgs/sqlc/" .. ver .. "/sqlc"] = true
         end
     end,
@@ -179,7 +179,7 @@ assert(not installed())
 assert(install())
 assert(installed())
 assert(#execs == 2)
-assert(execs[1] == 'tar -xf "/cache/sqlc_' .. ver .. '_linux_amd64.tar.gz" -C "/xpkgs/sqlc/' .. ver .. '"')
+assert(execs[1] == 'tar -xzf "/cache/sqlc_' .. ver .. '_linux_amd64.tar.gz" -C "/xpkgs/sqlc/' .. ver .. '"')
 assert(execs[2] == 'chmod +x "/xpkgs/sqlc/' .. ver .. '/sqlc"')
 
 files["/xpkgs/sqlc/" .. ver .. "/sqlc"] = nil

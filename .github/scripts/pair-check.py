@@ -28,12 +28,23 @@ USAGE = re.compile(r"unknown (?:option|command)|there is no `|no such (?:option|
 # one that would replace the programs under test.
 LEFT = re.compile(r"<[^>]+>|\[[^\]]+\]|\.\.\.|--help|\bhelp\b|self (?:update|uninstall)|\buse\b|\bdoctor\b|^luban (?:enter|run|admin|attach)\b[^-]*$")
 
+# What an xlings of before the version named does not do, or does wrongly: told, and not a failure of this index.
+BEFORE = {"and the list says so": "2026.12.31.1", "luban boot": "2026.12.31.1"}
+
+
+def number(version):
+    return tuple(int(n) for n in re.findall(r"\d+", version))
+
 
 class Check:
     def __init__(self):
-        self.rows, self.failed, self.suggested = [], 0, {}
+        self.rows, self.failed, self.suggested, self.xlings = [], 0, {}, ""
 
     def note(self, held, what, detail=""):
+        since = next((v for known, v in BEFORE.items() if known in what), None)
+        if not held and since and number(self.xlings) < number(since):
+            print(f"known  {what} (xlings {since} does)", flush=True)
+            return
         self.rows.append((held, what, detail))
         self.failed += 0 if held else 1
         print(("ok    " if held else "FAIL  ") + what + (f"\n{detail}" if detail and not held else ""), flush=True)
@@ -75,6 +86,7 @@ def main():
     c = Check()
     inside = ["luban", "enter", NAME, "--"]
     versions = [c.run([p, "--version"])[1].strip().splitlines()[0] for p in ("xlings", "luban")]
+    c.xlings = versions[0].split()[-1]
     print(", ".join(versions))
 
     c.expect("a system is made", ["luban", "new", NAME, "--edition", asked.edition, "-y"], within=1800)

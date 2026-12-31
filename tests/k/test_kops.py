@@ -179,7 +179,7 @@ class TestIsolation:
     def test_portable_imports_and_no_cluster_side_effects(self):
         src = (ROOT / PKG_FILE).read_text()
         assert set(re.findall(r'import\("([^"]+)"\)', src)) == {
-            "xim.libxpkg.fs", "xim.libxpkg.pkginfo", "xim.libxpkg.system",
+            "xim.libxpkg.fs", "xim.libxpkg.pkginfo", "xim.libxpkg.fs",
             "xim.libxpkg.xvm", "xim.pkgindex.payload",
         }
         assert not re.search(r'\b(?:path\.|os\.host\(|is_host\(|raise\(|try\s*\{)', src)

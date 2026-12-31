@@ -148,7 +148,7 @@ class TestStatic:
         assert 'path.join(app_dir(), "Contents", "MacOS")' in code
         # Raw downloads are renamed to a stable command name.
         assert '"magpie.exe"' in code and '"magpie"' in code
-        assert "chmod +x" in code
+        assert "fs.chmod(" in code
 
     @pytest.mark.static
     def test_installed_checks_the_executable(self):

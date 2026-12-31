@@ -160,7 +160,7 @@ log = { info = function() end }
 system = {
     exec = function(cmd)
         table.insert(execs, cmd)
-        if cmd:match("^tar %-xf") then
+        if cmd:match("^tar %-xz?f") then
             files["/xpkgs/evans/" .. ver .. "/evans"] = true
         end
     end,
@@ -175,7 +175,7 @@ assert(not installed())
 assert(install())
 assert(installed())
 assert(#execs == 2)
-assert(execs[1] == 'tar -xf "/cache/evans_linux_amd64.tar.gz" -C "/xpkgs/evans/' .. ver .. '"')
+assert(execs[1] == 'tar -xzf "/cache/evans_linux_amd64.tar.gz" -C "/xpkgs/evans/' .. ver .. '"')
 assert(execs[2] == 'chmod +x "/xpkgs/evans/' .. ver .. '/evans"')
 
 files["/xpkgs/evans/" .. ver .. "/evans"] = nil
