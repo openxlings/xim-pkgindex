@@ -187,19 +187,23 @@ jobs:
             cp "$f" sweep-findings/findings.ndjson
             python3 - "$f" <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
           import collections, json, sys
-          counts = collections.Counter()
+          found = collections.defaultdict(collections.Counter)
           for line in open(sys.argv[1], encoding="utf-8"):
               try:
-                  counts[json.loads(line).get("code", "?")] += 1
+                  one = json.loads(line)
+                  found[one.get("rule", "?")][one.get("package", "?")] += 1
               except ValueError:
-                  counts["(unreadable line)"] += 1
-          print("| finding | count |\n|---|---:|")
-          for code, n in counts.most_common():
-              print(f"| `{code}` | {n} |")
+                  found["(unreadable line)"][""] += 1
+          print("| rule | count | packages |\n|---|---:|---|")
+          for rule, packages in sorted(found.items(), key=lambda r: -sum(r[1].values())):
+              print(f"| `{rule}` | {sum(packages.values())} | {', '.join(sorted(packages))} |")
           PY
           else
             echo "no findings recorded" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
+          # How the hooks were held, by the client's journal: what this machine had for it.
+          grep -rhoE '"backend":"[a-z]*"[^}]*"start":"hook"' "${XLINGS_HOME:-$HOME/.xlings}/logs/ops" 2>/dev/null \
+            | grep -oE '^"backend":"[a-z]*"' | sort | uniq -c | sed 's/^/hooks held: /' | tee -a "$GITHUB_STEP_SUMMARY" || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
