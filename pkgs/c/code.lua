@@ -234,6 +234,7 @@ function config()
         local desktop_info = desktop_shortcut_info()
         if not os.isfile(desktop_info.filepath) then
             log.debug("creating desktop shortcut...")
+            fs.mkdir(path.directory(desktop_info.filepath))
             io.writefile(desktop_info.filepath, desktop_info.content)
         end
     end

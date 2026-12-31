@@ -156,13 +156,13 @@ StartupWMClass=project-graph
         log.debug("[%s] - %s", action, shortcut_file)
 
         if action == "create" then
-            io.writefile(filename, string.format(
+            fs.mkdir(path.directory(shortcut_file))
+            io.writefile(shortcut_file, string.format(
                 desktop_entry,
                 pkginfo.version(),
                 path.join(pkginfo.install_dir(), "bin", "project-graph"),
                 path.join(pkginfo.install_dir(), "share/icons/hicolor/128x128/apps/project-graph.png"
             )))
-            os.mv(filename, shortcut_file)
         elseif action == "delete" then
             os.tryrm(shortcut_file)
         end

@@ -153,6 +153,13 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends binutils patchelf lua5.4
+      # Ubuntu's AppArmor keeps namespaces from an ordinary user, and without them nothing holds a hook. Most other
+      # systems have them, so the sweep does: what a hook writes outside its places is refused here as it is there.
+      - name: Namespaces for an ordinary user
+        if: runner.os == 'Linux'
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          unshare --user --map-root-user --mount true && echo "namespaces: yes"
       - name: Install/uninstall sweep (POSIX)
         if: runner.os != 'Windows'
         shell: bash
@@ -201,9 +208,24 @@ jobs:
           else
             echo "no findings recorded" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
-          # How the hooks were held, by the client's journal: what this machine had for it.
-          grep -rhoE '"backend":"[a-z]*"[^}]*"start":"hook"' "${XLINGS_HOME:-$HOME/.xlings}/logs/ops" 2>/dev/null \
-            | grep -oE '^"backend":"[a-z]*"' | sort | uniq -c | sed 's/^/hooks held: /' | tee -a "$GITHUB_STEP_SUMMARY" || true
+          # How the hooks were held, by the client's journal: a sweep where nothing holds them says nothing of the boundary.
+          python3 - "${XLINGS_HOME:-$HOME/.xlings}/logs/ops" <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import collections, json, pathlib, sys
+          held = collections.Counter()
+          for file in pathlib.Path(sys.argv[1]).rglob("*.ndjson"):
+              for line in file.read_text(encoding="utf-8", errors="replace").splitlines():
+                  if '"start":"hook"' not in line:
+                      continue
+                  try:
+                      one = json.loads(line)
+                  except ValueError:
+                      continue
+                  why = "; ".join(sorted({o.get("reason", "") for o in one.get("otherwise", [])}))
+                  held[(one.get("backend", "?"), ", ".join(one.get("held", [])) or "nothing", why)] += 1
+          print("| hooks | by | held | otherwise |\n|---:|---|---|---|")
+          for (backend, what, why), n in held.most_common():
+              print(f"| {n} | {backend} | {what} | {why[:200]} |")
+          PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
