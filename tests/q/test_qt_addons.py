@@ -94,7 +94,8 @@ class TestStatic:
         m = re.search(r'linux\s*=\s*\{.*?\n        \},', raw, re.DOTALL)
         assert m, "the linux block was not found"
         block = m.group(0)
-        assert re.search(r'\["6\.11\.1"\]\s*=\s*\{\s*revision\s*=\s*1\s*,\s*floor\s*=\s*1\s*\}', block), "6.11.1 of linux does not declare revision = 1 and floor = 1"
+        assert re.search(r'\["6\.11\.1"\]\s*=\s*\{\s*revision\s*=\s*2\s*,\s*floor\s*=\s*1\s*\}', block), "6.11.1 of linux does not declare revision = 2 and floor = 1"
+        assert '"xim:libtiff"' in block, "the TIFF plugin of the aarch64 build names libtiff.so.6"
         assert re.search(r'exports\s*=\s*\{\s*runtime\s*=\s*\{\s*libdirs\s*=\s*\{\s*"lib"', block)
         for plat in ("windows", "macosx"):
             mm = re.search(rf'{plat}\s*=\s*\{{.*?\n        \}},', raw, re.DOTALL)

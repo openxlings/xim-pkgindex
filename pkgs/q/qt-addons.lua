@@ -102,16 +102,17 @@ package = {
                     -- Multimedia); libdrm (FFmpeg); the Wayland client, server and
                     -- EGL libraries (Qt Wayland Compositor); zlib (the OpenAPI
                     -- support); glib (the speech-dispatcher plugin of Qt
-                    -- TextToSpeech).
+                    -- TextToSpeech); libtiff (the TIFF image plugin of the
+                    -- aarch64 build, .so.6; the x86_64 build's asks for .so.5,
+                    -- which no package has).
                     "xim:gcc-runtime", "xim:libglvnd", "xim:libxkbcommon",
                     "xim:libX11", "xim:libXext", "xim:libXrandr", "xim:libdrm",
-                    "xim:wayland", "xim:zlib", "xim:glib",
+                    "xim:wayland", "xim:zlib", "xim:glib", "xim:libtiff",
                     -- Not provided by any package of the ecosystem, so not
                     -- declared and still resolved by the host if it has them:
                     -- libbz2 (FFmpeg), libpulse (Qt Multimedia), libbluetooth
                     -- (Qt Connectivity's sdpscanner), libpcsclite (Qt NFC),
-                    -- libspeechd (Qt TextToSpeech's speechd plugin); libtiff.so.5
-                    -- (the TIFF image plugin), where xim:libtiff has .so.6.
+                    -- libspeechd (Qt TextToSpeech's speechd plugin).
                 },
                 build = { "xim:7zip" },
             },
@@ -123,7 +124,9 @@ package = {
             -- declared (no elfpatch) has no `runtime` line in its archive marker
             -- and installed() says so; the revision is what replaces it on a
             -- machine that holds revision 0 (as qt-base.lua's 6.11.1 entry).
-            ["6.11.1"] = { revision = 1, floor = 1 },
+            -- Revision 2: the run path names libtiff. An installed revision 1
+            -- lacks the TIFF plugin on aarch64 alone and is kept (floor).
+            ["6.11.1"] = { revision = 2, floor = 1 },
         },
         macosx = {
             deps = { runtime = { "xim:qt@6.11.1" }, build = { "xim:7zip" } },
