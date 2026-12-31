@@ -4,6 +4,7 @@
 # sha256sums.asc; passt's is the commit its tag names.)
 limine-binary 12.9.3 9f42fe9ea2e84d71056529969b1d5c24ba9a2287ffcc01bcce58b0ef8aa98b1d
 busybox 1.35.0 faeeb244c35a348a334f4a59e44626ee870fb07b6884d68c10ae8bc19f83a694
+busybox 1.37.0 3311dff32e746499f4df0d5df04d7eb396382d7e108bb9250e7b519b837043a4
 bubblewrap 0.11.2 69abc30005d2186baf7737feacd8da35633b93cf5af38838ecff17c5f8e924f6
 passt 2026_10_02.cba3570 cba357068dc586e7540971eb40bb56c5e62c4de1
 open-goldberg-aria 2012.05.28 76e02575a0cb999d1938c2d4052a7f1cf4d6809778f326ef9f09d25e4152acd8
@@ -24,6 +25,8 @@ edk2-licenses.txt 9.2.4 1ddeaed2e7d2e9ecb960bdfc1b8ee45387aff70d056d985d145949af
 bash 5.2.37 9599b22ecd1d5787ad7d3b7bf0c59f312b3396d1e281175dd1f8a4014da621ff
 coreutils 9.5 cd328edeac92f6a665de9f323c93b712af1858bc2e0d88f3f7100469470a1b8a
 openssl 3.1.5 6ae015467dabf0469b139ada93319327be24b98251ffaeceda0221848dc09262
+# Linked into git and curl for macOS (native/macos-tools.py); the digest is upstream's.
+openssl 3.5.10 809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03
 binutils 2.42 f6e4d41fd5fc778b06b7891457b3620da5ecea1006c6a4a41ae998109f85a800
 # GNU publishes a signature, not a digest: binutils-2.47.tar.xz.sig verified against gnu-keyring.gpg
 # (RSA key 3A24BC1E8FB409FA9F14371813FCEF89DD9E3C4F, Nick Clifton), the sha256 measured.

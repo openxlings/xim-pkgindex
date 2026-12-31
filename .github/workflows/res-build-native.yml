@@ -16,7 +16,8 @@ name: res-build-native
 #   .agents/docs/2026-12-18-llvm-infrastructure-windows-macos-supplement-design.md
 # Other native-host resources pass their own `script`; the script receives
 # --what, --version, --platform, --arch, --shape, --out, --consumer-cxx and
-# --log-out (and --dry-run when asked).
+# --log-out (and --dry-run when asked); one with no consumer probe says `consumer: none`
+# and is given an empty --consumer-cxx.
 #
 # Windows runs as two independent legs, `shared` (experimental clang-cl DLL
 # superset) and `static` (industry-standard shape); one failing never replaces
@@ -55,6 +56,10 @@ on:
         description: "packaging script path"
         required: false
         default: "tools/res/graphics/build-llvm-family-native.py"
+      consumer:
+        description: "package the consumer probe is compiled with, at the same version; none: the script has no such probe"
+        required: false
+        default: "xim:llvm"
       dry_run:
         description: "configure X86 only, build the link targets, report time/disk; no draft"
         type: boolean
@@ -86,6 +91,10 @@ on:
         type: string
         required: false
         default: "tools/res/graphics/build-llvm-family-native.py"
+      consumer:
+        type: string
+        required: false
+        default: "xim:llvm"
       dry_run:
         type: boolean
         required: false
@@ -157,21 +166,24 @@ jobs:
       # The consumer probe is compiled by the packaged toolchain a consumer builds
       # with (design D13), not by the bootstrap compiler.
       - uses: ./.github/actions/setup-xlings
+        if: inputs.consumer != 'none'
       - name: Install the packaged toolchain for the consumer probe
         id: consumer
+        if: inputs.consumer != 'none'
         shell: bash
         env:
           XLINGS_NON_INTERACTIVE: "1"
+          CONSUMER: ${{ inputs.consumer }}
           VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          xlings install "xim:llvm@${VERSION}" -y
+          xlings install "${CONSUMER}@${VERSION}" -y
           bindir="$XLINGS_HOME/subos/default/bin"
           cxx=""
           for name in clang++ clang++.exe c++ c++.exe; do
             if [ -e "$bindir/$name" ]; then cxx="$bindir/$name"; break; fi
           done
-          [ -n "$cxx" ] || { echo "::error::no clang++ shim from xim:llvm@${VERSION}"; exit 1; }
+          [ -n "$cxx" ] || { echo "::error::no clang++ shim from ${CONSUMER}@${VERSION}"; exit 1; }
           "$cxx" --version | head -1
           echo "cxx=$cxx" >> "$GITHUB_OUTPUT"
       - name: Build, probe, scrub, scan and pack

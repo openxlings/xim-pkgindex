@@ -25,6 +25,16 @@
     "arch": "aarch64"
   },
   {
+    "what": "busybox",
+    "version": "1.37.0",
+    "arch": "x86_64"
+  },
+  {
+    "what": "busybox",
+    "version": "1.37.0",
+    "arch": "aarch64"
+  },
+  {
     "what": "bwrap",
     "version": "0.11.2",
     "arch": "aarch64"

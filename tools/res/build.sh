@@ -431,12 +431,23 @@ kernel-virt)
     tar --owner=0 --group=0 --numeric-owner --hard-dereference -czf "$file" -C "$work" "linux-kernel-virt-$version"
     seal "$file" ;;
 busybox)
+    # From 1.37.0 on every character a UTF-8 terminal can show is one to show, a wide one in two columns: the default
+    # writes `?` for all beyond 767. The two hash accelerations are x86's, and 1.37.0 does not compile elsewhere with them.
+    more=""
+    [ "$version" = 1.35.0 ] || more="s/^# CONFIG_UNICODE_WIDE_WCHARS is not set/CONFIG_UNICODE_WIDE_WCHARS=y/;
+        s/^# CONFIG_UNICODE_COMBINING_WCHARS is not set/CONFIG_UNICODE_COMBINING_WCHARS=y/;
+        s/^CONFIG_LAST_SUPPORTED_WCHAR=.*/CONFIG_LAST_SUPPORTED_WCHAR=0/;"
+    [ "$version" = 1.35.0 ] || [ "$arch" = x86_64 ] || more="$more s/^CONFIG_SHA\\([0-9]*\\)_HWACCEL=y/# CONFIG_SHA\\1_HWACCEL is not set/;"
     source_of busybox "$version" "https://busybox.net/downloads/busybox-$version.tar.bz2" "$work/busybox.tar.bz2"
     alpine "apk add -q build-base linux-headers perl && tar -xjf busybox.tar.bz2 && cd busybox-$version \
-        && make -s defconfig >/dev/null && sed -i 's/^# CONFIG_STATIC is not set/CONFIG_STATIC=y/; s/^CONFIG_TC=y/# CONFIG_TC is not set/' .config \
+        && make -s defconfig >/dev/null && sed -i 's/^# CONFIG_STATIC is not set/CONFIG_STATIC=y/; s/^CONFIG_TC=y/# CONFIG_TC is not set/; $more' .config \
         && make -s oldconfig </dev/null >/dev/null && make -s -j\$(nproc) busybox && strip busybox && cp busybox /w/busybox.out"
     file="$out/busybox-$version-linux-$arch"
     cp "$work/busybox.out" "$file"
+    if [ "$version" != 1.35.0 ]; then
+        mkdir "$work/names" && : > "$work/names/目录"
+        [ "$(LANG=C.UTF-8 "$file" ls "$work/names")" = "目录" ] || { log "busybox ls does not show a wide name"; exit 1; }
+    fi
     seal "$file" ;;
 bwrap)
     source_of bubblewrap "$version" "https://github.com/containers/bubblewrap/releases/download/v$version/bubblewrap-$version.tar.xz" "$work/bwrap.tar.xz"
