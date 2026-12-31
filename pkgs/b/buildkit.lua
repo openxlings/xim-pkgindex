@@ -58,7 +58,7 @@ function install()
         assert(os.isfile(source .. "/" .. binary), "buildkit: archive is missing " .. binary)
     end
     local binaries = {}
-    for _, entry in ipairs(fs.list(source)) do table.insert(binaries, path.filename(entry)) end
+    for _, entry in ipairs(fs.list(source)) do table.insert(binaries, entry.name) end
 
     os.tryrm(dir)
     os.mkdir(dir)
