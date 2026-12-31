@@ -14,7 +14,8 @@ package = {
     status = "stable",
     categories = { "tools", "network" },
     keywords = { "grpc", "benchmark", "load-testing" },
-    programs = { "ghz", "ghz-web" },
+    -- What is there on every system; ghz-web is registered where upstream's archive has it (has_web).
+    programs = { "ghz" },
     xvm_enable = true,
     ci = { mirror = true },
     extensions = {

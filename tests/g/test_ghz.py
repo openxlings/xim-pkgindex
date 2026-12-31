@@ -49,7 +49,7 @@ def test_metadata(meta):
     assert_no_typos(PKG_FILE)
     assert meta.spec == "2"
     assert meta.name == "ghz"
-    assert set(meta.programs) == set(PROGRAMS)
+    assert set(meta.programs) == {"ghz"}  # what is there on every system
     assert {"linux", "macosx", "windows"} <= meta.platforms.keys()
     assert meta.has_installed and meta.has_install and meta.has_config and meta.has_uninstall
     assert_config_registers_package_name(meta)
