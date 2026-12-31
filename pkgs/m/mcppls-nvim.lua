@@ -13,6 +13,7 @@ package = {
 
     -- xim pkg info
     type = "package",
+    hook_access = {"user"},   -- the plugin is linked into the person's editor
     -- The plugin is pure Lua — arch-independent. Both arches are declared so
     -- the package tracks where its dependency (xim:mcppls) exists; the
     -- source archive is the same file for both, hence the identical sha256.

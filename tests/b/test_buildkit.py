@@ -77,11 +77,10 @@ class TestStatic:
         for binary in (
             "buildctl", "buildkitd", "buildkit-runc", "buildkit-cni-bridge",
             "buildkit-cni-firewall", "buildkit-cni-host-local",
-            "buildkit-cni-loopback", "buildkit-qemu-aarch64", "buildkit-qemu-arm",
-            "buildkit-qemu-i386", "buildkit-qemu-ppc64le", "buildkit-qemu-riscv64",
-            "buildkit-qemu-s390x",
+            "buildkit-cni-loopback",
         ):
             assert f'"{binary}"' in code
+        assert "fs.list(source)" in code, "an archive has the emulators its own architecture is not: they are taken as they are there"
         assert 'xvm.add("buildctl", { bindir = bindir })' in code
         assert 'xvm.add("buildkitd", { bindir = bindir })' in code
         assert 'xvm.remove("buildctl")' in code

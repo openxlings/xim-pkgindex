@@ -86,6 +86,7 @@ package = {
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
+import("xim.pkgindex.payload")
 
 local function executable()
     return pkginfo.install_dir() .. (pkginfo.platform() == "windows" and "/arkade.exe" or "/arkade")
@@ -96,11 +97,7 @@ function installed()
 end
 
 function install()
-    fs.mkdir_p(pkginfo.install_dir())
-    fs.move(pkginfo.install_file(), executable())
-    if pkginfo.platform() ~= "windows" then
-        fs.chmod(executable(), "+x")
-    end
+    payload.place(path.filename(executable()))
     assert(fs.is_file(executable()), "arkade: missing installed executable: " .. executable())
     return true
 end

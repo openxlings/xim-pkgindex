@@ -13,6 +13,7 @@ package = {
 
     -- xim pkg info
     type = "package",
+    hook_access = {"user"},   -- the plugin is linked into the person's editor
     -- The plugin is pure Lua — arch-independent. The systems and arches
     -- declared are where its dependency (xim:mcpp-ide) runs: Linux on both,
     -- macOS on aarch64, Windows on x86_64, as okrun; the source archive is

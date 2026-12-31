@@ -62,6 +62,16 @@ class TestStatic:
         )
 
     @pytest.mark.static
+    def test_the_store_is_the_installs_own(self):
+        """A held hook writes no store of the person's, and a file linked from
+        one would be one file with theirs."""
+        body = pathlib.Path(PKG_FILE).read_text(encoding="utf-8")
+        for key in ("store-dir", "cache-dir", "state-dir"):
+            assert f'--config.{key}="%s"' in body
+        assert '[[XDG_RUNTIME_DIR="%s" %s]], work' in body
+        assert "os.tryrm(work)" in body
+
+    @pytest.mark.static
     def test_node_floor_declared(self):
         """Upstream requires `^22.19.0 || >=24.0.0`, and xim:node's 22 line
         tops out at 22.17.1 — below that floor — so >=24 is the only

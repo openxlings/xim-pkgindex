@@ -108,7 +108,8 @@ function config()
     -- client (older ones refuse the remove and leak the shims).
     xvm.add("mingw-w64", { type = "group" })
 
-    __config_mingw_bin(mingw_bindir)
+    __set_mingw_bin(mingw_bindir)
+    __find_mingw_bin_in_path()
 
     return true
 end
@@ -129,27 +130,29 @@ function uninstall()
     xvm.remove("mingw-w64")
 
     -- TODO: support multi-version (auto switch bin path)
-    __config_mingw_bin("")
+    __set_mingw_bin("")
 
     return true
 end
 
 -- private environment variables
 
-function __config_mingw_bin(bin_path)
-    -- create temp script
-    local tmp_bat_script = path.join(os.getenv("TEMP") or os.getenv("TMP") or "C:\\Temp", "mingw-w64-config.bat")
+local function __run_script(line)
+    local script = path.join(os.getenv("TEMP") or os.getenv("TMP") or "C:\\Temp", "mingw-w64-config.bat")
+    fs.write(script, line)
+    system.exec(script)
+end
 
-    -- 1. set MINGW_BIN env
+function __set_mingw_bin(bin_path)
     log.info("set MINGW_BIN -> %s", bin_path)
-    fs.write(tmp_bat_script, string.format([[setx MINGW_BIN "%s"]], bin_path))
-    system.exec(tmp_bat_script)
+    __run_script(string.format([[setx MINGW_BIN "%s"]], bin_path))
+end
 
-    -- 2. add MINGW_BIN to PATH
+-- An installation's: a removal leaves PATH as it is, where the entry names an empty MINGW_BIN then.
+function __find_mingw_bin_in_path()
     local path_env = os.getenv("PATH")
-    if not path_env:find("MINGW_BIN", 1, true) then
+    if path_env and not path_env:find("MINGW_BIN", 1, true) then
         log.warn("MINGW_BIN not found in PATH, adding it...")
-        fs.write(tmp_bat_script, [[setx PATH "%%MINGW_BIN%%;%PATH%"]])
-        system.exec(tmp_bat_script)
+        __run_script([[setx PATH "%%MINGW_BIN%%;%PATH%"]])
     end
 end

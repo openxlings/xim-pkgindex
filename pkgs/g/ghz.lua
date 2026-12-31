@@ -14,7 +14,8 @@ package = {
     status = "stable",
     categories = { "tools", "network" },
     keywords = { "grpc", "benchmark", "load-testing" },
-    programs = { "ghz", "ghz-web" },
+    -- What is there on every system; ghz-web is registered where upstream's archive has it (has_web).
+    programs = { "ghz" },
     xvm_enable = true,
     ci = { mirror = true },
     extensions = {
@@ -77,8 +78,15 @@ import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
+-- Upstream's Linux ARM64 archive has ghz for ARM64 and ghz-web for x86_64 (0.121.0): there the package is ghz alone.
+local function has_web()
+    return not (pkginfo.platform() == "linux" and pkginfo.arch() == "aarch64")
+end
+
 local function required_files(suffix)
-    return { "ghz" .. suffix, "ghz-web" .. suffix, "LICENSE" }
+    local files = { "ghz" .. suffix, "LICENSE" }
+    if has_web() then table.insert(files, "ghz-web" .. suffix) end
+    return files
 end
 
 function installed()
@@ -98,18 +106,19 @@ function install()
         fs.mkdir_p(dir)
         fs.extract(archive, dir)
     end
+    if not has_web() then fs.remove(dir .. "/ghz-web") end
     payload.require(required_files(windows and ".exe" or ""))
     return true
 end
 
 function config()
     xvm.add("ghz", { bindir = pkginfo.install_dir() })
-    xvm.add("ghz-web", { bindir = pkginfo.install_dir() })
+    if has_web() then xvm.add("ghz-web", { bindir = pkginfo.install_dir() }) end
     return true
 end
 
 function uninstall()
     xvm.remove("ghz")
-    xvm.remove("ghz-web")
+    if has_web() then xvm.remove("ghz-web") end
     return true
 end

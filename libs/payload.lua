@@ -89,6 +89,18 @@ function payload.unpack(opt)
         pkginfo.name(), #names > 0 and table.concat(names, ", ") or "nothing", parent))
 end
 
+-- A resource that is one file and no archive: as `name` in the install
+-- directory, executable where the system asks for it; its path there. The
+-- download stays where it lies and as it is: it is the client's, and a hook
+-- that is held may not change it, move it or write beside it.
+function payload.place(name)
+    local target = pkginfo.install_dir() .. "/" .. name
+    fs.mkdir(pkginfo.install_dir())
+    fs.copy(pkginfo.install_file(), target, { replace = true })
+    if pkginfo.platform() ~= "windows" then fs.chmod(target, "+x") end
+    return target
+end
+
 -- Every file the recipe's payload provides, asserted present. A missing file
 -- is named, not counted: "2 wanted" makes the reader re-derive the list.
 function payload.require(files)

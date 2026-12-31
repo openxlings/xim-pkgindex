@@ -40,6 +40,7 @@ package = {
 
     programs = {"winscp-cli"},
     xvm_enable = true,
+    hook_access = {"user"},   -- config() writes a shortcut of the person's
 
     extensions = {
         autoupdate = {

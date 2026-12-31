@@ -487,6 +487,13 @@ foreach ($relFile in $files) {
         $failures += "$relFile (install-timeout)"
         continue
     }
+    # An entry that does not list this machine is refused before the download (arm-mingw-gcc is an ARM64
+    # machine's alone): not this recipe's failure here, as in posix-test.sh.
+    if ($rc -ne 0 -and $script:LastXlingsOutput -match 'E_UNSUPPORTED_TARGET') {
+        Log-Info "unsupported here ($env:PROCESSOR_ARCHITECTURE)"
+        $tested--
+        continue
+    }
     if ($rc -ne 0) {
         Log-Fail "install failed"
         $failures += "$relFile (install)"
