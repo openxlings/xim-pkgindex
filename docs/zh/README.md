@@ -25,5 +25,6 @@ xlings 的官方包索引：它包含什么、怎样使用、怎样向它添加�
 - [13 — CI：镜像与自动更新](13-ci-mirror-and-update.md)
 - [14 — openkal 程序](14-openkal-programs.md)
 - [15 — Android NDK 的 libc++ 模块源](15-android-ndk-libcxx-modules.md)
+- [16 — WebAssembly 程序](16-wasm-programs.md)
 - [20 — 测试](20-testing.md)
 - [规范（英文）](../specs/README.md)
