@@ -31,6 +31,7 @@ package = {
     keywords = {"everything", "voidtools", "search", "files", "ntfs", "windows"},
 
     xvm_enable = true,
+    hook_access = {"user"},   -- config() writes a shortcut of the person's
 
     xpm = {
         windows = {

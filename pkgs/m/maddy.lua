@@ -46,6 +46,7 @@ package = {
     },
 }
 
+import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
@@ -61,15 +62,18 @@ function install()
     local archive = tostring(pkginfo.install_file()):gsub("\\", "/")
     local root = archive:match("([^/]+)%.tar%.zst$")
     if not root then error("maddy: unexpected archive path: " .. archive) end
-    local parent = archive:match("^(.*)/[^/]+$") or "."
-    if not os.isdir(parent .. "/" .. root) then
-        local sevenzip = assert(pkginfo.build_dep("7zip"), "maddy: missing xim:7zip build dependency")
-        local extractor = sevenzip.path .. "/7zz"
-        shell.exec { extractor, "x", "-y", "-bso0", "-bsp0", "-o" .. parent, archive }
-        shell.exec { extractor, "x", "-y", "-bso0", "-bsp0", "-o" .. parent, parent .. "/" .. root .. ".tar" }
-        os.tryrm(parent .. "/" .. root .. ".tar")
-    end
-    payload.unpack { extracted = root }
+    -- Beside the install directory, in the package's own: where the download lies is not this hook's to write.
+    local dir = pkginfo.install_dir()
+    local work = dir .. ".unpack"
+    local sevenzip = assert(pkginfo.build_dep("7zip"), "maddy: missing xim:7zip build dependency")
+    local extractor = sevenzip.path .. "/7zz"
+    fs.remove(work)
+    fs.mkdir(work)
+    shell.exec { extractor, "x", "-y", "-bso0", "-bsp0", "-o" .. work, archive }
+    shell.exec { extractor, "x", "-y", "-bso0", "-bsp0", "-o" .. work, work .. "/" .. root .. ".tar" }
+    fs.remove(dir)
+    fs.move(work .. "/" .. root, dir)
+    fs.remove(work)
     return payload.require(required_files)
 end
 

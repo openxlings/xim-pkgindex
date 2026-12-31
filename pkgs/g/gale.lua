@@ -18,6 +18,7 @@ package = {
 
     programs = {"gale"},
     xvm_enable = true,
+    hook_access = {"user"},   -- config() writes a shortcut of the person's
 
     -- Upstream releases cover linux x86_64, macOS arm64 (aarch64), and windows x86_64.
     -- Each archive extracts with one top-level directory (`gale-v<ver>-<platform>/`).

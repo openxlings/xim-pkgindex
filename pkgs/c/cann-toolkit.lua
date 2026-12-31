@@ -123,11 +123,12 @@ function install()
     local fakehome = path.join(dir, ".install-home")
     os.mkdir(fakehome)
 
-    fs.chmod(run, "+x")
+    -- Started by the shell it is written for: the download has no x bit, and is
+    -- not this hook's to change.
     -- `--quiet` accepts the EULA and skips every prompt, which is the only way
     -- an unattended install is possible. `--install-path` is the final store
     -- directory because the installer bakes absolute symlinks (see the header).
-    system.exec("env HOME=" .. fakehome .. " " .. run
+    system.exec("env HOME=" .. fakehome .. " bash " .. run
                 .. " --install --install-path=" .. dir .. " --quiet")
 
     os.tryrm(fakehome)

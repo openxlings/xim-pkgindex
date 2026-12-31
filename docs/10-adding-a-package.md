@@ -293,7 +293,10 @@ it: xvm refuses a second package that registers the same pair
   this index accepts an earlier xlings, ask `if fs.download then` and keep what the recipe did.
 - **A hook writes its own places, and says what else it writes.** Its own places are the
   package's directory in the store, the SubOS it configures and its temporary directory; from
-  xlings 2026.12.31.1 the kernel holds a hook to them. A package that writes the person's
+  xlings 2026.12.31.1 the kernel holds a hook to them. The download is not among them: an archive
+  is unpacked in a directory of the hook's own, and a resource that is one file is put into the
+  install directory by `payload.place("<name>")` (`xim.pkgindex.payload`), executable, and the
+  download left as it is. A package that writes the person's
   configuration declares `hook_access = {"user"}`, one that registers something with the
   operating system `hook_access = {"system"}`; declaring it raises no `revision`. A person who
   has to do without the boundary turns it off for one command with `XLINGS_HOOK_BOUNDARY=off`.

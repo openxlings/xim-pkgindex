@@ -45,6 +45,7 @@ import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.log")
 import("xim.libxpkg.fs")
+import("xim.pkgindex.payload")
 
 function install()
     local install_cmd = ""
@@ -53,13 +54,13 @@ function install()
             " -Channel " .. pkginfo.version() ..
             " -InstallDir " .. pkginfo.install_dir()
     else
-        fs.chmod(pkginfo.install_file(), "+x")
-        install_cmd = pkginfo.install_file() ..
+        install_cmd = payload.place("dotnet-install.sh") ..
             " --channel " .. pkginfo.version() ..
             " --install-dir " .. pkginfo.install_dir()
     end
     log.debug("exec: " .. install_cmd)
     os.exec(install_cmd)
+    if os.host() ~= "windows" then fs.remove(path.join(pkginfo.install_dir(), "dotnet-install.sh")) end
     return true
 end
 

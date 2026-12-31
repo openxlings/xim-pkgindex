@@ -193,17 +193,10 @@ package = {
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
-import("xim.libxpkg.fs")
+import("xim.pkgindex.payload")
 
 function install()
-    local exe_name = "xmake"
-    if os.host() == "windows" then
-        exe_name = "xmake.exe"
-    else
-        fs.chmod(pkginfo.install_file(), "+x")
-    end
-
-    os.mv(pkginfo.install_file(), path.join(pkginfo.install_dir(), exe_name))
+    payload.place(os.host() == "windows" and "xmake.exe" or "xmake")
     return true
 end
 
