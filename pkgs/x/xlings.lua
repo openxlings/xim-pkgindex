@@ -30,6 +30,7 @@ package = {
 
     xvm_enable = true,
 
+    hook_access = {"user"},
     -- Recent mirrored releases use XLINGS_RES so downloads can
     -- resolve through the configured multi-mirror resource service.
     -- Historical 0.4.x entries keep their direct GitHub release URLs.

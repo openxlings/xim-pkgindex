@@ -11,6 +11,7 @@ package = {
     categories = {"ai", "claude", "config"},
     keywords = {"claude", "claude-code", "deepseek", "llm"},
 
+    hook_access = {"user"},
     xpm = {
         windows = {
             deps = { "xim:claude@2.1.153" },

@@ -85,6 +85,7 @@ import("xim.libxpkg.system")
 import("xim.libxpkg.log")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.subos")
+import("xim.libxpkg.fs")
 
 -- The SDK version as it appears in the on-disk directory names. The package
 -- version is the same triple without the servicing field; both are spelled
@@ -479,6 +480,25 @@ local function fetch_verified(entry, dir)
     return false
 end
 
+-- Every payload in `dir`: asked of xlings by its digest, which fetches several at once, takes the other address
+-- where one fails and keeps them in its cache. An xlings before 2026.12.31.1 has no fs.download: curl, one by one.
+local function fetch_all(entries, dir)
+    if not fs.download then
+        for _, entry in ipairs(entries) do
+            if not fetch_verified(entry, dir) then return false end
+        end
+        return true
+    end
+    local wanted = {}
+    for i, entry in ipairs(entries) do
+        wanted[i] = { url = { CN = sources(entry)[1], GLOBAL = sources(entry)[#sources(entry)] }, sha256 = entry.sha256 }
+    end
+    for i, file in ipairs(fs.download(wanted)) do
+        fs.copy(file, path.join(dir, entries[i].name))
+    end
+    return true
+end
+
 -- Walk down looking for the SDK root, bounded.
 --
 -- os.files is not in the xpkg sandbox (os.dirs is), so this recurses over
@@ -556,9 +576,7 @@ function install()
     os.tryrm(idir)
     os.mkdir(work)
 
-    for _, e in ipairs(PAYLOADS) do
-        if not fetch_verified(e, work) then return false end
-    end
+    if not fetch_all(PAYLOADS, work) then return false end
 
     -- msiexec /a: administrative install. Unpacks the file tree, registers
     -- nothing, needs no elevation. TARGETDIR must be absolute.

@@ -40,6 +40,7 @@ package = {
         },
     },
 
+    hook_access = {"user"},
     xpm = {
         linux = {
             -- Runtime deps:

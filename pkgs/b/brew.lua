@@ -18,6 +18,7 @@ package = {
     categories = {"package-manager", "macos", "ruby"},
     keywords = {"package", "macos", "ruby"},
 
+    hook_access = {"user"},
     xpm = {
         linux = {
             ["latest"] = {

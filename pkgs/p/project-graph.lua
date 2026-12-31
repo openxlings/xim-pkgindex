@@ -33,6 +33,7 @@ package = {
     categories = {"desktop-tools", "graph-tools"},
     keywords = { "project", "topology", "drawing", "graph" },
 
+    hook_access = {"user"},
     xpm = {
         windows = {
             ["latest"] = { ref = "1.2.7" },

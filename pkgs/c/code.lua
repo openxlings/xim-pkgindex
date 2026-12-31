@@ -33,6 +33,7 @@ package = {
     keywords = { "vscode", "cross-platform" },
     date = "2024-9-01",
 
+    hook_access = {"user"},
     xpm = {
         windows = {
             ["latest"] = { ref = "1.132.0" },

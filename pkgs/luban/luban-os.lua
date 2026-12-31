@@ -44,6 +44,7 @@ package = {
         { id = "luban-os-runs", what = "the Luban OS app starts", run = "luban-os --version", timeout = 20 },
     } } },
 
+    hook_access = {"user"},
     xpm = {
         linux = {
             deps = {

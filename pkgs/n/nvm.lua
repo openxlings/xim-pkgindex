@@ -57,6 +57,7 @@ package = {
     -- refs disagree" the moment the two upstreams released independently.
     ci = { mirror = true,  platforms = {"linux", "macosx"} },
 
+    hook_access = {"user"},
     xpm = {
         linux = {
 

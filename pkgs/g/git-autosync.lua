@@ -16,6 +16,7 @@ package = {
     categories = {"git", "autosync", "task" },
     keywords = {"git", "task"},
 
+    hook_access = {"system"},
     xpm = {
         linux = { ["0.0.1"] = { } },
     },

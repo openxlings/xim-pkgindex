@@ -33,6 +33,7 @@ package = {
         },
     },
 
+    hook_access = {"user"},
     xpm = {
         linux = {
             deps = {"xim:python@3.13"},

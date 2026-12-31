@@ -15,6 +15,7 @@ package = {
     categories = {"ros", "robotics", "config"},
     keywords = {"ros2", "jazzy", "robotics", "ubuntu"},
 
+    hook_access = {"system"},
     xpm = {
         linux = {
             ["latest"] = { ref = "24.04" },

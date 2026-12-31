@@ -18,6 +18,7 @@ package = {
 
     programs = { "devcpp" },
 
+    hook_access = {"user"},
     xpm = {
         windows = {
             strip = 1,

@@ -329,6 +329,25 @@ local function fetch_verified(entry, dir)
     return false
 end
 
+-- Every payload in `dir`: asked of xlings by its digest, which fetches several at once, takes the other address
+-- where one fails and keeps them in its cache. An xlings before 2026.12.31.1 has no fs.download: curl, one by one.
+local function fetch_all(entries, dir)
+    if not fs.download then
+        for _, entry in ipairs(entries) do
+            if not fetch_verified(entry, dir) then return false end
+        end
+        return true
+    end
+    local wanted = {}
+    for i, entry in ipairs(entries) do
+        wanted[i] = { url = { CN = sources(entry)[1], GLOBAL = sources(entry)[#sources(entry)] }, sha256 = entry.sha256 }
+    end
+    for i, file in ipairs(fs.download(wanted)) do
+        fs.copy(file, path.join(dir, entries[i].name))
+    end
+    return true
+end
+
 -- What a build actually needs, not merely what unpacked.
 --
 -- The first two were here from the start. `msvcprt.lib` was not, and its
@@ -389,9 +408,7 @@ function install()
     fs.remove(idir)
     fs.mkdir(work)
 
-    for _, e in ipairs(payloads()) do
-        if not fetch_verified(e, work) then return false end
-    end
+    if not fetch_all(payloads(), work) then return false end
 
     -- A .vsix is a ZIP, and that decides WHICH tar -- not just which path.
     --
