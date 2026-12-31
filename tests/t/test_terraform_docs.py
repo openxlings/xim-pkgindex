@@ -23,6 +23,7 @@ from tests.lib.assertions import (
     assert_valid_xvm_node_kinds,
 )
 from tests.lib.platform_utils import under_test
+from tests.lib.xlings_client import place_client
 from tests.lib.xpkg_parser import parse_xpkg
 
 PKG = "terraform-docs"
@@ -96,7 +97,7 @@ def isolated_client(tmp_path_factory):
     user_home.mkdir()
     manager = home / "bin" / ("xlings.exe" if os.name == "nt" else "xlings")
     manager.parent.mkdir(parents=True)
-    shutil.copy2(Path(executable).resolve(), manager)
+    place_client(manager.parent.parent)
     env = {key: value for key, value in os.environ.items()
            if not key.startswith(("XLINGS_", "XVM_", "XIM_", "TF_DOCS_"))}
     env.update(

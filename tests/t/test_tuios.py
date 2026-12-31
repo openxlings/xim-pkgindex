@@ -21,6 +21,7 @@ from tests.lib.assertions import (
     assert_valid_type,
     assert_valid_xvm_node_kinds,
 )
+from tests.lib.xlings_client import place_client
 from tests.lib.xpkg_parser import parse_xpkg
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -78,7 +79,7 @@ def sandbox(tmp_path_factory):
     home.mkdir()
     (xhome / "bin").mkdir(parents=True)
     executable = xhome / "bin" / ("xlings.exe" if os.name == "nt" else "xlings")
-    shutil.copy2(manager, executable)
+    place_client(executable.parent.parent)
     bindir = xhome / "subos/default/bin"
     env = {
         **os.environ, "HOME": str(home), "USERPROFILE": str(home),

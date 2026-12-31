@@ -171,7 +171,8 @@ def test_version_help_and_empty_list(tmp_path):
     output = run_bin(env, "list")
     assert output.split() == ["Path", "Version", "URL", "Status"]
     assert config.read_bytes() == before
-    assert not list((tmp_path / "home").iterdir())
+    # The entry that starts the command keeps its runtime's state there.
+    assert {path.name for path in (tmp_path / "home").iterdir()} <= {"openkal", "okrun"}
 
 
 @pytest.mark.verify

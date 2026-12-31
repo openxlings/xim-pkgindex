@@ -1,8 +1,10 @@
 """Tests for the oh-my-pi package."""
 import json
 import os
+import re
 import shutil
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -25,7 +27,7 @@ from tests.lib.xpkg_parser import parse_xpkg
 
 PKG_FILE = "pkgs/o/oh-my-pi.lua"
 PKG = "oh-my-pi"
-RELEASE_VERSION = "18.11.3"
+RELEASE_VERSION = re.search(r'\["latest"\] = \{ ref = "([^"]+)" \}', Path(PKG_FILE).read_text(encoding="utf-8")).group(1)
 
 
 def assert_version_matrix(pkg_file):

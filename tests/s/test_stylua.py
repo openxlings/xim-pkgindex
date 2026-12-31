@@ -22,6 +22,7 @@ from tests.lib.assertions import (
     assert_xvm_registered,
 )
 from tests.lib.platform_utils import under_test, xlings_home
+from tests.lib.xlings_client import place_client
 from tests.lib.xpkg_parser import parse_xpkg
 from tests.lib.xvm_client import XvmClient
 
@@ -88,7 +89,7 @@ def isolated_xlings(tmp_path_factory):
     user_home.mkdir()
     manager = home / "bin" / ("xlings" + suffix)
     manager.parent.mkdir(parents=True)
-    shutil.copy2(Path(source).resolve(), manager)
+    place_client(home)
 
     env = {
         key: value for key, value in os.environ.items()

@@ -16,6 +16,7 @@ package = {
     keywords = {"ros2", "jazzy", "robotics", "ubuntu"},
 
     hook_access = {"system"},
+    ci = { install = false, why = "it installs by the apt of Ubuntu 24.04, and a hosted runner has a later Ubuntu" },
     xpm = {
         linux = {
             ["latest"] = { ref = "24.04" },

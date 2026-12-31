@@ -31,6 +31,7 @@ from tests.lib.assertions import (
     assert_valid_xvm_node_kinds,
 )
 from tests.lib.platform_utils import under_test
+from tests.lib.xlings_client import place_client
 from tests.lib.xpkg_parser import parse_xpkg
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -78,7 +79,7 @@ def isolated_home():
         user.mkdir()
         manager = home / "bin" / ("xlings.exe" if os.name == "nt" else "xlings")
         manager.parent.mkdir()
-        shutil.copy2(xlings, manager)
+        place_client(manager.parent.parent)
         bindir = home / "subos/default/bin"
         env = {
             **{key: value for key, value in os.environ.items() if not key.startswith("GOTTY_")},

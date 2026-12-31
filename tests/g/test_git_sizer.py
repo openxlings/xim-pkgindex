@@ -24,6 +24,7 @@ from tests.lib.assertions import (
     assert_valid_xvm_node_kinds,
 )
 from tests.lib.platform_utils import under_test, xlings_home
+from tests.lib.xlings_client import client_version
 from tests.lib.xpkg_parser import parse_xpkg
 
 PKG = "git-sizer"
@@ -146,6 +147,8 @@ class TestVerify:
 
     @pytest.mark.verify
     def test_offline_repository_metrics(self, tmp_path):
+        if os.name == "nt" and client_version() < (2026, 12, 31, 1):
+            pytest.skip("an earlier xlings starts the Git it is bound to from a directory of links, where Git for Windows does not find itself")
         git = _shim("git")
         sizer = _shim()
         global_config = tmp_path / "empty.gitconfig"

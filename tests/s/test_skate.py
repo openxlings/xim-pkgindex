@@ -22,6 +22,7 @@ from tests.lib.assertions import (
     assert_valid_xvm_node_kinds,
 )
 from tests.lib.platform_utils import under_test, xlings_home
+from tests.lib.xlings_client import place_client
 from tests.lib.xpkg_parser import parse_xpkg
 
 PKG = "skate"
@@ -91,19 +92,12 @@ def shim_path():
 
 @pytest.fixture(scope="module")
 def manager_home(tmp_path_factory):
-    source_home = Path(xlings_home())
-    executable = "xlings.exe" if os.name == "nt" else "xlings"
-    source_binary = source_home / "bin" / executable
-    if not source_binary.is_file():
-        found = shutil.which("xlings")
-        assert found, "xlings is required for native tests"
-        source_binary = Path(found)
     root = tmp_path_factory.mktemp("skate-manager")
     home = root / "xlings"
     (home / "bin").mkdir(parents=True)
     (home / "subos" / "default" / "bin").mkdir(parents=True)
     (home / "subos" / "default" / "lib").mkdir()
-    shutil.copy2(source_binary.resolve(), home / "bin" / executable)
+    place_client(home)
     with pytest.MonkeyPatch.context() as patch:
         patch.setenv("XLINGS_HOME", str(home))
         patch.setenv("XLINGS_TEST_SUBOS", "default")

@@ -23,6 +23,7 @@ from tests.lib.assertions import (
     assert_valid_xvm_node_kinds,
 )
 from tests.lib.platform_utils import under_test
+from tests.lib.xlings_client import place_client
 from tests.lib.xpkg_parser import parse_xpkg
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -160,7 +161,7 @@ def isolated_client(tmp_path_factory):
     user_home.mkdir()
     manager = home / "bin" / ("xlings.exe" if os.name == "nt" else "xlings")
     manager.parent.mkdir(parents=True)
-    shutil.copy2(Path(xlings).resolve(), manager)
+    place_client(manager.parent.parent)
     env = {k: v for k, v in os.environ.items()
            if not k.startswith(("XLINGS_", "XVM_", "XIM_", "CONFTEST_"))}
     env.update(XLINGS_HOME=str(home), HOME=str(user_home), USERPROFILE=str(user_home),
@@ -219,8 +220,10 @@ def installed_conftest(isolated_client):
         assert not list((home / "subos").glob("*/bin/" + exe)), "orphaned shim"
         for manifest in (home / "subos").glob("*/.xlings.json"):
             assert "conftest" not in json.dumps(json.loads(manifest.read_text()).get("workspace"))
+        # A registration is a record of the release; the two files of an earlier xlings are read where they are.
+        assert not list((home / "data/releases").glob("*conftest*"))
         for manifest in (home / ".xlings.json", home / "data/versions.json"):
-            doc = json.loads(manifest.read_text())
+            doc = json.loads(manifest.read_text()) if manifest.is_file() else {}
             assert "conftest" not in doc.get("versions", {})
             assert "conftest" not in doc.get("dbIndex", {})
         assert "1 installed" not in run("list", "conftest")
