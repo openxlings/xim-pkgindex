@@ -68,6 +68,7 @@ class TestStatic:
         body = pathlib.Path(PKG_FILE).read_text(encoding="utf-8")
         for key in ("store-dir", "cache-dir", "state-dir"):
             assert f'--config.{key}="%s"' in body
+        assert '[[XDG_RUNTIME_DIR="%s" %s]], work' in body
         assert "os.tryrm(work)" in body
 
     @pytest.mark.static

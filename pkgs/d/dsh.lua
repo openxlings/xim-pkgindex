@@ -272,9 +272,10 @@ function install()
     for _, name in ipairs(builds) do
         allow = allow .. " --allow-build=" .. name
     end
-    -- pnpm's store and cache are for this install alone, and go with it: a
-    -- file linked from the person's own store would be one file with theirs,
-    -- and a held hook writes nothing there.
+    -- What pnpm keeps is for this install alone, and goes with it: a file
+    -- linked from the person's own store would be one file with theirs, and
+    -- its locks lie in the session's XDG_RUNTIME_DIR, where a held hook
+    -- writes nothing.
     local work = path.join(pkginfo.install_dir(), ".pnpm")
     local cmd = string.format(
         [["%s" add --dir "%s" --config.store-dir="%s" --config.cache-dir="%s" --config.state-dir="%s" --config.node-linker=hoisted%s "@deepseek-ai/dsh@%s"]],
@@ -293,6 +294,9 @@ function install()
     -- under both, as pnpm.lua's version check does.
     if is_host("windows") then
         cmd = "call " .. cmd
+    else
+        os.mkdir(work)
+        cmd = string.format([[XDG_RUNTIME_DIR="%s" %s]], work, cmd)
     end
     os.exec(cmd)
     os.tryrm(work)
