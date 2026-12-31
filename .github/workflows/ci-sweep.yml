@@ -134,7 +134,7 @@ jobs:
           fi
           # Sorted so the partition is stable: the same recipe lands in the
           # same slice until the file list itself changes.
-          mapfile -t all < <(git ls-files 'pkgs/*/*.lua' | sort)
+          all=(); while IFS= read -r file; do all+=("$file"); done < <(git ls-files 'pkgs/*/*.lua' | sort)   # macOS has bash 3.2: no mapfile
           sel=()
           for i in "${!all[@]}"; do
             [ $(( i % SLICES )) -eq "$SLICE" ] && sel+=("${all[$i]}")
