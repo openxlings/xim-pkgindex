@@ -51,12 +51,16 @@ package = {
             -- libpcre2-8.so.0 in DT_NEEDED. libsepol is NOT here -- it is
             -- linked statically (-l:libsepol.a), which is why this stack
             -- needs no libsepol package.
-            deps = { "xim:glibc@>=2.38", "xim:pcre2@10.42" },
+            -- gcc-runtime: the aarch64 build lists libgcc_s.so.1 in its DT_NEEDED.
+            deps = { "xim:glibc@>=2.38", "xim:pcre2@10.42", "xim:gcc-runtime" },
             exports = {
                 runtime = { libdirs = { "lib" } },
             },
             ["latest"] = { ref = "3.11" },
             ["3.11"] = {
+                -- 1: the run path names gcc-runtime (aarch64).
+                revision = 1,
+                floor = 1,
 
                 x86_64 = {
                     url = {

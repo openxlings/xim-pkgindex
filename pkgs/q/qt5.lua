@@ -27,7 +27,7 @@ package = {
             },
             exports = { runtime = { libdirs = {"lib"} } },
             ["latest"] = { ref = "5.15.2" },
-            ["5.15.2"] = {},
+            ["5.15.2"] = { x86_64 = {} },   -- no artifact of its own: install() fetches the SDK's archives, which are x86_64's
         },
     },
 }

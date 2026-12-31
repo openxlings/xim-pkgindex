@@ -34,6 +34,7 @@ package = {
     },
 }
 
+import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 
@@ -43,9 +44,9 @@ local BINARIES = {
     "buildctl", "buildkitd", "buildkit-runc",
     "buildkit-cni-bridge", "buildkit-cni-firewall",
     "buildkit-cni-host-local", "buildkit-cni-loopback",
-    "buildkit-qemu-aarch64", "buildkit-qemu-arm", "buildkit-qemu-i386",
-    "buildkit-qemu-ppc64le", "buildkit-qemu-riscv64", "buildkit-qemu-s390x",
 }
+-- The emulators of the other architectures stand beside them, `buildkit-qemu-<arch>`:
+-- each archive has those its own architecture is not.
 
 function install()
     local archive = pkginfo.install_file()
@@ -56,11 +57,13 @@ function install()
     for _, binary in ipairs(BINARIES) do
         assert(os.isfile(source .. "/" .. binary), "buildkit: archive is missing " .. binary)
     end
+    local binaries = {}
+    for _, entry in ipairs(fs.list(source)) do table.insert(binaries, path.filename(entry)) end
 
     os.tryrm(dir)
     os.mkdir(dir)
     os.mkdir(dir .. "/bin")
-    for _, binary in ipairs(BINARIES) do
+    for _, binary in ipairs(binaries) do
         os.mv(source .. "/" .. binary, dir .. "/bin/" .. binary)
     end
 
