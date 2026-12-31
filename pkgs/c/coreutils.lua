@@ -30,6 +30,9 @@ package = {
                             x86_64 = "https://github.com/xlings-res/coreutils/releases/download/${version}/coreutils-${version}-linux-x86_64.tar.gz",
                             aarch64 = "https://github.com/xlings-res/coreutils/releases/download/${version}/coreutils-${version}-linux-aarch64.tar.gz",
                         },
+                        macosx = {
+                            aarch64 = "https://github.com/xlings-res/coreutils/releases/download/${version}/coreutils-${version}-macosx-arm64.tar.gz",
+                        },
                     },
                     required = true,
                 },
@@ -38,6 +41,9 @@ package = {
                         linux = {
                             x86_64 = "https://gitcode.com/xlings-res/coreutils/releases/download/${version}/coreutils-${version}-linux-x86_64.tar.gz",
                             aarch64 = "https://gitcode.com/xlings-res/coreutils/releases/download/${version}/coreutils-${version}-linux-aarch64.tar.gz",
+                        },
+                        macosx = {
+                            aarch64 = "https://gitcode.com/xlings-res/coreutils/releases/download/${version}/coreutils-${version}-macosx-arm64.tar.gz",
                         },
                     },
                     required = true,

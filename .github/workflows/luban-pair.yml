@@ -39,14 +39,19 @@ jobs:
       - uses: ./.github/actions/setup-xlings
         with:
           xlings_sha: ${{ inputs.xlings_sha }}
-      - name: The pair, from this checkout as the index
+      - name: The pair, with this checkout as the index
         env:
           XLINGS_NON_INTERACTIVE: '1'
           CANDIDATE: ${{ inputs.xlings_sha }}
         run: |
-          xlings config --index-repo "xim:$GITHUB_WORKSPACE"
-          xlings update
           [ -n "$CANDIDATE" ] || xlings self update
+          has="$(xlings --version | cut -d' ' -f2)" since=2026.12.31.1
+          if [ "$(printf '%s\n' "$since" "$has" | sort -V | head -1)" = "$since" ]; then
+            xlings config --index-repo "xim:$GITHUB_WORKSPACE"
+          else
+            echo "::notice::xlings $has takes no index of a directory into a system: the published index is used, not this checkout"
+          fi
+          xlings update
           xlings install -y luban
           xlings --version; luban --version
       - name: Namespaces for an ordinary user
