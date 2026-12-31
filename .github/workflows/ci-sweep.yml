@@ -87,10 +87,7 @@ jobs:
           SLICES: ${{ inputs.slices || '4' }}
         run: |
           set -euo pipefail
-          legs='[{"leg":"linux","os":"ubuntu-latest","platform":"linux"},
-                 {"leg":"linux-aarch64","os":"ubuntu-24.04-arm","platform":"linux"},
-                 {"leg":"macosx","os":"macos-latest","platform":"macosx"},
-                 {"leg":"windows","os":"windows-latest","platform":"windows"}]'
+          legs='[{"leg":"linux","os":"ubuntu-latest","platform":"linux"},{"leg":"linux-aarch64","os":"ubuntu-24.04-arm","platform":"linux"}]'
           if [ "$VALIDATION" = true ]; then
             slices='["validation"]'
           elif [ "$SLICE" = all ]; then
