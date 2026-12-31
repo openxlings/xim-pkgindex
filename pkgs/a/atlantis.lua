@@ -71,7 +71,7 @@ import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
 local function is_windows()
-    return os.getenv("SystemRoot") ~= nil
+    return os.host() == "windows"
 end
 
 local function executable()

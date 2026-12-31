@@ -20,6 +20,10 @@ on:
         description: 'an openxlings/xlings commit whose CI build is used in place of the xlings of this index'
         type: string
         default: ''
+      luban_sha:
+        description: 'a luban-os/luban commit whose CI package is used in place of the luban of this index'
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -53,7 +57,25 @@ jobs:
           fi
           xlings update
           xlings install -y luban
-          xlings --version; luban --version
+      - name: The luban under test
+        if: inputs.luban_sha != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ inputs.luban_sha }}
+        run: |
+          dir="$RUNNER_TEMP/luban-under-test" name="luban-package-linux-$(uname -m)"
+          mkdir -p "$dir/package"
+          for run in $(gh run list -R luban-os/luban -c "$SHA" -L 10 --json databaseId --jq '.[].databaseId'); do
+            if gh run download "$run" -R luban-os/luban -n "$name" -D "$dir/package" 2>/dev/null; then break; fi
+          done
+          for archive in "$dir"/package/*.tar.*; do
+            case "$archive" in *.sha256) ;; *) tar -xf "$archive" -C "$dir" ;; esac
+          done
+          luban="$(find "$dir" -path '*/bin/luban' ! -type d | head -1)"
+          [ -n "$luban" ] || { echo "::error::no $name with bin/luban for luban-os/luban@$SHA"; find "$dir" -maxdepth 3; exit 1; }
+          dirname "$luban" >> "$GITHUB_PATH"
+      - name: The two that are used
+        run: command -v luban; xlings --version; luban --version
       - name: Namespaces for an ordinary user
         run: |
           xlings install -y bwrap

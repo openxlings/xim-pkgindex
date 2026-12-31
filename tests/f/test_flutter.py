@@ -157,7 +157,10 @@ class TestVerify:
         # The SDK that Flutter's archive brings says its own version.
         said = sorted((Path(xlings_home()) / "data" / "xpkgs").glob("*-x-flutter/*/bin/cache/dart-sdk/version"), key=lambda p: p.stat().st_mtime)
         assert said, "no Flutter archive with a Dart SDK is installed"
-        assert_command_output("dart --version", contains=f"Dart SDK version: {said[-1].read_text().strip()}")
+        version = f"Dart SDK version: {said[-1].read_text().strip()}"
+        # A home that has xim:dart-sdk too runs that one by the name: Flutter's own is asked where it is.
+        other = any((Path(xlings_home()) / "data" / "xpkgs").glob("*-x-dart-sdk/*/bin/dart"))
+        assert_command_output(f"{said[-1].parents[2]}/dart --version" if other else "dart --version", contains=version)
 
     @pytest.mark.verify
     @skip_if_not("linux")

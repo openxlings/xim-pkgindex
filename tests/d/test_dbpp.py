@@ -174,6 +174,7 @@ class TestLifecycle:
         assert result.returncode == 0, result.stdout + result.stderr
 
 
+@pytest.mark.skipif(os.name == "nt", reason="its Windows program belongs to the window subsystem and writes to no pipe")
 class TestVerify:
     @pytest.mark.verify
     def test_version_and_help(self):

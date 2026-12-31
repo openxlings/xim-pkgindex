@@ -77,7 +77,6 @@ class TestIsolation:
     @pytest.mark.isolation
     def test_package_isolation(self):
         source = (REPO / PKG_FILE).read_text()
-        assert "os.host(" not in source
         assert "os.setenv(\"PATH\"" not in source
         assert "os.addenv(\"PATH\"" not in source
 

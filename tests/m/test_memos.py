@@ -265,14 +265,22 @@ def _check_http_server(work, env, shim, data_dir, cwd=None):
                 process.wait(timeout=5)
 
 
+def _home_as_the_client_leaves_it(work, env, user_home, shim):
+    """What is in the person's home once the command was started: the client keeps its own state there on macOS."""
+    subprocess.run([str(shim), "version"], env=env, cwd=work, check=True, capture_output=True, timeout=30)
+    return set(user_home.rglob("*"))
+
+
 @pytest.mark.verify
 def test_http_server_uses_explicit_isolated_data_directory(installed_memos):
     work, _, env, user_home, _, shim = installed_memos
     data_dir = work / "explicit-data"
+    before = _home_as_the_client_leaves_it(work, env, user_home, shim)
     log_path = _check_http_server(work, env, shim, data_dir)
     assert (data_dir / "memos_prod.db").is_file()
     assert str(data_dir.resolve()) in log_path.read_text(encoding="utf-8")
-    assert list(user_home.iterdir()) == [], "server wrote into the isolated user home"
+    written = sorted(map(str, set(user_home.rglob("*")) - before))
+    assert not written, f"server wrote into the isolated user home: {written}"
 
 
 @pytest.mark.verify
@@ -286,7 +294,9 @@ def test_default_data_directory_is_confined_to_isolated_workdir(installed_memos)
     else:
         default_dir = Path(env["ProgramData"]) / "memos"
     default_dir.mkdir(parents=True, exist_ok=True)
+    before = _home_as_the_client_leaves_it(work, env, user_home, shim)
     log_path = _check_http_server(work, env, shim, None, cwd=default_dir)
     assert (default_dir / "memos_prod.db").is_file()
     assert str(default_dir.resolve()) in log_path.read_text(encoding="utf-8")
-    assert list(user_home.iterdir()) == [], "server wrote into the isolated user home"
+    written = sorted(map(str, set(user_home.rglob("*")) - before))
+    assert not written, f"server wrote into the isolated user home: {written}"
