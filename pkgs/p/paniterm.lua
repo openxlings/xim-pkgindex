@@ -21,7 +21,13 @@ package = {
     xvm_enable = true,
     xpm = {
         linux = {
-            ["latest"] = { ref = "0.2.9" },
+            ["latest"] = { ref = "0.2.10" },
+            ["0.2.10"] = {
+                x86_64 = {
+                    url = "https://github.com/Paniterm/Paniterm/releases/download/v0.2.10/paniterm-0.2.10-linux-x86_64.tar.gz",
+                    sha256 = "6d02bb9c7801e6377485057ffd072a8c78030135d988fda6249e6be301f3c378",
+                },
+            },
             ["0.2.9"] = {
                 x86_64 = {
                     url = "https://github.com/Paniterm/Paniterm/releases/download/v0.2.9/paniterm-0.2.9-linux-x86_64.tar.gz",
@@ -36,7 +42,13 @@ package = {
             },
         },
         macosx = {
-            ["latest"] = { ref = "0.2.9" },
+            ["latest"] = { ref = "0.2.10" },
+            ["0.2.10"] = {
+                aarch64 = {
+                    url = "https://github.com/Paniterm/Paniterm/releases/download/v0.2.10/paniterm-0.2.10-macos-arm64.dmg",
+                    sha256 = "b0747b8ae67d2f14c4e7b4b0e7c4cee0e75ed25def036c1545b41fb67dedba62",
+                },
+            },
             ["0.2.9"] = {
                 aarch64 = {
                     url = "https://github.com/Paniterm/Paniterm/releases/download/v0.2.9/paniterm-0.2.9-macos-arm64.dmg",
@@ -51,7 +63,13 @@ package = {
             },
         },
         windows = {
-            ["latest"] = { ref = "0.2.9" },
+            ["latest"] = { ref = "0.2.10" },
+            ["0.2.10"] = {
+                x86_64 = {
+                    url = "https://github.com/Paniterm/Paniterm/releases/download/v0.2.10/paniterm-0.2.10-windows-x86_64.zip",
+                    sha256 = "855f7d237cdcd9d3912e8ef0d7882be5b89fdfc46a393e5bfcb766c83c090094",
+                },
+            },
             ["0.2.9"] = {
                 x86_64 = {
                     url = "https://github.com/Paniterm/Paniterm/releases/download/v0.2.9/paniterm-0.2.9-windows-x86_64.zip",

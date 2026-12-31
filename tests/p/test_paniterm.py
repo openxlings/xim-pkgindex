@@ -27,7 +27,7 @@ def test_portable_release():
     assert meta.has_xvm_enable
     assert set(meta.platforms) == {'macosx', 'windows', 'linux'}
     content = meta.raw_content
-    assert content.count('["latest"] = { ref = "0.2.9" }') == 3
+    assert content.count('["latest"] = { ref = "0.2.10" }') == 3
     assert 'lib/ld-linux-x86-64.so.2' in content
     assert 'bin/paniterm.resources/huxerui/resources.bin' in content
     assert 'payload.require(required())' in content
