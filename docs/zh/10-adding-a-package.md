@@ -237,7 +237,8 @@ xlings 不再为配方安装 `xim:patchelf`：调用该程序的配方照旧自�
   `{ url, sha256 = "<h>" }`，返回各文件的路径（libxpkg 0.0.80、xlings 2026.12.31.1）：多个文件同时下载，一个地址失败时
   换另一个，取过的来自缓存。本索引仍接受较早的 xlings 时，先判断 `if fs.download then`，并保留配方原来的做法。
 - **钩子只写自己的位置，要写别处时声明出来。** 自己的位置是包在 store 中的目录、它所配置的 SubOS 和它的临时目录；从 xlings
-  2026.12.31.1 起由内核把钩子限定在其中。写个人配置的包声明 `hook_access = {"user"}`，向操作系统登记内容的包声明
+  2026.12.31.1 起由内核把钩子限定在其中。下载的文件不在其中：归档解包在钩子自己的目录里；只有一个文件的资源用
+  `payload.place("<name>")`（`xim.pkgindex.payload`）放进安装目录并设为可执行，下载的文件保持原样。写个人配置的包声明 `hook_access = {"user"}`，向操作系统登记内容的包声明
   `hook_access = {"system"}`；增加这项声明不提升 `revision`。必须不受限定时，用 `XLINGS_HOOK_BOUNDARY=off` 只对一条命令关闭。
 - **config 的效果由 `revision` 标识。** 改变 `config()` 注册、链接、声明或写出的内容时，
   提高版本项的 `revision`，否则已经配置过的 scope 永远看不到变化；旧配方配置出的 scope 对依赖方

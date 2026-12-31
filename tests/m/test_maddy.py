@@ -84,68 +84,57 @@ end
 
     @pytest.mark.static
     @pytest.mark.parametrize("arch", ["x86_64", "aarch64"])
-    @pytest.mark.parametrize("preextracted", ["yes", "no"])
-    def test_hooks_require_payload_and_only_register_program(self, arch, preextracted):
+    def test_hooks_write_in_the_packages_own_places_and_only_register_program(self, arch):
         _lua('''
 import = function() end
 payload = assert(loadfile("libs/payload.lua"))()
 dofile(arg[1])
-local dir, src = "/inst/maddy", "/cache/maddy-0.9.8-" .. arg[2] .. "-linux-musl"
+local dir, root = "/store/maddy/0.9.8", "maddy-0.9.8-" .. arg[2] .. "-linux-musl"
+local archive, work = "/cache/" .. root .. ".tar.zst", dir .. ".unpack"
 local files, dirs = {}, {}
-if arg[3] == "yes" then dirs[src] = true end
 local required = {"maddy", "maddy.conf", "systemd/maddy.service", "systemd/maddy@.service"}
-for _, rel in ipairs(required) do files[src .. "/" .. rel] = true end
+local function own(p) assert(p:sub(1, #"/store/maddy/") == "/store/maddy/", "outside the package: " .. p) return p end
 pkginfo = {
     name = function() return "maddy" end,
     install_dir = function() return dir end,
-    install_file = function() return src .. ".tar.zst" end,
-    build_dep = function(name)
-        assert(name == "7zip")
-        return {path = "/deps/7zip"}
+    install_file = function() return archive end,
+    build_dep = function(name) assert(name == "7zip") return {path = "/deps/7zip"} end,
+}
+fs = {
+    is_file = function(p) return files[p] == true end,
+    mkdir = function(p) dirs[own(p)] = true end,
+    remove = function(p)
+        own(p)
+        for _, list in ipairs({files, dirs}) do
+            for at in pairs(list) do if at == p or at:sub(1, #p + 1) == p .. "/" then list[at] = nil end end
+        end
+    end,
+    move = function(from, to)
+        own(from) own(to)
+        assert(dirs[from], "nothing at " .. from)
+        dirs[from], dirs[to] = nil, true
+        for _, rel in ipairs(required) do files[from .. "/" .. rel], files[to .. "/" .. rel] = nil, true end
     end,
 }
-os.isfile = function(p) return files[p] == true end
-os.isdir = function(p) return dirs[p] == true end
-os.tryrm = function(p)
-    assert(p == dir or p == src .. ".tar")
-    dirs[p], files[p] = nil, nil
-end
-os.mv = function(from, to)
-    assert(from == src and to == dir)
-    dirs[to], dirs[from] = true, nil
-    for _, rel in ipairs(required) do
-        files[to .. "/" .. rel], files[from .. "/" .. rel] = files[from .. "/" .. rel], nil
-    end
-end
-fs = {mkdir_p = function() end}
-log = {info = function() end}
 local extracts = 0
 shell = {exec = function(argv)
-    assert(argv[1] == "/deps/7zip/7zz")
-    assert(argv[2] == "x" and argv[3] == "-y")
-    assert(argv[6] == "-o/cache")
+    assert(argv[1] == "/deps/7zip/7zz" and argv[2] == "x" and argv[3] == "-y" and argv[6] == "-o" .. work)
     extracts = extracts + 1
-    if extracts == 1 then
-        assert(argv[7] == src .. ".tar.zst")
-        files[src .. ".tar"] = true
+    if extracts == 1 then assert(argv[7] == archive) files[work .. "/" .. root .. ".tar"] = true
     else
-        assert(extracts == 2 and argv[7] == src .. ".tar")
-        dirs[src] = true
+        assert(extracts == 2 and argv[7] == work .. "/" .. root .. ".tar" and files[argv[7]])
+        dirs[work .. "/" .. root] = true
+        for _, rel in ipairs(required) do files[work .. "/" .. root .. "/" .. rel] = true end
     end
 end}
 local added, removed = 0, 0
 xvm = {
-    add = function(name, opts)
-        assert(name == "maddy" and opts.bindir == dir)
-        added = added + 1
-    end,
-    remove = function(name) assert(name == "maddy"); removed = removed + 1 end,
+    add = function(name, opts) assert(name == "maddy" and opts.bindir == dir) added = added + 1 end,
+    remove = function(name) assert(name == "maddy") removed = removed + 1 end,
 }
 assert(not installed())
-assert(install())
-assert(installed())
-assert(extracts == (arg[3] == "yes" and 0 or 2))
-assert(not files[src .. ".tar"])
+assert(install() and installed() and extracts == 2)
+assert(not dirs[work] and not files[work .. "/" .. root .. ".tar"], "the place it was unpacked in is left")
 for _, rel in ipairs(required) do
     files[dir .. "/" .. rel] = nil
     assert(not installed(), "accepted missing " .. rel)
@@ -155,10 +144,7 @@ for _, rel in ipairs(required) do
 end
 assert(config() and added == 1)
 assert(uninstall() and removed == 1)
-shell.exec = function() end
-local ok, err = pcall(install)
-assert(not ok and tostring(err):find("no extracted directory", 1, true))
-''', arch, preextracted)
+''', arch)
 
 
 class TestIsolation:
@@ -172,7 +158,7 @@ class TestIsolation:
             assertion(PKG_FILE)
         source = (ROOT / PKG_FILE).read_text()
         assert set(re.findall(r'import\("([^"]+)"\)', source)) == {
-            "xim.libxpkg.pkginfo", "xim.libxpkg.xvm", "xim.pkgindex.payload", "xim.pkgindex.shell",
+            "xim.libxpkg.fs", "xim.libxpkg.pkginfo", "xim.libxpkg.xvm", "xim.pkgindex.payload", "xim.pkgindex.shell",
         }
         assert not re.search(r'\b(?:path\.|os\.host\(|raise\(|system\.exec\(|os\.exec\()', source)
         assert not re.search(r'\b(?:systemctl|useradd|adduser|chown)\b|/etc/|/var/lib/|/run/', source)

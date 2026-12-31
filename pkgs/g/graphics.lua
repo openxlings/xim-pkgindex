@@ -20,6 +20,9 @@ package = {
     archs = {"x86_64"},
     status = "stable",
     categories = {"graphics", "opengl", "meta"},
+    -- config() wires other packages' payloads to each other (libglvnd's vendor
+    -- directory, a bridge's search path): beyond every place a held hook writes.
+    hook_access = {"system"},
     keywords = {"graphics", "opengl", "gl", "egl", "mesa", "nvidia", "wsl", "meta"},
 
     -- ─────────────────────────────────────────────────────────────────────

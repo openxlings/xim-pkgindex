@@ -74,14 +74,18 @@ package = {
                 "xim:glib@>=2.80", "xim:harfbuzz@>=8.3", "xim:fribidi@>=1.0.13",
                 "xim:cairo@>=1.18", "xim:freetype@>=2.13", "xim:fontconfig@>=2.15",
                 "xim:libthai@>=0.1.30", "xim:libXft@>=2.3.9",
+                -- libpangoxft of the aarch64 build lists both in its DT_NEEDED
+                -- (the x86_64 build does not).
+                "xim:libX11", "xim:libXrender",
             },
             exports = { runtime = { libdirs = {"lib"} } },
             ["latest"] = { ref = "1.52.1" },
             ["1.52.1"] = {
                 -- 1: same asset; the payload is now elfpatched (glibc dep
                 -- above), which rewrites its ELF files -- so it reinstalls.
-                revision = 2,
-                floor = 1,
+                -- 3: the run path of libpangoxft names libX11 and libXrender.
+                revision = 3,
+                floor = 3,
                 x86_64 = {
                     url = {
                         GLOBAL = "https://github.com/xlings-res/pango/releases/download/1.52.1/pango-1.52.1-linux-x86_64.tar.gz",
