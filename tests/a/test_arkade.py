@@ -62,11 +62,8 @@ def isolated_home(tmp_path_factory):
     suffix = ".exe" if os.name == "nt" else ""
     (home / "bin").mkdir()
     place_client(home)
-    # Seed from the checkout rather than downloading unrelated remote indexes.
-    shutil.copytree(
-        Path(project_root()) / "pkgs", home / "data" / "xim-pkgindex" / "pkgs",
-        ignore=shutil.ignore_patterns("arkade.lua"),
-    )
+    # The index is this checkout, with its libraries: a published one replaces what is only copied into the home.
+    (home / ".xlings.json").write_text(json.dumps({"index_repos": [{"name": "xim", "url": str(project_root())}]}))
     bindir = home / "subos" / "default" / "bin"
     with pytest.MonkeyPatch.context() as patch:
         for key in list(os.environ):

@@ -2,6 +2,7 @@
 import glob
 import json
 import os
+import re
 import subprocess
 import tempfile
 
@@ -181,8 +182,11 @@ class TestVerify:
         assert_command_output(
             f'PATH="{SUBOS_BIN}:$PATH" nvim --version | head -1', contains="NVIM"
         )
+        # the server's own recipe says which version is the present one
+        server = parse_xpkg("pkgs/m/mcppls.lua").raw_content
         assert_command_output(
-            f'PATH="{SUBOS_BIN}:$PATH" mcppls --version', contains="0.0.19"
+            f'PATH="{SUBOS_BIN}:$PATH" mcppls --version',
+            contains=re.search(r'\["latest"\]\s*=\s*\{\s*ref\s*=\s*"([^"]+)"', server).group(1),
         )
 
     @pytest.mark.verify
