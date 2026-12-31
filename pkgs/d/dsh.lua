@@ -272,10 +272,17 @@ function install()
     for _, name in ipairs(builds) do
         allow = allow .. " --allow-build=" .. name
     end
+    -- pnpm's store and cache are for this install alone, and go with it: a
+    -- file linked from the person's own store would be one file with theirs,
+    -- and a held hook writes nothing there.
+    local work = path.join(pkginfo.install_dir(), ".pnpm")
     local cmd = string.format(
-        [["%s" add --dir "%s" --config.node-linker=hoisted%s "@deepseek-ai/dsh@%s"]],
+        [["%s" add --dir "%s" --config.store-dir="%s" --config.cache-dir="%s" --config.state-dir="%s" --config.node-linker=hoisted%s "@deepseek-ai/dsh@%s"]],
         pnpm,
         pkginfo.install_dir(),
+        path.join(work, "store"),
+        path.join(work, "cache"),
+        path.join(work, "state"),
         allow,
         pkginfo.version()
     )
@@ -288,6 +295,7 @@ function install()
         cmd = "call " .. cmd
     end
     os.exec(cmd)
+    os.tryrm(work)
 
     -- Assert the artifact, not the intent: a bare `return true` here gets
     -- stamped as installed and leaves an xvm shim pointing at nothing.
