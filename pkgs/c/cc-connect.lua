@@ -152,9 +152,11 @@ function install()
         src = path.join(download_dir, "cc-connect-v" .. ver .. "-darwin-arm64")
         dst = path.join(pkginfo.install_dir(), "cc-connect")
     else
-        src = path.join(download_dir, "cc-connect-v" .. ver .. "-linux-amd64")
+        local arch = pkginfo.arch() == "aarch64" and "arm64" or "amd64"
+        src = path.join(download_dir, "cc-connect-v" .. ver .. "-linux-" .. arch)
         dst = path.join(pkginfo.install_dir(), "cc-connect")
     end
+    assert(os.isfile(src), "cc-connect: the archive has no " .. path.filename(src))
     os.mv(src, dst)
     if not is_host("windows") then
         fs.chmod(dst, "+x")
