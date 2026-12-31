@@ -43,7 +43,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -80,7 +79,7 @@ function install()
         payload.unpack{}
     end
     if not windows then
-        system.exec(string.format('chmod +x "%s"', dir .. "/" .. exe))
+        fs.chmod(dir .. "/" .. exe, "+x")
     end
     return payload.require(files)
 end

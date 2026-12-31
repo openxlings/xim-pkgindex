@@ -26,6 +26,7 @@ package = {
     type = "config",
     namespace = "config",
 
+    hook_access = {"user"},
     xpm = {
         windows = mirror_version,
         linux = mirror_version,

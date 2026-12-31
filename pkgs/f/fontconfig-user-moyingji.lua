@@ -13,6 +13,7 @@ package = {
     namespace = "config",
     keywords = { "fontconfig", "font", "config" },
 
+    hook_access = {"user"},
     xpm = {
         linux = { ["latest"] = { } },
     },

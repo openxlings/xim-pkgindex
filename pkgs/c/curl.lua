@@ -50,6 +50,16 @@ package = {
                 },
             },
         },
+        -- Built by tools/res/native/macos-tools.py for macOS 14 and later: it links the system's libraries alone.
+        macosx = {
+            ["latest"] = { ref = "8.22.0" },
+            ["8.22.0"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    aarch64 = "87d8f17e68c7ddb33147b6cda6a9cbd44dc2ca1e17386d0ebf35c42a626a9eb9",
+                },
+            },
+        },
         windows = {
             ["latest"] = { ref = "8.24.0" },
             ["8.24.0"] = {

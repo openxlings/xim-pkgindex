@@ -114,7 +114,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -139,15 +138,15 @@ function install()
         -- Extract flat .tar.gz directly into install_dir so files never mix
         -- with other flat archives in the shared runtimedir.
         fs.mkdir_p(dir)
-        system.exec(string.format('tar -xf "%s" -C "%s"', archive, dir))
+        fs.extract(archive, dir)
         if not is_win then
-            system.exec(string.format('chmod +x "%s"', dir .. "/" .. bin))
+            fs.chmod(dir .. "/" .. bin, "+x")
         end
     elseif os.isfile(parent .. "/" .. bin) then
         fs.mkdir_p(dir)
         os.mv(parent .. "/" .. bin, dir .. "/" .. bin)
         if not is_win then
-            system.exec(string.format('chmod +x "%s"', dir .. "/" .. bin))
+            fs.chmod(dir .. "/" .. bin, "+x")
         end
     else
         error("sqlc: archive or extracted binary not found at " .. archive)

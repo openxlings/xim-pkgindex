@@ -130,7 +130,7 @@ class TestIsolation:
     def test_user_session_only(self, meta):
         assert set(meta.imports) == {
             "xim.libxpkg.pkginfo", "xim.libxpkg.xvm",
-            "xim.libxpkg.system", "xim.libxpkg.log",
+            "xim.libxpkg.fs", "xim.libxpkg.log",
         }
         for name in ("install", "config", "uninstall"):
             body = hook(meta.raw_content, name)

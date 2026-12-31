@@ -187,14 +187,14 @@ function install()
             system.exec(string.format('%s -xf "%s" -C "%s"',
                                       systar, native_win_path(archive), native_win_path(dir)))
         elseif normalized:match("%.zip$") and os.isfile(archive) then
-            system.exec(string.format('unzip -q -o "%s" -d "%s"', archive, dir))
+            fs.extract(archive, dir)
         else
             error("deno: extracted binary not found (checked " .. table.concat(candidates, ", ") .. ")")
         end
     end
 
     if os.host() ~= "windows" and os.isfile(dst) then
-        system.exec(string.format('chmod +x "%s"', dst))
+        fs.chmod(dst, "+x")
     end
 
     if not os.isfile(dst) then

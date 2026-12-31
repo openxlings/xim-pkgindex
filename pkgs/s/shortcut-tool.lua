@@ -18,6 +18,7 @@ package = {
     keywords = {"shortcut", "link", "launcher"},
     programs = { "shortcut-tool" },
 
+    hook_access = {"user"},
     xpm = {
         windows = { ["0.0.1"] = { } },
         linux = { ["0.0.1"] = { } },

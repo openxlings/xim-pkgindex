@@ -65,6 +65,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 
 local function winpath(p)
     return (p:gsub("/", "\\"))
@@ -78,7 +79,9 @@ local function copy_payload(src, dst)
         system.exec(string.format('xcopy "%s\\*" "%s\\" /E /I /Y /Q',
             winpath(src), winpath(dst)))
     else
-        system.exec(string.format('cp -a "%s"/. "%s"/', src, dst))
+        for _, entry in ipairs(fs.list(src)) do
+            fs.copy(entry.path, path.join(dst, entry.name), { replace = true })
+        end
     end
 end
 
@@ -100,7 +103,7 @@ function install()
         or path.join(dir, is_host("windows") and "llm-switch.exe" or "llm-switch")
     if not is_host("windows") then
         -- Archive extraction does not reliably preserve executable bits.
-        system.exec(string.format('chmod +x "%s"', exe))
+        fs.chmod(exe, "+x")
     end
     return os.isfile(exe)
 end

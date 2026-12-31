@@ -455,6 +455,7 @@ import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.log")
 import("xim.libxpkg.system")
+import("xim.libxpkg.fs")
 
 -- The `emulator` wrapper install() writes into `bin/` on every host but
 -- Windows (see the header's "THE EMULATOR SIGSEGVS" section). Shaped
@@ -512,7 +513,7 @@ function install()
               .. os.host())
     end
     if not is_host("windows") then
-        os.exec("chmod 755 \"" .. emu .. "\"")
+        fs.chmod(emu, "755")
     end
 
     -- The one host-arch gate worth asserting at install time rather than
@@ -598,14 +599,8 @@ function install()
         os.tryrm(sdk_root)
         os.mkdir(sdk_root)
 
-        -- `ln -sf` THROUGH THE SHELL, NOT `os.ln`: xmake's lua has no
-        -- `os.ln` helper (the same absence `libcuda-host-link.lua` and
-        -- `nvidia-video-host-link.lua` both note for the identical reason).
-        -- `-f` is harmless: `sdk_root` was just freshly created above.
-        system.exec(string.format([[ln -sf "%s" "%s"]],
-                                   dir, path.join(sdk_root, "emulator")))
-        system.exec(string.format([[ln -sf "%s" "%s"]],
-                                   pt_dir, path.join(sdk_root, "platform-tools")))
+        fs.symlink(dir, path.join(sdk_root, "emulator"))
+        fs.symlink(pt_dir, path.join(sdk_root, "platform-tools"))
 
         if not os.isfile(path.join(sdk_root, "emulator", "emulator" .. exe)) then
             raise("android-emulator: sdk-root/emulator/emulator" .. exe
@@ -628,7 +623,7 @@ function install()
         end
         f:write(text)
         f:close()
-        os.iorun('chmod +x "' .. wrapper .. '"')
+        pcall(fs.chmod, wrapper, "+x")
 
         if not os.isfile(wrapper) then
             raise("android-emulator: " .. wrapper .. " was not written")

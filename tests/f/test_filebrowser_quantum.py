@@ -155,8 +155,11 @@ class TestVerify:
                 assert "FileBrowser Quantum" in output, output
                 if args == ["version"]:
                     assert expected in output, output
-        # Upstream's Go imports can create an empty goimports cache directory.
-        assert not any(path.is_file() for path in tmp_path.rglob("*")), "help/version wrote user state"
+        # Upstream's Go imports can create an empty goimports cache directory; the entry that starts the command keeps
+        # its runtime's state there.
+        written = [path for path in tmp_path.rglob("*")
+                   if path.is_file() and not {"openkal", "okrun"} & set(path.relative_to(tmp_path).parts)]
+        assert not written, f"help/version wrote user state: {written}"
 
     @pytest.mark.verify
     def test_loopback_file_download(self, tmp_path):

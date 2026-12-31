@@ -44,6 +44,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.log")
+import("xim.libxpkg.fs")
 
 function install()
     local install_cmd = ""
@@ -52,7 +53,7 @@ function install()
             " -Channel " .. pkginfo.version() ..
             " -InstallDir " .. pkginfo.install_dir()
     else
-        os.exec("chmod +x " .. pkginfo.install_file())
+        fs.chmod(pkginfo.install_file(), "+x")
         install_cmd = pkginfo.install_file() ..
             " --channel " .. pkginfo.version() ..
             " --install-dir " .. pkginfo.install_dir()

@@ -184,7 +184,7 @@ function install()
     if not os.isfile(target) then
         error(string.format("taplo: failed to materialize binary at %s", target))
     end
-    system.exec(string.format('chmod +x "%s"', target))
+    fs.chmod(target, "+x")
     return true
 end
 

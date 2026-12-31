@@ -33,6 +33,7 @@ package = {
     keywords = { "vscode", "cross-platform" },
     date = "2024-9-01",
 
+    hook_access = {"user"},
     xpm = {
         windows = {
             ["latest"] = { ref = "1.132.0" },
@@ -111,6 +112,7 @@ package = {
     }
 }
 
+import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
@@ -153,7 +155,7 @@ function install()
         os.exec(string.format([[powershell -ExecutionPolicy Bypass -Command "Expand-Archive -Path stable.zip -DestinationPath '%s' -Force"]], pkginfo.install_dir()))
         os.tryrm("stable.zip")
     elseif os.host() == "macosx" then
-        os.exec("unzip stable")
+        fs.extract("stable", ".")
         os.mv("Visual Studio Code.app", pkginfo.install_dir())
         os.tryrm("stable")
         -- One-time Gatekeeper prep on the freshly installed bundle. Both steps are
@@ -177,7 +179,7 @@ function install()
         -- but it is actually a tar.gz. If auto-extraction didn't happen
         -- (because is_archive_ checks extensions), extract manually.
         if os.isfile("stable") then
-            os.exec("tar -xzf stable")
+            fs.extract("stable", ".")
             os.tryrm("stable")
         end
         if os.isdir("VSCode-linux-x64") then

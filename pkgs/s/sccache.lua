@@ -192,7 +192,7 @@ function install()
     end
 
     if not is_win and os.isfile(dir .. "/sccache") then
-        system.exec(string.format([[chmod +x "%s"]], dir .. "/sccache"))
+        fs.chmod(dir .. "/sccache", "+x")
     end
     return true
 end

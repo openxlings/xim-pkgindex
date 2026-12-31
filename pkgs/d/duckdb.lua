@@ -112,7 +112,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -160,7 +159,7 @@ function install()
     end
 
     if found == "duckdb" then
-        system.exec(string.format('chmod +x "%s"', dir .. "/" .. found))
+        fs.chmod(dir .. "/" .. found, "+x")
     end
 
     payload.require({ found })

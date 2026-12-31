@@ -124,6 +124,7 @@ local mods = {
             remove = function(name) table.insert(xvm_calls, {"remove", name}) end,
         }
     end,
+    ["xim.libxpkg.fs"] = function() end,
     ["xim.libxpkg.system"] = function()
         system = {
             exec = function(cmd) table.insert(execs, cmd) end,
@@ -217,7 +218,7 @@ class TestIsolation:
         assert set(re.findall(r'import\("([^"]+)"\)', src)) <= {
             "xim.libxpkg.pkginfo",
             "xim.libxpkg.xvm",
-            "xim.libxpkg.system",
+            "xim.libxpkg.fs",
         }
         assert not re.search(r'\b(?:path\.|is_host\(|os\.host\(|raise\()', src)
 

@@ -69,7 +69,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -89,7 +88,7 @@ function install()
     else
         os.tryrm(pkginfo.install_dir())
         fs.mkdir_p(pkginfo.install_dir())
-        system.exec(string.format('tar -xzf "%s" -C "%s"', archive, pkginfo.install_dir()))
+        fs.extract(archive, pkginfo.install_dir())
     end
     payload.require(required_files(windows and "aqua.exe" or "aqua"))
     return true

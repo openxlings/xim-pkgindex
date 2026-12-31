@@ -119,7 +119,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -149,7 +148,7 @@ function install()
         -- Extract straight into install_dir so files from other flat archives
         -- in the shared runtime download directory cannot mix in.
         fs.mkdir_p(dir)
-        system.exec(string.format([[tar -xjf "%s" -C "%s"]], normalized, dir))
+        fs.extract(normalized, dir)
     elseif os.isfile(parent .. "/usql_static") or os.isfile(parent .. "/usql") then
         fs.mkdir_p(dir)
         if os.isfile(parent .. "/usql_static") then
@@ -169,7 +168,7 @@ function install()
             os.mv(dir .. "/usql_static", dir .. "/usql")
         end
         if os.isfile(dir .. "/usql") then
-            system.exec(string.format([[chmod +x "%s"]], dir .. "/usql"))
+            fs.chmod(dir .. "/usql", "+x")
         end
     end
 

@@ -48,8 +48,8 @@ package = {
     },
 }
 
+import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.pkgindex.luban_component")
 
 local FILES = {
@@ -131,7 +131,7 @@ function install()
         local file = path.join(dir, f[1])
         os.mkdir(path.directory(file))
         io.writefile(file, f[2])
-        if f[3] then system.exec("chmod " .. f[3] .. " '" .. file .. "'") end
+        if f[3] then fs.chmod(file, f[3]) end
     end
     return os.isfile(path.join(dir, "bin", "luban-compositor"))
 end

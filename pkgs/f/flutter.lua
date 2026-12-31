@@ -107,9 +107,10 @@ function install()
     end
 
     if not is_win and os.isfile(dir .. "/bin/flutter") then
-        system.exec(string.format([[chmod +x "%s" "%s"]], dir .. "/bin/flutter", dir .. "/bin/dart"))
+        fs.chmod(dir .. "/bin/flutter", "+x")
+        fs.chmod(dir .. "/bin/dart", "+x")
         if os.isfile(dir .. "/bin/cache/dart-sdk/bin/dart") then
-            system.exec(string.format([[chmod +x "%s"]], dir .. "/bin/cache/dart-sdk/bin/dart"))
+            fs.chmod(dir .. "/bin/cache/dart-sdk/bin/dart", "+x")
         end
     end
 

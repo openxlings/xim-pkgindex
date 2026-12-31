@@ -93,7 +93,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -119,7 +118,7 @@ function install()
     fs.mkdir_p(dir)
     os.mv(src, dir .. "/" .. name)
     if name == "kops" then
-        system.exec(string.format([[chmod +x "%s"]], dir .. "/" .. name))
+        fs.chmod(dir .. "/" .. name, "+x")
     end
     payload.require({ name })
     return true

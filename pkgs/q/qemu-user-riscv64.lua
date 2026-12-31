@@ -56,8 +56,8 @@ package = {
 }
 
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 
 function install()
     local dir = pkginfo.install_dir()
@@ -73,7 +73,7 @@ function install()
 
     local dst = path.join(dir, "bin", "qemu-riscv64-static")
     os.cp(src, dst)
-    system.exec("chmod +x " .. dst)
+    fs.chmod(dst, "+x")
 
     -- An emulator that unpacks and cannot run is found here, not by the first
     -- program it should have started.

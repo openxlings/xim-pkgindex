@@ -180,7 +180,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process -FilePath 
     -- xlings may have auto-extracted the archive; if it is still present, do
     -- it here.
     if os.isfile(path.filename(archive)) then
-        os.exec("tar -xf " .. path.filename(archive))
+        fs.extract(path.filename(archive), ".")
         os.tryrm(path.filename(archive))
     end
     os.mv("7zz", path.join(install_dir, "7zz"))

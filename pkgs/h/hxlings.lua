@@ -58,6 +58,7 @@ package = {
         },
     },
 
+    hook_access = {"user"},
     xpm = {
         linux = {
             ["latest"] = { ref = "0.2.2" },
@@ -203,7 +204,7 @@ function install()
                 -- exec-quoting-ok: the first token is Windows' built-in tar.exe, which cmd.exe requires unquoted
                 system.exec(string.format('%s -xf "%s" -C "%s"', systar, winpath(archive), winpath(staging)))
             else
-                system.exec(string.format([[tar -xf "%s" -C "%s"]], normalized, staging))
+                fs.extract(normalized, staging)
             end
             local payload = staging .. "/" .. stem
             if os.isdir(payload) then
@@ -224,7 +225,7 @@ function install()
         for _, rel in ipairs({ "/hxlings", "/bin/hxlings", "/run.sh" }) do
             local target = dir .. rel
             if os.isfile(target) then
-                system.exec(string.format([[chmod +x "%s"]], target))
+                fs.chmod(target, "+x")
             end
         end
         -- Align PT_INTERP of self-contained Linux ELFs with the bundled loader

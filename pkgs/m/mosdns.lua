@@ -82,7 +82,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -114,7 +113,7 @@ function install()
             end
             os.mv(source, dir .. "/" .. file)
         end
-        system.exec(string.format('chmod +x "%s/mosdns"', dir))
+        fs.chmod(dir .. "/mosdns", "+x")
     end
     return payload.require(required_files(exe))
 end

@@ -153,7 +153,7 @@ function install()
             error("dasel: archive not found: " .. archive)
         end
         if os.isfile(target) then
-            system.exec(string.format([[chmod +x "%s"]], target))
+            fs.chmod(target, "+x")
         end
     end
 

@@ -159,12 +159,12 @@ function install()
                 end
             end
         elseif os.isfile(archive) then
-            system.exec(string.format('unzip -q -o "%s" -d "%s"', archive, dir))
+            fs.extract(archive, dir)
         else
             error("pocketbase: extracted binary (" .. exe .. ") not found in " .. parent)
         end
         if os.isfile(dir .. "/pocketbase") then
-            system.exec(string.format('chmod +x "%s"', dir .. "/pocketbase"))
+            fs.chmod(dir .. "/pocketbase", "+x")
         end
     end
 

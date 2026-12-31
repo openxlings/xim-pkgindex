@@ -125,7 +125,7 @@ class TestResources:
         assert 'os.isdir("dist")' in install, "the archive's dist/ must still move"
         assert "pnpm-linuxstatic-x64" in install and "pnpm-macos-arm64" in install, \
             "the standalone executable must be recognised by its asset name"
-        assert "chmod +x" in install, "a downloaded executable arrives without the bit"
+        assert "fs.chmod" in install, "a downloaded executable arrives without the bit"
 
     @pytest.mark.static
     def test_nothing_opts_out_of_elfpatch(self, code):

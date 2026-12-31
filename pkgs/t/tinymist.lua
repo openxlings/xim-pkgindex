@@ -106,8 +106,8 @@ package = {
 }
 
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 import("xim.pkgindex.payload")
 
 function installed()
@@ -123,7 +123,7 @@ function install()
         local root = archive:match("([^/]+)%.tar%.gz$")
         assert(root, "tinymist: expected an official .tar.gz archive")
         payload.unpack{extracted = root}
-        system.exec(string.format('chmod +x "%s/tinymist"', pkginfo.install_dir()))
+        fs.chmod(pkginfo.install_dir() .. "/tinymist", "+x")
     end
     payload.require({is_windows and "tinymist.exe" or "tinymist"})
     return true

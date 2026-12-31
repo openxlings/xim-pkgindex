@@ -224,6 +224,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.system")
+import("xim.libxpkg.fs")
 import("xim.pkgindex.winpath")
 
 -- The upstream archive extracts FLAT — `bin/`, `include/`, `lib/`, `share/`,
@@ -286,8 +287,7 @@ function install()
             system.exec(string.format('%s -xf "%s" -C "%s"', systar,
                                       winpath.native(pkginfo.install_file()), winpath.native(dir)))
         else
-            system.exec(string.format([[tar -xf "%s" -C "%s"]],
-                                      pkginfo.install_file(), dir))
+            fs.extract(pkginfo.install_file(), dir)
         end
     else
         os.mv(src, dir)

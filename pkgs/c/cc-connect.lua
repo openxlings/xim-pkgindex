@@ -132,6 +132,7 @@ package = {
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 
 -- Archive layout: every platform's archive contains a single file at top
 -- level named `cc-connect-v<ver>-<os>-<arch>` (or `.exe` on Windows). We
@@ -156,7 +157,7 @@ function install()
     end
     os.mv(src, dst)
     if not is_host("windows") then
-        os.exec("chmod +x " .. dst)
+        fs.chmod(dst, "+x")
     end
     return true
 end

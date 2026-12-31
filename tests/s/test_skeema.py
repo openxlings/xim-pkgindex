@@ -161,7 +161,7 @@ log = { info = function() end }
 system = {
     exec = function(cmd)
         table.insert(execs, cmd)
-        if cmd:match("^tar %-xf") then
+        if cmd:match("^tar %-xz?f") then
             files["/xpkgs/skeema/" .. ver .. "/skeema"] = true
             files["/xpkgs/skeema/" .. ver .. "/LICENSE"] = true
             files["/xpkgs/skeema/" .. ver .. "/README.md"] = true
@@ -178,7 +178,7 @@ assert(not installed())
 assert(install())
 assert(installed())
 assert(#execs == 2)
-assert(execs[1] == 'tar -xf "/cache/skeema_' .. ver .. '_linux_amd64.tar.gz" -C "/xpkgs/skeema/' .. ver .. '"')
+assert(execs[1] == 'tar -xzf "/cache/skeema_' .. ver .. '_linux_amd64.tar.gz" -C "/xpkgs/skeema/' .. ver .. '"')
 assert(execs[2] == 'chmod +x "/xpkgs/skeema/' .. ver .. '/skeema"')
 
 files["/xpkgs/skeema/" .. ver .. "/skeema"] = nil

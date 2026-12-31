@@ -274,6 +274,18 @@ local function host_of(url)
     return (url:match("^%w+://([^/]+)")) or url
 end
 
+-- The addresses of a payload, those of a host that gave nothing before last: one that cannot be reached costs its
+-- wait once, and not once for each of some eighty files (measured: twenty minutes on a machine without gitcode.com).
+local gave_nothing = {}
+local function in_order(entry)
+    local first, last = {}, {}
+    for _, url in ipairs(sources(entry)) do
+        table.insert(gave_nothing[host_of(url)] and last or first, url)
+    end
+    for _, url in ipairs(last) do table.insert(first, url) end
+    return first
+end
+
 -- Download one payload and prove it is the file we asked for.
 --
 -- The check is the point, not the download: these bytes become a compiler,
@@ -293,7 +305,7 @@ local function fetch_verified(entry, dir)
     end
 
     local why = {}
-    for i, url in ipairs(sources(entry)) do
+    for i, url in ipairs(in_order(entry)) do
         -- The FIRST address is the expected one; reaching a later one means
         -- something is wrong upstream even though the install still succeeds.
         -- That has to be louder than an info line, or "the mirror served it"
@@ -310,7 +322,7 @@ local function fetch_verified(entry, dir)
         -- non-zero exit. Without this the first missing mirror would abort the
         -- install instead of falling through to the next address.
         pcall(system.exec, string.format(
-            'curl -fsSL --retry 3 -o "%s" "%s"', dst, url))
+            'curl -fsSL --connect-timeout 10 --retry 3 -o "%s" "%s"', dst, url))
         if fs.is_file(dst) then
             local got = sha256_of(dst)
             if got == want then return true end
@@ -319,6 +331,7 @@ local function fetch_verified(entry, dir)
             table.insert(why, host_of(url) .. ": sha256 " .. tostring(got))
             fs.remove(dst)
         else
+            gave_nothing[host_of(url)] = true
             table.insert(why, host_of(url) .. ": no file")
         end
     end
@@ -327,6 +340,25 @@ local function fetch_verified(entry, dir)
               "\n  expected sha256 " .. entry.sha256 ..
               "\n  tried:\n    " .. table.concat(why, "\n    "))
     return false
+end
+
+-- Every payload in `dir`: asked of xlings by its digest, which fetches several at once, takes the other address
+-- where one fails and keeps them in its cache. An xlings before 2026.12.31.1 has no fs.download: curl, one by one.
+local function fetch_all(entries, dir)
+    if not fs.download then
+        for _, entry in ipairs(entries) do
+            if not fetch_verified(entry, dir) then return false end
+        end
+        return true
+    end
+    local wanted = {}
+    for i, entry in ipairs(entries) do
+        wanted[i] = { url = { CN = sources(entry)[1], GLOBAL = sources(entry)[#sources(entry)] }, sha256 = entry.sha256 }
+    end
+    for i, file in ipairs(fs.download(wanted)) do
+        fs.copy(file, path.join(dir, entries[i].name))
+    end
+    return true
 end
 
 -- What a build actually needs, not merely what unpacked.
@@ -389,9 +421,7 @@ function install()
     fs.remove(idir)
     fs.mkdir(work)
 
-    for _, e in ipairs(payloads()) do
-        if not fetch_verified(e, work) then return false end
-    end
+    if not fetch_all(payloads(), work) then return false end
 
     -- A .vsix is a ZIP, and that decides WHICH tar -- not just which path.
     --

@@ -83,7 +83,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -112,7 +111,7 @@ function install()
     -- directly into install_dir so files from unrelated flat packages in
     -- the shared download directory cannot leak into this payload.
     if os.isfile(archive) then
-        system.exec(string.format('tar -xf "%s" -C "%s"', normalized, dir))
+        fs.extract(normalized, dir)
     elseif os.isfile(parent .. "/skeema") then
         for _, f in ipairs(required_files()) do
             if os.isfile(parent .. "/" .. f) then
@@ -124,7 +123,7 @@ function install()
     end
 
     if os.isfile(dir .. "/skeema") then
-        system.exec(string.format('chmod +x "%s"', dir .. "/skeema"))
+        fs.chmod(dir .. "/skeema", "+x")
     end
 
     payload.require(required_files())

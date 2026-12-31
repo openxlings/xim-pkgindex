@@ -40,6 +40,7 @@ package = {
         },
     },
 
+    hook_access = {"user"},
     xpm = {
         linux = {
             -- Runtime deps:
@@ -104,6 +105,7 @@ import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.system")
 import("xim.libxpkg.log")
+import("xim.libxpkg.fs")
 
 -- Archive layouts (per-platform, top-level entries):
 --   linux .tgz   → bin/ollama          + lib/ollama/...
@@ -127,10 +129,7 @@ function install()
             archive, pkginfo.install_dir()
         ))
     else
-        system.exec(string.format(
-            [[tar -xzf "%s" -C "%s"]],
-            archive, pkginfo.install_dir()
-        ))
+        fs.extract(archive, pkginfo.install_dir())
         -- linux, not "not windows".
         --
         -- Both of these are linux-only: the CUDA sentinel
@@ -215,7 +214,8 @@ function __link_cuda_backends()
 
     for _, cuda_dir in ipairs(cuda_dirs) do
         local link = path.join(cuda_dir, "libcuda.so.1")
-        system.exec(string.format([[ln -sf "%s" "%s"]], sentinel, link))
+        fs.remove(link)
+        fs.symlink(sentinel, link)
         log.info("ollama: linked %s/libcuda.so.1 → %s",
                  path.filename(cuda_dir), sentinel)
     end

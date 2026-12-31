@@ -119,7 +119,7 @@ package = {
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
-import("xim.libxpkg.system")
+import("xim.libxpkg.fs")
 
 local function _exe()
     return is_host("windows") and "opencode.exe" or "opencode"
@@ -133,7 +133,7 @@ function install()
     os.mkdir(path.join(pkginfo.install_dir(), "bin"))
     local dst = path.join(pkginfo.install_dir(), "bin", _exe())
     os.mv(src, dst)
-    if not is_host("windows") then system.exec(string.format([[chmod +x "%s"]], dst)) end
+    if not is_host("windows") then fs.chmod(dst, "+x") end
     return os.isfile(dst)
 end
 

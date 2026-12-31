@@ -154,7 +154,7 @@ class TestIsolation:
         src = Path(PKG_FILE).read_text(encoding="utf-8")
         assert set(re.findall(r'import\("([^"]+)"\)', src)) <= {
             "xim.libxpkg.pkginfo",
-            "xim.libxpkg.system",
+            "xim.libxpkg.fs", "xim.libxpkg.system",
             "xim.libxpkg.xvm",
             "xim.pkgindex.payload",
             "xim.pkgindex.selfcontain",
@@ -174,6 +174,7 @@ class TestLifecycle:
         assert result.returncode == 0, result.stdout + result.stderr
 
 
+@pytest.mark.skipif(os.name == "nt", reason="its Windows program belongs to the window subsystem and writes to no pipe")
 class TestVerify:
     @pytest.mark.verify
     def test_version_and_help(self):

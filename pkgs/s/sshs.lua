@@ -78,7 +78,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 import("xim.pkgindex.selfcontain")
@@ -114,7 +113,7 @@ function install()
             os.cp(dll, dir .. "/bin")
         end
     else
-        system.exec(string.format([[chmod +x "%s"]], dir .. "/bin/" .. executable))
+        fs.chmod(dir .. "/bin/" .. executable, "+x")
     end
     payload.require(required_files())
     if source:find("sshs-linux-arm64", 1, true) then

@@ -280,6 +280,23 @@ it: xvm refuses a second package that registers the same pair
   (`picolibc-riscv`) never puts its headers into the SubOS's `usr/include`, uses
   one sha256 for every platform (its bytes do not depend on the host), and sets
   no `ci`.
+- **A hook asks the host, not a program of the system.** `fs.chmod(path, "+x")`,
+  `fs.extract(archive, dir [, { strip = n }])`, `fs.copy`, `fs.move`, `fs.symlink` and
+  `fs.list` answer alike on every system, take a value as it is, and work where there is
+  no `chmod`, `tar` or `unzip` (`tests/test_hooks_use_the_host.py`). What a SubOS is
+  given is declared, not copied: `sysroot.declare_headers_tree`,
+  `sysroot.declare_pkgconfig`.
+- **A file a hook needs besides the entry's resource is asked of xlings by its digest.**
+  `fs.download(url, { sha256 = "<h>" })`, or a list of `{ url, sha256 = "<h>" }`, answers with
+  the paths of the files (libxpkg 0.0.80, xlings 2026.12.31.1): several come at once, another
+  address is asked where one fails, and what was fetched before is taken from the cache. While
+  this index accepts an earlier xlings, ask `if fs.download then` and keep what the recipe did.
+- **A hook writes its own places, and says what else it writes.** Its own places are the
+  package's directory in the store, the SubOS it configures and its temporary directory; from
+  xlings 2026.12.31.1 the kernel holds a hook to them. A package that writes the person's
+  configuration declares `hook_access = {"user"}`, one that registers something with the
+  operating system `hook_access = {"system"}`; declaring it raises no `revision`. A person who
+  has to do without the boundary turns it off for one command with `XLINGS_HOOK_BOUNDARY=off`.
 - **What config does is versioned by `revision`.** A change to what `config()`
   registers, links, declares or writes raises the version entry's `revision`, or
   scopes that already configured it never see the change; `floor` rises with it

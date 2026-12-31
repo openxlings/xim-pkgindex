@@ -143,6 +143,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.log")
+import("xim.libxpkg.fs")
 
 -- `%s` placeholders: the JDK home resolved at install time, then the upstream
 -- script to run. The same fallback as `kotlin.lua`: a JDK that moved is replaced
@@ -269,13 +270,13 @@ function install()
         if not os.isfile(launcher) then raise("gradle: " .. launcher .. " was not written") end
     else
         local upstream = path.join(tree, "bin", "gradle")
-        os.iorun('chmod +x "' .. upstream .. '"')
+        pcall(fs.chmod, upstream, "+x")
         local launcher = path.join(bindir, "gradle")
         local f = io.open(launcher, "w")
         if not f then raise("gradle: cannot write " .. launcher) end
         f:write(string.format(POSIX_LAUNCHER, jdk_home, upstream))
         f:close()
-        os.iorun('chmod +x "' .. launcher .. '"')
+        pcall(fs.chmod, launcher, "+x")
         local ok = try { function() return os.iorun('bash -n "' .. launcher .. '"') end }
         if ok == nil then raise("gradle: " .. launcher .. " is not valid shell") end
     end

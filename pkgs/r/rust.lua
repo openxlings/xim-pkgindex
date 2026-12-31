@@ -26,6 +26,7 @@ package = {
     -- second, still-installed owner is not a leak.
     programs = { "rustc", "cargo" },
 
+    hook_access = {"user"},
     xpm = {
         windows = {
             deps = {"xim:rustup", "config:rustup-mirror"},

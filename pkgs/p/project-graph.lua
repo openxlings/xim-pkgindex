@@ -33,6 +33,7 @@ package = {
     categories = {"desktop-tools", "graph-tools"},
     keywords = { "project", "topology", "drawing", "graph" },
 
+    hook_access = {"user"},
     xpm = {
         windows = {
             ["latest"] = { ref = "1.2.7" },
@@ -84,6 +85,7 @@ package = {
     },
 }
 
+import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.log")
@@ -104,8 +106,8 @@ function install()
         os.tryrm(pkginfo.install_dir())
         os.mkdir("project-graph")
         os.cd("project-graph")
-        os.exec("ar x " .. pkginfo.install_file())
-        os.exec("tar -xvf data.tar.gz")
+        fs.extract(pkginfo.install_file(), ".")   -- the .deb's members, one of them its files
+        fs.extract("data.tar.gz", ".")
         os.mv("usr", pkginfo.install_dir())
         os.tryrm(pkginfo.install_file())
     end

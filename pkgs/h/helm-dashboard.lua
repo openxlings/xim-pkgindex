@@ -119,8 +119,8 @@ function install()
         system.exec(string.format('%s -xf "%s" -C "%s"', systar,
             winpath.native(archive), winpath.native(dir)))
     else
-        system.exec(string.format('tar -xf "%s" -C "%s"', archive, dir))
-        system.exec(string.format('chmod +x "%s"', dir .. "/" .. exe))
+        fs.extract(archive, dir)
+        fs.chmod(dir .. "/" .. exe, "+x")
     end
 
     if not os.isfile(dir .. "/" .. exe) then

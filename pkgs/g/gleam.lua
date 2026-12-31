@@ -135,7 +135,7 @@ function install()
             -- exec-quoting-ok: the first token is the system's tar.exe, which cmd.exe must see unquoted
             system.exec(string.format('%s -xf "%s" -C "%s"', systar, winpath.native(archive), winpath.native(dir)))
         else
-            system.exec(string.format([[tar -xzf "%s" -C "%s"]], normalized, dir))
+            fs.extract(normalized, dir)
         end
     elseif os.isfile(pre_extracted) then
         os.mv(pre_extracted, dir .. "/" .. exe)
@@ -144,7 +144,7 @@ function install()
     end
 
     if not is_win and os.isfile(dir .. "/" .. exe) then
-        system.exec(string.format([[chmod +x "%s"]], dir .. "/" .. exe))
+        fs.chmod(dir .. "/" .. exe, "+x")
     end
 
     if not installed() then

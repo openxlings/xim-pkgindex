@@ -26,7 +26,7 @@ from tests.lib.assertions import (
     assert_xim_add_succeeds,
 )
 from tests.lib.platform_utils import project_root, under_test
-from tests.lib.xlings_client import XlingsClient
+from tests.lib.xlings_client import XlingsClient, place_client
 from tests.lib.xpkg_parser import parse_xpkg
 from tests.lib.xvm_client import XvmClient
 
@@ -88,7 +88,7 @@ def isolated_home(tmp_path_factory):
     assert executable, "xlings is required for native package verification"
     suffix = ".exe" if os.name == "nt" else ""
     (home / "bin").mkdir()
-    shutil.copy2(executable, home / "bin" / ("xlings" + suffix))
+    place_client(home)
     bindir = home / "subos" / "default" / "bin"
     with pytest.MonkeyPatch.context() as patch:
         for key in list(os.environ):

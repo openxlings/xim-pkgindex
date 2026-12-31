@@ -161,7 +161,7 @@ function install()
         end
         os.mv(pkginfo.install_file(), path.join(install_dir, bin_name))
         if os.host() ~= "windows" then
-            os.exec("chmod +x \"" .. path.join(install_dir, bin_name) .. "\"")
+            fs.chmod(path.join(install_dir, bin_name), "+x")
         end
     end
     return os.isfile(payload_file())

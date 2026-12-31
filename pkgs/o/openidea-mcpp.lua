@@ -13,6 +13,7 @@ package = {
     status = "stable",
     programs = {"openidea-mcpp"},
     xvm_enable = true,
+    hook_access = {"user"},
     xpm = {
         linux = {
             source = {

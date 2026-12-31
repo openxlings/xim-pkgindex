@@ -209,9 +209,9 @@ package = {
     },
 }
 
+import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
-import("xim.libxpkg.system")
 
 -- The top level of every `codex-package-*` archive, identical across all
 -- six targets. Moved across as a unit — see the header for why the
@@ -240,6 +240,14 @@ end
 -- genuinely failed install can still be reported as succeeding. A Lua
 -- *runtime* error does surface. Verify by listing the install directory,
 -- never by the exit code.
+-- Every file below DIR may be started.
+local function _startable(dir)
+    for _, entry in ipairs(fs.list(dir)) do
+        if entry.type == "dir" then _startable(entry.path)
+        elseif entry.type == "file" then fs.chmod(entry.path, "+x") end
+    end
+end
+
 function install()
     -- Idempotent across xim engines: never wipe install_dir before a
     -- replacement payload is confirmed, and never report success unless
@@ -298,11 +306,9 @@ function install()
         -- tar preserves the executable bit, but restoring it explicitly
         -- keeps the recipe correct on extractors that drop unix modes —
         -- and it has to cover the helpers, not just the entrypoint.
-        system.exec(string.format([[chmod -R +x "%s"]], _bindir()))
-        system.exec(string.format([[chmod -R +x "%s"]],
-                                  path.join(pkginfo.install_dir(), "codex-path")))
-        system.exec(string.format([[chmod -R +x "%s"]],
-                                  path.join(pkginfo.install_dir(), "codex-resources")))
+        _startable(_bindir())
+        _startable(path.join(pkginfo.install_dir(), "codex-path"))
+        _startable(path.join(pkginfo.install_dir(), "codex-resources"))
     end
 
     return os.isfile(exe)

@@ -82,7 +82,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -112,7 +111,7 @@ function install()
         os.tryrm(dir)
         fs.mkdir_p(dir)
         -- The tarballs are flat, not wrapped in an enclosing directory.
-        system.exec(string.format('tar -xzf "%s" -C "%s"', archive, dir))
+        fs.extract(archive, dir)
     end
     payload.require(required_files(is_win and "chezmoi.exe" or "chezmoi"))
     return true

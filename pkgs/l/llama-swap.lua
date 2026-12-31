@@ -74,7 +74,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -96,8 +95,8 @@ function install()
         -- Extract only this flat archive, not the shared download directory.
         fs.remove(dir)
         fs.mkdir(dir)
-        system.exec(string.format('tar -xzf "%s" -C "%s"', archive, dir))
-        system.exec(string.format('chmod +x "%s/llama-swap"', dir))
+        fs.extract(archive, dir)
+        fs.chmod(dir .. "/llama-swap", "+x")
     end
     payload.require(required_files())
     return true

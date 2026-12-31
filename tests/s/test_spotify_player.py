@@ -100,7 +100,7 @@ class TestStatic:
         uninstall = hook(meta.raw_content, "uninstall")
         assert 'import("xim.pkgindex.payload")' in meta.raw_content
         assert "payload.unpack{}" in install
-        assert 'system.exec("tar -xzf " .. quote(archive) .. " -C " .. quote(dir))' in install
+        assert "fs.extract(archive, dir" in install
         assert 'payload.require({executable_name()})' in install
         assert 'payload.present({"spotify_player"})' in installed
         assert 'payload.present({"spotify_player.exe"})' in installed
@@ -131,7 +131,7 @@ class TestIsolation:
     @pytest.mark.isolation
     def test_import_boundary(self, meta):
         assert set(meta.imports) == {
-            "xim.libxpkg.pkginfo", "xim.libxpkg.xvm", "xim.libxpkg.log", "xim.libxpkg.system", "xim.pkgindex.payload",
+            "xim.libxpkg.pkginfo", "xim.libxpkg.xvm", "xim.libxpkg.log", "xim.libxpkg.fs", "xim.pkgindex.payload",
         }
         assert not re.search(r"\b(?:is_host\(|os\.(?:host|arch|curdir|exists)\(|raise\(|try\s*\{)", meta.raw_content)
 

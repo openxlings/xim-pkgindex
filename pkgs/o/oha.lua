@@ -118,7 +118,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 
 local function _is_windows_payload(file)
@@ -155,7 +154,7 @@ function install()
             error("oha: no CRT DLLs found in " .. crt .. "/bin")
         end
     else
-        system.exec(string.format([[chmod +x "%s"]], target))
+        fs.chmod(target, "+x")
     end
 
     if not os.isfile(target) then

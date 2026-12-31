@@ -122,7 +122,7 @@ function install()
     local files = required_files()
     payload.require(files)
     if files[1] == "cfst" then
-        system.exec(string.format('chmod +x "%s/cfst"', pkginfo.install_dir()))
+        fs.chmod(pkginfo.install_dir() .. "/cfst", "+x")
     end
     return true
 end

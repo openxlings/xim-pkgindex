@@ -224,6 +224,7 @@ import("xim.libxpkg.log")
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.system")
+import("xim.libxpkg.fs")
 import("xim.pkgindex.hostlib")
 import("xim.pkgindex.graphics")
 
@@ -295,7 +296,7 @@ function install()
     os.mv(stem, exe)
     -- The zip stores the executable bit, but restoring it explicitly
     -- keeps the recipe correct on extractors that drop unix modes.
-    system.exec("chmod +x " .. exe)
+    fs.chmod(exe, "+x")
     return os.isfile(exe)
 end
 

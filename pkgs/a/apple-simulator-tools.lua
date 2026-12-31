@@ -101,6 +101,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.log")
+import("xim.libxpkg.fs")
 
 -- THE MEASUREMENT THIS SCRIPT IS BUILT ON.
 --
@@ -324,7 +325,7 @@ function install()
     -- `os.iorun` rather than a Lua permission call: this hook runtime has been
     -- measured to leave several `os.*` functions unbound, and `chmod` is the
     -- one spelling that is certainly available.
-    os.iorun('chmod +x "' .. program .. '"')
+    pcall(fs.chmod, program, "+x")
 
     if not os.isfile(program) then
         raise("apple-simulator-tools: " .. program .. " was not written")

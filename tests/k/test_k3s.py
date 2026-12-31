@@ -79,7 +79,7 @@ class TestStatic:
         assert "pkginfo.install_file()" in code
         assert "pkginfo.install_dir()" in code
         assert 'os.mv(pkginfo.install_file(), target)' in code
-        assert 'chmod +x "%s"' in code
+        assert re.search(r'fs\.chmod\([^)]*"\+x"\)', code)
         assert 'assert(os.isfile(target), "k3s: missing installed executable")' in code
         assert 'xvm.add("k3s", { bindir = bindir })' in code
         assert 'xvm.remove("k3s")' in code

@@ -25,6 +25,7 @@ package = {
     -- luban-core) puts its bin/ into /usr/bin.
     extensions = {
         autoupdate = {
+            divergence = "platform",
             source = "https://github.com/xlings-res/bash/releases",
             resources = {
                 GLOBAL = {
@@ -32,6 +33,9 @@ package = {
                         linux = {
                             x86_64 = "https://github.com/xlings-res/bash/releases/download/${version}/bash-${version}-linux-x86_64.tar.gz",
                             aarch64 = "https://github.com/xlings-res/bash/releases/download/${version}/bash-${version}-linux-aarch64.tar.gz",
+                        },
+                        macosx = {
+                            aarch64 = "https://github.com/xlings-res/bash/releases/download/${version}/bash-${version}-macosx-arm64.tar.gz",
                         },
                     },
                     required = true,
@@ -41,6 +45,9 @@ package = {
                         linux = {
                             x86_64 = "https://gitcode.com/xlings-res/bash/releases/download/${version}/bash-${version}-linux-x86_64.tar.gz",
                             aarch64 = "https://gitcode.com/xlings-res/bash/releases/download/${version}/bash-${version}-linux-aarch64.tar.gz",
+                        },
+                        macosx = {
+                            aarch64 = "https://gitcode.com/xlings-res/bash/releases/download/${version}/bash-${version}-macosx-arm64.tar.gz",
                         },
                     },
                     required = true,
@@ -59,6 +66,19 @@ package = {
                 sha256 = {
                     x86_64 = "4e2f4be7fd46b747d321310c655eb65ba5493ed442ab7df2c6af8801478940c9",
                     aarch64 = "05329d7866f3b7d8bfed907f237b495cdf704cea64e5e0670045bc3cc481bd9a",
+                },
+            },
+        },
+        -- Built by tools/res/native/macos-tools.py for macOS 14 and later: it links the system's libraries alone.
+        macosx = {
+            ["latest"] = { ref = "5.2.37" },
+            ["5.2.37"] = {
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/bash/releases/download/5.2.37/bash-5.2.37-macosx-arm64.tar.gz",
+                        CN = "https://gitcode.com/xlings-res/bash/releases/download/5.2.37/bash-5.2.37-macosx-arm64.tar.gz",
+                    },
+                    sha256 = "7d5a4cabb75fe298435e9d8f413dfb12daaabf8b27199b3d291400947aa5ac7d",
                 },
             },
         },

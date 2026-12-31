@@ -84,7 +84,7 @@ function install()
         system.exec(string.format('"%s" -xzf "%s" -C "%s"', systar, winpath.native(archive), winpath.native(dir)))
     else
         fs.mkdir_p(dir)
-        system.exec(string.format('tar -xzf "%s" -C "%s"', normalized, dir))
+        fs.extract(normalized, dir)
     end
     payload.require({executable})
     return true

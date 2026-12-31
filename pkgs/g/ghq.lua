@@ -58,8 +58,8 @@ package = {
 }
 
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 import("xim.pkgindex.payload")
 
 local function executable(archive)
@@ -96,7 +96,7 @@ function install()
     local exe = executable(archive)
     payload.unpack({extracted = extracted_directory(archive), strip = 1})
     if exe == "ghq" then
-        system.exec(string.format('chmod +x "%s"', pkginfo.install_dir() .. "/" .. exe))
+        fs.chmod(pkginfo.install_dir() .. "/" .. exe, "+x")
     end
     return payload.require(required_files(exe))
 end

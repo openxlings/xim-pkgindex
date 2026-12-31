@@ -59,7 +59,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -101,14 +100,14 @@ function install()
         elseif os.isfile(archive) then
             os.tryrm(dir)
             fs.mkdir_p(dir)
-            system.exec(string.format('unzip -q -o "%s" -d "%s"', archive, dir))
+            fs.extract(archive, dir)
         else
             error("rpk: archive or extracted executable not found: " .. archive)
         end
     end
 
     if not is_windows then
-        system.exec(string.format('chmod +x "%s"', target))
+        fs.chmod(target, "+x")
     end
     payload.require({ exe })
     return true

@@ -190,9 +190,9 @@ package = {
 
 import("xim.libxpkg.log")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.subos")
+import("xim.libxpkg.fs")
 import("xim.pkgindex.sysroot")
 import("xim.pkgindex.hostlib")
 import("xim.pkgindex.graphics")
@@ -322,7 +322,7 @@ fi
 [ "$rc" -eq 0 ] && echo "  ok"
 exit $rc
 ]], __sh_quote(dir), __sh_quote(kver), done, present))
-    system.exec(string.format([[chmod +x "%s"]], script))
+    fs.chmod(script, "+x")
 end
 
 -- The vendor's entry points: each is the root of a load chain glvnd dlopens by

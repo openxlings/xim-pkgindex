@@ -100,7 +100,6 @@ import("xim.libxpkg.xvm")
 import("xim.libxpkg.log")
 import("xim.libxpkg.fs")
 import("xim.libxpkg.path")
-import("xim.libxpkg.system")
 
 -- Programs we ship and shim. Ordered to match the `programs` field above.
 local sbin_programs = {
@@ -120,7 +119,9 @@ function install()
     local sbin = path.join(pkginfo.install_dir(), "sbin")
     local usr_sbin = path.join(pkginfo.install_dir(), "usr", "sbin")
     if fs.is_dir(usr_sbin) then
-        system.run(string.format('mv "%s"/* "%s"/', usr_sbin, sbin))
+        for _, entry in ipairs(fs.list(usr_sbin)) do
+            fs.move(entry.path, path.join(sbin, entry.name), { replace = true })
+        end
         fs.remove(path.join(pkginfo.install_dir(), "usr"))
     end
     return true

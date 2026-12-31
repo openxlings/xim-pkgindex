@@ -99,7 +99,7 @@ pkginfo = {
 fs = { mkdir_p = function() end }
 system = { exec = function(cmd)
     commands[#commands + 1] = cmd
-    if cmd:find("^tar ") then files[install_dir .. "/clickhouse"] = true end
+    if cmd:find("^tar ") then files[install_dir .. ".unpack/clickhouse-common-static-26.9.43.13/usr/bin/clickhouse"] = true end
 end }
 xvm = {
     add = function(name, opts) registrations[#registrations + 1] = {"add", name, opts} end,
@@ -120,9 +120,10 @@ files[archive] = true
 assert(install())
 assert(installed())
 assert(#commands == 2)
-assert(commands[1] == 'tar -xzf "' .. archive .. '" -C "' .. install_dir .. '" --strip-components=3 "clickhouse-common-static-26.9.43.13/usr/bin/clickhouse"')
+assert(commands[1] == 'tar -xzf "' .. archive .. '" -C "' .. install_dir .. '.unpack"')
 assert(commands[2] == 'chmod +x "' .. install_dir .. '/clickhouse"')
-assert(#moved == 0, "archive path should extract only the real executable")
+assert(#moved == 1 and moved[1][2] == install_dir .. "/clickhouse", "only the real executable is of the payload")
+assert(removed[#removed] == install_dir .. ".unpack")
 assert(config())
 assert(#registrations == 1 and registrations[1][1] == "add")
 assert(registrations[1][2] == "clickhouse" and registrations[1][3].bindir == install_dir)

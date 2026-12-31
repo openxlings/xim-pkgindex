@@ -23,6 +23,7 @@ from tests.lib.assertions import (
     assert_valid_type,
     assert_valid_xvm_node_kinds,
 )
+from tests.lib.xlings_client import place_client
 from tests.lib.xpkg_parser import parse_xpkg
 
 PKG_FILE = "pkgs/w/witr.lua"
@@ -145,7 +146,7 @@ def sandbox(tmp_path_factory):
     (xhome / "bin").mkdir(parents=True)
     suffix = ".exe" if os.name == "nt" else ""
     executable = xhome / "bin" / ("xlings" + suffix)
-    shutil.copy2(manager, executable)
+    place_client(executable.parent.parent)
     bindir = xhome / "subos/default/bin"
     env = {
         **os.environ, "HOME": str(home), "USERPROFILE": str(home),

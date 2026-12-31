@@ -81,8 +81,7 @@ class TestStatic:
     def test_flat_archives_use_native_windows_extractor(self, source):
         install = source[source.index("function install()"):source.index("function config()")]
         assert "payload.unpack{}" in install
-        assert "unzip -q -o" in install
-        assert "tar -xzf" in install
+        assert "fs.extract(" in install
         assert "payload.require({executable})" in install
         assert "os.mv(pre_extracted" in install
 

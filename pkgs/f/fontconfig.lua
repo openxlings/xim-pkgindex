@@ -55,6 +55,8 @@ package = {
                     },
                     sha256 = "0e38270be83c50cf60617386ade4ca81573b1b134560af95f265f124cd591260",
                 },
+                revision = 1,   -- what it places in a SubOS is declared, and no longer copied
+                floor = 0,
             },
             ["2.15.0"] = {
                 x86_64 = {
@@ -71,13 +73,14 @@ package = {
                     },
                     sha256 = "0e38270be83c50cf60617386ade4ca81573b1b134560af95f265f124cd591260",
                 },
+                revision = 1,   -- what it places in a SubOS is declared, and no longer copied
+                floor = 0,
             },
         },
     },
 }
 
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.sysroot")
 import("xim.pkgindex.selfcontain")
@@ -126,25 +129,16 @@ function config()
             xvm.add(lib, { type = "lib", bindir = libdir, filename = lib, alias = lib, binding = binding })
         end
     end
-    local sysroot = system.subos_sysrootdir()
-    local sys_inc = path.join(sysroot, "usr/include")
-    os.mkdir(sys_inc)
-    system.exec(string.format("sh -c 'cp -a \"%s\"/include/* \"%s\"/ 2>/dev/null || true'", idir, sys_inc))
-    local sys_pc = path.join(sysroot, "usr/lib/pkgconfig")
-    os.mkdir(sys_pc)
-    -- The payload's .pc files were already pointed at the payload in
-    -- install(); copying them verbatim is what keeps that the only answer.
-    system.exec(string.format(
-        "sh -c 'for pc in \"%s\"/lib/pkgconfig/*.pc; do [ -f \"$pc\" ] && cp -f \"$pc\" \"%s\"/; done'",
-        idir, sys_pc
-    ))
+    -- Links into the payload, each the registration's: a removal takes them away with it. They were copies before.
+    sysroot.drop_copies(idir, "include", "usr/include")
+    sysroot.drop_copies(idir, "lib/pkgconfig", "usr/lib/pkgconfig")
+    sysroot.declare_headers_tree(idir, "include", "usr/include", binding)
+    sysroot.declare_pkgconfig(idir, "lib/pkgconfig", binding)
     return true
 end
 
 function uninstall()
     xvm.remove(package.name)
     for _, lib in ipairs(libs) do xvm.remove(lib) end
-    local sysroot = system.subos_sysrootdir()
-    system.exec(string.format("sh -c 'rm -rf \"%s\"/usr/include/fontconfig; rm -f \"%s\"/usr/lib/pkgconfig/fontconfig.pc'", sysroot, sysroot))
     return true
 end

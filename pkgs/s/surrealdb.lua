@@ -133,7 +133,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -174,13 +173,13 @@ function install()
         os.mv(src, dir .. "/surreal")
     elseif os.isfile(archive) and (normalized:match("%.tgz$") or normalized:match("%.tar%.gz$")) then
         fs.mkdir_p(dir)
-        system.exec(string.format('tar -xzf "%s" -C "%s"', archive, dir))
+        fs.extract(archive, dir)
     else
         error(string.format("surrealdb: extracted binary (%s) not found in %s",
                             target_exe(), parent))
     end
 
-    system.exec(string.format('chmod +x "%s"', dir .. "/surreal"))
+    fs.chmod(dir .. "/surreal", "+x")
     payload.require({ "surreal" })
     return true
 end

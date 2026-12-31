@@ -69,7 +69,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -107,7 +106,7 @@ function install()
     if windows then
         payload.unpack{}
     elseif os.isfile(archive) then
-        system.exec(string.format('tar -xzf "%s" -C "%s"', archive, dir))
+        fs.extract(archive, dir)
     else
         os.mv(parent .. "/" .. exe, dir .. "/" .. exe)
     end
@@ -121,7 +120,7 @@ function install()
             os.cp(source, dir)
         end
     else
-        system.exec(string.format('chmod +x "%s/sqruff"', dir))
+        fs.chmod(dir .. "/sqruff", "+x")
     end
     payload.require(required)
     return true

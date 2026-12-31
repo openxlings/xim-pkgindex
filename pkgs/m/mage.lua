@@ -90,7 +90,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -118,8 +117,8 @@ function install()
         -- Flat archives must not pick up unrelated files from runtimedir.
         os.tryrm(dir)
         fs.mkdir_p(dir)
-        system.exec(string.format('tar -xzf "%s" -C "%s"', archive, dir))
-        system.exec(string.format('chmod +x "%s/mage"', dir))
+        fs.extract(archive, dir)
+        fs.chmod(dir .. "/mage", "+x")
     end
     payload.require(required_files(exe))
     return true

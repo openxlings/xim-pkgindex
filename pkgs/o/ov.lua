@@ -84,7 +84,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -112,7 +111,7 @@ function install()
     else
         fs.mkdir_p(dir)
         if os.isfile(archive) then
-            system.exec(string.format('unzip -q -o "%s" -d "%s"', normalized, dir))
+            fs.extract(normalized, dir)
         else
             -- Some clients remove the archive after extracting its flat files.
             for _, file in ipairs(required_files(exe)) do
@@ -121,7 +120,7 @@ function install()
                 end
             end
         end
-        system.exec(string.format('chmod +x "%s"', dir .. "/" .. exe))
+        fs.chmod(dir .. "/" .. exe, "+x")
     end
     payload.require(required_files(exe))
     return true

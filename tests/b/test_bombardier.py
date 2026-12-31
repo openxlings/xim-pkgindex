@@ -172,7 +172,7 @@ def test_subos_compliance():
         check(str(RECIPE))
     source = RECIPE.read_text()
     assert set(re.findall(r'import\("([^"]+)"\)', source)) == {
-        "xim.libxpkg.fs", "xim.libxpkg.pkginfo", "xim.libxpkg.system",
+        "xim.libxpkg.fs", "xim.libxpkg.pkginfo", "xim.libxpkg.fs",
         "xim.libxpkg.xvm", "xim.pkgindex.payload",
     }
     assert not re.search(r'\b(?:path\.|os\.(?:host|curdir|execv)\(|is_host\(|raise\()', source)

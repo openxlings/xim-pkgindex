@@ -161,9 +161,9 @@ function install()
         system.exec(string.format('%s -xf "%s" -C "%s"',
                                   systar, winpath.native(archive), winpath.native(dir)))
     else
-        system.exec(string.format([[tar -xzf "%s" -C "%s"]], normalized, dir))
+        fs.extract(normalized, dir)
         if os.isfile(dir .. "/trufflehog") then
-            system.exec(string.format([[chmod +x "%s"]], dir .. "/trufflehog"))
+            fs.chmod(dir .. "/trufflehog", "+x")
         end
     end
 

@@ -12,6 +12,7 @@ package = {
     type = "config",
     namespace = "config",
 
+    hook_access = {"system"},
     xpm = {
         windows = { ["latest"] = { } },
         linux = { ["latest"] = { } },

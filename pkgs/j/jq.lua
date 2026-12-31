@@ -99,7 +99,7 @@ package = {
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
-import("xim.libxpkg.system")
+import("xim.libxpkg.fs")
 
 function install()
     os.tryrm(pkginfo.install_dir())
@@ -109,7 +109,7 @@ function install()
     local target = path.join(pkginfo.install_dir(), exe)
     os.mv(pkginfo.install_file(), target)
     if not is_host("windows") then
-        system.exec(string.format([[chmod +x "%s"]], target))
+        fs.chmod(target, "+x")
     end
     return true
 end

@@ -111,8 +111,8 @@ package = {
 }
 
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 
 local function install_dir()
     return pkginfo.install_dir()
@@ -163,7 +163,7 @@ function install()
         os.mv(app, app_dir())
         -- Zip entries carry their Unix mode, but a download that lost it
         -- would still have the bundle in place and fail only at launch.
-        system.exec(string.format([[chmod +x "%s"]], app_binary()))
+        fs.chmod(app_binary(), "+x")
         return os.isfile(app_binary())
     end
 
@@ -171,7 +171,7 @@ function install()
     local exe = path.join(dir, windows and "magpie.exe" or "magpie")
     os.mv(file, exe)
     if not windows then
-        system.exec(string.format([[chmod +x "%s"]], exe))
+        fs.chmod(exe, "+x")
     end
     return os.isfile(exe)
 end

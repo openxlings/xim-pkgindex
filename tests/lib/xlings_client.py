@@ -1,6 +1,36 @@
 """xlings install/remove 封装"""
-import subprocess
 import os
+import shutil
+import subprocess
+from pathlib import Path
+
+
+def place_client(home) -> Path:
+    """The xlings under test in a home of its own, for a test that must not touch the person's: its path there.
+
+    Since 2026.12.17 a release is an entry program and the image it starts, `bin/xlings` and `lib/<arch>/xlings.oke`:
+    the entry alone finds no image. Both are taken from the payload the running home has; a client that is one program
+    is that program.
+    """
+    name = "xlings.exe" if os.name == "nt" else "xlings"
+    home = Path(home)
+    (home / "bin").mkdir(parents=True, exist_ok=True)
+    running = shutil.which("xlings")
+    assert running, "xlings is required for this test"
+    source = Path(os.environ.get("XLINGS_HOME") or Path.home() / ".xlings")
+    payloads = [p for p in (source / "data" / "xpkgs" / "xim-x-xlings").glob("*") if (p / "lib").is_dir() and (p / "bin" / name).is_file()]
+    if payloads:
+        version = subprocess.run([running, "--version"], capture_output=True, text=True, timeout=60).stdout.split()[-1:]
+        payload = next((p for p in payloads if [p.name] == version), max(payloads, key=lambda p: p.stat().st_mtime))
+        shutil.copytree(payload / "lib", home / "lib", dirs_exist_ok=True)
+        running = payload / "bin" / name
+    return Path(shutil.copy2(Path(running).resolve(), home / "bin" / name))
+
+
+def client_version() -> tuple[int, ...]:
+    """The version of the xlings under test, to be compared as numbers."""
+    said = subprocess.run(["xlings", "--version"], capture_output=True, text=True, timeout=60).stdout.split()
+    return tuple(int(part) for part in said[-1].split(".")) if said else ()
 
 
 def _run_xlings(args: list[str], timeout: int = 180) -> tuple[int, str]:

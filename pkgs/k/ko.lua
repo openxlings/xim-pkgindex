@@ -163,8 +163,8 @@ function install()
         else
             -- Extract flat .tar.gz directly into install_dir so files never mix
             -- with other flat archives in the shared runtimedir.
-            system.exec(string.format('tar -xzf "%s" -C "%s"', normalized, dir))
-            system.exec(string.format('chmod +x "%s"', dir .. "/ko"))
+            fs.extract(normalized, dir)
+            fs.chmod(dir .. "/ko", "+x")
         end
     elseif os.isfile(parent .. "/" .. exe) then
         for _, f in ipairs(required_files(exe)) do
@@ -173,7 +173,7 @@ function install()
             end
         end
         if not is_win then
-            system.exec(string.format('chmod +x "%s"', dir .. "/ko"))
+            fs.chmod(dir .. "/ko", "+x")
         end
     else
         error("ko: archive not found at " .. archive)

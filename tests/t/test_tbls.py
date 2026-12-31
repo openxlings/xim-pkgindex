@@ -193,7 +193,7 @@ assert(#adds == 1 and adds[1][1] == "tbls" and adds[1][2].bindir == dir)
 assert(uninstall())
 assert(#rms == 1 and rms[1] == "tbls")
 
--- macOS flat zip extracts with tar -xf and marks the standalone binary executable.
+-- macOS flat zip is extracted, and that marks the standalone binary executable.
 clear()
 archive = "/cache/tbls_v1.97.0_darwin_arm64.zip"
 dir = "/xpkgs/tbls/1.97.0"
@@ -203,12 +203,12 @@ os.getenv = function() return nil end
 files[archive] = true
 system.exec = function(cmd)
     execs[#execs + 1] = cmd
-    if cmd:match("^tar %-xf") then mark_payload(dir, "") end
+    if cmd:match("^unzip ") then mark_payload(dir, "") end
 end
 assert(not installed())
 assert(install())
 assert(installed())
-assert(execs[1] == 'tar -xf "/cache/tbls_v1.97.0_darwin_arm64.zip" -C "/xpkgs/tbls/1.97.0"')
+assert(execs[1] == 'unzip -q -o "/cache/tbls_v1.97.0_darwin_arm64.zip" -d "/xpkgs/tbls/1.97.0"')
 assert(execs[2] == 'chmod +x "/xpkgs/tbls/1.97.0/tbls"')
 
 -- Windows flat zip uses the payload helper's System32 tar.exe path.

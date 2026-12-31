@@ -171,7 +171,7 @@ function install()
     if not os.isfile(target) then
         error(string.format("restic: failed to materialize binary at %s", target))
     end
-    system.exec(string.format('chmod +x "%s"', target))
+    fs.chmod(target, "+x")
     payload.require({ "restic" })
     return true
 end

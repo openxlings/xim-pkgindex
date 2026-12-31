@@ -20,7 +20,7 @@ GH = re.compile(r"(^|[^A-Za-z0-9_./-])gh (api|release|run|issue|workflow|pr|auth
 PUBLISHING = ("XLINGS_RES_TOKEN", "GITCODE_TOKEN", "GITCODE_MIRROR_TOKEN")
 # gh stays where gitany cannot be installed without changing what is tested:
 # these jobs test the xlings they install into the runner's home.
-GH_ALLOWED = {"luban-agent-workspace.yml", "native-binary-hosts.yml"}
+GH_ALLOWED = {"luban-agent-workspace.yml", "luban-pair.yml", "native-binary-hosts.yml"}
 # The verbs gitany refuses off a terminal without --yes (`gitany schema`,
 # 2026.12.4.1: exit 2, before any request is sent).
 DESTRUCTIVE = ("asset delete", "branch delete", "issue close", "label delete", "pr close", "pr merge",

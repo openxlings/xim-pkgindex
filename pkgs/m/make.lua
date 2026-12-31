@@ -24,6 +24,7 @@ package = {
 
     extensions = {
         autoupdate = {
+            divergence = "platform",
             source = "https://github.com/xlings-res/make/releases",
             resources = {
                 GLOBAL = {
@@ -31,6 +32,9 @@ package = {
                         linux = {
                             x86_64 = "https://github.com/xlings-res/make/releases/download/${version}/make-${version}-linux-x86_64.tar.gz",
                             aarch64 = "https://github.com/xlings-res/make/releases/download/${version}/make-${version}-linux-aarch64.tar.gz",
+                        },
+                        macosx = {
+                            aarch64 = "https://github.com/xlings-res/make/releases/download/${version}/make-${version}-macosx-arm64.tar.gz",
                         },
                     },
                     required = true,
@@ -40,6 +44,9 @@ package = {
                         linux = {
                             x86_64 = "https://gitcode.com/xlings-res/make/releases/download/${version}/make-${version}-linux-x86_64.tar.gz",
                             aarch64 = "https://gitcode.com/xlings-res/make/releases/download/${version}/make-${version}-linux-aarch64.tar.gz",
+                        },
+                        macosx = {
+                            aarch64 = "https://gitcode.com/xlings-res/make/releases/download/${version}/make-${version}-macosx-arm64.tar.gz",
                         },
                     },
                     required = true,
@@ -60,6 +67,20 @@ package = {
                 sha256 = {
                     x86_64 = "2c7aa65d8369a39b5ecc55d4521a4d8065532f270535fffb6f504272fac6d5f0",
                     aarch64 = "c6bd4aba44e154f12bad3380e046b10f50fbdb174397a3710d65dcf6ae989b40",
+                },
+            },
+        },
+        -- Built by tools/res/native/macos-tools.py for macOS 14 and later: it links the system's libraries alone.
+        macosx = {
+            strip = 1,
+            ["latest"] = { ref = "4.3" },
+            ["4.3"] = {
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/make/releases/download/4.3/make-4.3-macosx-arm64.tar.gz",
+                        CN = "https://gitcode.com/xlings-res/make/releases/download/4.3/make-4.3-macosx-arm64.tar.gz",
+                    },
+                    sha256 = "c1457c38181cd33270f0b7dd0cdc527adba99dc792123686afd9dfdabc5a14f8",
                 },
             },
         },

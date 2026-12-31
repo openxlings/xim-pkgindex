@@ -107,7 +107,7 @@ function install()
         system.exec(string.format('%s\\System32\\tar.exe -xzf "%s" -C "%s"',
             sysroot, winpath.native(archive), winpath.native(dir)))
     else
-        system.exec(string.format('tar -xzf "%s" -C "%s"', archive, dir))
+        fs.extract(archive, dir)
     end
     payload.require(required_files(windows and "templ.exe" or "templ"))
     return true

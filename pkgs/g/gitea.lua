@@ -77,6 +77,7 @@ package = {
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 
 local function binary_path()
     local name = os.getenv("OS") == "Windows_NT" and "gitea.exe" or "gitea"
@@ -98,7 +99,7 @@ function install()
     os.cp(pkginfo.install_file(), binary_path(), { force = true })
 
     if os.getenv("OS") ~= "Windows_NT" then
-        os.exec("chmod 0755 " .. shell_quote(binary_path()))
+        fs.chmod(binary_path(), "0755")
     end
     return os.isfile(binary_path())
 end

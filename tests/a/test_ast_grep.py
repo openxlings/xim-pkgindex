@@ -139,7 +139,7 @@ xvm = {
 assert(installed() == false)
 assert(install() == true)
 assert(installed() == true)
-assert(#execs == 1 and execs[1]:find("chmod +x", 1, true))
+assert(#execs == 2 and execs[1]:find("chmod +x", 1, true) and execs[2]:find("chmod +x", 1, true))
 assert(config() == true)
 assert(#added == 2 and added[1][1] == "ast-grep" and added[2][1] == "sg")
 assert(uninstall() == true)

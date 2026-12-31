@@ -82,8 +82,8 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
-import("xim.libxpkg.system")
 import("xim.libxpkg.log")
+import("xim.libxpkg.fs")
 
 local function quote(value)
     return "'" .. value:gsub("'", "'\\''") .. "'"
@@ -108,7 +108,7 @@ function install()
         local dir = pkginfo.install_dir()
         os.tryrm(dir)
         os.mkdir(dir)
-        system.exec("tar -xzf " .. quote(archive) .. " -C " .. quote(dir))
+        fs.extract(archive, dir)
     end
 
     payload.require({executable_name()})

@@ -283,6 +283,7 @@ import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.json")
 import("xim.libxpkg.elfpatch")
+import("xim.libxpkg.fs")
 import("xim.pkgindex.graphics")
 
 local function quote(s)
@@ -450,7 +451,7 @@ function install()
         f:write(string.format(LAUNCHER, quote(dir .. "/app"), "xlings-chatgpt-" .. version,
                               quote(apparmor_profile(dir))))
         f:close()
-        system.exec("chmod 0755 " .. quote(launcher))
+        fs.chmod(launcher, "0755")
     elseif archive:match("%.zip$") then
         local app = parent .. "/ChatGPT.app"
         system.exec("test \"$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' " ..

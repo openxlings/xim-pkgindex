@@ -114,8 +114,8 @@ package = {
     },
 }
 
+import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 
 -- 将上游单文件程序改为命令名，并在 Unix 系统上赋予执行权限
@@ -127,7 +127,7 @@ function install()
     os.mkdir(dir)
     os.cp(source, target)
     if not windows then
-        system.exec("chmod +x '" .. target:gsub("'", "'\\''") .. "'")
+        fs.chmod(target, "+x")
     end
     return os.isfile(target)
 end

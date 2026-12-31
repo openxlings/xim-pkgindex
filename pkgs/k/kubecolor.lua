@@ -104,7 +104,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -144,14 +143,14 @@ function install()
     else
         fs.mkdir_p(dir)
         if os.isfile(archive) then
-            system.exec(string.format('tar -xzf "%s" -C "%s"', normalized, dir))
+            fs.extract(normalized, dir)
         elseif os.isfile(parent .. "/" .. exe) then
             os.mv(parent .. "/" .. exe, dir .. "/" .. exe)
         else
             error("kubecolor: neither archive (" .. archive .. ") nor extracted binary exists")
         end
         if os.isfile(dir .. "/" .. exe) then
-            system.exec(string.format('chmod +x "%s"', dir .. "/" .. exe))
+            fs.chmod(dir .. "/" .. exe, "+x")
         end
     end
 

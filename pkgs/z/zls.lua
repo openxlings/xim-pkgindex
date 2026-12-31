@@ -67,7 +67,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -93,7 +92,7 @@ function install()
         if windows then
             payload.unpack{}
         else
-            system.exec(string.format('tar -xJf "%s" -C "%s"', archive, dir))
+            fs.extract(archive, dir)
         end
     else
         local parent = archive:match("^(.*)/[^/]+$") or "."

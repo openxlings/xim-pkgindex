@@ -48,7 +48,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -72,7 +71,7 @@ function install()
     if archive:match("%.zip$") then
         payload.unpack{}
     elseif os.isfile(archive) then
-        system.exec(string.format('tar -xzf "%s" -C "%s"', archive, dir))
+        fs.extract(archive, dir)
     else
         -- The client may already have extracted and removed the flat tarball.
         os.mv(parent .. "/" .. exe, dir .. "/" .. exe)

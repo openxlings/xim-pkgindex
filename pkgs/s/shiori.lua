@@ -78,7 +78,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -99,8 +98,8 @@ function install()
     else
         os.tryrm(dir)
         fs.mkdir_p(dir)
-        system.exec(string.format('tar -xf "%s" -C "%s"', archive, dir))
-        system.exec(string.format('chmod +x "%s/shiori"', dir))
+        fs.extract(archive, dir)
+        fs.chmod(dir .. "/shiori", "+x")
     end
     payload.require(required_files())
     return true

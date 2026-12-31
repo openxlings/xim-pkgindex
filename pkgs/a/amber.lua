@@ -105,7 +105,7 @@ function install()
             os.cp(dll, dir)
         end
     else
-        system.exec(string.format('tar -xJf "%s" -C "%s"', archive, dir))
+        fs.extract(archive, dir)
     end
     payload.require(required_files(exe == "amber.exe"))
     return true

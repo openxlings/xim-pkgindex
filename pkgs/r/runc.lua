@@ -46,8 +46,8 @@ package = {
 }
 
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 import("xim.pkgindex.payload")
 
 local REQUIRED_FILES = { "runc" }
@@ -66,7 +66,7 @@ function install()
     os.mkdir(dir)
     -- Upstream publishes raw ELF files, not archives.
     os.mv(binary, dir .. "/runc")
-    system.exec(string.format('chmod 755 "%s/runc"', dir))
+    fs.chmod(dir .. "/runc", "755")
     payload.require(REQUIRED_FILES)
     return true
 end

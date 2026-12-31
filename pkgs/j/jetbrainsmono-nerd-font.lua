@@ -46,6 +46,7 @@ package = {
         },
     },
 
+    hook_access = {"user"},
     xpm = {
         linux = {
             ["latest"] = { ref = "3.4.0" },

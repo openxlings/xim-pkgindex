@@ -80,8 +80,8 @@ package = {
 }
 
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 import("xim.pkgindex.payload")
 
 local function required_files(exe)
@@ -101,7 +101,7 @@ function install()
     local exe = windows and "trdsql.exe" or "trdsql"
     payload.unpack{ extracted = root, strip = 1 }
     if not windows then
-        system.exec(string.format('chmod +x "%s"', pkginfo.install_dir() .. "/" .. exe))
+        fs.chmod(pkginfo.install_dir() .. "/" .. exe, "+x")
     end
     payload.require(required_files(exe))
     return true

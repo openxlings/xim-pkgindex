@@ -101,8 +101,8 @@ package = {
 }
 
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 
 -- Every asset is a raw executable; xlings does not unpack it (it only
 -- extracts recognised archive suffixes). Move it under the command name this
@@ -117,7 +117,7 @@ function install()
     local exe = path.join(dir, windows and "magpie-cli.exe" or "magpie-cli")
     os.mv(file, exe)
     if not windows then
-        system.exec(string.format([[chmod +x "%s"]], exe))
+        fs.chmod(exe, "+x")
     end
     return os.isfile(exe)
 end

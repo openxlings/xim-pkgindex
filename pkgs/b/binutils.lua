@@ -131,7 +131,6 @@ package = {
 
 import("xim.libxpkg.log")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.fs")
 -- elfpatch import removed: predicate-driven auto-patch (post 2026-05-02
@@ -279,7 +278,7 @@ function write_ld_wrapper()
         'exec "$real" -rpath-link "$XLINGS_SUBOS_LIB" "$@" --disable-new-dtags -rpath "$XLINGS_SUBOS_LIB"',
         "",
     }, "\n"))
-    os.exec("chmod +x " .. __shq(wrapper))
+    fs.chmod(wrapper, "+x")
 
     -- Assert, do not assume. A wrapper that was not written is
     -- indistinguishable from one that works until someone tries to link a

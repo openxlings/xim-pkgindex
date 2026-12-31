@@ -99,7 +99,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -130,14 +129,14 @@ function install()
         local parent = normalized:match("^(.*)/[^/]+$") or "."
         local extracted = parent .. "/" .. stem
         if os.isfile(archive) then
-            system.exec(string.format([[tar -xzf "%s" --strip-components=1 -C "%s"]], normalized, dir))
+            fs.extract(normalized, dir, { strip = 1 })
         elseif os.isdir(extracted) then
             os.mv(extracted, dir)
         else
             error("oxipng: neither archive (" .. archive .. ") nor extracted directory (" .. extracted .. ") exists")
         end
         if os.isfile(dir .. "/" .. exe) then
-            system.exec(string.format([[chmod +x "%s"]], dir .. "/" .. exe))
+            fs.chmod(dir .. "/" .. exe, "+x")
         end
     end
 

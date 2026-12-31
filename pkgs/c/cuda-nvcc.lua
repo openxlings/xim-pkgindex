@@ -125,11 +125,11 @@ package = {
     },
 }
 
+import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.pkgmanager")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.log")
-import("xim.libxpkg.system")
 
 -- The major version, as a number. `13.3.33` -> 13.
 local function major_of(ver)
@@ -291,17 +291,11 @@ local function reunite_backend(dir, ver)
             -- `[xlings.workspace]` entries are installed in, which nothing
             -- promises.
             --
-            -- ⚠️ `ln` through the shell, not `os.ln` (absent from the recipe
-            -- sandbox) and not `os.cp(..., { symlink = true })` — that flag
-            -- means "preserve symlinks found in the source", so it copied the
-            -- 47 MB tree instead of linking to it. `wsl-gl-host-link` already
-            -- uses this spelling; these components declare `linux` only, so one
-            -- POSIX form is the whole story.
-            --
             -- A link, not a copy: the component payload stays the single copy
             -- on disk, and removing that component leaves a visibly broken link
             -- rather than a silently stale duplicate.
-            system.exec(string.format([[ln -sfn "%s" "%s"]], from, into))
+            fs.remove(into)
+            fs.symlink(from, into)
             if present then
                 log.info("cuda-nvcc: %s -> %s", into, from)
             else

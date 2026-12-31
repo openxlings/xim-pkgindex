@@ -100,7 +100,7 @@ end
     @pytest.mark.static
     def test_imports_and_hooks_stay_within_xpkg_api(self, meta):
         assert set(meta.imports) == {
-            "xim.libxpkg.pkginfo", "xim.libxpkg.system", "xim.libxpkg.xvm",
+            "xim.libxpkg.fs", "xim.libxpkg.pkginfo", "xim.libxpkg.xvm",
             "xim.pkgindex.payload",
         }
         assert_uses_new_api(PKG_FILE)

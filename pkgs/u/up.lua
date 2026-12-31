@@ -47,8 +47,8 @@ package = {
 }
 
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 
 -- Up runs $SHELL, falling back to bash then sh; it does not require bash.
 -- Both official v0.4 assets are standalone x86_64 binaries, not archives.
@@ -60,7 +60,7 @@ function install()
     local target = pkginfo.install_dir() .. "/up"
     os.mkdir(pkginfo.install_dir())
     os.mv(pkginfo.install_file(), target)
-    system.exec(string.format('chmod +x "%s"', target))
+    fs.chmod(target, "+x")
     if not os.isfile(target) then
         error("up: executable missing after install at " .. target)
     end

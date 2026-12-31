@@ -28,6 +28,7 @@ from tests.lib.assertions import (
     assert_valid_type,
 )
 from tests.lib.platform_utils import under_test
+from tests.lib.xlings_client import place_client
 from tests.lib.xpkg_parser import parse_xpkg
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -184,7 +185,7 @@ def isolated_client(tmp_path_factory):
     user_home.mkdir()
     manager = home / "bin" / ("xlings.exe" if os.name == "nt" else "xlings")
     manager.parent.mkdir(parents=True)
-    shutil.copy2(Path(xlings).resolve(), manager)
+    place_client(manager.parent.parent)
     xlings = str(manager)
     env = {k: v for k, v in os.environ.items()
            if not k.startswith(("MP_", "XLINGS_", "XVM_", "XIM_"))}

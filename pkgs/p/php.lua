@@ -279,7 +279,7 @@ function install()
     else
         os.mv(parent .. "/" .. bin, dir .. "/" .. bin)
         if not is_win then
-            system.exec(string.format([[chmod +x "%s"]], dir .. "/php"))
+            fs.chmod(dir .. "/php", "+x")
         end
     end
 

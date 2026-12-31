@@ -254,7 +254,7 @@ class TestIsolation:
         src = Path(PKG_FILE).read_text(encoding="utf-8")
         assert set(re.findall(r'import\("([^"]+)"\)', src)) <= {
             "xim.libxpkg.pkginfo",
-            "xim.libxpkg.system",
+            "xim.libxpkg.fs",
             "xim.libxpkg.xvm",
             "xim.pkgindex.payload",
         }

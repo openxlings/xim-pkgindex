@@ -144,6 +144,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.log")
+import("xim.libxpkg.fs")
 
 -- `%s` placeholders: the JDK home resolved at install time, then the upstream
 -- script to run. A JDK that moved is replaced by the newest `xim:jdk-*` in
@@ -288,13 +289,13 @@ function install()
         if not os.isfile(launcher) then error("maven: " .. launcher .. " was not written") end
     else
         local upstream = path.join(tree, "bin", "mvn")
-        os.iorun('chmod +x "' .. upstream .. '"')
+        pcall(fs.chmod, upstream, "+x")
         local launcher = path.join(bindir, "mvn")
         local f = io.open(launcher, "w")
         if not f then error("maven: cannot write " .. launcher) end
         f:write(string.format(POSIX_LAUNCHER, jdk_home, upstream))
         f:close()
-        os.iorun('chmod +x "' .. launcher .. '"')
+        pcall(fs.chmod, launcher, "+x")
         local ok = pcall(os.iorun, 'bash -n "' .. launcher .. '"')
         if not ok then error("maven: " .. launcher .. " is not valid shell") end
     end

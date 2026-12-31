@@ -61,8 +61,8 @@ package = {
 }
 
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 import("xim.pkgindex.payload")
 
 -- The signed macOS release archives contain only kubo/ipfs, unlike Linux and
@@ -130,7 +130,7 @@ function install()
     os.tryrm(dir .. "/install.sh")
     os.tryrm(dir .. "/build-log")
     if exe == "ipfs" then
-        system.exec(string.format('chmod +x "%s/ipfs"', dir))
+        fs.chmod(dir .. "/ipfs", "+x")
     end
     payload.require(required_files(exe))
     return true

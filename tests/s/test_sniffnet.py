@@ -103,7 +103,7 @@ class TestStatic:
         assert 'io.open(dir .. "/bin/sniffnet", "w")' in install
         assert "--appimage-extract-and-run" in install
         assert '\\"$@\\"' in install
-        assert "chmod 0755" in install
+        assert "fs.chmod(" in install
         for filename in ("sniffnet.AppImage", "bin/sniffnet"):
             assert f'assert(os.isfile(dir .. "/{filename}")' in install
             assert f'os.isfile(dir .. "/{filename}")' in hook(meta.raw_content, "installed")
@@ -132,7 +132,7 @@ class TestIsolation:
     def test_portable_runtime_boundary(self, meta):
         assert set(meta.imports) == {
             "xim.libxpkg.pkginfo", "xim.libxpkg.xvm",
-            "xim.libxpkg.system", "xim.libxpkg.log",
+            "xim.libxpkg.fs", "xim.libxpkg.log",
         }
         assert not re.search(r"\b(?:path\.|is_host\(|os\.(?:host|arch|curdir|exists)\(|raise\(|try\s*\{)", meta.raw_content)
 

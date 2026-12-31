@@ -77,7 +77,7 @@ function install()
     os.tryrm(dir)
     fs.mkdir_p(dir)
     os.mv(src, dir .. "/" .. exe)
-    system.exec(string.format([[chmod +x "%s"]], dir .. "/" .. exe))
+    fs.chmod(dir .. "/" .. exe, "+x")
     return payload.require({ exe })
 end
 

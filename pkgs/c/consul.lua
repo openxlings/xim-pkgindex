@@ -81,7 +81,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -107,7 +106,7 @@ function install()
         payload.unpack{}
     elseif os.isfile(archive) then
         fs.mkdir_p(dir)
-        system.exec(string.format('unzip -q -o "%s" -d "%s"', normalized, dir))
+        fs.extract(normalized, dir)
     elseif os.isfile(parent .. "/" .. exe) then
         fs.mkdir_p(dir)
         for _, f in ipairs({ exe, "LICENSE.txt" }) do
@@ -120,7 +119,7 @@ function install()
     end
 
     if not is_win and os.isfile(dir .. "/" .. exe) then
-        system.exec(string.format('chmod +x "%s"', dir .. "/" .. exe))
+        fs.chmod(dir .. "/" .. exe, "+x")
     end
 
     payload.require({ exe, "LICENSE.txt" })

@@ -124,7 +124,7 @@ class TestIsolation:
         assert_uses_new_api(PKG_FILE)
         source = (ROOT / PKG_FILE).read_text()
         imports = set(re.findall(r'import\("([^\"]+)"\)', source))
-        assert imports == {"xim.libxpkg.pkginfo", "xim.libxpkg.system",
+        assert imports == {"xim.libxpkg.pkginfo", "xim.libxpkg.fs",
                            "xim.libxpkg.xvm", "xim.pkgindex.payload"}
         assert "os.getenv" not in source and "io." not in source
 

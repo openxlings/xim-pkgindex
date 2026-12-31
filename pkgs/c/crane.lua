@@ -150,7 +150,7 @@ function install()
             -- exec-quoting-ok: the first token is the system's tar.exe, which cmd.exe must see unquoted
             system.exec(string.format('%s -xf "%s" -C "%s"', systar, winpath.native(archive), winpath.native(dir)))
         else
-            system.exec(string.format('tar -xf "%s" -C "%s"', archive, dir))
+            fs.extract(archive, dir)
         end
     elseif os.isfile(parent .. "/crane" .. ext) then
         fs.mkdir_p(dir)
@@ -166,7 +166,7 @@ function install()
     if not is_win then
         for _, bin in ipairs({ "crane", "gcrane", "krane" }) do
             if os.isfile(dir .. "/" .. bin) then
-                system.exec(string.format('chmod +x "%s"', dir .. "/" .. bin))
+                fs.chmod(dir .. "/" .. bin, "+x")
             end
         end
     end

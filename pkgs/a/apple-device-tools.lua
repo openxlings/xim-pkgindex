@@ -64,6 +64,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.log")
+import("xim.libxpkg.fs")
 
 local __devicectl_run_sh = [==[
 #!/usr/bin/env bash
@@ -213,7 +214,7 @@ function install()
     end
     f:write(__devicectl_run_sh)
     f:close()
-    os.iorun('chmod +x "' .. program .. '"')
+    pcall(fs.chmod, program, "+x")
 
     if not os.isfile(program) then
         raise("apple-device-tools: " .. program .. " was not written")

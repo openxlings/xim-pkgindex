@@ -146,7 +146,7 @@ class TestIsolation:
     def test_portable_runtime_api(self):
         src = Path(PKG_FILE).read_text()
         assert set(re.findall(r'import\("([^"]+)"\)', src)) == {
-            "xim.libxpkg.fs", "xim.libxpkg.pkginfo", "xim.libxpkg.system", "xim.libxpkg.xvm",
+            "xim.libxpkg.fs", "xim.libxpkg.pkginfo", "xim.libxpkg.fs", "xim.libxpkg.xvm",
         }
         assert not re.search(r'\b(?:path\.|os\.host\(|os\.arch\(|os\.curdir\(|raise\(|is_host\()', src)
 

@@ -202,6 +202,25 @@ local function fetch_verified(entry, dir)
     return true
 end
 
+-- Every payload in `dir`: asked of xlings by its digest, which fetches several at once, takes the other address
+-- where one fails and keeps them in its cache. An xlings before 2026.12.31.1 has no fs.download: curl, one by one.
+local function fetch_all(entries, dir)
+    if not fs.download then
+        for _, entry in ipairs(entries) do
+            if not fetch_verified(entry, dir) then return false end
+        end
+        return true
+    end
+    local wanted = {}
+    for i, entry in ipairs(entries) do
+        wanted[i] = { url = url_of(entry), sha256 = entry.sha256 }
+    end
+    for i, file in ipairs(fs.download(wanted)) do
+        fs.copy(file, path.join(dir, entries[i].id .. ".nupkg"))
+    end
+    return true
+end
+
 -- THE EXTRACTOR IS A DECLARED DEPENDENCY, like the downloader.
 --
 -- This hook used the host's `tar`. bsdtar has shipped in System32 since
@@ -254,9 +273,7 @@ function install()
     fs.remove(idir)
     fs.mkdir(work)
 
-    for _, entry in ipairs(PAYLOADS) do
-        if not fetch_verified(entry, work) then return false end
-    end
+    if not fetch_all(PAYLOADS, work) then return false end
 
     for _, entry in ipairs(PAYLOADS) do
         local dest = path.join(idir, entry.into)

@@ -41,7 +41,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 
 function installed()
@@ -65,15 +64,16 @@ function install()
     fs.mkdir_p(dir)
 
     -- Prefer the framework's extraction to avoid decompressing the large
-    -- archive a second time; otherwise extract only the executable member.
+    -- archive a second time; otherwise take the executable out of it.
     if os.isfile(extracted) then
         os.mv(extracted, target)
         os.tryrm(parent .. "/" .. root)
     elseif os.isfile(archive) then
-        local member = root .. "/usr/bin/clickhouse"
-        system.exec(string.format(
-            [[tar -xzf "%s" -C "%s" --strip-components=3 "%s"]],
-            normalized, dir, member))
+        local unpacked = dir .. ".unpack"
+        fs.remove(unpacked)
+        fs.extract(normalized, unpacked)
+        fs.move(unpacked .. "/" .. root .. "/usr/bin/clickhouse", target)
+        fs.remove(unpacked)
     else
         error("clickhouse: neither common-static archive nor extracted executable exists")
     end
@@ -81,7 +81,7 @@ function install()
     if not os.isfile(target) then
         error("clickhouse: executable missing after extraction at " .. target)
     end
-    system.exec(string.format([[chmod +x "%s"]], target))
+    fs.chmod(target, "+x")
     return true
 end
 

@@ -46,6 +46,7 @@ package = {
 
     xvm_enable = true,
 
+    hook_access = {"user"},
     xpm = {
         windows = {
             deps = { build = { "xim:7zip" } },

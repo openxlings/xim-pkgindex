@@ -433,6 +433,7 @@ package = {
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 
 -- adb-run -- see the header section above for the full design reading.
 -- Measured 2026-09-12 against this package's own installed `adb` (37.0.1),
@@ -792,7 +793,7 @@ function install()
         -- pkgs/a/aria2-next.lua). Windows has no mode to restore and no
         -- chmod to run.
         if not is_host("windows") then
-            os.exec("chmod 755 \"" .. bin .. "\"")
+            fs.chmod(bin, "755")
         end
     end
 
@@ -820,7 +821,7 @@ function install()
     -- section) -- this is the "cannot verify, do not claim" gap that leaves,
     -- stated rather than silently skipped.
     if not is_host("windows") then
-        os.iorun('chmod +x "' .. runner .. '"')
+        pcall(fs.chmod, runner, "+x")
         local ok = try { function() return os.iorun('bash -n "' .. runner .. '"') end }
         if ok == nil then
             raise("android-platform-tools: " .. runner .. " is not valid shell")

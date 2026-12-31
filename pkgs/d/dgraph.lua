@@ -52,7 +52,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -68,7 +67,7 @@ function install()
     fs.mkdir_p(dir)
     -- The tarball contains only dgraph, without a wrapper directory.
     if os.isfile(archive) then
-        system.exec(string.format('tar -xzf "%s" -C "%s"', archive, dir))
+        fs.extract(archive, dir)
     else
         os.mv(parent .. "/dgraph", dir .. "/dgraph")
     end

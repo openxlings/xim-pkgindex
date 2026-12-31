@@ -89,7 +89,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -106,10 +105,6 @@ end
 local function is_windows_archive(path)
     return os.getenv("OS") == "Windows_NT"
         or tostring(path):lower():match("_windows_") ~= nil
-end
-
-local function is_zip(path)
-    return tostring(path):lower():match("%.zip$") ~= nil
 end
 
 local function move_flat_files(parent, dir, files)
@@ -136,7 +131,6 @@ function install()
     local normalized = archive:gsub("\\\\", "/")
     local parent = normalized:match("^(.*)/[^/]+$") or "."
     local is_win = is_windows_archive(normalized)
-    local is_archive_zip = is_zip(normalized)
     local ext = is_win and ".exe" or ""
     local files = expected_files(ext)
 
@@ -155,9 +149,7 @@ function install()
         end
     elseif os.isfile(archive) then
         -- Linux tarballs and macOS zips are flat; extract into this payload.
-        local command = is_archive_zip and 'tar -xf "%s" -C "%s"'
-            or 'tar -xzf "%s" -C "%s"'
-        system.exec(string.format(command, normalized, dir))
+        fs.extract(normalized, dir)
     elseif os.isfile(parent .. "/tbls") then
         move_flat_files(parent, dir, files)
     else
@@ -166,7 +158,7 @@ function install()
 
     local binary = dir .. "/tbls" .. ext
     if not is_win and os.isfile(binary) then
-        system.exec(string.format([[chmod +x "%s"]], binary))
+        fs.chmod(binary, "+x")
     end
     payload.require(files)
     return true

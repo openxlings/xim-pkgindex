@@ -123,7 +123,7 @@ end
         assert 'os.cp(crt .. "/bin/" .. files[i], dir)' in source
         assert 'payload.unpack()' in source
         assert 'xvm.remove("rustscan")' in source
-        assert "tar -xzf" in source
+        assert "fs.extract(" in source
 
 
 @pytest.mark.isolation
@@ -137,7 +137,7 @@ class TestIsolation:
     def test_runtime_api_boundary(self):
         source = (ROOT / PKG_FILE).read_text()
         assert set(re.findall(r'import\("([^\"]+)"\)', source)) == {
-            "xim.libxpkg.fs", "xim.libxpkg.pkginfo", "xim.libxpkg.system",
+            "xim.libxpkg.fs", "xim.libxpkg.pkginfo", "xim.libxpkg.fs",
             "xim.libxpkg.xvm", "xim.pkgindex.payload",
         }
         assert not re.search(r'\b(?:path\.|os\.(?:host|curdir|execv)\(|is_host\(|raise\()', source)

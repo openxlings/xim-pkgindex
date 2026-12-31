@@ -122,7 +122,7 @@ function install()
             -- exec-quoting-ok: cmd.exe must see the system tar executable as its first token
             system.exec(string.format('%s -xf "%s" -C "%s"', systar, winpath.native(archive), winpath.native(dir)))
         else
-            system.exec(string.format('tar -xf "%s" -C "%s"', archive, dir))
+            fs.extract(archive, dir)
         end
     elseif os.isfile(parent .. "/revive" .. ext) then
         for _, file in ipairs(payload_files(ext)) do
@@ -132,7 +132,7 @@ function install()
         error("revive: archive not found at " .. archive)
     end
     if not is_win then
-        system.exec(string.format('chmod +x "%s/revive"', dir))
+        fs.chmod(dir .. "/revive", "+x")
     end
     payload.require(payload_files(ext))
     return true

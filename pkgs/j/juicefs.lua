@@ -111,9 +111,9 @@ function install()
         system.exec(string.format('"%s" -xf "%s" -C "%s"',
             tar, winpath.native(archive), winpath.native(dir)))
     else
-        system.exec(string.format('tar -xzf "%s" -C "%s"', archive, dir))
+        fs.extract(archive, dir)
         if os.isfile(dir .. "/juicefs") then
-            system.exec(string.format('chmod +x "%s/juicefs"', dir))
+            fs.chmod(dir .. "/juicefs", "+x")
         end
     end
     payload.require(required_files(is_win and "juicefs.exe" or "juicefs"))

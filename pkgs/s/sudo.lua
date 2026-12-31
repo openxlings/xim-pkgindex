@@ -39,6 +39,7 @@ package = {
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 
 function install()
     local dir = pkginfo.install_dir()
@@ -51,7 +52,7 @@ function install()
     if not os.isfile(sudo) then return false end
     -- Setuid as sudo must be; root's where the system is (a machine's boot,
     -- a root-owned install). An ordinary user's copy stays an ordinary file.
-    os.exec("chmod 4755 " .. sudo)
+    fs.chmod(sudo, "4755")
     return true
 end
 

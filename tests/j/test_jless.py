@@ -25,6 +25,7 @@ from tests.lib.assertions import (
     assert_valid_type,
     assert_valid_xvm_node_kinds,
 )
+from tests.lib.xlings_client import place_client
 from tests.lib.xpkg_parser import parse_xpkg
 
 PKG_FILE = "pkgs/j/jless.lua"
@@ -215,7 +216,7 @@ def sandbox(tmp_path_factory):
     # xvm creates command shims to this home's manager, not the external
     # executable used to bootstrap the test home.
     (xhome / "bin").mkdir(parents=True)
-    shutil.copy2(executable, xhome / "bin/xlings")
+    place_client(xhome)
     executable = str(xhome / "bin/xlings")
     env = {
         **os.environ,

@@ -68,6 +68,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 import("xim.pkgindex.winpath")
 
 function install()
@@ -83,7 +84,7 @@ function install()
         -- exec-quoting-ok: the first token is the system's tar.exe, which cmd.exe must see unquoted
         system.exec(string.format('%s -xf "%s" -C "%s"', systar, winpath.native(archive), winpath.native(dir)))
     else
-        system.exec(string.format([[tar -xf "%s" -C "%s"]], archive, dir))
+        fs.extract(archive, dir)
     end
     return os.isfile(path.join(dir, "include", "fpdfview.h"))
 end

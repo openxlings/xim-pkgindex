@@ -67,12 +67,11 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
 local function is_windows()
-    return os.getenv("SystemRoot") ~= nil
+    return os.host() == "windows"
 end
 
 local function executable()
@@ -95,7 +94,7 @@ function install()
     else
         os.tryrm(dir)
         fs.mkdir_p(dir)
-        system.exec(string.format('unzip -oq "%s" -d "%s"', archive, dir))
+        fs.extract(archive, dir)
     end
     return payload.require({ executable() })
 end

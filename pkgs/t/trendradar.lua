@@ -33,6 +33,7 @@ package = {
         },
     },
 
+    hook_access = {"user"},
     xpm = {
         linux = {
             deps = {"xim:python@3.13"},
@@ -80,6 +81,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 
 function __source_dir()
     return path.join(pkginfo.install_dir(), "source")
@@ -124,7 +126,7 @@ cd "%s" || exit $?
 exec "%s" "$@"
 ]], __source_dir(), target)
     io.writefile(wrapper, script)
-    system.exec(string.format([[chmod +x "%s"]], wrapper))
+    fs.chmod(wrapper, "+x")
 end
 
 function __write_subos_shim(name)
@@ -132,7 +134,7 @@ function __write_subos_shim(name)
     local target = path.join(pkginfo.install_dir(), "bin", name)
     os.mkdir(__subos_bindir())
     os.tryrm(shim)
-    system.exec(string.format([[ln -s "%s" "%s"]], target, shim))
+    fs.symlink(target, shim)
 end
 
 function __remove_subos_shim(name)

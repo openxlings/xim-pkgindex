@@ -43,7 +43,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 
 function installed()
@@ -59,7 +58,7 @@ function install()
     fs.mkdir_p(dir)
     os.mv(file, executable)
     if not windows then
-        system.exec(string.format([[chmod +x "%s"]], executable))
+        fs.chmod(executable, "+x")
     end
     if not os.isfile(executable) then
         error("gh-dash: executable missing after install at " .. executable)

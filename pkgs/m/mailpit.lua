@@ -108,7 +108,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -134,7 +133,7 @@ function install()
             end
             os.mv(parent .. "/" .. file, dir .. "/" .. file)
         end
-        system.exec(string.format('chmod +x "%s/mailpit"', dir))
+        fs.chmod(dir .. "/mailpit", "+x")
     end
     return payload.require { exe, "LICENSE", "README.md" }
 end

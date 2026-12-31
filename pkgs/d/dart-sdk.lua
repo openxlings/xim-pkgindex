@@ -109,7 +109,6 @@ package = {
 }
 
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.fs")
 import("xim.pkgindex.payload")
@@ -155,7 +154,7 @@ function install()
         for _, rel in ipairs(POSIX_EXECUTABLES) do
             local p = dir .. "/" .. rel
             if fs.is_file(p) then
-                system.exec(string.format('chmod +x "%s"', p))
+                fs.chmod(p, "+x")
             end
         end
         payload.require(REQUIRED_POSIX)

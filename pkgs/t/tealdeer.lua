@@ -74,7 +74,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -110,7 +109,7 @@ function install()
             os.cp(src, dir .. "/" .. files[i + 1])
         end
     else
-        system.exec(string.format('chmod +x "%s/tldr"', dir))
+        fs.chmod(dir .. "/tldr", "+x")
     end
     return payload.require(files)
 end

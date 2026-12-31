@@ -14,7 +14,7 @@ from tests.lib.assertions import (
     assert_xim_add_succeeds, assert_install_succeeds,
     assert_command_output, assert_xvm_registered,
 )
-from tests.lib.platform_utils import skip_if_not, under_test
+from tests.lib.platform_utils import skip_if_not, under_test, xlings_home
 
 PKG = "flutter"
 PKG_FILE = "pkgs/f/flutter.lua"
@@ -154,7 +154,13 @@ class TestVerify:
     @pytest.mark.verify
     @skip_if_not("linux")
     def test_dart_version(self):
-        assert_command_output("dart --version", contains="Dart SDK version: 3.14.0")
+        # The SDK that Flutter's archive brings says its own version.
+        said = sorted((Path(xlings_home()) / "data" / "xpkgs").glob("*-x-flutter/*/bin/cache/dart-sdk/version"), key=lambda p: p.stat().st_mtime)
+        assert said, "no Flutter archive with a Dart SDK is installed"
+        version = f"Dart SDK version: {said[-1].read_text().strip()}"
+        # A home that has xim:dart-sdk too runs that one by the name: Flutter's own is asked where it is.
+        other = any((Path(xlings_home()) / "data" / "xpkgs").glob("*-x-dart-sdk/*/bin/dart"))
+        assert_command_output(f"{said[-1].parents[2]}/dart --version" if other else "dart --version", contains=version)
 
     @pytest.mark.verify
     @skip_if_not("linux")

@@ -39,10 +39,11 @@ package = {
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 
 function install()
     if os.host() == "linux" then
-        os.exec("chmod 775 " .. pkginfo.install_file())
+        fs.chmod(pkginfo.install_file(), "775")
     end
     os.mkdir(pkginfo.install_dir())
     os.mv(pkginfo.install_file(), path.join(pkginfo.install_dir(), _exe_filename_by_version(pkginfo.version())))

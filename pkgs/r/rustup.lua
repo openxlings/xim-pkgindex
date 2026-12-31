@@ -144,7 +144,7 @@ package = {
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
-import("xim.libxpkg.system")
+import("xim.libxpkg.fs")
 
 local rustup_init_file = {
     windows = "rustup-init.exe",
@@ -158,7 +158,7 @@ end
 
 function install()
     if os.host() == "linux" or os.host() == "macosx" then
-        system.exec("chmod +x " .. rustup_init_file[os.host()])
+        fs.chmod(rustup_init_file[os.host()], "+x")
     end
     os.mv(rustup_init_file[os.host()], pkginfo.install_dir())
     return true

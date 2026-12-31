@@ -79,7 +79,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -97,7 +96,7 @@ function install()
     fs.mkdir_p(pkginfo.install_dir())
     os.mv(pkginfo.install_file(), target)
     if not target:match("%.exe$") then
-        system.exec(string.format([[chmod +x "%s"]], target))
+        fs.chmod(target, "+x")
     end
     return payload.require(required_files())
 end

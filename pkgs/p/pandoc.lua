@@ -112,8 +112,8 @@ package = {
 }
 
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 import("xim.pkgindex.payload")
 
 function installed()
@@ -137,7 +137,7 @@ function install()
     payload.unpack{ extracted = extracted, strip = 1 }
 
     if not is_win then
-        system.exec(string.format('chmod +x "%s"', dir .. "/" .. exe))
+        fs.chmod(dir .. "/" .. exe, "+x")
     end
 
     payload.require({ exe })

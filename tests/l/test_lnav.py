@@ -22,6 +22,7 @@ from tests.lib.assertions import (
     assert_valid_xvm_node_kinds,
 )
 from tests.lib.platform_utils import under_test, xlings_home
+from tests.lib.xlings_client import place_client
 from tests.lib.xpkg_parser import parse_xpkg
 
 PKG_FILE = "pkgs/l/lnav.lua"
@@ -179,7 +180,7 @@ class TestIndex:
         home = tmp_path / "xlings"
         home.mkdir()
         (home / "bin").mkdir()
-        shutil.copy2(real_xlings, home / "bin/xlings")
+        place_client(home)
         xlings = str(home / "bin/xlings")
         env = dict(os.environ, XLINGS_HOME=str(home), HOME=str(tmp_path))
         init = subprocess.run([xlings, "self", "init"], env=env,

@@ -370,6 +370,8 @@ class TestVerify:
             check=True,
             capture_output=True,
             text=True,
+            # What the certificate says is in the arguments; no configuration of this machine is part of it.
+            env={**os.environ, "OPENSSL_CONF": os.devnull},
             timeout=30,
         )
         secret = tmp_path / "secret.yaml"

@@ -13,6 +13,7 @@ package = {
     categories = {"cpp", "vscode", "config"},
     keywords = {"mcpp", "vscode", "clangd", "llvm", "cpp-modules", "import-std"},
 
+    hook_access = {"user"},
     -- Version model: `latest` -> `auto`, which detects the LLVM version the
     -- project actually built with (read from compile_commands.json) and
     -- installs the matching clangd. An explicit version (e.g.

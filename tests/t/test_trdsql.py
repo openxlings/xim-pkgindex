@@ -24,6 +24,7 @@ from tests.lib.assertions import (
     assert_valid_type,
     assert_valid_xvm_node_kinds,
 )
+from tests.lib.xlings_client import place_client
 from tests.lib.xpkg_parser import parse_xpkg
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -106,7 +107,7 @@ def test_isolation(check):
 @pytest.mark.isolation
 def test_portable_payload_hooks(meta):
     assert set(meta.imports) == {
-        "xim.libxpkg.pkginfo", "xim.libxpkg.system", "xim.libxpkg.xvm",
+        "xim.libxpkg.pkginfo", "xim.libxpkg.fs", "xim.libxpkg.xvm",
         "xim.pkgindex.payload",
     }
     assert not re.search(r"\b(?:path\.|is_host\(|os\.host\(|raise\()", meta.raw_content)
@@ -133,7 +134,7 @@ def isolated_index():
         })
         manager = home / "bin" / ("xlings.exe" if os.name == "nt" else "xlings")
         manager.parent.mkdir()
-        shutil.copy2(Path(xlings).resolve(), manager)
+        place_client(manager.parent.parent)
 
         def run(*args, timeout=120, **kwargs):
             result = subprocess.run([str(manager), *args, "--agent"], env=env, capture_output=True,

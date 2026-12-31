@@ -73,7 +73,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 
 local function binary_path()
@@ -95,7 +94,7 @@ function install()
     os.tryrm(dir)
     fs.mkdir_p(dir)
     os.mv(src, target)
-    system.exec(string.format([[chmod +x "%s"]], target))
+    fs.chmod(target, "+x")
 
     if not os.isfile(target) then
         error("ttyd: executable missing after install at " .. target)

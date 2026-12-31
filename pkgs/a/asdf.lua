@@ -77,7 +77,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -120,14 +119,14 @@ function install()
     os.tryrm(dir)
     fs.mkdir_p(dir)
     if os.isfile(archive) then
-        system.exec(string.format('tar -xzf "%s" -C "%s" asdf', archive, dir))
+        fs.extract(archive, dir)
     elseif os.isfile(parent .. "/asdf") then
         os.mv(parent .. "/asdf", dir .. "/asdf")
     else
         error("asdf: neither release archive nor extracted asdf binary exists")
     end
     payload.require({ "asdf" })
-    system.exec(string.format('chmod +x "%s/asdf"', dir))
+    fs.chmod(dir .. "/asdf", "+x")
     local license = assert(io.open(dir .. "/LICENSE", "w"))
     assert(license:write(LICENSE))
     assert(license:close())

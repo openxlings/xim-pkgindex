@@ -67,6 +67,7 @@ package = {
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 
 local function winpath(p)
     return (p:gsub("/", "\\"))
@@ -78,7 +79,9 @@ local function copy_payload(src, dst)
         system.exec(string.format('xcopy "%s\\*" "%s\\" /E /I /Y /Q',
             winpath(src), winpath(dst)))
     else
-        system.exec(string.format('cp -a "%s"/. "%s"/', src, dst))
+        for _, entry in ipairs(fs.list(src)) do
+            fs.copy(entry.path, path.join(dst, entry.name), { replace = true })
+        end
     end
 end
 
@@ -106,8 +109,8 @@ function install()
 
     local exe = path.join(dir, is_host("windows") and "apitab.exe" or "apitab")
     if not is_host("windows") then
-        system.exec(string.format('chmod +x "%s" "%s"',
-            exe, path.join(dir, "engines", "k6")))
+        fs.chmod(exe, "+x")
+        fs.chmod(path.join(dir, "engines", "k6"), "+x")
     end
     return os.isfile(exe)
 end

@@ -31,13 +31,29 @@ package = {
     -- (filename suffix check) will treat it as a non-archive payload, so
     -- it lands as-is in the runtime download dir; install() moves it.
     --
-    -- 1.35.0 is the most recent x86_64 prebuilt published upstream
-    -- (Jan 2022). Newer point releases (1.36, 1.37) are source-only on
-    -- busybox.net — no static prebuilt directory yet — so we stay on
-    -- 1.35.0 until upstream publishes 1.36+ binaries.
+    -- Upstream has published no binary since 1.35.0 (January 2022). From
+    -- 1.37.0 on both are built by this index (tools/res/build.sh:
+    -- defconfig, static, musl), with every character a UTF-8 terminal can
+    -- show: 1.35.0 writes `?` for each beyond 767.
     xpm = {
         linux = {
-            ["latest"] = { ref = "1.35.0" },
+            ["latest"] = { ref = "1.37.0" },
+            ["1.37.0"] = {
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/busybox/releases/download/1.37.0/busybox-1.37.0-linux-x86_64",
+                        CN     = "https://gitcode.com/xlings-res/busybox/releases/download/1.37.0/busybox-1.37.0-linux-x86_64",
+                    },
+                    sha256 = "0369ecd3ef5f0bca0d485115eb9a7bae3b39ee7252ff3fc0ef86d7faf686cc2f",
+                },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/busybox/releases/download/1.37.0/busybox-1.37.0-linux-aarch64",
+                        CN     = "https://gitcode.com/xlings-res/busybox/releases/download/1.37.0/busybox-1.37.0-linux-aarch64",
+                    },
+                    sha256 = "8817a6d76de460b7f170822dbd1d78bda8f2b8de630242293c83c30212b9c79f",
+                },
+            },
             ["1.35.0"] = {
                 -- 1: the payload's bin/ carries a relative link per applet
                 -- (see install()).

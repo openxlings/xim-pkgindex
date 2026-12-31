@@ -49,7 +49,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 
 local function runtime_files()
@@ -86,7 +85,7 @@ function install()
             os.cp(dll, dir)
         end
     else
-        system.exec(string.format('chmod +x "%s"', target))
+        fs.chmod(target, "+x")
     end
     if not installed() then
         error("nomino: executable or runtime DLL missing in " .. dir)

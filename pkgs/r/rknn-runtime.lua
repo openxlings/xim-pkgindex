@@ -2,8 +2,9 @@
 --
 -- Every file is Rockchip's own, from airockchip/rknn-toolkit2 at the commit of the release's tag. The
 -- repository attaches nothing to its releases and its tree is gigabytes, so the entry downloads the
--- runtime library and install() downloads the other files of the same commit, each checked by its
--- sha256, with the index's curl (a declared build dependency, not the machine's). Nothing is rehosted, so there is no CN mirror: neither licence (the RKNN SDK License at 2.5.0,
+-- runtime library and install() asks xlings for the other files of the same commit, each by its sha256
+-- (an xlings without fs.download: the index's curl, a declared build dependency). Nothing is rehosted,
+-- so there is no CN mirror: neither licence (the RKNN SDK License at 2.5.0,
 -- Rockchip's copyright statement at 2.3.2) expressly permits redistributing the unmodified files.
 --
 -- mcpp-index's compat.rknn binds this payload. A new version is added by hand: its commit, its
@@ -47,6 +48,7 @@ package = {
 }
 
 import("xim.libxpkg.pkginfo")
+import("xim.libxpkg.fs")
 import("xim.libxpkg.log")
 import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
@@ -91,12 +93,7 @@ local function ca_option()
     return ""
 end
 
-function install()
-    local release = RELEASES[pkginfo.version()]
-    if not release then
-        log.error("rknn-runtime: no file list for %s", pkginfo.version())
-        return false
-    end
+local function fetch_with_curl(release, dir)
     local dep = pkginfo.build_dep("curl")
     local curl = dep and path.join(dep.path, "bin", "curl")
     if not curl or not os.isfile(curl) then
@@ -104,17 +101,35 @@ function install()
         return false
     end
     local download = shell.quote(curl) .. " -fsSL --retry 3 " .. ca_option() .. "-o "
+    for _, file in ipairs(release.files) do
+        local into, source, sha256 = file[1], file[2], file[3]
+        local to = path.join(dir, into, path.filename(source))
+        system.exec(download .. shell.quote(to) .. " " .. shell.quote(RAW .. release.commit .. "/" .. source))
+        system.exec("echo " .. shell.quote(sha256 .. "  " .. to) .. " | sha256sum -c -")
+    end
+    return true
+end
+
+function install()
+    local release = RELEASES[pkginfo.version()]
+    if not release then
+        log.error("rknn-runtime: no file list for %s", pkginfo.version())
+        return false
+    end
     local dir = pkginfo.install_dir()
     os.tryrm(dir)
     os.mkdir(dir)
     os.mkdir(path.join(dir, "lib"))
     os.mkdir(path.join(dir, "include"))
     os.mv(pkginfo.install_file(), path.join(dir, "lib", "librknnrt.so"))
-    for _, file in ipairs(release.files) do
-        local into, source, sha256 = file[1], file[2], file[3]
-        local to = path.join(dir, into, path.filename(source))
-        system.exec(download .. shell.quote(to) .. " " .. shell.quote(RAW .. release.commit .. "/" .. source))
-        system.exec("echo " .. shell.quote(sha256 .. "  " .. to) .. " | sha256sum -c -")
+    -- Asked of xlings by their digests. An xlings before 2026.12.31.1 has no fs.download.
+    if not fs.download then return fetch_with_curl(release, dir) end
+    local wanted = {}
+    for i, file in ipairs(release.files) do
+        wanted[i] = { url = RAW .. release.commit .. "/" .. file[2], sha256 = file[3] }
+    end
+    for i, got in ipairs(fs.download(wanted)) do
+        fs.copy(got, path.join(dir, release.files[i][1], path.filename(release.files[i][2])))
     end
     return true
 end

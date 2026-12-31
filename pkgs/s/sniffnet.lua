@@ -48,8 +48,8 @@ package = {
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
-import("xim.libxpkg.system")
 import("xim.libxpkg.log")
+import("xim.libxpkg.fs")
 
 local function quote(value)
     return "'" .. value:gsub("'", "'\\''") .. "'"
@@ -71,7 +71,8 @@ function install()
     assert(launcher:write("#!/bin/sh\nexec ", quote(dir .. "/sniffnet.AppImage"),
         " --appimage-extract-and-run \"$@\"\n"))
     assert(launcher:close())
-    system.exec("chmod 0755 " .. quote(dir .. "/sniffnet.AppImage") .. " " .. quote(dir .. "/bin/sniffnet"))
+    fs.chmod(dir .. "/sniffnet.AppImage", "0755")
+    fs.chmod(dir .. "/bin/sniffnet", "0755")
     assert(os.isfile(dir .. "/sniffnet.AppImage"), "sniffnet: missing upstream AppImage")
     assert(os.isfile(dir .. "/bin/sniffnet"), "sniffnet: missing executable launcher")
     return true

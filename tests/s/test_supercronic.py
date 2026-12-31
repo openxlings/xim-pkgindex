@@ -139,7 +139,7 @@ class TestIsolation:
         source = (ROOT / PKG_FILE).read_text(encoding="utf-8")
         assert set(re.findall(r'import\("([^"]+)"\)', source)) == {
             "xim.libxpkg.pkginfo", "xim.libxpkg.xvm",
-            "xim.libxpkg.system", "xim.pkgindex.payload",
+            "xim.libxpkg.fs", "xim.pkgindex.payload",
         }
         assert not re.search(r'\b(?:path\.|is_host\(|os\.host\(|raise\()', source)
         assert "crontab " not in source

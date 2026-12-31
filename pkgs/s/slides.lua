@@ -74,7 +74,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -102,13 +101,13 @@ function install()
     if os.isfile(extracted) then
         os.mv(extracted, dir .. "/slides")
     elseif os.isfile(archive) then
-        system.exec(string.format([[tar -xzf "%s" -C "%s"]], normalized, dir))
+        fs.extract(normalized, dir)
     else
         error("slides: neither archive nor pre-extracted binary exists: " .. archive)
     end
 
     if os.isfile(dir .. "/slides") then
-        system.exec(string.format([[chmod +x "%s"]], dir .. "/slides"))
+        fs.chmod(dir .. "/slides", "+x")
     end
     payload.require({"slides"})
     return true

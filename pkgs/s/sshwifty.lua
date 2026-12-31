@@ -87,7 +87,7 @@ function install()
         system.exec(string.format('%s -xzf "%s" -C "%s"', tar,
                                  winpath.native(archive), winpath.native(dir)))
     else
-        system.exec(string.format('tar -xzf "%s" -C "%s"', archive, dir))
+        fs.extract(archive, dir)
     end
     os.mv(dir .. "/sshwifty_" .. target .. "_" .. arch .. suffix,
           dir .. "/sshwifty" .. suffix)

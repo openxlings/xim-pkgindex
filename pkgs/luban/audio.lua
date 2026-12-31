@@ -70,6 +70,7 @@ package = {
 }
 
 import("xim.libxpkg.pkginfo")
+import("xim.libxpkg.fs")
 import("xim.pkgindex.luban_component")
 
 function install()
@@ -78,7 +79,7 @@ function install()
     end
     local audio = path.join(pkginfo.install_dir(), "bin", "audio")
     io.writefile(audio, '#!/bin/sh\n# luban:audio: the session\'s sound, started (luban-audio).\nexec "$(dirname "$(readlink -f "$0")")/luban-audio" "$@"\n')
-    os.exec("chmod 755 " .. audio)
+    fs.chmod(audio, "755")
     return true
 end
 

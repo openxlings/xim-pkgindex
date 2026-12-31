@@ -75,7 +75,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -116,14 +115,14 @@ function install()
     else
         fs.mkdir_p(dir)
         if os.isfile(archive) then
-            system.exec(string.format([[tar -xzf "%s" -C "%s"]], normalized, dir))
+            fs.extract(normalized, dir)
         elseif os.isfile(parent .. "/anew") then
             os.mv(parent .. "/anew", dir .. "/anew")
         else
             error("anew: neither release archive nor extracted binary exists")
         end
         if os.isfile(dir .. "/anew") then
-            system.exec(string.format([[chmod +x "%s/anew"]], dir))
+            fs.chmod(dir .. "/anew", "+x")
         end
     end
 

@@ -178,12 +178,12 @@ function install()
         if os.isfile(parent .. "/" .. exe) then
             os.mv(parent .. "/" .. exe, dir .. "/" .. exe)
         elseif os.isfile(archive) then
-            system.exec(string.format('unzip -q -o "%s" -d "%s"', archive, dir))
+            fs.extract(archive, dir)
         else
             error("procs: extracted binary (" .. exe .. ") not found in " .. parent)
         end
         if os.isfile(dir .. "/procs") then
-            system.exec(string.format('chmod +x "%s"', dir .. "/procs"))
+            fs.chmod(dir .. "/procs", "+x")
         end
     end
 

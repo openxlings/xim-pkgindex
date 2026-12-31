@@ -75,6 +75,16 @@ package = {
                 },
             },
         },
+        -- Built by tools/res/native/macos-tools.py for macOS 14 and later: it links the system's libraries alone.
+        macosx = {
+            ["latest"] = { ref = "2.53.0-1" },
+            ["2.53.0-1"] = {
+                url = "XLINGS_RES",
+                sha256 = {
+                    aarch64 = "dcfb3c675074d7dad4abdae462835eb92d3e463fae8f687a469f9519075d1b8b",
+                },
+            },
+        },
     },
 }
 
@@ -83,6 +93,7 @@ import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.system")
 import("xim.libxpkg.log")
+import("xim.libxpkg.fs")
 
 function install()
     if is_host("windows") then
@@ -102,10 +113,7 @@ function install()
         -- this package's install_dir on shared-cache hosts.
         os.tryrm(pkginfo.install_dir())
         os.mkdir(pkginfo.install_dir())
-        system.exec(string.format(
-            [[tar -xzf "%s" -C "%s"]],
-            pkginfo.install_file(), pkginfo.install_dir()
-        ))
+        fs.extract(pkginfo.install_file(), pkginfo.install_dir())
     end
     return true
 end

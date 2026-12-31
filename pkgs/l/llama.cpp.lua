@@ -156,7 +156,7 @@ function install()
     -- `$ORIGIN` / `@rpath` lookups against bundled libraries remain intact.
     payload.unpack({ extracted = "llama-" .. pkginfo.version() })
     for _, prog in ipairs({ "llama-cli", "llama-server" }) do
-        system.exec(string.format('chmod +x "%s"', dir .. "/" .. prog))
+        fs.chmod(dir .. "/" .. prog, "+x")
     end
     payload.require({ "llama-cli", "llama-server" })
     return true

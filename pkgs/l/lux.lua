@@ -97,7 +97,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -121,7 +120,7 @@ function install()
         if is_win then
             payload.unpack{}
         else
-            system.exec(string.format([[tar -xzf "%s" -C "%s"]], normalized, dir))
+            fs.extract(normalized, dir)
         end
     elseif os.isfile(parent .. "/" .. exe) then
         os.mv(parent .. "/" .. exe, dir .. "/" .. exe)
@@ -129,7 +128,7 @@ function install()
         error("lux: neither archive nor extracted " .. exe .. " exists beside " .. archive)
     end
     if not is_win and os.isfile(dir .. "/" .. exe) then
-        system.exec(string.format([[chmod +x "%s"]], dir .. "/" .. exe))
+        fs.chmod(dir .. "/" .. exe, "+x")
     end
     payload.require({ exe })
     return true

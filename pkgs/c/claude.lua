@@ -357,7 +357,7 @@ package = {
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
-import("xim.libxpkg.system")
+import("xim.libxpkg.fs")
 
 local function _installed_exe()
     return path.join(pkginfo.install_dir(),
@@ -382,7 +382,7 @@ function install()
     if os.host() ~= "windows" then
         -- Served over plain HTTP, so the executable bit never survives
         -- the download regardless of what upstream stored.
-        system.exec(string.format([[chmod +x "%s"]], exe))
+        fs.chmod(exe, "+x")
     end
 
     return os.isfile(exe)

@@ -54,7 +54,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -84,7 +83,7 @@ function install()
         error("grpcui: extracted executable not found in " .. parent)
     end
     if not is_windows then
-        system.exec(string.format('chmod +x "%s"', dir .. "/" .. exe))
+        fs.chmod(dir .. "/" .. exe, "+x")
     end
     payload.require({ exe, "LICENSE" })
     return true

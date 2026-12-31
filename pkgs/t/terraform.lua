@@ -82,7 +82,6 @@ package = {
 
 import("xim.libxpkg.fs")
 import("xim.libxpkg.pkginfo")
-import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.pkgindex.payload")
 
@@ -105,7 +104,7 @@ function install()
 
     if os.isfile(archive) then
         fs.mkdir_p(dir)
-        system.exec(string.format('unzip -oq "%s" -d "%s"', normalized, dir))
+        fs.extract(normalized, dir)
     elseif os.isfile(parent .. "/terraform") then
         fs.mkdir_p(dir)
         for _, f in ipairs({ "terraform", "LICENSE.txt" }) do
@@ -118,7 +117,7 @@ function install()
     end
 
     if os.isfile(dir .. "/terraform") then
-        system.exec(string.format('chmod +x "%s"', dir .. "/terraform"))
+        fs.chmod(dir .. "/terraform", "+x")
     end
 
     local exe = os.isfile(dir .. "/terraform.exe") and "terraform.exe" or "terraform"

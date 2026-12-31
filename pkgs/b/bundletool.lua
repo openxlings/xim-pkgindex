@@ -135,6 +135,7 @@ package = {
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
+import("xim.libxpkg.fs")
 
 local JAR = "bundletool-all.jar"
 
@@ -246,7 +247,7 @@ function install()
         end
         f:write(string.format(POSIX_LAUNCHER, jdk_home, jar))
         f:close()
-        os.iorun('chmod +x "' .. launcher .. '"')
+        pcall(fs.chmod, launcher, "+x")
         if not os.isfile(launcher) then
             raise("bundletool: " .. launcher .. " was not written")
         end
