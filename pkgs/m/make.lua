@@ -24,6 +24,7 @@ package = {
 
     extensions = {
         autoupdate = {
+            divergence = "platform",
             source = "https://github.com/xlings-res/make/releases",
             resources = {
                 GLOBAL = {
@@ -74,9 +75,12 @@ package = {
             strip = 1,
             ["latest"] = { ref = "4.3" },
             ["4.3"] = {
-                url = "XLINGS_RES",
-                sha256 = {
-                    aarch64 = "c1457c38181cd33270f0b7dd0cdc527adba99dc792123686afd9dfdabc5a14f8",
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/make/releases/download/4.3/make-4.3-macosx-arm64.tar.gz",
+                        CN = "https://gitcode.com/xlings-res/make/releases/download/4.3/make-4.3-macosx-arm64.tar.gz",
+                    },
+                    sha256 = "c1457c38181cd33270f0b7dd0cdc527adba99dc792123686afd9dfdabc5a14f8",
                 },
             },
         },

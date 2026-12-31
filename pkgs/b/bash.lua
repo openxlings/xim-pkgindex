@@ -25,6 +25,7 @@ package = {
     -- luban-core) puts its bin/ into /usr/bin.
     extensions = {
         autoupdate = {
+            divergence = "platform",
             source = "https://github.com/xlings-res/bash/releases",
             resources = {
                 GLOBAL = {
@@ -72,9 +73,12 @@ package = {
         macosx = {
             ["latest"] = { ref = "5.2.37" },
             ["5.2.37"] = {
-                url = "XLINGS_RES",
-                sha256 = {
-                    aarch64 = "7d5a4cabb75fe298435e9d8f413dfb12daaabf8b27199b3d291400947aa5ac7d",
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/bash/releases/download/5.2.37/bash-5.2.37-macosx-arm64.tar.gz",
+                        CN = "https://gitcode.com/xlings-res/bash/releases/download/5.2.37/bash-5.2.37-macosx-arm64.tar.gz",
+                    },
+                    sha256 = "7d5a4cabb75fe298435e9d8f413dfb12daaabf8b27199b3d291400947aa5ac7d",
                 },
             },
         },

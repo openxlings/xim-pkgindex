@@ -22,6 +22,7 @@ package = {
     -- the registered GNU ones for /usr/bin.
     extensions = {
         autoupdate = {
+            divergence = "platform",
             source = "https://github.com/xlings-res/coreutils/releases",
             resources = {
                 GLOBAL = {
@@ -69,9 +70,12 @@ package = {
         macosx = {
             ["latest"] = { ref = "9.5" },
             ["9.5"] = {
-                url = "XLINGS_RES",
-                sha256 = {
-                    aarch64 = "92f1b178fb025023df050657e2da58246417ea8070dfe8d9f01e7720ae9059be",
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/coreutils/releases/download/9.5/coreutils-9.5-macosx-arm64.tar.gz",
+                        CN = "https://gitcode.com/xlings-res/coreutils/releases/download/9.5/coreutils-9.5-macosx-arm64.tar.gz",
+                    },
+                    sha256 = "92f1b178fb025023df050657e2da58246417ea8070dfe8d9f01e7720ae9059be",
                 },
             },
         },
