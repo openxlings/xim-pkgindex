@@ -18,6 +18,7 @@ package = {
     categories = {"app", "game", "emulator"},
     keywords = {"eden", "switch", "emulator", "yuzu"},
     programs = {"eden"},
+    ci = { install = false, why = "its host answers the addresses of GitHub's runners with HTTP 403" },
     xvm_enable = true,
     xpm = {
         linux = {
