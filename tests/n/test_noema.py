@@ -82,7 +82,7 @@ class TestVerify:
     @pytest.mark.verify
     @skip_if_not('linux')
     def test_noema_version(self):
-        assert_command_output("noema version", contains="noema 0.0.1-rc2")
+        assert_command_output("noema version", contains="noema 0.0.1-rc4")
 
     @pytest.mark.verify
     @skip_if_not('linux')
