@@ -49,3 +49,5 @@ jobs:
           [ "${#specs[@]}" -gt 0 ] || { echo "::error::no branches to mirror"; exit 1; }
           git push --force gitee "${specs[@]}"
           git push --force gitee --tags
+          # The extension indexes: clients whose mirror is CN clone them from here too.
+          bash tools/mirror_sub_indexes.sh

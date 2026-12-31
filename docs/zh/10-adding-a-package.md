@@ -233,6 +233,12 @@ xlings 不再为配方安装 `xim:patchelf`：调用该程序的配方照旧自�
   在每个系统上答复相同，按原样接受传入的值，在没有 `chmod`、`tar`、`unzip` 的系统上同样可用
   （`tests/test_hooks_use_the_host.py`）。放进 SubOS 的内容用声明，不用复制：
   `sysroot.declare_headers_tree`、`sysroot.declare_pkgconfig`。
+- **钩子在版本项的资源之外还需要的文件，按摘要向 xlings 取。** `fs.download(url, { sha256 = "<h>" })`，或一组
+  `{ url, sha256 = "<h>" }`，返回各文件的路径（libxpkg 0.0.80、xlings 2026.12.31.1）：多个文件同时下载，一个地址失败时
+  换另一个，取过的来自缓存。本索引仍接受较早的 xlings 时，先判断 `if fs.download then`，并保留配方原来的做法。
+- **钩子只写自己的位置，要写别处时声明出来。** 自己的位置是包在 store 中的目录、它所配置的 SubOS 和它的临时目录；从 xlings
+  2026.12.31.1 起由内核把钩子限定在其中。写个人配置的包声明 `hook_access = {"user"}`，向操作系统登记内容的包声明
+  `hook_access = {"system"}`；增加这项声明不提升 `revision`。必须不受限定时，用 `XLINGS_HOOK_BOUNDARY=off` 只对一条命令关闭。
 - **config 的效果由 `revision` 标识。** 改变 `config()` 注册、链接、声明或写出的内容时，
   提高版本项的 `revision`，否则已经配置过的 scope 永远看不到变化；旧配方配置出的 scope 对依赖方
   是错的时，`floor` 一并提高。`config()` 不把 scope 相关的数据写进共享的载荷。
