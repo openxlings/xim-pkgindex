@@ -10,6 +10,7 @@ Fields in the output:
   namespace    package namespace (defaults to "local" when not declared);
                install/remove specs must use "<namespace>:<name>"
   programs     list of program names declared by the package
+  archs        list of architectures the package states
   is_ref       true if this file is a thin ref to another package
   has_linux    true if the package declares a linux branch in xpm
   has_macosx   true if the package declares a macosx branch in xpm
@@ -59,6 +60,12 @@ def _latest_refs(source: str) -> dict[str, str]:
     return refs
 
 
+def _archs(source: str) -> list[str]:
+    """The architectures the package states; empty where it states none."""
+    stated = re.search(r"^\s*archs\s*=\s*\{([^}]*)\}", source, re.M)
+    return re.findall(r"[\"']([^\"']+)[\"']", stated.group(1)) if stated else []
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print("usage: parse-xpkg-meta.py <path-to-lua>", file=sys.stderr)
@@ -74,6 +81,7 @@ def main() -> int:
         "has_linux": bool(meta.platforms.get("linux")),
         "has_macosx": bool(meta.platforms.get("macosx")),
         "has_windows": bool(meta.platforms.get("windows")),
+        "archs": _archs(source),
         "latest": _latest_refs(source),
         "ci_install": bool(meta.ci_install),
         "ci_why": meta.ci_why,

@@ -458,6 +458,7 @@ for rel_file in "${files[@]}"; do
     is_ref=$(printf '%s' "$meta_json"   | python3 -c "import json,sys; print(json.loads(sys.stdin.read())['is_ref'])")
     has_plat=$(printf '%s' "$meta_json" | python3 -c "import json,sys; print(json.loads(sys.stdin.read()).get('$HAS_KEY', False))")
     programs=$(printf '%s' "$meta_json" | python3 -c "import json,sys; print(' '.join(json.loads(sys.stdin.read())['programs']))")
+    archs=$(printf '%s' "$meta_json"    | python3 -c "import json,sys; print(' '.join(json.loads(sys.stdin.read())['archs']))")
     ci_why=$(printf '%s' "$meta_json"   | python3 -c "import json,sys; m=json.loads(sys.stdin.read()); print('' if m.get('ci_install', True) else (m.get('ci_why') or 'no reason given'))")
     info "name=$pkg  type=$pkg_type  namespace=$pkg_ns  programs=[$programs]  is_ref=$is_ref  $HAS_KEY=$has_plat"
 
@@ -535,8 +536,9 @@ for rel_file in "${files[@]}"; do
     fi
     # Off x86_64, an entry that does not list this machine is refused before
     # the download: not this recipe's failure here -- the index's coverage
-    # table tracks it. On x86_64, the first tier, it is a failure.
-    if [[ $rc -ne 0 && "$(uname -m)" != "x86_64" ]] && grep -q 'E_UNSUPPORTED_TARGET' "$install_log"; then
+    # table tracks it. On x86_64, the first tier, it is a failure, unless the
+    # package itself states other architectures alone.
+    if [[ $rc -ne 0 && ( "$(uname -m)" != "x86_64" || ( -n "$archs" && " $archs " != *" x86_64 "* ) ) ]] && grep -q 'E_UNSUPPORTED_TARGET' "$install_log"; then
         info "unsupported here ($(uname -m)): $(grep -m1 'E_UNSUPPORTED_TARGET' "$install_log")"
         unsupported=$((unsupported+1)); tested=$((tested-1)); continue
     fi

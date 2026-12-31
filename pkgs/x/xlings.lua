@@ -38,7 +38,17 @@ package = {
         linux = {
             -- Written by xlings' release (openxlings/xlings tools/bump_index.py):
             -- each version an XLINGS_RES entry with its sha256, and latest.
-            ["latest"] = { ref = "2026.12.31.1" },
+            ["latest"] = { ref = "2026.12.31.2" },
+            ["2026.12.31.2"] = {
+                url = {
+                    GLOBAL = "https://github.com/xlings-res/xlings/releases/download/${version}/${name}-${version}.okb",
+                    CN = "https://gitcode.com/xlings-res/xlings/releases/download/${version}/${name}-${version}.okb",
+                },
+                sha256 = {
+                    aarch64 = "c251a76dd010df5c4a10f9b0469d27b06ba75eb1865855e8ec31fa1f1a8790f2",
+                    x86_64 = "c251a76dd010df5c4a10f9b0469d27b06ba75eb1865855e8ec31fa1f1a8790f2",
+                },
+            },
             ["2026.12.31.1"] = {
                 url = {
                     GLOBAL = "https://github.com/xlings-res/xlings/releases/download/${version}/${name}-${version}.okb",
@@ -1369,7 +1379,16 @@ package = {
         macosx = {
             -- Written by xlings' release (openxlings/xlings tools/bump_index.py):
             -- each version an XLINGS_RES entry with its sha256, and latest.
-            ["latest"] = { ref = "2026.12.31.1" },
+            ["latest"] = { ref = "2026.12.31.2" },
+            ["2026.12.31.2"] = {
+                url = {
+                    GLOBAL = "https://github.com/xlings-res/xlings/releases/download/${version}/${name}-${version}.okb",
+                    CN = "https://gitcode.com/xlings-res/xlings/releases/download/${version}/${name}-${version}.okb",
+                },
+                sha256 = {
+                    aarch64 = "c251a76dd010df5c4a10f9b0469d27b06ba75eb1865855e8ec31fa1f1a8790f2",
+                },
+            },
             ["2026.12.31.1"] = {
                 url = {
                     GLOBAL = "https://github.com/xlings-res/xlings/releases/download/${version}/${name}-${version}.okb",
@@ -2484,7 +2503,17 @@ package = {
         windows = {
             -- Written by xlings' release (openxlings/xlings tools/bump_index.py):
             -- each version an XLINGS_RES entry with its sha256, and latest.
-            ["latest"] = { ref = "2026.12.31.1" },
+            ["latest"] = { ref = "2026.12.31.2" },
+            ["2026.12.31.2"] = {
+                url = {
+                    GLOBAL = "https://github.com/xlings-res/xlings/releases/download/${version}/${name}-${version}.okb",
+                    CN = "https://gitcode.com/xlings-res/xlings/releases/download/${version}/${name}-${version}.okb",
+                },
+                sha256 = {
+                    aarch64 = "c251a76dd010df5c4a10f9b0469d27b06ba75eb1865855e8ec31fa1f1a8790f2",
+                    x86_64 = "c251a76dd010df5c4a10f9b0469d27b06ba75eb1865855e8ec31fa1f1a8790f2",
+                },
+            },
             ["2026.12.31.1"] = {
                 url = {
                     GLOBAL = "https://github.com/xlings-res/xlings/releases/download/${version}/${name}-${version}.okb",
