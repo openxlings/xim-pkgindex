@@ -1,0 +1,11 @@
+busybox ash
+basename cat chgrp chmod chown cksum comm cp crc32 cut date dd df dirname dos2unix unix2dos du echo env expand unexpand expr factor false fold fsync head hostid id install link ln logname ls md5sum sha1sum sha256sum sha512sum sha3sum mkdir mkfifo mktemp mv nice nl nohup nproc od paste printenv printf pwd readlink realpath rm rmdir seq shred shuf sleep sort split stat stty sum sync tac tail tee test test1 test2 timeout touch tr true truncate tsort tty uname uniq unlink uudecode uuencode base32 base64 usleep wc whoami yes
+awk cmp diff ed patch sed vi
+find grep egrep fgrep xargs
+bunzip2 bzcat bzip2 cpio gunzip gzip zcat lzcat lzma unlzma unxz xz xzcat tar unzip
+cal hexdump hd xxd getopt rev more flock setsid
+which run_parts pipe_progress
+bc dc less strings time tree ts ttysize hexedit
+kill watch
+wget nc telnet
+clear reset resize

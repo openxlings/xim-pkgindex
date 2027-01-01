@@ -180,6 +180,25 @@ def test_a_sidecar_that_disagrees_with_the_bytes_is_refused(tmp_path, platform):
     assert "does not match its bytes" in str(refused.value)
 
 
+def two_machines(root: Path, second: bytes) -> None:
+    """One image built on both architectures' machines: res-tool-openkal-1.0-<arch>/tool-1.0.okb."""
+    for arch, data in (("x86_64", b"image"), ("aarch64", second)):
+        art = root / f"res-tool-openkal-1.0-{arch}"
+        art.mkdir(parents=True)
+        (art / "tool-1.0.okb").write_bytes(data)
+        (art / "tool-1.0.okb.sha256").write_text(f"{sha256(data)}  tool-1.0.okb\n")
+
+
+def test_an_image_is_its_package_s_and_the_same_bytes_on_both_machines(tmp_path, platform):
+    mod, _ = platform
+    two_machines(tmp_path / "same", b"image")
+    rows = mod.collect(tmp_path / "same")
+    assert {r["package"] for r in rows} == {"tool"} and {r["tag"] for r in rows} == {"1.0"}
+    two_machines(tmp_path / "other", b"another")
+    with pytest.raises(SystemExit, match="tool-1.0.okb: res-tool-openkal-1.0-aarch64 and res-tool-openkal-1.0-x86_64 differ"):
+        mod.collect(tmp_path / "other")
+
+
 def test_a_step_that_fails_names_the_asset(tmp_path, platform):
     mod, state = platform
     artifact(tmp_path)

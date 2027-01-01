@@ -46,8 +46,9 @@ xpkg 并不从这里开始。包指向上游自己的发布，或知名第三方
 - 它需要的一切都在**按 digest 固定**的容器中运行（静态 musl 构建用 Alpine，链接 glibc 的
   用 Debian）；runner 只需要 docker；
 - 每个上游输入都按 `tools/res/inputs.txt` 中的 digest 校验；
-- 供每个系统使用的程序是 openkal 映像：把 `tools/res/images/<what>/mcpp.toml` 放到上游源码之上，由固定版本的 mcpp
-  为两种架构构建，得到一个 `<package>-<version>.okb`（[openkal 程序](14-openkal-programs.md)）；
+- 供每个系统使用的程序是 openkal 映像，资源名为 `<package>-openkal`：把 `tools/res/images/<package>` 放到上游源码之上，
+  由固定版本的 mcpp 为两种架构构建，得到一个 `<package>-<version>.okb`（[openkal 程序](14-openkal-programs.md)）。两种架构的
+  机器各构建一次并启动自己的映像；两次得到的文件逐字节相同，否则拒绝；
 - 每次构建在成为 artifact 之前检查产物 —— 能运行、声称静态的确实是静态、链接 glibc 的只
   依赖 glibc、没有硬链接；
 - `libaio`、`numactl` 和 `libcurl` 还拒绝无法解析的 ELF 元数据、RPATH/RUNPATH、

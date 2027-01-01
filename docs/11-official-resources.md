@@ -55,9 +55,10 @@ architecture it is for. The `res-build` workflow runs it on `ubuntu-24.04` and
 - everything it needs runs in a container **pinned by digest** (Alpine for
   static musl builds, Debian for what links glibc); the runner needs only docker;
 - every upstream input is checked against the digest in `tools/res/inputs.txt`;
-- a program for every system is an image of openkal: `tools/res/images/<what>/mcpp.toml` is laid over the upstream
-  source and built by the pinned mcpp for both architectures into one `<package>-<version>.okb`
-  ([openkal programs](14-openkal-programs.md));
+- a program for every system is an image of openkal, the resource `<package>-openkal`: `tools/res/images/<package>` is
+  laid over the upstream source and built by the pinned mcpp for both architectures into one `<package>-<version>.okb`
+  ([openkal programs](14-openkal-programs.md)). Each architecture's machine builds the file and starts its own image;
+  the second file is the same bytes or is refused;
 - every build checks what it made — it runs, it is static where it says so, it
   needs only glibc where it links it, it holds no hard link — before it is an
   artifact;

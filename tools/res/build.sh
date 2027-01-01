@@ -53,10 +53,11 @@
 #                 linux-headers, the declared binutils first on PATH
 #   mingw-cross-gcc a Linux-hosted GCC for x86_64-w64-mingw32 (MSVCRT)
 #
-# Images of openkal: one package for every system and both architectures (`<what>-<version>.okb`), built by mcpp:
-#   lua           Lua's interpreter
-#   sqlite-tools  SQLite's command line (sqlite3), the image of the package sqlite
-#   llvm-openkal  clang, lld and LLVM's binary tools, the image of the package llvm: one program of one architecture
+# Images of openkal, `<package>-openkal`: the package of that name on the platform openkal, built by mcpp (docs/14):
+#   busybox-openkal  the shell and the common commands
+#   llvm-openkal     clang, lld and LLVM's binary tools: one program of one architecture
+#   lua-openkal      Lua's interpreter
+#   sqlite-openkal   SQLite's command line (sqlite3)
 #
 # Repacked, no build:
 #   patchelf      NixOS/patchelf's static release binary, under one directory
@@ -383,10 +384,15 @@ check_elf_hygiene() { # [--strict-tmp] <dir> -> reject RPATH/RUNPATH, DWARF .deb
 
 APK_STATIC="build-base linux-headers"
 
-# An image of openkal: the program for both architectures in one package, which runs on every system (docs/14). What is
-# compiled is upstream's tree with tools/res/images/<what> laid over it: the mcpp.toml there is the whole build, and the
-# libraries it names are mcpp-index's. mcpp is the pinned release; its home is the container's, so a build starts from nothing.
-#   image <package> <directory of the sources under $work> <words a start of it is given> <what it then prints, a regular expression>
+# An image of openkal: the program for both architectures in one file, `<package>-<version>.okb`, which runs on every
+# system (docs/14). What is compiled is upstream's tree with tools/res/images/<package> laid over it: the mcpp.toml there
+# is the whole build, and the libraries it names are mcpp-index's. mcpp is the pinned release; its home is the container's,
+# so a build starts from nothing. Each architecture's machine builds both images and starts its own: the two files are the
+# same bytes, or the second is not published.
+#   image <directory of the sources under $work> <words a start of it is given> <what it then prints, a regular
+#         expression> [<what is done in that directory before the build>]
+# Where tools/res/images/<package> has a check.sh, it says what else the image has to do: it is given the words that
+# start the image, by a name that follows them (`<okrun> --argv0=<name> -- <image>` is `$1<name>$2`), and ends with 0.
 mcpp_of_images() {   # the pinned mcpp below $work/mcpp
     local m
     m="$(input_version mcpp-openkal-bundle)"
@@ -394,30 +400,38 @@ mcpp_of_images() {   # the pinned mcpp below $work/mcpp
     mkdir -p "$work/mcpp" && tar -xzf "$work/mcpp.tar.gz" -C "$work/mcpp" --strip-components=1
 }
 image() {
-    local d="$2" words="$3" prints="$4" mcpp="/w/mcpp/bin/mcpp" okb="$out/$1-$version.okb"
+    local package="${what%-openkal}" d="$1" words="$2" prints="$3" before="${4:-true}" mcpp="/w/mcpp/bin/mcpp" okb
+    okb="$out/$package-$version.okb"
     mcpp_of_images
-    cp -R "$here/images/$what/." "$work/$d/"
-    sed -i "s/@VERSION@/$version/" "$work/$d/mcpp.toml"
+    cp -R "$here/images/$package/." "$work/$d/"
+    grep -rlF '@VERSION@' "$work/$d" --include='*.toml' --include='*.h' | xargs sed -i "s/@VERSION@/$version/"
     debian "apt-get -qq update && apt-get -qq install -y ca-certificates >/dev/null && export HOME=/tmp/home && mkdir -p \$HOME && cd /w/$d \
+        && { $before; } \
         && $mcpp pack --pkg-format okb --release --target x86_64-openkal --target aarch64-openkal \
-        && $mcpp run --release --target $arch-openkal -- $words > /w/started"
-    grep -qE "$prints" "$work/started" || die "$what does not start as it should: $(head -3 "$work/started")"
+        && $mcpp run --release --target $arch-openkal -- $words > /w/started \
+        && { [ ! -f check.sh ] || sh check.sh \"\$(find /w/mcpp \$HOME -path '*/xim-x-okrun/*/bin/okrun' | tail -n 1) --argv0=\" \
+                \" -- \$PWD/\$(find target/$arch-openkal -name '*.oke' | head -n 1)\"; }"
+    grep -qE "$prints" "$work/started" || die "$what does not do as it should: $(head -3 "$work/started")"
     cp "$work/$d/target/dist/"*.okb "$okb"
     seal "$okb"
 }
 
 case "$what" in
-lua)
+lua-openkal)
     source_of lua "$version" "https://www.lua.org/ftp/lua-$version.tar.gz" "$work/src.tar.gz"
     tar -xzf "$work/src.tar.gz" -C "$work"
-    image lua "lua-$version" "-e 'print(_VERSION, 7 // 2)'" "^Lua ${version%.*}.3$" ;;
-sqlite-tools)
+    image "lua-$version" "-e 'print(_VERSION, 7 // 2)'" "^Lua ${version%.*}.3$" ;;
+sqlite-openkal)
     # The amalgamation's name holds the version as one number: 3.53.4 is 3530400.
     IFS=. read -r major minor patch <<< "$version"
     printf -v number '%d%02d%02d00' "$major" "$minor" "$patch"
     source_of sqlite-amalgamation "$version" "https://www.sqlite.org/2026/sqlite-amalgamation-$number.zip" "$work/src.zip"
     python3 -I -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])' "$work/src.zip" "$work"
-    image sqlite "sqlite-amalgamation-$number" "/tmp/t.db 'create table t(a); insert into t values (1), (2); select sum(a), sqlite_version() from t;'" "^3[|]$version$" ;;
+    image "sqlite-amalgamation-$number" "/tmp/t.db 'create table t(a); insert into t values (1), (2); select sum(a), sqlite_version() from t;'" "^3[|]$version$" ;;
+busybox-openkal)
+    source_of busybox "$version" "https://busybox.net/downloads/busybox-$version.tar.bz2" "$work/src.tar.bz2"
+    tar -xjf "$work/src.tar.bz2" -C "$work"
+    image "busybox-$version" "sh -c 'echo \$((6 * 7))'" '^42$' "apt-get -qq install -y gcc libc6-dev make >/dev/null && sh prepare.sh" ;;
 llvm-openkal)
     # LLVM's multi-call program: clang, lld, llvm-ar, llvm-nm, llvm-objcopy and clang-scan-deps, each the tool it is started
     # as, for the back ends of openkal's two architectures and of WebAssembly. The source is upstream's release with the
@@ -435,7 +449,7 @@ llvm-openkal)
         git -C "$work/llvm" apply --include='llvm/*' --include='clang/*' "$work/mcppls-clangd/openkal/patches/$p.patch" || die "$what: $p does not apply"
     done
     mcpp_of_images
-    cp -R "$here/images/$what" "$work/image"
+    cp -R "$here/images/llvm" "$work/image"
     sed -i "s/@VERSION@/$version/" "$work/image/mcpp.toml"
     d="llvm-$version-openkal-$arch"; run="/w/mcpp/bin/mcpp run --release --target $arch-openkal --"
     mkdir -p "$work/$d/bin" "$work/$d/lib"
