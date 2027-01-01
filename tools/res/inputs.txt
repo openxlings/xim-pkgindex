@@ -218,5 +218,5 @@ curl-openkal 8.24.0 fc2186817a3966cc99567da5d7284bcd5ed0538d654a634f666ebeeeebe4
 jq 1.8.2 71b8d6e8f5fe81f6c6d0d110e3892251f6ce76ed095abd315e26e6e1193af3af
 # The platform the images are built for: a version of mcpp-index, whose digests mcpp checks.
 openkal-platform 0.34.9
-llvm-openkal @REV@ @SUM@
+llvm-openkal 830c22853bb4bc73241cc931b25cc157ea478bef 221c89e482e9716e7da0141459b215e597eb1e3205468f11140930eae7874ef7
 sqlite-amalgamation 3.53.4 1e71ddf93849c6a6ecf58b827c0692073d2dd7ee40196158068f7b29f422e87d
