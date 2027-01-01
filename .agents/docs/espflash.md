@@ -11,7 +11,7 @@ Writes firmware to Espressif chips over a serial port; command `espflash`. Statu
 
 - Tier: upstream release
 - GLOBAL: `https://github.com/esp-rs/espflash/releases/download/v<version>/espflash-<triple>.zip`
-- CN: none yet
+- CN: `https://gitcode.com/xlings-res-1/espflash/releases/download/<version>/espflash-<triple>.zip` (a GitCode shard org: `xlings-res` is at its project cap, `tools/mirror_orgs.py`); the same bytes
 - Checksums: the release's asset digests; every asset was downloaded and hashed, and agreed
 - Auto-update: yes (`extensions.autoupdate`)
 
@@ -36,3 +36,5 @@ not run.
 ## Revision log
 
 - 2027-01-02 — added at 4.7.0.
+- 2027-01-02 — CN added on GitCode, each zip with its `.sha256`; `ci.mirror` removed;
+  `revision` 1, `floor` 0.

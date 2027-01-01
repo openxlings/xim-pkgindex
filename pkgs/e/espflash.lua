@@ -9,7 +9,6 @@ package = {
     licenses = {"Apache-2.0", "MIT"},
     repo = "https://github.com/esp-rs/espflash",
     docs = "https://github.com/esp-rs/espflash/blob/main/espflash/README.md",
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -56,7 +55,10 @@ package = {
         linux = {
             -- The musl builds are statically linked (x86_64: static-pie,
             -- aarch64: static), so there is no dependency.
-            source = "https://github.com/esp-rs/espflash/releases/download/v${version}/espflash-${arch_alias}.zip",
+            source = {
+                GLOBAL = "https://github.com/esp-rs/espflash/releases/download/v${version}/espflash-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res-1/espflash/releases/download/${version}/espflash-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "4.7.0" },
             ["4.7.0"] = {
                 arch_alias = { x86_64 = "x86_64-unknown-linux-musl",
@@ -65,11 +67,16 @@ package = {
                     x86_64  = "a9bf20c76ab42d0d4330bbc33707c4424d5541f5129149d889dbfa8dab476910",
                     aarch64 = "a2081c002f6050a287007a93ba01cdd4c9d111181b69d5ddf7bdb71d33841c65",
                 },
+                revision = 1,
+                floor = 0,
             },
         },
         macosx = {
             -- Links libSystem, libobjc, libiconv and system frameworks only.
-            source = "https://github.com/esp-rs/espflash/releases/download/v${version}/espflash-${arch_alias}.zip",
+            source = {
+                GLOBAL = "https://github.com/esp-rs/espflash/releases/download/v${version}/espflash-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res-1/espflash/releases/download/${version}/espflash-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "4.7.0" },
             ["4.7.0"] = {
                 arch_alias = { x86_64 = "x86_64-apple-darwin",
@@ -78,6 +85,8 @@ package = {
                     x86_64  = "3e3ca415f15f58000d351ca8dd22137c2d04384a8153f65b831553074601ee03",
                     aarch64 = "4313a4cf3e05036d4e1d8edeef938a11661eb5b9ba5759cabbf48ad4f6fbc180",
                 },
+                revision = 1,
+                floor = 0,
             },
         },
         windows = {
@@ -86,13 +95,18 @@ package = {
             deps = {
                 runtime = { "xim:vcruntime" },
             },
-            source = "https://github.com/esp-rs/espflash/releases/download/v${version}/espflash-${arch_alias}.zip",
+            source = {
+                GLOBAL = "https://github.com/esp-rs/espflash/releases/download/v${version}/espflash-${arch_alias}.zip",
+                CN = "https://gitcode.com/xlings-res-1/espflash/releases/download/${version}/espflash-${arch_alias}.zip",
+            },
             ["latest"] = { ref = "4.7.0" },
             ["4.7.0"] = {
                 arch_alias = { x86_64 = "x86_64-pc-windows-msvc" },
                 sha256 = {
                     x86_64 = "2b10333e4f4f1a26024259b0cc1942ba17f27b3c530621c6111f4c10ac70213e",
                 },
+                revision = 1,
+                floor = 0,
             },
         },
     },

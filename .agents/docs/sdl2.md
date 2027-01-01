@@ -11,7 +11,7 @@ Status: stable.
 
 - Tier: well-known third-party release (conda-forge), as published
 - GLOBAL: `https://conda.anaconda.org/conda-forge/<subdir>/sdl2-2.30.10-<build>.conda`
-- CN: none yet
+- CN: `https://gitcode.com/xlings-res-2/sdl2/releases/download/<version>/sdl2-<version>-<build>.conda` (a GitCode shard org: `xlings-res` is at its project cap, `tools/mirror_orgs.py`); the same bytes
 - Checksums: computed from the downloaded bytes
 - Auto-update: no (conda-forge's later `sdl2` packages are sdl2-compat over SDL 3)
 
@@ -37,3 +37,5 @@ DT_NEEDED was read; not installed.
 ## Revision log
 
 - 2027-01-02 — added at 2.30.10.
+- 2027-01-02 — CN added on GitCode, each file with its `.sha256`; `ci.mirror` removed;
+  `revision` 1, `floor` 0.

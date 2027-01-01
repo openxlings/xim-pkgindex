@@ -15,7 +15,8 @@ Espressif's serial utility: commands `esptool`, `esp_rfc2217_server`, `espsecure
 
 - Tier: upstream release, as published
 - GLOBAL: `https://github.com/espressif/esptool/releases/download/v<version>/esptool-v<version>-<target>.<tar.gz|zip>`
-- CN: none yet
+- CN: `https://gitcode.com/xlings-res-3/esptool/releases/download/<version>/esptool-v<version>-<target>.<tar.gz|zip>` (a GitCode shard org: `xlings-res` is at its project cap, `tools/mirror_orgs.py`); the same bytes.
+  Being GPL, the release holds upstream's archive of the tag too, `esptool-v<version>-source.tar.gz`
 - Checksums: the release's asset digests; all five archives were downloaded and hashed, and agreed
 - Auto-update: no (added by hand)
 
@@ -43,3 +44,5 @@ outside the home. No serial port was opened. Other hosts: hashes and imports onl
 ## Revision log
 
 - 2027-01-02 — added at 5.7.0.
+- 2027-01-02 — CN added on GitCode, with the source of v5.7.0 beside the five archives, each file
+  with its `.sha256`; `ci.mirror` removed; `revision` 1, `floor` 0.

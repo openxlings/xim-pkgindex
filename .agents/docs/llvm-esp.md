@@ -15,7 +15,7 @@ Also an mcpp toolchain, `xim:llvm-esp@<version>`. Status: stable.
 
 - Tier: upstream release, as published
 - GLOBAL: `https://github.com/espressif/llvm-project/releases/download/esp-<v>_<date>/clang-esp-<v>_<date>-<target>.tar.xz`
-- CN: none (an archive is about 400 MB)
+- CN: `https://gitcode.com/xlings-res-2/llvm-esp/releases/download/<version>/clang-esp-<v>_<date>-<target>.tar.xz` (a GitCode shard org: `xlings-res` is at its project cap, `tools/mirror_orgs.py`); the same bytes
 - Checksums: the release's asset digests; all five archives were downloaded or streamed and hashed,
   and agreed
 - Auto-update: no (the version key is derived from the tag and its date)
@@ -54,3 +54,4 @@ target) links with them without a message and fails at the first call into them.
 ## Revision log
 
 - 2027-01-02 — added at 22.1.4-2026.08.25.
+- 2027-01-02 — CN added on GitCode, each archive with its `.sha256`; `revision` 1, `floor` 0.
