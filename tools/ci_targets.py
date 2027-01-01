@@ -14,3 +14,14 @@ def native_runner(platform, arch):
         from xpkgindex_update.lua_edit import Invalid
         raise Invalid(f'no validated xlings execution environment for {platform}/{arch}')
     return runner
+
+
+# Where an image starts: every system this index's CI installs on.
+IMAGE_HOSTS = (('linux', 'x86_64'), ('linux', 'aarch64'), ('macosx', 'aarch64'), ('windows', 'x86_64'))
+
+
+def runners(platform, arch):
+    """The machines a release of `platform` for `arch` is tried on: one, or none this CI has; for an image each system that
+    has that architecture."""
+    hosts = [h for h in IMAGE_HOSTS if h[1] == arch] if platform == 'openkal' else [(platform, arch)]
+    return [runner for runner in (native_runner(*host) for host in hosts) if runner]

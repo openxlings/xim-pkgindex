@@ -40,46 +40,21 @@ class TestStatic:
 
     @pytest.mark.static
     def test_latest_names_every_architecture(self, meta):
-        # The latest target covers every architecture of its platform with a
-        # checksum. Two spellings occur: the legacy `url = "XLINGS_RES"`
-        # sentinel with a per-architecture sha256 table, and the entry the
-        # unified updater writes (#1027), one table per architecture with its
-        # GLOBAL and CN url and its sha256.
-        def platform_block(platform, next_marker):
-            start = meta.raw_content.index(f"        {platform} = {{", meta.raw_content.index("    xpm = {"))
-            end = meta.raw_content.index(next_marker, start)
-            return meta.raw_content[start:end]
-
-        platforms = (
-            ("linux", "        macosx = {", {"x86_64", "aarch64"}),
-            ("macosx", "        windows = {", {"aarch64"}),
-            ("windows", "\n        },\n    },", {"x86_64", "aarch64"}),
-        )
-        for platform, next_marker, expected_arches in platforms:
-            block = platform_block(platform, next_marker)
-            m = re.search(r'\["latest"\]\s*=\s*\{\s*ref\s*=\s*"([0-9.]+)"\s*\}', block)
-            assert m, f"no `latest` ref in {platform} block"
-            latest = m.group(1)
-            entry_start = block.index(f'["{latest}"]', m.end())
-            next_entry = re.search(r'\n\s*\["[0-9.]+' + r'"\]\s*=', block[entry_start + 1:])
-            entry_end = (entry_start + 1 + next_entry.start()) if next_entry else len(block)
-            entry = block[entry_start:entry_end]
-            if re.search(r'url\s*=\s*"XLINGS_RES"', entry):
-                hashes = {
-                    arch: digest.lower()
-                    for arch, digest in re.findall(
-                        r'\b(x86_64|aarch64)\s*=\s*"([0-9a-fA-F]{64})"', entry)
-                }
-                assert set(hashes) == expected_arches, f"{platform}: {latest}"
-                continue
-            arches = re.findall(r'\b(x86_64|aarch64)\s*=\s*\{', entry)
-            assert set(arches) == expected_arches, f"{platform}: {latest}"
-            for arch in expected_arches:
-                part = entry[entry.index(f"{arch} = {{"):]
-                part = part[:part.index("sha256")+80]
-                assert re.search(r'GLOBAL\s*=\s*"https://github\.com/xlings-res/mcpp/releases/download/', part), arch
-                assert re.search(r'CN\s*=\s*"https://gitcode\.com/xlings-res/mcpp/releases/download/', part), arch
-                assert re.search(r'sha256\s*=\s*"[0-9a-f]{64}"', part), arch
+        # The release is one okb for every system: `xpm.openkal` names it for each architecture, with its GLOBAL and CN url
+        # and the one digest, and linux, macosx and windows read that table (docs/14-openkal-programs.md).
+        xpm = meta.raw_content[meta.raw_content.index("    xpm = {"):]
+        images = xpm[xpm.index("        openkal = {"):xpm.index("        linux = {")]
+        latest = re.search(r'\["latest"\]\s*=\s*\{\s*ref\s*=\s*"([0-9.]+)"\s*\}', images).group(1)
+        entry = images[images.index(f'["{latest}"] = {{'):]
+        entry = entry[:entry.index("\n            },\n")]
+        assert set(re.findall(r'\b(x86_64|aarch64)\s*=\s*\{', entry)) == {"x86_64", "aarch64"}, latest
+        for host in ("github", "gitcode"):
+            assert entry.count(f'"https://{host}.com/xlings-res/mcpp/releases/download/{latest}/mcpp-{latest}.okb"') == 2, host
+        assert len(set(re.findall(r'sha256\s*=\s*"([0-9a-f]{64})"', entry))) == 1, "one okb has one digest"
+        for system in ("linux", "macosx", "windows"):
+            table = xpm[xpm.index(f"        {system} = {{"):]
+            table = table[:table.index("\n        },\n")]
+            assert 'inherits = "openkal"' in table and '["latest"]' not in table and ".okb" not in table, system
 
         assert re.search(r'\bxpm\s*=\s*\{\s*source\s*=\s*"xlings-res"', meta.raw_content)
 

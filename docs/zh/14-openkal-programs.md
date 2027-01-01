@@ -21,12 +21,39 @@
 
 归档对每个系统都是同一个文件，因此 sha256 只有一个值。
 
+## 所属的平台
+
+映像不是某个系统的程序，配方如实写出：`openkal` 是 `xpm` 的一个平台，与 `linux`、`macosx`、`windows` 对等
+（xpkg 规范第 4.10 节）。版本只写在这一个表中。
+
+```lua
+xpm = {
+    openkal = {
+        deps = { runner = "xim:okrun@>=0.10.0" },
+        ["latest"] = { ref = "5.5.1" },
+        ["5.5.1"] = { url = { GLOBAL = "...", CN = "..." }, sha256 = { x86_64 = "<h>", aarch64 = "<h>" } },
+    },
+    linux   = { inherits = "openkal", deps = { "xim:okrun@>=0.10.0" } },
+    macosx  = { inherits = "openkal", deps = { "xim:okrun@>=0.10.0" } },
+    windows = { inherits = "openkal", deps = { "xim:okrun@>=0.10.0" } },
+}
+```
+
+- 客户端先从自己的系统取包，其后才是 `openkal`；环境可以声明另一种顺序（`platforms = ["openkal", "host"]`），人也可以用
+  `--platform openkal` 指名。一个包可以两者都有：`linux` 中是系统自己的程序，`openkal` 中是映像。
+- 启动映像的程序写作 `deps.runner`，不写作 `openkal` 的依赖：自己启动映像的系统不取它。不写这个键时，运行器是
+  `xim:okrun`，版本不限。
+- 其下三行供 xlings 2027.1.2.1 之前的客户端使用，它们只查找自己系统的表。这三行不写 `latest`；较早的、每个系统一个归档的
+  版本仍留在其中。索引的最低客户端（`index-compat.json`）能从 `openkal` 取包之后，这三行即可移除。版本写成局部表的配方，
+  让每个平台引用这个局部表。
+- `tests/test_openkal_platform.py` 检查以上各条。新版本只写入 `openkal`，由该包的发布流程或更新工具写出
+  （`extensions.autoupdate` 的 `url` 按 `openkal` 声明）。
+
 ## xpkg
 
 - `archs` 写出包中映像的架构。
-- `linux`、`macosx`、`windows` 三个表写同一个 URL 与同一个 sha256。
-- 不携带加载器的包在每个表中依赖它：`deps = { "xim:okrun" }`；`--mode self-contained` 的包携带其所列每个系统的加载器，
-  无依赖。
+- `openkal` 写出 URL 与它的 sha256，各系统读取这个表。
+- 不携带加载器的包把它写作运行器；`--mode self-contained` 的包携带其所列每个系统的加载器，不写运行器。
 - `install()` 把归档的唯一顶层目录移到安装目录；`config()` 以 xvm 注册启动器：`bindir` 为 `bin/`，
   Windows 上命令为 `.cmd` 启动器（`alias = "<name>.cmd"`）。
 

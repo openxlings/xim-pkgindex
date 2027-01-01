@@ -53,6 +53,10 @@
 #                 linux-headers, the declared binutils first on PATH
 #   mingw-cross-gcc a Linux-hosted GCC for x86_64-w64-mingw32 (MSVCRT)
 #
+# Images of openkal: one package for every system and both architectures (`<what>-<version>.okb`), built by mcpp:
+#   lua           Lua's interpreter
+#   sqlite-tools  SQLite's command line (sqlite3)
+#
 # Repacked, no build:
 #   patchelf      NixOS/patchelf's static release binary, under one directory
 #   mingw-gcc     winlibs' MinGW-w64 GCC for Windows, its directory renamed
@@ -378,7 +382,37 @@ check_elf_hygiene() { # [--strict-tmp] <dir> -> reject RPATH/RUNPATH, DWARF .deb
 
 APK_STATIC="build-base linux-headers"
 
+# An image of openkal: the program for both architectures in one package, which runs on every system (docs/14). What is
+# compiled is upstream's tree with tools/res/images/<what> laid over it: the mcpp.toml there is the whole build, and the
+# libraries it names are mcpp-index's. mcpp is the pinned release; its home is the container's, so a build starts from nothing.
+#   image <directory of the sources under $work> <words a start of it is given> <what it then prints, a regular expression>
+image() {
+    local d="$1" words="$2" prints="$3" m mcpp="/w/mcpp/bin/mcpp" okb="$out/$what-$version.okb"
+    m="$(input_version mcpp-openkal-bundle)"
+    source_of mcpp-openkal-bundle "$m" "https://github.com/mcpp-community/mcpp/releases/download/v$m/mcpp-$m-openkal-bundle.tar.gz" "$work/mcpp.tar.gz"
+    mkdir -p "$work/mcpp" && tar -xzf "$work/mcpp.tar.gz" -C "$work/mcpp" --strip-components=1
+    cp -R "$here/images/$what/." "$work/$d/"
+    sed -i "s/@VERSION@/$version/" "$work/$d/mcpp.toml"
+    debian "apt-get -qq update && apt-get -qq install -y ca-certificates >/dev/null && export HOME=/tmp/home && mkdir -p \$HOME && cd /w/$d \
+        && $mcpp pack --pkg-format okb --release --target x86_64-openkal --target aarch64-openkal \
+        && $mcpp run --release --target $arch-openkal -- $words > /w/started"
+    grep -qE "$prints" "$work/started" || die "$what does not start as it should: $(head -3 "$work/started")"
+    cp "$work/$d/target/dist/"*.okb "$okb"
+    seal "$okb"
+}
+
 case "$what" in
+lua)
+    source_of lua "$version" "https://www.lua.org/ftp/lua-$version.tar.gz" "$work/src.tar.gz"
+    tar -xzf "$work/src.tar.gz" -C "$work"
+    image "lua-$version" "-e 'print(_VERSION, 7 // 2)'" "^Lua ${version%.*}.3$" ;;
+sqlite-tools)
+    # The amalgamation's name holds the version as one number: 3.53.4 is 3530400.
+    IFS=. read -r major minor patch <<< "$version"
+    printf -v number '%d%02d%02d00' "$major" "$minor" "$patch"
+    source_of sqlite-amalgamation "$version" "https://www.sqlite.org/2026/sqlite-amalgamation-$number.zip" "$work/src.zip"
+    python3 -I -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])' "$work/src.zip" "$work"
+    image "sqlite-amalgamation-$number" "/tmp/t.db 'create table t(a); insert into t values (1), (2); select sum(a), sqlite_version() from t;'" "^3[|]$version$" ;;
 expat|libffi|freetype|fontconfig|libpciaccess|libdrm|libxshmfence|libXau|libXdmcp|libxcb|libX11|libXext|libXfixes|libXxf86vm|wayland|elfutils|libglvnd|libllvm|llvm-dev|mesa|m4|bison|flex|gawk|gperf|pkgconf|patch|bzip2|file|pcre2|pixman|libpng|libXi|libXcursor|libXrandr|libXrender|libxkbcommon|libXinerama|libXdamage|libXft|fribidi|graphite2|libdatrie|libthai|nghttp2|libpsl|sqlite|libjpeg-turbo|util-linux|libselinux|glib|graphene|harfbuzz|cairo|libtiff|pango|gdk-pixbuf|libsoup|libepoxy|vulkan-headers|vulkan-loader|gtk4)
     # shellcheck source=graphics/res.sh
     . "$here/graphics/res.sh" ;;

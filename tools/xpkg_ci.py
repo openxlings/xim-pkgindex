@@ -388,6 +388,8 @@ def materialize(args: argparse.Namespace) -> int:
             j += 1
         platform_body = xpm_body[ps:j - 1]
         ref = re.search(r'\["latest"\]\s*=\s*\{\s*ref\s*=\s*"([^"]+)"', platform_body)
+        if not ref and re.search(r'\binherits\s*=\s*"openkal"', platform_body):
+            continue   # its releases are the images of every system, which are mirrored as they are published
         version = args.version or (ref.group(1) if ref else None)
         if not version:
             return fail(f"{platform}: latest ref/version missing")
