@@ -39,15 +39,27 @@ package = {
                         },
                         macosx = "https://github.com/jqlang/jq/releases/download/jq-${version}/jq-macos-arm64",
                         windows = "https://github.com/jqlang/jq/releases/download/jq-${version}/jq-windows-amd64.exe",
+                        -- Built by this index from upstream's source, after the release.
+                        openkal = "https://github.com/xlings-res/jq/releases/download/${version}/jq-${version}.okb",
                     },
                     required = true,
                 },
             },
             tag = "jq-${version}",
+            divergence = "platform",
         },
     },
 
     xpm = {
+        -- One image for every system (tools/res/build.sh, `jq`), from upstream's release with oniguruma and decNumber.
+        openkal = {
+            deps = { runner = "xim:okrun@>=0.10.0" },
+            ["latest"] = { ref = "1.8.2" },
+            ["1.8.2"] = {
+                url = "https://github.com/xlings-res/jq/releases/download/1.8.2/jq-1.8.2.okb",
+                sha256 = { x86_64 = "21b8fdf543b566f0911a9afe06f60e2feac6f5e7d95a69f955a62b2efca09f4a", aarch64 = "21b8fdf543b566f0911a9afe06f60e2feac6f5e7d95a69f955a62b2efca09f4a" },
+            },
+        },
         linux = {
             ["latest"] = { ref = "1.8.2" },
             ["1.8.2"] = {
@@ -101,20 +113,26 @@ import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.fs")
 
+local function is_image() return pkginfo.platform() == "openkal" end
+
 function install()
     os.tryrm(pkginfo.install_dir())
     os.mkdir(pkginfo.install_dir())
 
-    local exe = is_host("windows") and "jq.exe" or "jq"
+    local exe = is_image() and "jq.okb" or is_host("windows") and "jq.exe" or "jq"
     local target = path.join(pkginfo.install_dir(), exe)
     os.mv(pkginfo.install_file(), target)
-    if not is_host("windows") then
+    if not is_image() and not is_host("windows") then
         fs.chmod(target, "+x")
     end
     return true
 end
 
 function config()
+    if is_image() then
+        xvm.add("jq", { file = "jq.okb", format = "ok" })
+        return true
+    end
     xvm.add("jq", { bindir = pkginfo.install_dir() })
     return true
 end

@@ -20,7 +20,9 @@ package = {
     -- Versioning follows the curl.se publish date (YYYY.MM.DD).
 
     xpm = {
-        linux = {
+        -- Data, the same wherever it is read: the table is openkal's, for a system that starts images alone, and Linux has it
+        -- as its own.
+        openkal = {
             ["latest"] = { ref = "2026.03.19" },
             ["2026.03.19"] = {
                 url = "https://curl.se/ca/cacert-2026-03-19.pem",
@@ -37,6 +39,9 @@ package = {
                 },
             },
         },
+        linux = { inherits = "openkal" },
+        macosx = { inherits = "openkal" },
+        windows = { inherits = "openkal" },
     },
 }
 

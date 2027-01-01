@@ -47,8 +47,8 @@ class TestStatic:
     @pytest.mark.static
     def test_latest_is_23_1_3_on_every_platform(self, meta):
         rc = meta.raw_content
-        assert rc.count('["latest"] = { ref = "23.1.3" }') == 3, \
-            "linux, macosx and windows latest must all resolve 23.1.3"
+        assert rc.count('["latest"] = { ref = "23.1.3" }') == 4, \
+            "linux, macosx, windows and openkal latest must all resolve 23.1.3"
         assert '["latest"] = { ref = "22.1.8" }' not in rc
 
     @pytest.mark.static

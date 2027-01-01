@@ -23,15 +23,18 @@ def test_the_description_is_valid(recipe):
 
 
 @pytest.mark.static
-def test_every_system_has_the_same_archive(recipe):
+def test_the_library_is_stated_once(recipe):
+    """It is openkal's on every system, so a system that takes images alone has it as the others do."""
     text = Path(recipe).read_text(encoding="utf-8")
-    tables = re.split(r"\n        (?:linux|macosx|windows) = \{\n", text)[1:]
-    assert len(tables) == 3
-    # A Linux entry names its architectures (tools/xpkg_arch.py, K1): the same digest under each.
-    entries = [re.findall(r'\["([\d.]+)"\] = \{\n.*?GLOBAL = "([^"]+)".*?sha256 = (.*?),\n            \},', t, re.S) for t in tables]
-    stated = [[(version, url, set(re.findall(r"[0-9a-f]{64}", digests))) for version, url, digests in table] for table in entries]
-    assert stated[0] and stated[0] == stated[1] == stated[2]
-    assert all(len(digests) == 1 for _, _, digests in stated[0])
+    for system in ("linux", "macosx", "windows"):
+        assert f'        {system} = {{ inherits = "openkal" }},\n' in text, system
+    table = text[text.index("\n        openkal = {"):text.index("\n        linux = ")]
+    entries = re.findall(r'\["([\d.]+)"\] = \{\n.*?GLOBAL = "([^"]+)".*?sha256 = (.*?),\n            \},', table, re.S)
+    assert entries
+    for version, url, digests in entries:
+        assert f"/{version}/" in url
+        # One archive for both architectures: the same digest under each (tools/xpkg_arch.py, K1).
+        assert len(set(re.findall(r"[0-9a-f]{64}", digests))) == 1, version
 
 
 @pytest.mark.isolation

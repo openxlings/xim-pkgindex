@@ -2,7 +2,7 @@
 
 An image (`.oke`, `.okb`) is no system's program: one file holds it for both architectures, and Linux, macOS and Windows
 start it through a runner. A recipe states it in the table of its own platform. While the index serves clients that look
-their own system up (before xlings 2027.1.2.1), linux, macosx and windows read that table.
+their own system up (before xlings 2027.1.2.1), linux, macosx and windows read that table, or have releases of their own.
 """
 import json
 import re
@@ -59,7 +59,7 @@ def test_the_systems_read_the_images_while_older_clients_are_served():
         pytest.skip("every client takes a package from openkal itself")
     for path, _, xpm in _image_recipes():
         for system in SYSTEMS:
-            own = re.search(rf"^        {system} = (.*)$", xpm, re.M)
+            own = re.search(rf"^        {system} *= (.*)$", xpm, re.M)
             assert own, f"{path}: {system} has no row"
             shared = re.search(r"^        openkal = (\w+),$", xpm, re.M)
             if shared:
@@ -67,4 +67,5 @@ def test_the_systems_read_the_images_while_older_clients_are_served():
             else:
                 table = xpm[own.start():]
                 table = table[:table.index("\n        }") if own.group(1) == "{" else table.index("\n")]
-                assert 'inherits = "openkal"' in table, f"{path}: {system} does not read the images"
+                own_releases = re.search(r'^            \["\d', table, re.M)
+                assert 'inherits = "openkal"' in table or own_releases, f"{path}: {system} neither reads the images nor has releases"

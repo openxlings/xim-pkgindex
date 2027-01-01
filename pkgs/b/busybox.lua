@@ -25,6 +25,9 @@ package = {
     programs = {"busybox"},
     xvm_enable = true,
 
+    -- 1.35.0 is Linux's alone: the image begins with 1.37.0.
+    platform_versions_diverge = true,
+
     -- The /downloads/binaries/<ver>-x86_64-linux-musl/busybox URL is a
     -- bare ELF — statically linked against musl, stripped, no glibc/musl
     -- runtime needed at the user side. xlings's is_archive_ predicate
@@ -80,6 +83,22 @@ package = {
                 },
             },
         },
+        -- The shell and the commands that work on files, text, archives and processes as one image, for a system that
+        -- starts images itself (tools/res/build.sh, `busybox-openkal`). What asks Linux's kernel for more (mounts,
+        -- modules, interfaces, init) is not in it.
+        openkal = {
+            deps = { runner = "xim:okrun@>=0.10.0" },
+            ["latest"] = { ref = "1.37.0" },
+            ["1.37.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/xlings-res/busybox/releases/download/1.37.0/busybox-1.37.0-openkal.tar.gz",
+                    CN     = "https://gitcode.com/xlings-res/busybox/releases/download/1.37.0/busybox-1.37.0-openkal.tar.gz",
+                },
+                sha256 = { x86_64 = "fe72749e7c6a005c0b1a999a1dd652ee7dc8e8a4967ec7385493e4613c00d773", aarch64 = "fe72749e7c6a005c0b1a999a1dd652ee7dc8e8a4967ec7385493e4613c00d773" },
+            },
+        },
+        macosx  = { inherits = "openkal", deps = {"xim:okrun@>=0.10.0"} },
+        windows = { inherits = "openkal", deps = {"xim:okrun@>=0.10.0"} },
     },
 }
 
@@ -90,7 +109,25 @@ import("xim.libxpkg.system")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.log")
 
+-- Linux has its own; every other platform reads the image's table, and a client before 2027.1.2.1 calls it the system's.
+local function is_image() return pkginfo.platform() ~= "linux" end
+
+-- The image's payload is its archive's directory. Where the system starts images itself a root is made from bin/, as
+-- below; elsewhere a runner starts the program, by the one name that is registered.
+local function install_image()
+    fs.remove(pkginfo.install_dir())
+    fs.move((pkginfo.install_file():gsub("%.tar%.gz$", "")), pkginfo.install_dir())
+    -- A client before 2027.1.2.1 does not say which system it is on, and runs on none that starts images.
+    if not system.platform or system.platform() ~= "openkal" then return true end
+    local bindir = path.join(pkginfo.install_dir(), "bin")
+    for applet in fs.read(path.join(pkginfo.install_dir(), "share", "busybox", "applets")):gmatch("[^\r\n]+") do
+        if applet ~= "busybox" then fs.symlink("busybox", path.join(bindir, applet)) end
+    end
+    return fs.is_file(path.join(bindir, "sh"))
+end
+
 function install()
+    if is_image() then return install_image() end
     -- The download is a bare ELF (no archive), the payload's bin/busybox.
     local bindir = path.join(pkginfo.install_dir(), "bin")
     local target = path.join(bindir, "busybox")
@@ -111,6 +148,10 @@ function install()
 end
 
 function config()
+    if is_image() then
+        xvm.add("busybox", { file = "bin/busybox", format = "ok" })
+        return true
+    end
     xvm.add("busybox", {
         bindir = path.join(pkginfo.install_dir(), "bin"),
     })

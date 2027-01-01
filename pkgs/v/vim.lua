@@ -18,6 +18,8 @@ package = {
     programs = { "vim" },
 
     xvm_enable = true,
+    -- 8.1.1045 is Linux's alone: the image begins with 9.2.1172.
+    platform_versions_diverge = true,
 
     -- Why dtschan/vim-static rather than vim/vim-appimage:
     --   * dtschan ships a single ELF, `static-pie linked` with no
@@ -41,6 +43,7 @@ package = {
                             x86_64 = "https://github.com/xlings-res/vim/releases/download/${version}/vim-${version}-linux-x86_64.tar.gz",
                             aarch64 = "https://github.com/xlings-res/vim/releases/download/${version}/vim-${version}-linux-aarch64.tar.gz",
                         },
+                        openkal = "https://github.com/xlings-res/vim/releases/download/${version}/vim-${version}-openkal.tar.gz",
                     },
                     required = true,
                 },
@@ -50,11 +53,13 @@ package = {
                             x86_64 = "https://gitcode.com/xlings-res/vim/releases/download/${version}/vim-${version}-linux-x86_64.tar.gz",
                             aarch64 = "https://gitcode.com/xlings-res/vim/releases/download/${version}/vim-${version}-linux-aarch64.tar.gz",
                         },
+                        openkal = "https://gitcode.com/xlings-res/vim/releases/download/${version}/vim-${version}-openkal.tar.gz",
                     },
                     required = true,
                 },
             },
             verify = "sha256-sidecar",
+            divergence = "platform",
         },
     },
 
@@ -78,6 +83,21 @@ package = {
                 sha256 = { x86_64 = "376d7044d00cfc02bcad0570af7ff543ebd46d95175f82b8102a7ca1e9f75a71" },
             },
         },
+        -- One image for every system (tools/res/build.sh, `vim-openkal`), for a terminal, with the same runtime files. It
+        -- has no terminal window of its own (`:terminal`) and loads no library by name.
+        openkal = {
+            deps = { runner = "xim:okrun@>=0.10.0" },
+            ["latest"] = { ref = "9.2.1172" },
+            ["9.2.1172"] = {
+                url = {
+                    GLOBAL = "https://github.com/xlings-res/vim/releases/download/9.2.1172/vim-9.2.1172-openkal.tar.gz",
+                    CN     = "https://gitcode.com/xlings-res/vim/releases/download/9.2.1172/vim-9.2.1172-openkal.tar.gz",
+                },
+                sha256 = { x86_64 = "865353f0c038daa3b73a03ccb2dc6c83833f88ed1bbc5cec427f60c7d9bc0453", aarch64 = "865353f0c038daa3b73a03ccb2dc6c83833f88ed1bbc5cec427f60c7d9bc0453" },
+            },
+        },
+        macosx  = { inherits = "openkal", deps = {"xim:okrun@>=0.10.0"} },
+        windows = { inherits = "openkal", deps = {"xim:okrun@>=0.10.0"} },
     },
 }
 
@@ -86,11 +106,14 @@ import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.fs")
 
+-- Linux has its own; every other platform reads the image's table.
+local function is_image() return pkginfo.platform() ~= "linux" end
+
 function install()
     os.tryrm(pkginfo.install_dir())
     local file = pkginfo.install_file()
     if file:sub(-7) == ".tar.gz" then
-        -- vim-<version>-linux-<arch>/{bin/vim, share/vim}
+        -- vim-<version>-linux-<arch>/ or vim-<version>-openkal/, each with bin/vim and share/vim
         os.mv(file:replace(".tar.gz", ""), pkginfo.install_dir())
         return os.isfile(path.join(pkginfo.install_dir(), "bin", "vim"))
     end
@@ -102,7 +125,7 @@ function install()
 end
 
 function config()
-    local config = { bindir = path.join(pkginfo.install_dir(), "bin") }
+    local config = is_image() and { file = "bin/vim", format = "ok" } or { bindir = path.join(pkginfo.install_dir(), "bin") }
     local runtime = path.join(pkginfo.install_dir(), "share", "vim")
     if os.isdir(runtime) then config.envs = { VIM = runtime } end
     xvm.add("vim", config)

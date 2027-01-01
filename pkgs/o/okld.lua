@@ -27,15 +27,41 @@ package = {
     archs = {"aarch64", "x86_64"},
     programs = {"okld"},
     xvm_enable = true,
+    platform_versions_diverge = true,   -- the images begin with 0.10.10
     -- 0.5.0 selects the immutable jit1 asset revision. Its package version is
     -- unchanged; the runner retains debugger registration symbols when packed.
     xpm = {
+        -- The images of both architectures, for a system that starts images itself; another one has its own program.
+        openkal = {
+            deps = { runner = "xim:okrun@>=0.10.0" },
+            ["latest"] = { ref = "0.10.10" },
+            ["0.10.10"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.10/okld-0.10.10-openkal.zip",
+                    CN = "https://gitcode.com/xlings-res/okld/releases/download/0.10.10/okld-0.10.10-openkal.zip",
+                },
+                sha256 = {
+                    ["aarch64"] = "ffeb9c4807d8ea71c9f55773db266d361092e176f5eefc151983e5bbd8f3de4e",
+                    ["x86_64"] = "ffeb9c4807d8ea71c9f55773db266d361092e176f5eefc151983e5bbd8f3de4e",
+                },
+            },
+        },
         linux = {
             source = {
                 GLOBAL = "https://github.com/mcpplibs/openkal-image/releases/download/${version}/okld-${version}-linux-${arch}.zip",
                 CN = "https://gitcode.com/xlings-res/okld/releases/download/${version}/okld-${version}-linux-${arch}.zip",
             },
-            ["latest"] = { ref = "0.5.0" },
+            ["latest"] = { ref = "0.10.10" },
+            ["0.10.10"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.10/okld-0.10.10-linux-${arch}.zip",
+                    CN = "https://gitcode.com/xlings-res/okld/releases/download/0.10.10/okld-0.10.10-linux-${arch}.zip",
+                },
+                sha256 = {
+                    ["aarch64"] = "d1a951ee315f3ab6f187be70bc57a7528cbfe5018ca556d92467cdc940c7b6f6",
+                    ["x86_64"] = "14da344eadb6fe9f12b9e53202d9dce6ea1a0d6e15e3c5aca07904d1bf5e0167",
+                },
+            },
             ["0.5.0"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/openkal-image/releases/download/0.5.0/okld-0.5.0-jit1-linux-${arch}.zip",
@@ -88,7 +114,16 @@ package = {
                 GLOBAL = "https://github.com/mcpplibs/openkal-image/releases/download/${version}/okld-${version}-macos-${arch}.zip",
                 CN = "https://gitcode.com/xlings-res/okld/releases/download/${version}/okld-${version}-macos-${arch}.zip",
             },
-            ["latest"] = { ref = "0.5.0" },
+            ["latest"] = { ref = "0.10.10" },
+            ["0.10.10"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.10/okld-0.10.10-macos-${arch}.zip",
+                    CN = "https://gitcode.com/xlings-res/okld/releases/download/0.10.10/okld-0.10.10-macos-${arch}.zip",
+                },
+                sha256 = {
+                    ["aarch64"] = "885bc08db0634840953897558d8f4bcc7c1b9e81e4292bfd5c84ebc3b5f56a9b",
+                },
+            },
             ["0.5.0"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/openkal-image/releases/download/0.5.0/okld-0.5.0-jit1-macos-${arch}.zip",
@@ -134,7 +169,17 @@ package = {
                 GLOBAL = "https://github.com/mcpplibs/openkal-image/releases/download/${version}/okld-${version}-windows-${arch}.zip",
                 CN = "https://gitcode.com/xlings-res/okld/releases/download/${version}/okld-${version}-windows-${arch}.zip",
             },
-            ["latest"] = { ref = "0.5.0" },
+            ["latest"] = { ref = "0.10.10" },
+            ["0.10.10"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.10/okld-0.10.10-windows-${arch}.zip",
+                    CN = "https://gitcode.com/xlings-res/okld/releases/download/0.10.10/okld-0.10.10-windows-${arch}.zip",
+                },
+                sha256 = {
+                    ["aarch64"] = "2a4ef0a5a6a4242a0b573f2e1d7009bbc406438b622694e5dfda88beed88a02c",
+                    ["x86_64"] = "fcd1269f41e2db5ac1506491cec66b71328a133d196fabb0adcc00f538fa9e73",
+                },
+            },
             ["0.5.0"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/openkal-image/releases/download/0.5.0/okld-0.5.0-jit1-windows-${arch}.zip",
@@ -195,6 +240,10 @@ function install()
 end
 
 function config()
+    if pkginfo.platform() == "openkal" then
+        xvm.add("okld", { file = "lib/" .. os.arch() .. "/okld.oke", format = "ok" })
+        return true
+    end
     local bindir = { linux = "bin", macosx = "bin", windows = "." }
     local opts = { bindir = path.join(pkginfo.install_dir(), bindir[os.host()]) }
     xvm.add("okld", opts)

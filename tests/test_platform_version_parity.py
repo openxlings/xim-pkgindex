@@ -196,6 +196,8 @@ def test_every_platform_carries_every_version(pkg_file):
         sets[plat] = sets.get(plat, set()) | sets.get(other, set())
     for other in set(inherited.values()):
         sets.pop(other, None)
+    # 映像由本索引从源码构建,始于某一版本,晚于上游的发布;各系统自己的版本集合不受它约束。
+    sets.pop("openkal", None)
     if len(sets) < 2:
         return
 

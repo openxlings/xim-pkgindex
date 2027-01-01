@@ -102,8 +102,8 @@ function install()
         -- from a missing stub fails at dlopen with nothing naming this
         -- package.
         local seen = {}
-        for _, e in ipairs(os.filedirs(path.join(dir, "*"))) do
-            table.insert(seen, path.filename(e))
+        for _, entry in ipairs(fs.list(dir)) do
+            table.insert(seen, entry.name)
         end
         error("interposer-stub: lib/interposer-stub.so is not in the payload at "
               .. dir .. "; found: "

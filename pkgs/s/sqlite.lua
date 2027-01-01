@@ -24,6 +24,7 @@ package = {
                             x86_64 = "https://github.com/xlings-res/sqlite/releases/download/${version}/sqlite-${version}-linux-x86_64.tar.gz",
                             aarch64 = "https://github.com/xlings-res/sqlite/releases/download/${version}/sqlite-${version}-linux-aarch64.tar.gz",
                         },
+                        openkal = "https://github.com/xlings-res/sqlite/releases/download/${version}/sqlite-${version}.okb",
                     },
                     required = true,
                 },
@@ -33,11 +34,13 @@ package = {
                             x86_64 = "https://gitcode.com/xlings-res/sqlite/releases/download/${version}/sqlite-${version}-linux-x86_64.tar.gz",
                             aarch64 = "https://gitcode.com/xlings-res/sqlite/releases/download/${version}/sqlite-${version}-linux-aarch64.tar.gz",
                         },
+                        openkal = "https://gitcode.com/xlings-res/sqlite/releases/download/${version}/sqlite-${version}.okb",
                     },
                     required = true,
                 },
             },
             verify = "sha256-sidecar",
+            divergence = "platform",
         },
     },
 
@@ -84,6 +87,20 @@ package = {
                 },
             },
         },
+        -- The command line alone, as an image (tools/res/build.sh, `sqlite-tools`); the library is Linux's.
+        openkal = {
+            deps = { runner = "xim:okrun@>=0.10.0" },
+            ["latest"] = { ref = "3.53.4" },
+            ["3.53.4"] = {
+                url = {
+                    GLOBAL = "https://github.com/xlings-res/sqlite/releases/download/3.53.4/sqlite-3.53.4.okb",
+                    CN     = "https://gitcode.com/xlings-res/sqlite/releases/download/3.53.4/sqlite-3.53.4.okb",
+                },
+                sha256 = { x86_64 = "dfeafe803eb0a2e516aff4b6ef18bec28b65326a40a874238849a119033ec67c", aarch64 = "dfeafe803eb0a2e516aff4b6ef18bec28b65326a40a874238849a119033ec67c" },
+            },
+        },
+        macosx  = { inherits = "openkal", deps = {"xim:okrun@>=0.10.0"} },
+        windows = { inherits = "openkal", deps = {"xim:okrun@>=0.10.0"} },
     },
 }
 
@@ -94,7 +111,12 @@ import("xim.libxpkg.path")
 import("xim.pkgindex.sysroot")
 import("xim.pkgindex.selfcontain")
 
+-- The library is built for Linux alone: every other platform takes the image, and its download is the payload, under
+-- its released name (xpkg 5.2).
+local function is_image() return pkginfo.platform() ~= "linux" end
+
 function install()
+    if is_image() then return true end
 
     selfcontain.seal(pkginfo.install_dir())
     sysroot.relocate_pkgconfig(pkginfo.install_dir(), "lib/pkgconfig")
@@ -102,6 +124,10 @@ function install()
 end
 
 function config()
+    if is_image() then
+        xvm.add("sqlite3", { file = "sqlite-" .. pkginfo.version() .. ".okb", format = "ok" })
+        return true
+    end
     local idir = pkginfo.install_dir()
     local binding = package.name .. "@" .. pkginfo.version()
 
@@ -123,6 +149,6 @@ end
 
 function uninstall()
     xvm.remove("sqlite3")
-    xvm.remove(package.name)
+    if not is_image() then xvm.remove(package.name) end
     return true
 end
