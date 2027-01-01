@@ -56,6 +56,7 @@
 # Images of openkal: one package for every system and both architectures (`<what>-<version>.okb`), built by mcpp:
 #   lua           Lua's interpreter
 #   sqlite-tools  SQLite's command line (sqlite3), the image of the package sqlite
+#   llvm-openkal  clang, lld and LLVM's binary tools, the image of the package llvm: one program of one architecture
 #
 # Repacked, no build:
 #   patchelf      NixOS/patchelf's static release binary, under one directory
@@ -386,11 +387,15 @@ APK_STATIC="build-base linux-headers"
 # compiled is upstream's tree with tools/res/images/<what> laid over it: the mcpp.toml there is the whole build, and the
 # libraries it names are mcpp-index's. mcpp is the pinned release; its home is the container's, so a build starts from nothing.
 #   image <package> <directory of the sources under $work> <words a start of it is given> <what it then prints, a regular expression>
-image() {
-    local d="$2" words="$3" prints="$4" m mcpp="/w/mcpp/bin/mcpp" okb="$out/$1-$version.okb"
+mcpp_of_images() {   # the pinned mcpp below $work/mcpp
+    local m
     m="$(input_version mcpp-openkal-bundle)"
     source_of mcpp-openkal-bundle "$m" "https://github.com/mcpp-community/mcpp/releases/download/v$m/mcpp-$m-openkal-bundle.tar.gz" "$work/mcpp.tar.gz"
     mkdir -p "$work/mcpp" && tar -xzf "$work/mcpp.tar.gz" -C "$work/mcpp" --strip-components=1
+}
+image() {
+    local d="$2" words="$3" prints="$4" mcpp="/w/mcpp/bin/mcpp" okb="$out/$1-$version.okb"
+    mcpp_of_images
     cp -R "$here/images/$what/." "$work/$d/"
     sed -i "s/@VERSION@/$version/" "$work/$d/mcpp.toml"
     debian "apt-get -qq update && apt-get -qq install -y ca-certificates >/dev/null && export HOME=/tmp/home && mkdir -p \$HOME && cd /w/$d \
@@ -413,6 +418,48 @@ sqlite-tools)
     source_of sqlite-amalgamation "$version" "https://www.sqlite.org/2026/sqlite-amalgamation-$number.zip" "$work/src.zip"
     python3 -I -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])' "$work/src.zip" "$work"
     image sqlite "sqlite-amalgamation-$number" "/tmp/t.db 'create table t(a); insert into t values (1), (2); select sum(a), sqlite_version() from t;'" "^3[|]$version$" ;;
+llvm-openkal)
+    # LLVM's multi-call program: clang, lld, llvm-ar, llvm-nm, llvm-objcopy and clang-scan-deps, each the tool it is started
+    # as, for the back ends of openkal's two architectures and of WebAssembly. The source is upstream's release with the
+    # part of mcppls-clangd's openkal series that is of LLVM and clang themselves: what LLVM decides from the host when it
+    # is compiled, an image decides when it starts. okgen, of the same repository, has LLVM's CMake build the libraries.
+    source_of llvm-project "$version" "https://github.com/llvm/llvm-project/releases/download/llvmorg-$version/llvm-project-$version.src.tar.xz" "$work/llvm.tar.xz"
+    mkdir -p "$work/llvm" "$work/mcppls-clangd"
+    tar -xJf "$work/llvm.tar.xz" -C "$work/llvm" --strip-components=1 --wildcards '*/llvm' '*/clang' '*/lld' '*/cmake' '*/third-party' '*/libc' '*/libunwind/include' '*/LICENSE.TXT'
+    rm -f "$work/llvm.tar.xz"
+    rev="$(input_version mcppls-clangd)"
+    source_of mcppls-clangd "$rev" "https://github.com/Sunrisepeak/mcppls-clangd/archive/$rev.tar.gz" "$work/mcppls-clangd.tar.gz"
+    tar -xzf "$work/mcppls-clangd.tar.gz" -C "$work/mcppls-clangd" --strip-components=1
+    git -C "$work/llvm" init -q
+    for p in 0001-FEATURE-45-ok-image 0002-FEATURE-45-ok-image-module-cache; do
+        git -C "$work/llvm" apply --include='llvm/*' --include='clang/*' "$work/mcppls-clangd/openkal/patches/$p.patch" || die "$what: $p does not apply"
+    done
+    mcpp_of_images
+    cp -R "$here/images/$what" "$work/image"
+    sed -i "s/@VERSION@/$version/" "$work/image/mcpp.toml"
+    d="llvm-$version-openkal-$arch"; run="/w/mcpp/bin/mcpp run --release --target $arch-openkal --"
+    mkdir -p "$work/$d/bin" "$work/$d/lib"
+    debian "apt-get -qq update && apt-get -qq install -y ca-certificates cmake ninja-build g++ python3 >/dev/null
+        export HOME=/tmp/home LLVM_SOURCE=/w/llvm LLVM_HOST_TOOLS=/w/host-tools/bin FORK_SUFFIX=-openkal JOBS=\$(nproc); mkdir -p \$HOME
+        cmake -G Ninja -S /w/llvm/llvm -B /w/host-tools -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS=clang -DLLVM_TARGETS_TO_BUILD=X86 \
+            -DLLVM_INCLUDE_TESTS=OFF -DLLVM_INCLUDE_BENCHMARKS=OFF -DLLVM_ENABLE_ZSTD=OFF -DLLVM_ENABLE_ZLIB=OFF -DLLVM_ENABLE_LIBXML2=OFF >/w/host-tools.log
+        ninja -C /w/host-tools llvm-tblgen llvm-min-tblgen clang-tblgen >>/w/host-tools.log || { tail -40 /w/host-tools.log; exit 1; }
+        cd /w/image && /w/mcpp/bin/mcpp build --release --target $arch-openkal
+        cp \$(ls target/$arch-openkal/*/bin/llvm.oke) /w/$d/bin/llvm
+        cp -RL \$(find target -type d -path '*/llvm/lib/clang' | head -1) /w/$d/lib/clang
+        printf 'int next(int a) { return a + 1; }\n' > /tmp/t.c
+        $run clang --version > /w/started
+        $run clang --target=$arch-unknown-linux-musl -O2 -c /tmp/t.c -o /tmp/t.o
+        $run ld.lld -r /tmp/t.o -o /tmp/u.o && $run llvm-nm /tmp/u.o >> /w/started
+        $run clang --target=wasm32 -O2 -c /tmp/t.c -o /tmp/w.o && $run wasm-ld --no-entry --export=next /tmp/w.o -o /w/next.wasm"
+    grep -q "^clang version $version$\|^clang version $version " "$work/started" || die "$what does not start as it should: $(head -3 "$work/started")"
+    grep -q ' T next$' "$work/started" || die "$what compiles and links nothing: $(tail -3 "$work/started")"
+    cp "$work/llvm/LICENSE.TXT" "$work/$d/LICENSE.TXT" 2>/dev/null || cp "$work/llvm/llvm/LICENSE.TXT" "$work/$d/LICENSE.TXT"
+    provenance "$d" "LLVM $version (llvm-project $version, mcppls-clangd $rev)"
+    file="$out/$d.tar.gz"
+    tar --sort=name --owner=0 --group=0 --numeric-owner --mtime="@${SOURCE_DATE_EPOCH:-0}" --format=gnu -cf - -C "$work" "$d" | gzip -n -9 > "$file"
+    check_factory_paths "$work/$d"
+    seal "$file" ;;
 expat|libffi|freetype|fontconfig|libpciaccess|libdrm|libxshmfence|libXau|libXdmcp|libxcb|libX11|libXext|libXfixes|libXxf86vm|wayland|elfutils|libglvnd|libllvm|llvm-dev|mesa|m4|bison|flex|gawk|gperf|pkgconf|patch|bzip2|file|pcre2|pixman|libpng|libXi|libXcursor|libXrandr|libXrender|libxkbcommon|libXinerama|libXdamage|libXft|fribidi|graphite2|libdatrie|libthai|nghttp2|libpsl|sqlite|libjpeg-turbo|util-linux|libselinux|glib|graphene|harfbuzz|cairo|libtiff|pango|gdk-pixbuf|libsoup|libepoxy|vulkan-headers|vulkan-loader|gtk4)
     # shellcheck source=graphics/res.sh
     . "$here/graphics/res.sh" ;;

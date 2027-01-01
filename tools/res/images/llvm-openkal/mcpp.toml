@@ -1,0 +1,26 @@
+# LLVM's compiler, linker and binary tools as one image: its multi-call program, which is the tool it is started as
+# (`clang++`, `ld.lld`, `llvm-ar`). llvm-project's own CMake builds the libraries with the words of mcpp's contract
+# (okgen), and mcpp links the program.
+[package]
+name = "llvm"
+version = "@VERSION@"
+license = "Apache-2.0 WITH LLVM-exception"
+description = "LLVM's compiler, linker and binary tools"
+
+[targets.llvm]
+kind = "bin"
+main = "main.cpp"
+
+[build]
+cxxflags = ["-fno-rtti", "-fno-exceptions"]
+
+[build-dependencies]
+okgen = { path = "../mcppls-clangd/openkal/okgen", tools = ["okgen"] }
+
+# zlib's interface, for compressed debug sections; openkal's headers, which LLVM's sources ask where code is an image.
+[target.'cfg(os = "openkal")'.dependencies]
+compat.zlib-ng = "2.3.3"
+mcpplibs.openkal = "*"
+
+[target.'cfg(os = "openkal")']
+platform = "openkal-platform@0.34.8"

@@ -49,7 +49,7 @@ gitany = xpkg_ci.gitany_client  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 # What tools/res/build.sh calls a resource, where its releases live.
-PACKAGE = {"kernel-virt": "linux-kernel-virt", "sqlite-tools": "sqlite"}
+PACKAGE = {"kernel-virt": "linux-kernel-virt", "sqlite-tools": "sqlite", "llvm-openkal": "llvm"}
 # A region: the host its API answers on, and gitany's name for the platform.
 REGIONS = {"global": gitany.GITHUB, "cn": gitany.GITCODE}
 PLATFORM = {"global": "github", "cn": "gitcode"}
