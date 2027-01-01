@@ -51,10 +51,12 @@ def _latest_refs(source: str) -> dict[str, str]:
     refs = {}
     for platform in ("linux", "macosx", "windows"):
         body = _table_body(xpm, platform)
-        match = re.search(
-            r'\["latest"\]\s*=\s*\{\s*ref\s*=\s*"([^"]+)"',
-            body,
-        )
+        latest = r'\["latest"\]\s*=\s*\{\s*ref\s*=\s*"([^"]+)"'
+        match = re.search(latest, body)
+        # A table that inherits another one has its latest, where it states none.
+        inherits = None if match else re.search(r'\binherits\s*=\s*"([a-z]+)"', body)
+        if inherits:
+            match = re.search(latest, _table_body(xpm, inherits.group(1)))
         if match:
             refs[platform] = match.group(1)
     return refs

@@ -23,13 +23,43 @@ one archive with one top-level directory holding
 
 The archive is the same file for every system, so its sha256 is one value.
 
+## Its platform
+
+An image is no system's program, and its recipe says so: `openkal` is a platform of `xpm`, equal to `linux`, `macosx`
+and `windows` (xpkg spec, section 4.10). The versions are in that table alone.
+
+```lua
+xpm = {
+    openkal = {
+        deps = { runner = "xim:okrun@>=0.10.0" },
+        ["latest"] = { ref = "5.5.1" },
+        ["5.5.1"] = { url = { GLOBAL = "...", CN = "..." }, sha256 = { x86_64 = "<h>", aarch64 = "<h>" } },
+    },
+    linux   = { inherits = "openkal", deps = { "xim:okrun@>=0.10.0" } },
+    macosx  = { inherits = "openkal", deps = { "xim:okrun@>=0.10.0" } },
+    windows = { inherits = "openkal", deps = { "xim:okrun@>=0.10.0" } },
+}
+```
+
+- A client takes a package from its own system first and from `openkal` after it, or in the order an environment states
+  (`platforms = ["openkal", "host"]`), and a person names one with `--platform openkal`. A package may have both: the
+  system's own program in `linux`, the image in `openkal`.
+- What starts the image is `deps.runner` and no dependency of `openkal`: a system that starts images itself takes none.
+  Without the key the runner is `xim:okrun`, whichever version.
+- The three rows below it are for clients before xlings 2027.1.2.1, which look their own system up. They hold no
+  `latest`; versions of an earlier form, one archive a system, stay in them. They go when the index's lowest client takes
+  packages from `openkal` itself (`index-compat.json`). A recipe whose versions are a local table names that table for each
+  platform instead.
+- `tests/test_openkal_platform.py` checks these. A new version is written into `openkal` alone, by the package's release
+  or by the updater (`extensions.autoupdate`, whose `url` is declared for `openkal`).
+
 ## The xpkg
 
 - `archs` names the architectures whose images the package holds.
-- `linux`, `macosx` and `windows` each name the same URL and the same sha256.
-- A package that does not carry its loader depends on it in each table:
-  `deps = { "xim:okrun" }`. A `--mode self-contained` package carries the loader
-  of each system it names and depends on nothing.
+- `openkal` names the URL and its sha256, and the systems read that table.
+- A package that does not carry its loader states it as the runner. A
+  `--mode self-contained` package carries the loader of each system it names and
+  states none.
 - `install()` moves the archive's one top-level directory to the install
   directory; `config()` registers the launcher with xvm: `bindir` is `bin/`,
   and on Windows the command is the `.cmd` launcher (`alias = "<name>.cmd"`).

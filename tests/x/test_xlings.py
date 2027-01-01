@@ -40,10 +40,9 @@ class TestStatic:
 
     @pytest.mark.static
     def test_recent_versions_use_xlings_res(self, meta):
-        # Version-agnostic: the `latest` entry in every platform block is either the historical
-        # XLINGS_RES shape or the okb-only entry `bump_index.py` writes (design 2026-12-16 D137):
-        # one `.okb` URL template for GLOBAL/CN and the same digest for every arch in the block.
-        # A few stable historical versions stay XLINGS_RES. Avoids going stale on each bump.
+        # Version-agnostic: `latest` is the okb-only entry `bump_index.py` writes into `xpm.openkal` (design 2026-12-16
+        # D137): one `.okb` URL template for GLOBAL/CN and the same digest for every arch. The systems read that table beside
+        # their own archives of before it, of which a few stable versions stay XLINGS_RES. Avoids going stale on each bump.
         def platform_block(platform, next_platform):
             start = meta.raw_content.index(f"        {platform} = {{", meta.raw_content.index("    xpm = {"))
             if next_platform is None:
@@ -52,14 +51,7 @@ class TestStatic:
             return meta.raw_content[start:end]
 
         stable_versions = ("0.4.44", "0.4.43", "0.4.42", "0.4.41", "0.4.40")
-        # The architectures bump_index.py writes for the latest release: Windows on ARM64 from
-        # 2026.12.20.1, whose okb carries the windows-aarch64 runner and door.
-        expected_arches = {
-            "linux": {"x86_64", "aarch64"},
-            "macosx": {"aarch64"},
-            "windows": {"x86_64", "aarch64"},
-        }
-        for platform, next_platform in (("linux", "macosx"), ("macosx", "windows"), ("windows", None)):
+        for platform, next_platform in (("openkal", "linux"),):
             block = platform_block(platform, next_platform)
             m = re.search(r'\["latest"\]\s*=\s*\{\s*ref\s*=\s*"([0-9.]+)"\s*\}', block)
             assert m, f"no `latest` ref in {platform} block"
@@ -73,17 +65,17 @@ class TestStatic:
                 for arch, digest in re.findall(
                     r'\b(x86_64|aarch64)\s*=\s*"([0-9a-fA-F]{64})"', entry)
             }
-            assert set(hashes) == expected_arches[platform]
-            if re.search(r'url\s*=\s*"XLINGS_RES"', entry):
-                pass  # historical platform-archive entry
-            else:
-                assert re.search(
-                    r'GLOBAL\s*=\s*"https://github\.com/xlings-res/xlings/releases/download/'
-                    r'\$\{version\}/\$\{name\}-\$\{version\}\.okb"', entry), entry
-                assert re.search(
-                    r'CN\s*=\s*"https://gitcode\.com/xlings-res/xlings/releases/download/'
-                    r'\$\{version\}/\$\{name\}-\$\{version\}\.okb"', entry), entry
-                assert len(set(hashes.values())) == 1, "one .okb has one digest for every arch"
+            assert set(hashes) == {"x86_64", "aarch64"}
+            assert re.search(
+                r'GLOBAL\s*=\s*"https://github\.com/xlings-res/xlings/releases/download/'
+                r'\$\{version\}/\$\{name\}-\$\{version\}\.okb"', entry), entry
+            assert re.search(
+                r'CN\s*=\s*"https://gitcode\.com/xlings-res/xlings/releases/download/'
+                r'\$\{version\}/\$\{name\}-\$\{version\}\.okb"', entry), entry
+            assert len(set(hashes.values())) == 1, "one .okb has one digest for every arch"
+        for platform, next_platform in (("linux", "macosx"), ("macosx", "windows"), ("windows", None)):
+            block = platform_block(platform, next_platform)
+            assert 'inherits = "openkal"' in block and '["latest"]' not in block, platform
             for version in stable_versions:
                 assert re.search(rf'\["{re.escape(version)}"\]\s*=\s*(?:"XLINGS_RES"|\{{\s*url\s*=\s*"XLINGS_RES")', block)
 

@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[2]
 import sys
 sys.path.insert(0, str(ROOT))
 from tools.autoupdate_policy import rollout_reason
-from tools.ci_targets import native_runner
+from tools.ci_targets import runners
 
 
 def git(*args):
@@ -66,7 +66,7 @@ def audit():
                 for arch in arches:
                     hosts = shared_arches(info, info['platforms'][platform]['entries'][xim.latest_refs(info)[platform]], next(iter(arches[arch].values()))) if arch == 'shared' else {arch}
                     for host in hosts:
-                        targets = installation_targets if native_runner(platform, host) else resource_only_targets
+                        targets = installation_targets if runners(platform, host) else resource_only_targets
                         targets.add(f'{platform}/{host}')
             enabled.append(info['id'])
             rows.append({**row, 'id': info['id'], 'status': 'enabled',
@@ -123,7 +123,8 @@ def candidates(base):
             before = None
         for platform, data in info['platforms'].items():
             previous = before.fields.get(platform) if before else None
-            old = set(previous.fields) if previous else set()
+            # A table the package did not have may hold entries that others had: what was moved is no candidate.
+            old = set(previous.fields) if previous else xim.moved_entries(before.fields if before else {}, data['entries'])
             for version, entry in data['entries'].items():
                 if version in old or not ordered(version):
                     continue
@@ -131,11 +132,8 @@ def candidates(base):
                 if not arches:
                     arches = shared_arches(info, entry)
                 for arch in sorted(arches):
-                    runner = native_runner(platform, arch)
-                    if runner is None:
-                        continue
-                    jobs.append({'id': info['id'], 'path': filename, 'version': version,
-                                 'platform': platform, 'arch': arch, 'os': runner})
+                    jobs += [{'id': info['id'], 'path': filename, 'version': version,
+                              'platform': platform, 'arch': arch, 'os': runner} for runner in runners(platform, arch)]
     return {'include': jobs}
 
 

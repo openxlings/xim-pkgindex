@@ -56,6 +56,7 @@ package = {
     xvm_enable = true,
 
     xpm = {
+        openkal = versions,
         linux = versions,
         macosx = versions,
         windows = versions,
