@@ -125,7 +125,17 @@ package = {
                 GLOBAL = "https://github.com/mcpplibs/openkal-image/releases/download/${version}/okrun-${version}-linux-${arch}.zip",
                 CN = "https://gitcode.com/xlings-res/okrun/releases/download/${version}/okrun-${version}-linux-${arch}.zip",
             },
-            ["latest"] = { ref = "0.10.11" },
+            ["latest"] = { ref = "0.10.12" },
+            ["0.10.12"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.12/okrun-0.10.12-linux-${arch}.zip",
+                    CN = "https://gitcode.com/xlings-res/okrun/releases/download/0.10.12/okrun-0.10.12-linux-${arch}.zip",
+                },
+                sha256 = {
+                    ["aarch64"] = "8212081fcb2db54eb30ee5e598dc93a18a8b811c309df0c45c5347e557567e2d",
+                    ["x86_64"] = "edc91602a8869d61d2bfa81149e2df459e411cd3b851e8bf47ef85ba66a24a9e",
+                },
+            },
             ["0.10.11"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.11/okrun-0.10.11-linux-${arch}.zip",
@@ -486,7 +496,16 @@ package = {
                 GLOBAL = "https://github.com/mcpplibs/openkal-image/releases/download/${version}/okrun-${version}-macos-${arch}.zip",
                 CN = "https://gitcode.com/xlings-res/okrun/releases/download/${version}/okrun-${version}-macos-${arch}.zip",
             },
-            ["latest"] = { ref = "0.10.11" },
+            ["latest"] = { ref = "0.10.12" },
+            ["0.10.12"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.12/okrun-0.10.12-macos-${arch}.zip",
+                    CN = "https://gitcode.com/xlings-res/okrun/releases/download/0.10.12/okrun-0.10.12-macos-${arch}.zip",
+                },
+                sha256 = {
+                    ["aarch64"] = "c2b8255397602773d7b595fb2831884311402363d149eb9b37e07977a7e9a84a",
+                },
+            },
             ["0.10.11"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.11/okrun-0.10.11-macos-${arch}.zip",
@@ -806,7 +825,17 @@ package = {
                 GLOBAL = "https://github.com/mcpplibs/openkal-image/releases/download/${version}/okrun-${version}-windows-${arch}.zip",
                 CN = "https://gitcode.com/xlings-res/okrun/releases/download/${version}/okrun-${version}-windows-${arch}.zip",
             },
-            ["latest"] = { ref = "0.10.11" },
+            ["latest"] = { ref = "0.10.12" },
+            ["0.10.12"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.12/okrun-0.10.12-windows-${arch}.zip",
+                    CN = "https://gitcode.com/xlings-res/okrun/releases/download/0.10.12/okrun-0.10.12-windows-${arch}.zip",
+                },
+                sha256 = {
+                    ["aarch64"] = "4a75cb02f36c1f9aa791ea7b783411d68a63b125a0e9652d48238914fa460b67",
+                    ["x86_64"] = "33cf1cd4ca126639e7c19a255004e3cae35241a97789c1fd78f33fef089cbce3",
+                },
+            },
             ["0.10.11"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.11/okrun-0.10.11-windows-${arch}.zip",
