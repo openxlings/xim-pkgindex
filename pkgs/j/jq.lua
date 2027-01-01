@@ -56,7 +56,10 @@ package = {
             deps = { runner = "xim:okrun@>=0.10.0" },
             ["latest"] = { ref = "1.8.2" },
             ["1.8.2"] = {
-                url = "https://github.com/xlings-res/jq/releases/download/1.8.2/jq-1.8.2.okb",
+                url = {
+                    GLOBAL = "https://github.com/xlings-res/jq/releases/download/1.8.2/jq-1.8.2.okb",
+                    CN     = "https://gitcode.com/xlings-res/jq/releases/download/1.8.2/jq-1.8.2.okb",
+                },
                 sha256 = { x86_64 = "21b8fdf543b566f0911a9afe06f60e2feac6f5e7d95a69f955a62b2efca09f4a", aarch64 = "21b8fdf543b566f0911a9afe06f60e2feac6f5e7d95a69f955a62b2efca09f4a" },
             },
         },
