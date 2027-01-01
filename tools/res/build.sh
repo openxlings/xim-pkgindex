@@ -55,6 +55,9 @@
 #
 # Images of openkal, `<package>-openkal`: the package of that name on the platform openkal, built by mcpp (docs/14):
 #   busybox-openkal  the shell and the common commands
+#   curl-openkal     curl's command
+#   git-openkal      git, with its templates and the scripts of `git submodule`
+#   jq-openkal       jq
 #   llvm-openkal     clang, lld and LLVM's binary tools: one program of one architecture
 #   lua-openkal      Lua's interpreter
 #   sqlite-openkal   SQLite's command line (sqlite3)
@@ -384,15 +387,17 @@ check_elf_hygiene() { # [--strict-tmp] <dir> -> reject RPATH/RUNPATH, DWARF .deb
 
 APK_STATIC="build-base linux-headers"
 
-# An image of openkal: the program for both architectures in one file, `<package>-<version>.okb`, which runs on every
-# system (docs/14). What is compiled is upstream's tree with tools/res/images/<package> laid over it: the mcpp.toml there
-# is the whole build, and the libraries it names are mcpp-index's. mcpp is the pinned release; its home is the container's,
-# so a build starts from nothing. Each architecture's machine builds both images and starts its own: the two files are the
-# same bytes, or the second is not published.
+# An image of openkal: the program for both architectures in one file, which runs on every system (docs/14). What is
+# compiled is upstream's tree with tools/res/images/<package> laid over it: the mcpp.toml there is the whole build, and
+# the libraries it names are mcpp-index's. mcpp is the pinned release; its home is the container's, so a build starts
+# from nothing. Each architecture's machine builds both images and starts its own: the two files are the same bytes, or
+# the second is not published.
 #   image <directory of the sources under $work> <words a start of it is given> <what it then prints, a regular
 #         expression> [<what is done in that directory before the build>]
-# Where tools/res/images/<package> has a check.sh, it says what else the image has to do: it is given the words that
+# tools/res/images/<package>/check.sh, where there is one, says what else the image has to do: it is given the words that
 # start the image, by a name that follows them (`<okrun> --argv0=<name> -- <image>` is `$1<name>$2`), and ends with 0.
+# The resource is `<package>-<version>.okb`. Where what is done before the build leaves a directory `payload`, the files
+# beside the program, it is `<package>-<version>-openkal.tar.gz`: that directory, with the image as bin/<package>.
 mcpp_of_images() {   # the pinned mcpp below $work/mcpp
     local m
     m="$(input_version mcpp-openkal-bundle)"
@@ -400,20 +405,27 @@ mcpp_of_images() {   # the pinned mcpp below $work/mcpp
     mkdir -p "$work/mcpp" && tar -xzf "$work/mcpp.tar.gz" -C "$work/mcpp" --strip-components=1
 }
 image() {
-    local package="${what%-openkal}" d="$1" words="$2" prints="$3" before="${4:-true}" mcpp="/w/mcpp/bin/mcpp" okb
-    okb="$out/$package-$version.okb"
+    local package="${what%-openkal}" d="$1" words="$2" prints="$3" before="${4:-true}" mcpp="/w/mcpp/bin/mcpp" file
     mcpp_of_images
     cp -R "$here/images/$package/." "$work/$d/"
-    grep -rlF '@VERSION@' "$work/$d" --include='*.toml' --include='*.h' | xargs sed -i "s/@VERSION@/$version/"
+    grep -rlE '@(VERSION|PLATFORM)@' "$work/$d" --include='*.toml' --include='*.h' \
+        | xargs sed -i -e "s/@VERSION@/${version%-*}/" -e "s/@PLATFORM@/openkal-platform@$(input_version openkal-platform)/"
     debian "apt-get -qq update && apt-get -qq install -y ca-certificates >/dev/null && export HOME=/tmp/home && mkdir -p \$HOME && cd /w/$d \
         && { $before; } \
         && $mcpp pack --pkg-format okb --release --target x86_64-openkal --target aarch64-openkal \
         && $mcpp run --release --target $arch-openkal -- $words > /w/started \
-        && { [ ! -f check.sh ] || sh check.sh \"\$(find /w/mcpp \$HOME -path '*/xim-x-okrun/*/bin/okrun' | tail -n 1) --argv0=\" \
-                \" -- \$PWD/\$(find target/$arch-openkal -name '*.oke' | head -n 1)\"; }"
+        && mkdir -p payload/bin && cp target/dist/*.okb payload/bin/$package && chmod 755 payload/bin/$package \
+        && { [ ! -f check.sh ] || sh check.sh \"\$(find /w/mcpp \$HOME -path '*/xim-x-okrun/*/bin/okrun' | tail -n 1) --argv0=\" \" -- \$PWD/payload/bin/$package\"; }"
     grep -qE "$prints" "$work/started" || die "$what does not do as it should: $(head -3 "$work/started")"
-    cp "$work/$d/target/dist/"*.okb "$okb"
-    seal "$okb"
+    if [ "$(ls "$work/$d/payload")" = bin ]; then
+        file="$out/$package-$version.okb"
+        cp "$work/$d/payload/bin/$package" "$file"
+    else
+        mv "$work/$d/payload" "$work/$package-$version-openkal"
+        file="$out/$package-$version-openkal.tar.gz"
+        tar --sort=name --owner=0 --group=0 --numeric-owner --mtime="@${SOURCE_DATE_EPOCH:-0}" --format=gnu -cf - -C "$work" "$package-$version-openkal" | gzip -n -9 > "$file"
+    fi
+    seal "$file"
 }
 
 case "$what" in
@@ -428,48 +440,40 @@ sqlite-openkal)
     source_of sqlite-amalgamation "$version" "https://www.sqlite.org/2026/sqlite-amalgamation-$number.zip" "$work/src.zip"
     python3 -I -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])' "$work/src.zip" "$work"
     image "sqlite-amalgamation-$number" "/tmp/t.db 'create table t(a); insert into t values (1), (2); select sum(a), sqlite_version() from t;'" "^3[|]$version$" ;;
+jq-openkal)
+    source_of jq "$version" "https://github.com/jqlang/jq/releases/download/jq-$version/jq-$version.tar.gz" "$work/src.tar.gz"
+    tar -xzf "$work/src.tar.gz" -C "$work"
+    image "jq-$version" "-n '6 * 7'" '^42$' "sh prepare.sh" ;;
 busybox-openkal)
     source_of busybox "$version" "https://busybox.net/downloads/busybox-$version.tar.bz2" "$work/src.tar.bz2"
     tar -xjf "$work/src.tar.bz2" -C "$work"
     image "busybox-$version" "sh -c 'echo \$((6 * 7))'" '^42$' "apt-get -qq install -y gcc libc6-dev make >/dev/null && sh prepare.sh" ;;
+curl-openkal)
+    # libcurl is mcpp-index's, and the command is of its version.
+    source_of curl-openkal "$version" "https://curl.se/download/curl-$version.tar.xz" "$work/src.tar.xz"
+    tar -xJf "$work/src.tar.xz" -C "$work"
+    image "curl-$version" "--version" "^curl $version \(openkal\)" ;;
+git-openkal)
+    source_of git "${version%-*}" "https://mirrors.edge.kernel.org/pub/software/scm/git/git-${version%-*}.tar.xz" "$work/src.tar.xz"
+    tar -xJf "$work/src.tar.xz" -C "$work"
+    image "git-${version%-*}" "--version" "^git version ${version%-*}$" "apt-get -qq install -y make >/dev/null && sh prepare.sh" ;;
 llvm-openkal)
-    # LLVM's multi-call program: clang, lld, llvm-ar, llvm-nm, llvm-objcopy and clang-scan-deps, each the tool it is started
-    # as, for the back ends of openkal's two architectures and of WebAssembly. The source is upstream's release with the
-    # part of mcppls-clangd's openkal series that is of LLVM and clang themselves: what LLVM decides from the host when it
-    # is compiled, an image decides when it starts. okgen, of the same repository, has LLVM's CMake build the libraries.
+    # LLVM's multi-call program: clang, lld and the binary tools, each the tool it is started as, for the back ends of
+    # openkal's two architectures and of WebAssembly. The port, the build and what is asked of the result are
+    # llvm-openkal's (tools/image.sh); the source is upstream's release.
     source_of llvm-project "$version" "https://github.com/llvm/llvm-project/releases/download/llvmorg-$version/llvm-project-$version.src.tar.xz" "$work/llvm.tar.xz"
-    mkdir -p "$work/llvm" "$work/mcppls-clangd"
-    tar -xJf "$work/llvm.tar.xz" -C "$work/llvm" --strip-components=1 --wildcards '*/llvm' '*/clang' '*/lld' '*/cmake' '*/third-party' '*/libc' '*/libunwind/include' '*/LICENSE.TXT'
+    mkdir -p "$work/llvm" "$work/port"
+    tar -xJf "$work/llvm.tar.xz" -C "$work/llvm" --strip-components=1 --wildcards '*/llvm' '*/clang' '*/lld' '*/cmake' '*/third-party' '*/libc' '*/libunwind/include'
     rm -f "$work/llvm.tar.xz"
-    rev="$(input_version mcppls-clangd)"
-    source_of mcppls-clangd "$rev" "https://github.com/Sunrisepeak/mcppls-clangd/archive/$rev.tar.gz" "$work/mcppls-clangd.tar.gz"
-    tar -xzf "$work/mcppls-clangd.tar.gz" -C "$work/mcppls-clangd" --strip-components=1
-    git -C "$work/llvm" init -q
-    for p in 0001-FEATURE-45-ok-image 0002-FEATURE-45-ok-image-module-cache; do
-        git -C "$work/llvm" apply --include='llvm/*' --include='clang/*' "$work/mcppls-clangd/openkal/patches/$p.patch" || die "$what: $p does not apply"
-    done
+    rev="$(input_version llvm-openkal)"
+    source_of llvm-openkal "$rev" "https://github.com/openkal-org/llvm-openkal/archive/$rev.tar.gz" "$work/port.tar.gz"
+    tar -xzf "$work/port.tar.gz" -C "$work/port" --strip-components=1
     mcpp_of_images
-    cp -R "$here/images/llvm" "$work/image"
-    sed -i "s/@VERSION@/$version/" "$work/image/mcpp.toml"
-    d="llvm-$version-openkal-$arch"; run="/w/mcpp/bin/mcpp run --release --target $arch-openkal --"
-    mkdir -p "$work/$d/bin" "$work/$d/lib"
-    debian "apt-get -qq update && apt-get -qq install -y ca-certificates cmake ninja-build g++ python3 >/dev/null
-        export HOME=/tmp/home LLVM_SOURCE=/w/llvm LLVM_HOST_TOOLS=/w/host-tools/bin FORK_SUFFIX=-openkal JOBS=\$(nproc); mkdir -p \$HOME
-        cmake -G Ninja -S /w/llvm/llvm -B /w/host-tools -DCMAKE_BUILD_TYPE=Release -DLLVM_ENABLE_PROJECTS=clang -DLLVM_TARGETS_TO_BUILD=X86 \
-            -DLLVM_INCLUDE_TESTS=OFF -DLLVM_INCLUDE_BENCHMARKS=OFF -DLLVM_ENABLE_ZSTD=OFF -DLLVM_ENABLE_ZLIB=OFF -DLLVM_ENABLE_LIBXML2=OFF >/w/host-tools.log
-        ninja -C /w/host-tools llvm-tblgen llvm-min-tblgen clang-tblgen >>/w/host-tools.log || { tail -40 /w/host-tools.log; exit 1; }
-        cd /w/image && /w/mcpp/bin/mcpp build --release --target $arch-openkal
-        cp \$(ls target/$arch-openkal/*/bin/llvm.oke) /w/$d/bin/llvm
-        cp -RL \$(find target -type d -path '*/llvm/lib/clang' | head -1) /w/$d/lib/clang
-        printf 'int next(int a) { return a + 1; }\n' > /tmp/t.c
-        $run clang --version > /w/started
-        $run clang --target=$arch-unknown-linux-musl -O2 -c /tmp/t.c -o /tmp/t.o
-        $run ld.lld -r /tmp/t.o -o /tmp/u.o && $run llvm-nm /tmp/u.o >> /w/started
-        $run clang --target=wasm32 -O2 -c /tmp/t.c -o /tmp/w.o && $run wasm-ld --no-entry --export=next /tmp/w.o -o /w/next.wasm"
-    grep -q "^clang version $version$\|^clang version $version " "$work/started" || die "$what does not start as it should: $(head -3 "$work/started")"
-    grep -q ' T next$' "$work/started" || die "$what compiles and links nothing: $(tail -3 "$work/started")"
-    cp "$work/llvm/LICENSE.TXT" "$work/$d/LICENSE.TXT" 2>/dev/null || cp "$work/llvm/llvm/LICENSE.TXT" "$work/$d/LICENSE.TXT"
-    provenance "$d" "LLVM $version (llvm-project $version, mcppls-clangd $rev)"
+    d="llvm-$version-openkal-$arch"
+    debian "apt-get -qq update && apt-get -qq install -y ca-certificates cmake ninja-build g++ git python3 >/dev/null
+        export HOME=/tmp/home PATH=/w/mcpp/bin:\$PATH; mkdir -p \$HOME; git config --global --add safe.directory /w/llvm
+        /w/port/tools/image.sh $version /w/llvm $arch /w/$d"
+    provenance "$d" "LLVM $version (llvm-project $version, llvm-openkal $rev)"
     file="$out/$d.tar.gz"
     tar --sort=name --owner=0 --group=0 --numeric-owner --mtime="@${SOURCE_DATE_EPOCH:-0}" --format=gnu -cf - -C "$work" "$d" | gzip -n -9 > "$file"
     check_factory_paths "$work/$d"

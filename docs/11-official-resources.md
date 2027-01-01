@@ -58,7 +58,8 @@ architecture it is for. The `res-build` workflow runs it on `ubuntu-24.04` and
 - a program for every system is an image of openkal, the resource `<package>-openkal`: `tools/res/images/<package>` is
   laid over the upstream source and built by the pinned mcpp for both architectures into one `<package>-<version>.okb`
   ([openkal programs](14-openkal-programs.md)). Each architecture's machine builds the file and starts its own image;
-  the second file is the same bytes or is refused;
+  the second file is the same bytes or is refused. mcpp and the platform the images are for are inputs as the sources
+  are (`tools/res/inputs.txt`);
 - every build checks what it made — it runs, it is static where it says so, it
   needs only glibc where it links it, it holds no hard link — before it is an
   artifact;

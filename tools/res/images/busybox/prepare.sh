@@ -28,6 +28,9 @@ yes '' | make oldconfig > /dev/null 2>&1 || true
 
 # Built once for this machine: Kbuild then has generated its headers, and its objects are the units of the image.
 make -j"$(nproc)" busybox > build.log 2>&1 || { tail -30 build.log >&2; exit 1; }
+mkdir -p payload/share/busybox
+./busybox --list > payload/share/busybox/applets   # the names the package's install() makes beside the program
+cp LICENSE payload/
 find applets archival console-tools coreutils debianutils editors findutils libbb libpwdgrp miscutils networking \
     procps shell util-linux -name '*.o' ! -name 'built-in.o' | sed 's/o$/c/' | sort > units
 : > units.toml

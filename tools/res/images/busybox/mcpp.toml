@@ -21,4 +21,4 @@ kind = "bin"
 main = "applets/applets.c"
 
 [target.'cfg(os = "openkal")']
-platform = "openkal-platform@0.34.8"
+platform = "@PLATFORM@"

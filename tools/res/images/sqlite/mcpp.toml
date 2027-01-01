@@ -13,3 +13,6 @@ cflags = ["-DSQLITE_THREADSAFE=1", "-DSQLITE_ENABLE_FTS5", "-DSQLITE_ENABLE_RTRE
 [targets.sqlite3]
 kind = "bin"
 main = "shell.c"
+
+[target.'cfg(os = "openkal")']
+platform = "@PLATFORM@"
