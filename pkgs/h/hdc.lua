@@ -59,12 +59,20 @@ package = {
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
-import("xim.libxpkg.elf")
+import("xim.libxpkg.elfpatch")
+import("xim.libxpkg.fs")
 import("xim.libxpkg.path")
 
+function install()
+    local dir = pkginfo.install_dir()
+    if pkginfo.platform() == "linux" then
+        -- glibc's loader, the libraries of its dependencies, and the one beside the program.
+        elfpatch.set({ interp_from = "linux-x86_64-glibc", extra_rpath = { dir } })
+    end
+    return fs.is_file(path.join(dir, pkginfo.platform() == "windows" and "hdc.exe" or "hdc"))
+end
+
 function config()
-    -- The program finds the library beside it by its own directory, which the run path of its dependencies replaced.
-    if pkginfo.platform() == "linux" then elf.edit(path.join(pkginfo.install_dir(), "hdc"), { rpath = { add = "$ORIGIN", kind = "rpath" } }) end
     xvm.add("hdc", { bindir = pkginfo.install_dir() })
     return true
 end
