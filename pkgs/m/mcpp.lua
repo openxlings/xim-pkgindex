@@ -74,6 +74,7 @@ package = {
         -- The release's okb: the images of both architectures in one file, which every system starts (written by mcpp's
         -- release, .github/tools/index_pr.py). The systems read this table beside the versions that are archives of their own.
         openkal = {
+            deps = { runner = "xim:okrun@>=0.10.0" },
             ["latest"] = { ref = "2027.1.2.1" },
             ["2026.12.20.1"] = {
                 aarch64 = {
@@ -318,6 +319,7 @@ package = {
         },
         linux = {
             inherits = "openkal",
+            deps = { "xim:okrun@>=0.10.0" },
             ["2026.10.21.1"] = {
                 url = "XLINGS_RES",
                 sha256 = {
@@ -2659,6 +2661,7 @@ package = {
         },
         macosx = {
             inherits = "openkal",
+            deps = { "xim:okrun@>=0.10.0" },
             ["2026.10.21.1"] = {
                 url = "XLINGS_RES",
                 sha256 = {
@@ -4189,6 +4192,7 @@ package = {
         },
         windows = {
             inherits = "openkal",
+            deps = { "xim:okrun@>=0.10.0" },
             ["2026.10.21.1"] = {
                 url = "XLINGS_RES",
                 sha256 = {
