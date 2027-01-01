@@ -31,13 +31,13 @@ package = {
             resources = {
                 GLOBAL = {
                     url = {
-                        linux = "https://github.com/xlings-res/terminfo/releases/download/${version}/terminfo-${version}.tar.gz",
+                        openkal = "https://github.com/xlings-res/terminfo/releases/download/${version}/terminfo-${version}.tar.gz",
                     },
                     required = true,
                 },
                 CN = {
                     url = {
-                        linux = "https://gitcode.com/xlings-res/terminfo/releases/download/${version}/terminfo-${version}.tar.gz",
+                        openkal = "https://gitcode.com/xlings-res/terminfo/releases/download/${version}/terminfo-${version}.tar.gz",
                     },
                     required = true,
                 },
@@ -47,7 +47,9 @@ package = {
     },
 
     xpm = {
-        linux = {
+        -- Data, the same wherever it is read: the table is openkal's, for a system that starts images alone, and Linux has it
+        -- as its own.
+        openkal = {
             ["latest"] = { ref = "6.6.20261010" },
             ["6.6.20261010"] = {
                 url = {
@@ -60,6 +62,9 @@ package = {
                 },
             },
         },
+        linux = { inherits = "openkal" },
+        macosx = { inherits = "openkal" },
+        windows = { inherits = "openkal" },
     },
 }
 

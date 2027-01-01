@@ -25,7 +25,8 @@ package = {
     archs = {"aarch64", "x86_64"},
 
     xpm = {
-        linux = {
+        -- The library of openkal's images, the same on every system that starts or builds them.
+        openkal = {
             exports = { runtime = { abi = "openkal-${arch}", libdirs = { "lib/${arch}" } } },
             ["latest"] = { ref = "1.0.4" },
             ["1.0.4"] = {
@@ -79,84 +80,9 @@ package = {
                 },
             },
         },
-        macosx = {
-            exports = { runtime = { abi = "openkal-${arch}", libdirs = { "lib/${arch}" } } },
-            ["latest"] = { ref = "1.0.4" },
-            ["1.0.4"] = {
-                url = {
-                    GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.4/libokrt-1.0.4.tar.gz",
-                    CN = "https://gitcode.com/xlings-res-3/libokrt/releases/download/1.0.4/libokrt-1.0.4.tar.gz",
-                },
-                sha256 = "05ae46e9715818599be6f8c8a4ad42ea5afdd3707dcaeeec292ce9fdde46f1a2",
-            },
-            ["1.0.3"] = {
-                url = {
-                    GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.3/libokrt-1.0.3.tar.gz",
-                    CN = "https://gitcode.com/xlings-res-3/libokrt/releases/download/1.0.3/libokrt-1.0.3.tar.gz",
-                },
-                sha256 = "089fa830f18c56f54cc9f51179af8453f202a7a950bbc24a8255f2e790c8b386",
-            },
-            ["1.0.2"] = {
-                url = {
-                    GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.2/libokrt-1.0.2.tar.gz",
-                    CN = "https://gitcode.com/xlings-res-3/libokrt/releases/download/1.0.2/libokrt-1.0.2.tar.gz",
-                },
-                sha256 = "234cae80c8ac55e9c41877f86fb43fedc4160ac896f0e168a9c715dc9992c90c",
-            },
-            ["1.0.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.1/libokrt-1.0.1.tar.gz",
-                    CN = "https://gitcode.com/xlings-res-3/libokrt/releases/download/1.0.1/libokrt-1.0.1.tar.gz",
-                },
-                sha256 = "f0b2c20b084e255cad2a0ec1c9192b1444012d2b597e4b55cb2ae9b0f70e1e15",
-            },
-            ["1.0.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
-                    CN = "https://gitcode.com/xlings-res-3/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
-                },
-                sha256 = "49d8fbcfa6fbec017d22e199dbfcfc80c7e3c14cadb262cb324fbedbdc4891af",
-            },
-        },
-        windows = {
-            exports = { runtime = { abi = "openkal-${arch}", libdirs = { "lib/${arch}" } } },
-            ["latest"] = { ref = "1.0.4" },
-            ["1.0.4"] = {
-                url = {
-                    GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.4/libokrt-1.0.4.tar.gz",
-                    CN = "https://gitcode.com/xlings-res-3/libokrt/releases/download/1.0.4/libokrt-1.0.4.tar.gz",
-                },
-                sha256 = "05ae46e9715818599be6f8c8a4ad42ea5afdd3707dcaeeec292ce9fdde46f1a2",
-            },
-            ["1.0.3"] = {
-                url = {
-                    GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.3/libokrt-1.0.3.tar.gz",
-                    CN = "https://gitcode.com/xlings-res-3/libokrt/releases/download/1.0.3/libokrt-1.0.3.tar.gz",
-                },
-                sha256 = "089fa830f18c56f54cc9f51179af8453f202a7a950bbc24a8255f2e790c8b386",
-            },
-            ["1.0.2"] = {
-                url = {
-                    GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.2/libokrt-1.0.2.tar.gz",
-                    CN = "https://gitcode.com/xlings-res-3/libokrt/releases/download/1.0.2/libokrt-1.0.2.tar.gz",
-                },
-                sha256 = "234cae80c8ac55e9c41877f86fb43fedc4160ac896f0e168a9c715dc9992c90c",
-            },
-            ["1.0.1"] = {
-                url = {
-                    GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.1/libokrt-1.0.1.tar.gz",
-                    CN = "https://gitcode.com/xlings-res-3/libokrt/releases/download/1.0.1/libokrt-1.0.1.tar.gz",
-                },
-                sha256 = "f0b2c20b084e255cad2a0ec1c9192b1444012d2b597e4b55cb2ae9b0f70e1e15",
-            },
-            ["1.0.0"] = {
-                url = {
-                    GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
-                    CN = "https://gitcode.com/xlings-res-3/libokrt/releases/download/1.0.0/libokrt-1.0.0.tar.gz",
-                },
-                sha256 = "49d8fbcfa6fbec017d22e199dbfcfc80c7e3c14cadb262cb324fbedbdc4891af",
-            },
-        },
+        linux = { inherits = "openkal" },
+        macosx = { inherits = "openkal" },
+        windows = { inherits = "openkal" },
     },
 }
 

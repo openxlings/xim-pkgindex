@@ -43,6 +43,10 @@ package = {
                             x86_64 = "https://github.com/xlings-res/llvm/releases/download/${version}/llvm-${version}-windows-x86_64.zip",
                             aarch64 = "https://github.com/xlings-res/llvm/releases/download/${version}/llvm-${version}-windows-aarch64.zip",
                         },
+                        openkal = {
+                            x86_64 = "https://github.com/xlings-res/llvm/releases/download/${version}/llvm-${version}-openkal-x86_64.tar.gz",
+                            aarch64 = "https://github.com/xlings-res/llvm/releases/download/${version}/llvm-${version}-openkal-aarch64.tar.gz",
+                        },
                     },
                 },
                 CN = {
@@ -56,6 +60,10 @@ package = {
                         windows = {
                             x86_64 = "https://gitcode.com/xlings-res/llvm/releases/download/${version}/llvm-${version}-windows-x86_64.zip",
                             aarch64 = "https://gitcode.com/xlings-res/llvm/releases/download/${version}/llvm-${version}-windows-aarch64.zip",
+                        },
+                        openkal = {
+                            x86_64 = "https://gitcode.com/xlings-res/llvm/releases/download/${version}/llvm-${version}-openkal-x86_64.tar.gz",
+                            aarch64 = "https://gitcode.com/xlings-res/llvm/releases/download/${version}/llvm-${version}-openkal-aarch64.tar.gz",
                         },
                     },
                 },
@@ -290,12 +298,55 @@ package = {
                 sha256 = "348ea65f4e24e2e6ac0989ec8e13f27a2580d8ee3b001b900ec0a99003803736",
             },
         },
+        -- The compiler as an image (tools/res/build.sh, `llvm-openkal`): clang, lld and the binary tools in LLVM's one
+        -- multi-call program, for x86-64, AArch64 and WebAssembly, with clang's own headers. It is the compiler of a
+        -- system that starts images itself; the C and C++ library and the link of an image are mcpp's and its platform's.
+        -- An environment that takes packages from openkal first gets it on every system.
+        openkal = {
+            deps = { runner = "xim:okrun@>=0.10.0" },
+            ["latest"] = { ref = "23.1.3" },
+            ["23.1.3"] = {
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/llvm/releases/download/23.1.3/llvm-23.1.3-openkal-x86_64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/llvm/releases/download/23.1.3/llvm-23.1.3-openkal-x86_64.tar.gz",
+                    },
+                    sha256 = "fc42da08b5b571354a0bb5ce36b17b3beddb76028670b6034e8a7da363625511",
+                },
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/llvm/releases/download/23.1.3/llvm-23.1.3-openkal-aarch64.tar.gz",
+                        CN     = "https://gitcode.com/xlings-res/llvm/releases/download/23.1.3/llvm-23.1.3-openkal-aarch64.tar.gz",
+                    },
+                    sha256 = "bd7fd2c23a4beff086ac335c1b30cd7a468c1bfdcab00be78adba644862c6c60",
+                },
+            },
+        },
     },
 }
 
 import("xim.libxpkg.pkginfo")
 import("xim.libxpkg.xvm")
 import("xim.libxpkg.log")
+import("xim.libxpkg.fs")
+import("xim.libxpkg.system")
+
+-- The image is the tool it is started as.
+local image_tools = {
+    "clang", "clang++", "clang-cpp", "clang-scan-deps", "lld", "ld.lld", "ld64.lld", "lld-link", "wasm-ld",
+    "llvm-ar", "llvm-ranlib", "llvm-nm", "llvm-objcopy", "llvm-strip",
+}
+
+local function is_image() return pkginfo.platform() == "openkal" end
+
+-- Where the system starts images itself a build starts `bin/clang++` by its path, so the names are there as well;
+-- elsewhere a runner starts the program and is given the name.
+local function name_image_tools()
+    if system.platform() ~= "openkal" then return end
+    for _, tool in ipairs(image_tools) do
+        fs.symlink("llvm", path.join(pkginfo.install_dir(), "bin", tool))
+    end
+end
 
 local alias_apps = {
     {name = "cc", alias = "clang"},
@@ -399,6 +450,10 @@ function install()
     os.tryrm(pkginfo.install_dir())
     os.mv(llvmdir, pkginfo.install_dir())
 
+    if is_image() then
+        name_image_tools()
+        return true
+    end
     if os.host() == "linux" then
         if not __install_linux_cfg() then
             return false
@@ -657,6 +712,13 @@ end
 function config()
     local bindir = path.join(pkginfo.install_dir(), "bin")
     local binding = package.name .. "@" .. pkginfo.version()
+    if is_image() then
+        xvm.add(package.name)
+        for _, tool in ipairs(image_tools) do
+            xvm.add(tool, { file = "bin/llvm", format = "ok", binding = binding })
+        end
+        return true
+    end
     local related_apps = collect_bin_apps(bindir)
 
     -- A compiler toolchain that registers no programs is never correct, so
@@ -759,6 +821,11 @@ end
 
 function uninstall()
     local bindir = path.join(pkginfo.install_dir(), "bin")
+    if is_image() then
+        for _, tool in ipairs(image_tools) do xvm.remove(tool) end
+        xvm.remove(package.name)
+        return true
+    end
     local related_apps = collect_bin_apps(bindir)
 
     xvm.remove(package.name)
