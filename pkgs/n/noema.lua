@@ -11,9 +11,19 @@
 local SHA256_0_0_1_RC1 = "44a2bd27ffcbd7e3530d6e306b5516dc62fc8df59219f4a1150bb63dace87680"
 local SHA256_0_0_1_RC2 = "391397a082eaef34bd66fe50d1bb81f2b2a3b73f34df40261ef7b12c2ef1ee02"
 local SHA256_0_0_1_RC4 = "3c5b5e4dafb0d0889fb68fb34e787fb6fba35ea64077abbe00ede2cfb3df0157"
+local SHA256_0_0_1 = "c36633f1f8bc1e409fd3a6801b803779b9ebc44c9a5b11532043977f0040bdd3"
 
 local versions = {
-    ["latest"] = { ref = "0.0.1-rc4" },
+    ["latest"] = { ref = "0.0.1" },
+    ["0.0.1"] = {
+        url = {
+            GLOBAL = "https://github.com/ACG-j/noema/releases/download/v0.0.1/noema-openkal.tar.gz",
+        },
+        sha256 = {
+            x86_64 = SHA256_0_0_1,
+            aarch64 = SHA256_0_0_1,
+        },
+    },
     ["0.0.1-rc4"] = {
         url = {
             GLOBAL = "https://github.com/ACG-j/noema/releases/download/v0.0.1-rc4/noema-openkal.tar.gz",
