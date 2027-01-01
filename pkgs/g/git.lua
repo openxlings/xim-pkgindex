@@ -85,6 +85,19 @@ package = {
                 },
             },
         },
+        -- git and its helper for http as one image (tools/res/build.sh, `git-openkal`), with its templates and the shell
+        -- scripts `git submodule` is. What needs Perl or Python is not in it.
+        openkal = {
+            deps = { runtime = { "xim:ca-certificates" }, runner = "xim:okrun@>=0.10.0" },
+            ["latest"] = { ref = "2.53.0-1" },
+            ["2.53.0-1"] = {
+                url = {
+                    GLOBAL = "https://github.com/xlings-res/git/releases/download/2.53.0-1/git-2.53.0-1-openkal.tar.gz",
+                    CN     = "https://gitcode.com/xlings-res/git/releases/download/2.53.0-1/git-2.53.0-1-openkal.tar.gz",
+                },
+                sha256 = { x86_64 = "3adfb737b54e1fa7a93272411418b1be5338bcd151bc24c11aa889c86a8aeaee", aarch64 = "3adfb737b54e1fa7a93272411418b1be5338bcd151bc24c11aa889c86a8aeaee" },
+            },
+        },
     },
 }
 
@@ -95,7 +108,18 @@ import("xim.libxpkg.system")
 import("xim.libxpkg.log")
 import("xim.libxpkg.fs")
 
+local function is_image() return pkginfo.platform() == "openkal" end
+
+-- The names under which git is started: by a person, and by git where the other repository is on this machine or asked
+-- for over ssh.
+local image_names = { "git", "git-upload-pack", "git-receive-pack", "git-upload-archive" }
+
 function install()
+    if is_image() then
+        fs.remove(pkginfo.install_dir())
+        fs.move((pkginfo.install_file():gsub("%.tar%.gz$", "")), pkginfo.install_dir())
+        return fs.is_file(path.join(pkginfo.install_dir(), "bin", "git"))
+    end
     if is_host("windows") then
         -- Windows: PortableGit zip extracts to a `PortableGit/` sibling
         -- dir; old recipe relied on the file-name prefix matching.
@@ -139,6 +163,16 @@ function find_ca_bundle()
 end
 
 function config()
+    if is_image() then
+        local bundle = path.join(pkginfo.dep_install_dir("xim:ca-certificates"), "cacert.pem")
+        for _, name in ipairs(image_names) do
+            xvm.add(name, {
+                file = "bin/git", format = "ok", envs = { GIT_SSL_CAINFO = bundle },
+                binding = name ~= "git" and "git@" .. pkginfo.version() or nil,
+            })
+        end
+        return true
+    end
     if is_host("windows") then
         xvm.add("git", {
             bindir = path.join(pkginfo.install_dir(), "cmd")
@@ -187,6 +221,10 @@ function config()
 end
 
 function uninstall()
+    if is_image() then
+        for _, name in ipairs(image_names) do xvm.remove(name) end
+        return true
+    end
     xvm.remove("git")
     if is_host("windows") then
         system.exec(string.format(

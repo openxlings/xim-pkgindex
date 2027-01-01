@@ -60,6 +60,18 @@ package = {
                 },
             },
         },
+        -- The command as an image, over mcpp-index's libcurl (tools/res/build.sh, `curl-openkal`).
+        openkal = {
+            deps = { runtime = { "xim:ca-certificates" }, runner = "xim:okrun@>=0.10.0" },
+            ["latest"] = { ref = "8.24.0" },
+            ["8.24.0"] = {
+                url = {
+                    GLOBAL = "https://github.com/xlings-res/curl/releases/download/8.24.0/curl-8.24.0.okb",
+                    CN     = "https://gitcode.com/xlings-res/curl/releases/download/8.24.0/curl-8.24.0.okb",
+                },
+                sha256 = "64a7b414c65be909bb7b29e10d155bea8ebcd51b0d9ccc79207fa156eadb3ad8",
+            },
+        },
         windows = {
             ["latest"] = { ref = "8.24.0" },
             ["8.24.0"] = {
@@ -115,13 +127,21 @@ local function exe()
     return path.join(pkginfo.install_dir(), "bin", is_host("windows") and "curl.exe" or "curl")
 end
 
+local function is_image() return pkginfo.platform() == "openkal" end
+
 function installed()
+    if is_image() then return os.isfile(path.join(pkginfo.install_dir(), "curl.okb")) end
     return os.isfile(exe())
 end
 
 function install()
     local idir = pkginfo.install_dir()
     os.tryrm(idir)
+    if is_image() then
+        os.mkdir(idir)
+        os.mv(pkginfo.install_file(), path.join(idir, "curl.okb"))
+        return installed()
+    end
 
     -- Windows: the framework extracts the zip next to the download; its
     -- top-level directory becomes the package root. Linux: the tarball's
@@ -143,6 +163,14 @@ function install()
 end
 
 function config()
+    if is_image() then
+        -- One file for every system states no system's certificates: it is told the index's.
+        xvm.add("curl", {
+            file = "curl.okb", format = "ok",
+            envs = { CURL_CA_BUNDLE = path.join(pkginfo.dep_install_dir("xim:ca-certificates"), "cacert.pem") },
+        })
+        return true
+    end
     -- bin/, not the package root: on Windows libcurl-x64.dll and
     -- curl-ca-bundle.crt live beside the executable and are found relative
     -- to it.
