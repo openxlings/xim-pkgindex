@@ -49,7 +49,7 @@ gitany = xpkg_ci.gitany_client  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 # What tools/res/build.sh calls a resource, where its releases live.
-PACKAGE = {"kernel-virt": "linux-kernel-virt", "sqlite-tools": "sqlite"}
+PACKAGE = {"kernel-virt": "linux-kernel-virt"}
 # A region: the host its API answers on, and gitany's name for the platform.
 REGIONS = {"global": gitany.GITHUB, "cn": gitany.GITCODE}
 PLATFORM = {"global": "github", "cn": "gitcode"}
@@ -142,7 +142,7 @@ def collect(root: Path, fill: bool = False) -> list[dict[str, Any]]:
         # <what>-<version>: the version starts at the first dash before a digit.
         i = next(i for i, c in enumerate(what_version) if c == "-" and what_version[i + 1:i + 2].isdigit())
         what, version = what_version[:i], what_version[i + 1:]
-        package = PACKAGE.get(what, what)
+        package = PACKAGE.get(what, what.removesuffix("-openkal"))   # an image is its package's, on openkal
         good = verified(payloads)
         if fill and not payloads:
             payloads = take_from_github(art, package, version, arch)
@@ -154,6 +154,12 @@ def collect(root: Path, fill: bool = False) -> list[dict[str, Any]]:
         for payload, sidecar, digest in good:
             rows.append({"package": package, "what": what, "tag": version, "arch": arch,
                          "artifact": art, "file": payload, "sidecar": sidecar, "sha256": digest})
+    # One file built on two machines (an image, for both architectures) is the same bytes, or there is no telling which.
+    first: dict[tuple[str, str, str], dict[str, Any]] = {}
+    for row in rows:
+        other = first.setdefault((row["package"], row["tag"], row["file"].name), row)
+        if other["sha256"] != row["sha256"]:
+            raise SystemExit(f"::error::{row['file'].name}: {other['artifact'].name} and {row['artifact'].name} differ")
     return rows
 
 

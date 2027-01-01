@@ -13,3 +13,6 @@ cflags = ["-DLUA_COMPAT_5_3"]
 [targets.lua]
 kind = "bin"
 main = "src/lua.c"
+
+[target.'cfg(os = "openkal")']
+platform = "@PLATFORM@"

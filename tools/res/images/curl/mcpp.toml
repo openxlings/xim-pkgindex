@@ -1,0 +1,22 @@
+# curl's command over mcpp-index's libcurl, which is of the same version.
+[package]
+name = "curl"
+version = "@VERSION@"
+license = "curl"
+description = "Transfer data with URLs: the command"
+
+[build]
+sources = ["src/*.c", "!src/curlinfo.c", "src/toolx/*.c"]
+include_dirs = ["src", "lib", "include"]
+c_standard = "c11"
+cflags = ["-DHAVE_CONFIG_H", "-D_GNU_SOURCE", "-Os", "-w"]
+
+[dependencies.compat]
+curl = { version = "@VERSION@", features = ["staticlib", "http2"] }
+
+[targets.curl]
+kind = "bin"
+main = "src/tool_main.c"
+
+[target.'cfg(os = "openkal")']
+platform = "@PLATFORM@"

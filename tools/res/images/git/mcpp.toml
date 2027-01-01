@@ -1,0 +1,29 @@
+# git, its helper for http and that of its shell scripts as one program, over mcpp-index's libcurl. Its units, generated
+# headers and the files beside it are upstream's Makefile's (prepare.sh).
+[package]
+name = "git"
+version = "@VERSION@"
+license = "GPL-2.0-only"
+description = "Git, a distributed version control system"
+
+[build]
+sources = [
+@SOURCES@
+]
+include_dirs = [".", "compat/regex"]
+c_standard = "gnu99"
+cflags = ["-Os", "-w", "-D_GNU_SOURCE", "-include", "openkal_config.h"]
+
+[targets.git]
+kind = "bin"
+main = "openkal_main.c"
+
+[dependencies.compat]
+curl = { version = "8.24.0", features = ["staticlib", "http2"] }
+zlib = "*"
+
+[target.'cfg(os = "openkal")'.dependencies]
+mcpplibs.openkal = "*"
+
+[target.'cfg(os = "openkal")']
+platform = "@PLATFORM@"

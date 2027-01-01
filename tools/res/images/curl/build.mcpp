@@ -1,0 +1,10 @@
+// The command is compiled with the configuration its library was: libcurl's package has generated it.
+#include <string>
+import mcpp;
+
+int main() {
+    const std::string library = mcpp::dep_dir("curl");
+    if (library.empty()) return 1;
+    mcpp::include_dir((library + "/mcpp_generated").c_str());
+    return 0;
+}

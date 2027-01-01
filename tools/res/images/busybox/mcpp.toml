@@ -1,0 +1,24 @@
+# The shell and the common commands in one program, which is the command it is started as. Its configuration, generated
+# headers and the list of its units are upstream's Kbuild's (prepare.sh).
+[package]
+name = "busybox"
+version = "@VERSION@"
+license = "GPL-2.0-only"
+description = "The shell and the common commands in one program"
+
+[build]
+sources = [
+@SOURCES@
+]
+include_dirs = [".", "include", "libbb"]
+c_standard = "gnu99"
+# BB_GLOBAL_CONST: upstream declares its pointers to globals const and writes them, which Clang reads before the write
+# (awk, on AArch64); upstream's switch for it (include/libbb.h).
+cflags = ["-include", "openkal_config.h", "-D_GNU_SOURCE", "-DNDEBUG", "-DBB_GLOBAL_CONST=", "-funsigned-char", "-Os", "-w"]
+
+[targets.busybox]
+kind = "bin"
+main = "applets/applets.c"
+
+[target.'cfg(os = "openkal")']
+platform = "@PLATFORM@"
