@@ -923,5 +923,30 @@
     "what": "vim-openkal",
     "version": "9.2.1172",
     "arch": "aarch64"
+  },
+  {
+    "what": "x86_64-linux-ohos-sysroot",
+    "version": "6.0.0.47",
+    "arch": "x86_64"
+  },
+  {
+    "what": "aarch64-linux-ohos-sysroot",
+    "version": "6.0.0.47",
+    "arch": "x86_64"
+  },
+  {
+    "what": "ohos-disk-image",
+    "version": "7.0.7",
+    "arch": "x86_64"
+  },
+  {
+    "what": "ohos-disk-image",
+    "version": "7.0.7",
+    "arch": "aarch64"
+  },
+  {
+    "what": "hdc",
+    "version": "6.0.0.47",
+    "arch": "x86_64"
   }
 ]
