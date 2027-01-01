@@ -1,0 +1,25 @@
+# Vim with huge features for a terminal, over mcpp-index's ncurses. Its configuration and the list of its units are
+# upstream's configure's and Makefile's (prepare.sh).
+[package]
+name = "vim"
+version = "@VERSION@"
+license = "Vim"
+description = "The classic Vi IMproved text editor"
+
+[build]
+sources = [
+@SOURCES@
+]
+include_dirs = ["src", "src/proto", "src/xdiff"]
+c_standard = "gnu99"
+cflags = ["-Os", "-w", "-DHAVE_CONFIG_H", "-D_GNU_SOURCE"]
+
+[dependencies.compat]
+ncurses = "6.6"
+
+[targets.vim]
+kind = "bin"
+main = "src/main.c"
+
+[target.'cfg(os = "openkal")']
+platform = "@PLATFORM@"

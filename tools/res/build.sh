@@ -61,6 +61,7 @@
 #   llvm-openkal     clang, lld and LLVM's binary tools: one program of one architecture
 #   lua-openkal      Lua's interpreter
 #   sqlite-openkal   SQLite's command line (sqlite3)
+#   vim-openkal      vim, with its runtime files
 #
 # Repacked, no build:
 #   patchelf      NixOS/patchelf's static release binary, under one directory
@@ -457,6 +458,10 @@ git-openkal)
     source_of git "${version%-*}" "https://mirrors.edge.kernel.org/pub/software/scm/git/git-${version%-*}.tar.xz" "$work/src.tar.xz"
     tar -xJf "$work/src.tar.xz" -C "$work"
     image "git-${version%-*}" "--version" "^git version ${version%-*}$" "apt-get -qq install -y make >/dev/null && sh prepare.sh" ;;
+vim-openkal)
+    source_of vim "$version" "https://github.com/vim/vim/archive/refs/tags/v$version.tar.gz" "$work/src.tar.gz"
+    tar -xzf "$work/src.tar.gz" -C "$work"
+    image "vim-$version" "--version" "^Included patches: 1-${version##*.}$" "apt-get -qq install -y gcc libc6-dev libncurses-dev make >/dev/null && sh prepare.sh" ;;
 llvm-openkal)
     # LLVM's multi-call program: clang, lld and the binary tools, each the tool it is started as, for the back ends of
     # openkal's two architectures and of WebAssembly. The port, the build and what is asked of the result are

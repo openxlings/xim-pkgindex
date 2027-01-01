@@ -913,5 +913,15 @@
     "what": "sqlite-openkal",
     "version": "3.53.4",
     "arch": "aarch64"
+  },
+  {
+    "what": "vim-openkal",
+    "version": "9.2.1172",
+    "arch": "x86_64"
+  },
+  {
+    "what": "vim-openkal",
+    "version": "9.2.1172",
+    "arch": "aarch64"
   }
 ]
