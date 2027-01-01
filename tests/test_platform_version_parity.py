@@ -143,6 +143,7 @@ def _platform_sections(content):
         i += 1
 
 
+_INHERITS = re.compile(r'\binherits\s*=\s*"([a-z]+)"')
 _VERSION_KEY = re.compile(r'\["(\d[\d.]*)"\]\s*=')
 
 
@@ -182,11 +183,19 @@ def test_every_platform_carries_every_version(pkg_file):
     if re.search(r'platform_versions_diverge\s*=\s*true', content):
         pytest.skip("declared platform_versions_diverge")
 
-    sets = {}
+    sets, inherited = {}, {}
     for plat, block in _platform_sections(content):
         keys = _version_keys(block)
         if keys:
             sets[plat] = keys
+        if m := _INHERITS.search(_strip_comments(block)):
+            inherited[plat] = m.group(1)
+    # 继承另一个段的平台读到的是两段的并集;被继承的段(`openkal`:映像的版本)只含共有的部分,
+    # 各系统自己的旧版本不在其中,因此不参与比较。
+    for plat, other in inherited.items():
+        sets[plat] = sets.get(plat, set()) | sets.get(other, set())
+    for other in set(inherited.values()):
+        sets.pop(other, None)
     if len(sets) < 2:
         return
 

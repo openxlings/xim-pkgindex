@@ -82,8 +82,9 @@ def installation_runner(source, platform):
         arches = normalize(node.string() for node in declared.table().values()) if declared else None
         xpm = package['xpm'].table()
         node, seen = xpm[platform], set()
-        while 'ref' in node.table():
-            target = node.fields['ref'].string()
+        # What the table takes from another one: all of it (`ref`), or what it does not state (`inherits`), its latest here.
+        while 'ref' in node.table() or 'inherits' in node.table() and 'latest' not in node.table():
+            target = node.fields['ref' if 'ref' in node.fields else 'inherits'].string()
             if target in seen:
                 return default
             seen.add(target)

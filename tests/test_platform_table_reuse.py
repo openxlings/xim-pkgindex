@@ -12,6 +12,9 @@ xlings 2026.10.16.1 及更早的客户端不读平台级的 `ref` 与 `inherits`
 `download failed: Only HTTPS is supported`。Linux CI 不经过这条路径,因此没有发现。
 
 ubuntu、debian 等发行版键不受此限:客户端不查找它们。
+
+`inherits = "openkal"` 也不受此限:各系统共用的映像只在 `xpm.openkal` 写一次(docs/14-openkal-programs.md),
+本索引的最低客户端 2026.12.20.1 已读取平台级的 `inherits`,更早的客户端得到的是较早的索引快照。
 """
 import glob
 import os
@@ -39,6 +42,8 @@ def test_looked_up_platforms_hold_their_versions():
         with open(path, encoding="utf-8") as handle:
             content = _strip_comments(handle.read())
         for match in _ALIAS.finditer(content):
+            if match.group(2) == "inherits" and re.match(r'\s*"openkal"', content[match.end():]):
+                continue
             offenders.append(f"{os.path.relpath(path)}: {match.group(1)} = {{ {match.group(2)} = ... }}")
     assert not offenders, (
         "a platform the client looks up names another platform instead of holding its versions; "

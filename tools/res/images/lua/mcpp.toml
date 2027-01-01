@@ -1,0 +1,15 @@
+[package]
+name = "lua"
+version = "@VERSION@"
+license = "MIT"
+description = "Lua, a small scripting language: its interpreter"
+
+[build]
+sources = ["src/*.c", "!src/luac.c"]
+include_dirs = ["src"]
+c_standard = "c99"
+cflags = ["-DLUA_COMPAT_5_3"]
+
+[targets.lua]
+kind = "bin"
+main = "src/lua.c"
