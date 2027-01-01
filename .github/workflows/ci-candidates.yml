@@ -12,7 +12,7 @@ permissions:
   contents: read
 env:
   PYTHONUTF8: '1'
-  UPDATER_COMMIT: 6107b3d1b32b263615d5772aa9e8ce26dba85a00
+  UPDATER_COMMIT: 976d627820152c0d3bb2b646c04ea638f5d89ebb
   XLINGS_VERSION: v2026.12.29.2
 jobs:
   scan:
