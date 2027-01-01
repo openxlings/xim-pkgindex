@@ -447,7 +447,7 @@ jq-openkal)
 busybox-openkal)
     source_of busybox "$version" "https://busybox.net/downloads/busybox-$version.tar.bz2" "$work/src.tar.bz2"
     tar -xjf "$work/src.tar.bz2" -C "$work"
-    image "busybox-$version" "sh -c 'echo \$((6 * 7))'" '^42$' "apt-get -qq install -y gcc libc6-dev make >/dev/null && sh prepare.sh" ;;
+    image "busybox-$version" "sh -c 'echo \$((6 * 7))'" '^42$' "apt-get -qq install -y bzip2 gcc libc6-dev make >/dev/null && sh prepare.sh" ;;
 curl-openkal)
     # libcurl is mcpp-index's, and the command is of its version.
     source_of curl-openkal "$version" "https://curl.se/download/curl-$version.tar.xz" "$work/src.tar.xz"
