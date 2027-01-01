@@ -124,10 +124,7 @@ def candidates(base):
         for platform, data in info['platforms'].items():
             previous = before.fields.get(platform) if before else None
             # A table the package did not have may hold entries that others had: what was moved is no candidate.
-            had = {(v, repr(n.plain())) for table in (before.fields.values() if before else []) if table.kind == 'table'
-                   for v, n in table.fields.items() if ordered(v) and n.kind == 'table'}
-            old = set(previous.fields) if previous else {v for v, n in data['entries'].items()
-                                                         if n.kind == 'table' and (v, repr(n.plain())) in had}
+            old = set(previous.fields) if previous else xim.moved_entries(before.fields if before else {}, data['entries'])
             for version, entry in data['entries'].items():
                 if version in old or not ordered(version):
                     continue
