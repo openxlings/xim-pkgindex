@@ -58,7 +58,13 @@ package = {
                     "xim:glibc@>=2.39",
                 },
             },
-            ["latest"] = { ref = "0.9.1" },
+            ["latest"] = { ref = "0.9.5" },
+            ["0.9.5"] = {
+                x86_64 = {
+                    url = "https://github.com/gale-labs/gale/releases/download/v0.9.5/gale-v0.9.5-linux-x86_64.tar.gz",
+                    sha256 = "e758077f924d3d95f5afc46b9ea93049e99338a63b06b2071cf8a40fa3402af0",
+                },
+            },
             ["0.9.1"] = {
                 x86_64 = {
                     url = "https://github.com/gale-labs/gale/releases/download/v0.9.1/gale-v0.9.1-linux-x86_64.tar.gz",
@@ -74,7 +80,13 @@ package = {
         },
         macosx = {
             strip = 1,
-            ["latest"] = { ref = "0.9.1" },
+            ["latest"] = { ref = "0.9.5" },
+            ["0.9.5"] = {
+                aarch64 = {
+                    url = "https://github.com/gale-labs/gale/releases/download/v0.9.5/gale-v0.9.5-macos-arm64.tar.gz",
+                    sha256 = "836ac499798a322f4ce7a882577fb40ad2d1d001b7d5d4ef3cd9cebe6c7101ee",
+                },
+            },
             ["0.9.1"] = {
                 aarch64 = {
                     url = "https://github.com/gale-labs/gale/releases/download/v0.9.1/gale-v0.9.1-macos-arm64.tar.gz",
@@ -90,7 +102,13 @@ package = {
         },
         windows = {
             strip = 1,
-            ["latest"] = { ref = "0.9.1" },
+            ["latest"] = { ref = "0.9.5" },
+            ["0.9.5"] = {
+                x86_64 = {
+                    url = "https://github.com/gale-labs/gale/releases/download/v0.9.5/gale-v0.9.5-windows-x86_64.zip",
+                    sha256 = "3f69444751ee2042d3f451badfbaaae62127d7bf661b7aa7f5566f0a4ec9e4e8",
+                },
+            },
             ["0.9.1"] = {
                 x86_64 = {
                     url = "https://github.com/gale-labs/gale/releases/download/v0.9.1/gale-v0.9.1-windows-x86_64.zip",

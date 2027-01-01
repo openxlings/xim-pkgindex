@@ -56,6 +56,32 @@ class TestStatic:
         for h in expected:
             assert h in meta.raw_content, f"missing measured sha256 {h}"
 
+    @pytest.mark.static
+    def test_v095_covers_published_assets(self, meta):
+        expected = [
+            "e758077f924d3d95f5afc46b9ea93049e99338a63b06b2071cf8a40fa3402af0",
+            "836ac499798a322f4ce7a882577fb40ad2d1d001b7d5d4ef3cd9cebe6c7101ee",
+            "3f69444751ee2042d3f451badfbaaae62127d7bf661b7aa7f5566f0a4ec9e4e8",
+        ]
+        for h in expected:
+            assert h in meta.raw_content, f"missing measured sha256 {h}"
+
+    @pytest.mark.static
+    def test_v095_urls_and_latest(self, meta):
+        expected = [
+            "https://github.com/gale-labs/gale/releases/download/v0.9.5/gale-v0.9.5-linux-x86_64.tar.gz",
+            "https://github.com/gale-labs/gale/releases/download/v0.9.5/gale-v0.9.5-macos-arm64.tar.gz",
+            "https://github.com/gale-labs/gale/releases/download/v0.9.5/gale-v0.9.5-windows-x86_64.zip",
+        ]
+        for url in expected:
+            assert url in meta.raw_content, f"missing release url {url}"
+        assert meta.raw_content.count('["latest"] = { ref = "0.9.5" }') == 3
+
+    @pytest.mark.static
+    def test_published_entries_kept(self, meta):
+        for version in ("0.9.0", "0.9.1"):
+            assert f'["{version}"] = {{' in meta.raw_content, f"missing version entry {version}"
+
 
 class TestIndex:
     @pytest.mark.index
@@ -92,7 +118,7 @@ class TestVerify:
     @pytest.mark.verify
     @skip_if_not("linux")
     def test_gale(self):
-        assert_command_output("gale --version", contains="0.9.1")
+        assert_command_output("gale --version", contains="0.9.5")
 
     @pytest.mark.verify
     @skip_if_not("linux")
