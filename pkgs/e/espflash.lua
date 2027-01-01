@@ -91,7 +91,7 @@ package = {
             ["4.7.0"] = {
                 arch_alias = { x86_64 = "x86_64-pc-windows-msvc" },
                 sha256 = {
-                    x86_64 = "2112cf7c7a28c80fba58985a30066b7215efbc38da71dbf1239e55e52402ad64",
+                    x86_64 = "2b10333e4f4f1a26024259b0cc1942ba17f27b3c530621c6111f4c10ac70213e",
                 },
             },
         },
