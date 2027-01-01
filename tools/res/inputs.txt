@@ -220,3 +220,10 @@ jq 1.8.2 71b8d6e8f5fe81f6c6d0d110e3892251f6ce76ed095abd315e26e6e1193af3af
 openkal-platform 0.34.9
 llvm-openkal 830c22853bb4bc73241cc931b25cc157ea478bef 221c89e482e9716e7da0141459b215e597eb1e3205468f11140930eae7874ef7
 sqlite-amalgamation 3.53.4 1e71ddf93849c6a6ecf58b827c0692073d2dd7ee40196158068f7b29f422e87d
+# OpenHarmony: the SDK of 6.0 (API 20) as the project releases it, the digests its own `.sha256` files state; and the
+# emulator Eclipse Oniro releases of OpenHarmony 7.0, the digests its release states.
+ohos-sdk-windows-linux 6.0.0.47 a315834ac133625efc912bd078f3e2b2550868d04aef1b5aa4f9679c8b3c9d8e
+ohos-sdk-macos-x86_64 6.0.0.47 7fbd8e7347ff3bf43fd01749159aea4e36fef58bd8b44e47c8c50eac1f666a8b
+ohos-sdk-macos-aarch64 6.0.0.47 d4b0c942cbc8dfc7f28f49c0f33648f332d43c3a51399f2463655c2ef1f2c659
+oniro-emulator-x86_64 7.0.7 35ffe1c830e4e6bbdf9908a5c61c4a9df074b9c71da200b7c912ba7ced903b56
+oniro-emulator-aarch64 7.0.7 8f7b373fc3068bb37ab3cc09fa1b2661bee9434503c5e53afba47fcabecafcb3
