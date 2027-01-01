@@ -68,11 +68,15 @@
 #   mingw-gcc     winlibs' MinGW-w64 GCC for Windows, its directory renamed
 #   arm-mingw-gcc Arm's GNU toolchain for Windows on Arm64, its archive given a top directory
 #
+#   hdc           OpenHarmony's device bridge for Linux, macOS and Windows, from its SDKs
+#   ohos-disk-image  OpenHarmony 7.0 as Eclipse Oniro's emulator has it, its disks as qcow2
+#
 # Data, the same on every architecture (built once, <name>-<version>.tar.gz):
 #   terminfo        the terminal descriptions (ncurses' terminfo.src, compiled)
 #   adwaita-cursors GNOME's Adwaita cursor theme, and the default theme naming it
 #   luban-fonts     the fonts the Luban OS window ships with
 #   android-ndk-libcxx-modules  an NDK release's libc++ module sources, for its Windows archive
+#   x86_64-linux-ohos-sysroot, aarch64-linux-ohos-sysroot  OpenHarmony's base, from its SDK
 #   sample-music    luban:sample-music, a piece to play (the Open Goldberg Variations' Aria, CC0)
 #   linux-headers   the kernel's UAPI headers (make headers_install), asm/ for each architecture
 #
@@ -2043,6 +2047,42 @@ luban-fonts)
     for x in "$f"/*; do file -b "$x" | grep -Eq "TrueType|OpenType" || die "$(basename "$x") is not a font: $(file -b "$x")"; done
     provenance "$d" "luban-fonts $version: JetBrains Mono 2.304 (Regular, Bold), Inter 4.1 (Regular), Sarasa Mono SC 1.0.42 (Regular, Bold), Noto Sans SC 2.004 (Regular, subset OTF), Fusion Pixel 12px proportional zh_hans 2026.09.25 -- from their GitHub releases, digests in tools/res/inputs.txt; licenses in share/licenses/luban-fonts"
     pack_data "$d" ;;
+x86_64-linux-ohos-sysroot|aarch64-linux-ohos-sysroot)
+    # The base of a program for OpenHarmony: the C library, the system's interfaces as link stubs and the compiler
+    # run-time of the SDK the project releases, unmodified (ohos/sysroot.py).
+    case "$version" in 6.0.0.47) release=6.0-Release ;; *) die "$what: no release name recorded for $version" ;; esac
+    source_of ohos-sdk-windows-linux "$version" \
+        "https://repo.huaweicloud.com/openharmony/os/$release/ohos-sdk-windows_linux-public.tar.gz" "$work/sdk.tar.gz"
+    tar -xzf "$work/sdk.tar.gz" -C "$work" --wildcards 'linux/native-linux-x64-*.zip' && rm -f "$work/sdk.tar.gz"
+    python3 -I "$here/ohos/sysroot.py" "$out" "$work"/linux/native-linux-x64-*.zip "${what%%-*}" || die "$what: the SDK is not as expected"
+    [[ -f "$out/$what-$version.tar.xz" ]] || die "$what: the SDK is not $version"
+    seal "$out/$what-$version.tar.xz" ;;
+hdc)
+    # OpenHarmony's device bridge, from the SDK of each host (there is none for Linux on ARM64): the program, the
+    # library beside it and the SDK's notices, unmodified.
+    case "$version" in 6.0.0.47) release=6.0-Release ;; *) die "$what: no release name recorded for $version" ;; esac
+    base="https://repo.huaweicloud.com/openharmony/os/$release"
+    for sdk in windows-linux:ohos-sdk-windows_linux-public macos-x86_64:ohos-sdk-mac-public macos-aarch64:L2-SDK-MAC-M1-PUBLIC; do
+        source_of "ohos-sdk-${sdk%%:*}" "$version" "$base/${sdk#*:}.tar.gz" "$work/sdk.tar.gz"
+        tar -xzf "$work/sdk.tar.gz" -C "$work" --wildcards '*toolchains-*.zip' && rm -f "$work/sdk.tar.gz"
+    done
+    python3 -I "$here/ohos/hdc.py" "$out" "$version" $(find "$work" -name 'toolchains-*.zip' | sort) || die "hdc: the SDKs are not as expected"
+    for f in "$out"/hdc-*; do seal "$f"; done ;;
+ohos-disk-image)
+    # OpenHarmony 7.0 for emulator runners: the kernel, the first root and the disks of Eclipse Oniro's emulator, the
+    # disks as compressed qcow2 (8 GB raw, of which most is empty), for dirun's profile in the package.
+    case "$arch" in x86_64) asset=oniro_emulator kernel=bzImage ;; aarch64) asset=oniro_emulator_arm64 kernel=Image ;; esac
+    d="ohos-disk-image-$version-$arch"
+    source_of "oniro-emulator-$arch" "$version" \
+        "https://github.com/eclipse-oniro4openharmony/device_board_oniro/releases/download/v$version/$asset.zip" "$work/emulator.zip"
+    mkdir -p "$work/$d"
+    alpine "apk add -q qemu-img unzip && cd /w && unzip -q emulator.zip images/$kernel images/ramdisk.img images/LICENSE \
+            images/updater.img images/system.img images/vendor.img images/userdata.img && rm emulator.zip \
+        && for f in updater system vendor userdata; do qemu-img convert -c -f raw -O qcow2 images/\$f.img $d/\$f.qcow2 && rm images/\$f.img; done \
+        && mv images/$kernel images/ramdisk.img images/LICENSE $d/"
+    provenance "$d" "ohos-disk-image $version for $arch: $kernel, ramdisk.img and the disks updater, system, vendor and userdata of $asset.zip, Eclipse Oniro's emulator of OpenHarmony 7.0 (github.com/eclipse-oniro4openharmony/device_board_oniro, release v$version, sha256 $(input "oniro-emulator-$arch" "$version")), the disks converted to compressed qcow2; licence: LICENSE, and those of OpenHarmony's components"
+    tar --owner=0 --group=0 --numeric-owner --sort=name --mtime=@0 -C "$work" -cf - "$d" | gzip -n -1 > "$out/$d.tar.gz"
+    seal "$out/$d.tar.gz" ;;
 android-ndk-libcxx-modules)
     # The libc++ module sources (share/libc++/v1) of an NDK release, which its
     # Windows archive omits (docs/android-ndk-libcxx-modules.md). Taken from
