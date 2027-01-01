@@ -24,7 +24,17 @@ package = {
     xpm = {
         -- The library of openkal's images, the same on every system that starts or builds them.
         openkal = {
-            ["latest"] = { ref = "1.0.4" },
+            ["latest"] = { ref = "1.0.5" },
+            ["1.0.5"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.5/libokrt-dev-1.0.5.tar.gz",
+                    CN = "https://gitcode.com/xlings-res-3/libokrt/releases/download/1.0.5/libokrt-dev-1.0.5.tar.gz",
+                },
+                sha256 = {
+                    ["aarch64"] = "8404d0f3582a83c4b46b25602b9ace574532b19dbbc0f4cf738ce9947cab24b9",
+                    ["x86_64"] = "8404d0f3582a83c4b46b25602b9ace574532b19dbbc0f4cf738ce9947cab24b9",
+                },
+            },
             ["1.0.4"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.4/libokrt-dev-1.0.4.tar.gz",
