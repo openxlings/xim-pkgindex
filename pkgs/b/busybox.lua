@@ -117,7 +117,8 @@ local function is_image() return pkginfo.platform() ~= "linux" end
 local function install_image()
     fs.remove(pkginfo.install_dir())
     fs.move((pkginfo.install_file():gsub("%.tar%.gz$", "")), pkginfo.install_dir())
-    if system.platform() ~= "openkal" then return true end
+    -- A client before 2027.1.2.1 does not say which system it is on, and runs on none that starts images.
+    if not system.platform or system.platform() ~= "openkal" then return true end
     local bindir = path.join(pkginfo.install_dir(), "bin")
     for applet in fs.read(path.join(pkginfo.install_dir(), "share", "busybox", "applets")):gmatch("[^\r\n]+") do
         if applet ~= "busybox" then fs.symlink("busybox", path.join(bindir, applet)) end
