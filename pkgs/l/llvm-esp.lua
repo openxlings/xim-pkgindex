@@ -9,7 +9,6 @@ package = {
     licenses = {"Apache-2.0 WITH LLVM-exception"},
     repo = "https://github.com/espressif/llvm-project",
     docs = "https://github.com/espressif/esp-llvm-embedded-toolchain",
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
