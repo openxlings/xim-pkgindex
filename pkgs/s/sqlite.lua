@@ -40,6 +40,7 @@ package = {
                 },
             },
             verify = "sha256-sidecar",
+            divergence = "platform",
         },
     },
 

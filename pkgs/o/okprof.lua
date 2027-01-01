@@ -27,15 +27,41 @@ package = {
     archs = {"aarch64", "x86_64"},
     programs = {"okprof"},
     xvm_enable = true,
+    platform_versions_diverge = true,   -- the images begin with 0.10.10
     -- 0.5.0 selects the immutable jit1 asset revision. Its package version is
     -- unchanged; the runner retains debugger registration symbols when packed.
     xpm = {
+        -- The images of both architectures, for a system that starts images itself; another one has its own program.
+        openkal = {
+            deps = { runner = "xim:okrun@>=0.10.0" },
+            ["latest"] = { ref = "0.10.10" },
+            ["0.10.10"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.10/okprof-0.10.10-openkal.zip",
+                    CN = "https://gitcode.com/xlings-res/okprof/releases/download/0.10.10/okprof-0.10.10-openkal.zip",
+                },
+                sha256 = {
+                    ["aarch64"] = "b3087b48e52e39a60c33d44bbc7a98e233d956ff2f89b82dbefaf1fd7513eec5",
+                    ["x86_64"] = "b3087b48e52e39a60c33d44bbc7a98e233d956ff2f89b82dbefaf1fd7513eec5",
+                },
+            },
+        },
         linux = {
             source = {
                 GLOBAL = "https://github.com/mcpplibs/openkal-image/releases/download/${version}/okprof-${version}-linux-${arch}.zip",
                 CN = "https://gitcode.com/xlings-res/okprof/releases/download/${version}/okprof-${version}-linux-${arch}.zip",
             },
-            ["latest"] = { ref = "0.5.0" },
+            ["latest"] = { ref = "0.10.10" },
+            ["0.10.10"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.10/okprof-0.10.10-linux-${arch}.zip",
+                    CN = "https://gitcode.com/xlings-res/okprof/releases/download/0.10.10/okprof-0.10.10-linux-${arch}.zip",
+                },
+                sha256 = {
+                    ["aarch64"] = "cf064db6bc9f0a3f2574c9cacf748fcaf1401eb696943622113d43fc10675c19",
+                    ["x86_64"] = "b66be5740f1e8901502609e9b9e596b8f23f567860ae6ba1dc00b0c19b78aa42",
+                },
+            },
             ["0.5.0"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/openkal-image/releases/download/0.5.0/okprof-0.5.0-jit1-linux-${arch}.zip",
@@ -70,7 +96,16 @@ package = {
                 GLOBAL = "https://github.com/mcpplibs/openkal-image/releases/download/${version}/okprof-${version}-macos-${arch}.zip",
                 CN = "https://gitcode.com/xlings-res/okprof/releases/download/${version}/okprof-${version}-macos-${arch}.zip",
             },
-            ["latest"] = { ref = "0.5.0" },
+            ["latest"] = { ref = "0.10.10" },
+            ["0.10.10"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.10/okprof-0.10.10-macos-${arch}.zip",
+                    CN = "https://gitcode.com/xlings-res/okprof/releases/download/0.10.10/okprof-0.10.10-macos-${arch}.zip",
+                },
+                sha256 = {
+                    ["aarch64"] = "d26954654fd72714f178851a69debd4015ceac7a46cb0b5b520d091d31d7099d",
+                },
+            },
             ["0.5.0"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/openkal-image/releases/download/0.5.0/okprof-0.5.0-jit1-macos-${arch}.zip",
@@ -101,7 +136,17 @@ package = {
                 GLOBAL = "https://github.com/mcpplibs/openkal-image/releases/download/${version}/okprof-${version}-windows-${arch}.zip",
                 CN = "https://gitcode.com/xlings-res/okprof/releases/download/${version}/okprof-${version}-windows-${arch}.zip",
             },
-            ["latest"] = { ref = "0.5.0" },
+            ["latest"] = { ref = "0.10.10" },
+            ["0.10.10"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.10/okprof-0.10.10-windows-${arch}.zip",
+                    CN = "https://gitcode.com/xlings-res/okprof/releases/download/0.10.10/okprof-0.10.10-windows-${arch}.zip",
+                },
+                sha256 = {
+                    ["aarch64"] = "1f62c8d63e3baf657c1f04a94313bd3644e5f9ed03b397bbb27a3360bbe526fa",
+                    ["x86_64"] = "a630682030e68841588fa9f82198ef9d6af343020f7ddb7b84d0d68d94d3f47f",
+                },
+            },
             ["0.5.0"] = {
                 url = {
                     GLOBAL = "https://github.com/mcpplibs/openkal-image/releases/download/0.5.0/okprof-0.5.0-jit1-windows-${arch}.zip",
@@ -147,6 +192,10 @@ function install()
 end
 
 function config()
+    if pkginfo.platform() == "openkal" then
+        xvm.add("okprof", { file = "lib/" .. os.arch() .. "/okprof.oke", format = "ok" })
+        return true
+    end
     local bindir = { linux = "bin", macosx = "bin", windows = "." }
     local opts = { bindir = path.join(pkginfo.install_dir(), bindir[os.host()]) }
     xvm.add("okprof", opts)
