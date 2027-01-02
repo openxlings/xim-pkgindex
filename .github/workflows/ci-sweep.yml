@@ -129,7 +129,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$SLICE" = validation ]; then
-            echo 'files=pkgs/e/eden.lua pkgs/e/eden-android.lua' >> "$GITHUB_OUTPUT"
+            echo 'files=pkgs/b/bottom.lua pkgs/t/terminfo.lua' >> "$GITHUB_OUTPUT"
             exit 0
           fi
           # Sorted so the partition is stable: the same recipe lands in the

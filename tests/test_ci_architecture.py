@@ -2,6 +2,7 @@
 import importlib.util
 import json
 from pathlib import Path
+import re
 import subprocess
 
 import pytest
@@ -142,10 +143,16 @@ def test_planner_regressions_use_the_same_pinned_parser_as_planning():
 
 
 def test_framework_uses_real_cross_platform_canaries():
-    files = {p: pkg() for p in ('pkgs/e/eden.lua', 'pkgs/e/eden-android.lua')}
+    files = {p: pkg() for p in planner.SAMPLES}
     p = planner.plan(['.github/scripts/ci-plan.py'], files, files, PROFILES)
     assert p['packages'] == sorted(files)
-    assert p['flags']['eden_smoke'] and p['closure']
+    assert p['closure']
+
+
+def test_the_canaries_come_from_hosts_that_serve_githubs_machines():
+    hosts = {url.split('/')[2] for p in planner.SAMPLES
+             for url in re.findall(r'(?:url|GLOBAL) *= *"(https://[^"]+)"', (ROOT / p).read_text(encoding='utf-8'))}
+    assert hosts == {'github.com'}
 
 
 def test_dependency_cycles_terminate():
