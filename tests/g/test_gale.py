@@ -75,7 +75,23 @@ class TestStatic:
         ]
         for url in expected:
             assert url in meta.raw_content, f"missing release url {url}"
-        assert meta.raw_content.count('["latest"] = { ref = "0.9.5" }') == 3
+
+    @pytest.mark.static
+    def test_v0_9_6_assets(self, meta):
+        for url, digest in [
+            ("https://github.com/gale-labs/gale/releases/download/v0.9.6/gale-v0.9.6-linux-x86_64.tar.gz",
+             "b10f7ec5821fe877dda1c069f540fbdd3e08046d8f051a55092dbd0b5bc38295"),
+            ("https://github.com/gale-labs/gale/releases/download/v0.9.6/gale-v0.9.6-macos-arm64.tar.gz",
+             "7309d940633763d65f881a3ba99b3863d6976de5e51c728c6ba623724260173d"),
+            ("https://github.com/gale-labs/gale/releases/download/v0.9.6/gale-v0.9.6-windows-x86_64.zip",
+             "52cc832e38868ada22c8a979bf6d994535f9f00c84ac7105d1381d602546c896"),
+        ]:
+            assert url in meta.raw_content
+            assert digest in meta.raw_content
+
+    @pytest.mark.static
+    def test_latest(self, meta):
+        assert meta.raw_content.count('["latest"] = { ref = "0.9.6" }') == 3
 
     @pytest.mark.static
     def test_published_entries_kept(self, meta):
@@ -118,7 +134,7 @@ class TestVerify:
     @pytest.mark.verify
     @skip_if_not("linux")
     def test_gale(self):
-        assert_command_output("gale --version", contains="0.9.5")
+        assert_command_output("gale --version", contains="0.9.6")
 
     @pytest.mark.verify
     @skip_if_not("linux")
