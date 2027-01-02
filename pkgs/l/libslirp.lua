@@ -8,7 +8,6 @@ package = {
     maintainers = {"https://github.com/conda-forge/libslirp-feedstock"},
     licenses = {"BSD-3-Clause"},
     repo = "https://gitlab.freedesktop.org/slirp/libslirp",
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -34,13 +33,21 @@ package = {
             ["latest"] = { ref = "4.9.4" },
             ["4.9.4"] = {
                 x86_64 = {
-                    url = "https://conda.anaconda.org/conda-forge/linux-64/libslirp-4.9.4-h1ea36c8_1.conda",
+                    url = {
+                        GLOBAL = "https://conda.anaconda.org/conda-forge/linux-64/libslirp-4.9.4-h1ea36c8_1.conda",
+                        CN = "https://gitcode.com/xlings-res-3/libslirp/releases/download/4.9.4/libslirp-4.9.4-h1ea36c8_1.conda",
+                    },
                     sha256 = "e7443f16db2f3cdfcef3cc788ceb6bb0e23178cee40e868d87effde7d4f3955e",
                 },
                 aarch64 = {
-                    url = "https://conda.anaconda.org/conda-forge/linux-aarch64/libslirp-4.9.4-h7e0361d_1.conda",
+                    url = {
+                        GLOBAL = "https://conda.anaconda.org/conda-forge/linux-aarch64/libslirp-4.9.4-h7e0361d_1.conda",
+                        CN = "https://gitcode.com/xlings-res-3/libslirp/releases/download/4.9.4/libslirp-4.9.4-h7e0361d_1.conda",
+                    },
                     sha256 = "0d2f02f1cfd1a2367d0669561906d5f197a654c65b03dfa954c3b9a74d74cc48",
                 },
+                revision = 1,
+                floor = 0,
             },
         },
     },

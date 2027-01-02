@@ -9,7 +9,6 @@ package = {
     licenses = {"GPL-2.0-or-later"},
     repo = "https://github.com/espressif/esptool",
     docs = "https://docs.espressif.com/projects/esptool/",
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -40,7 +39,10 @@ package = {
         linux = {
             -- DT_NEEDED (readelf -d), glibc's own libraries apart: libz.so.1.
             deps = { "xim:glibc", "xim:zlib" },
-            source = "https://github.com/espressif/esptool/releases/download/v${version}/esptool-v${version}-linux-${arch_alias}.tar.gz",
+            source = {
+                GLOBAL = "https://github.com/espressif/esptool/releases/download/v${version}/esptool-v${version}-linux-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res-3/esptool/releases/download/${version}/esptool-v${version}-linux-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "5.7.0" },
             ["5.7.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "aarch64" },
@@ -48,11 +50,16 @@ package = {
                     x86_64  = "f35ac7ab299b1fcdcf2a583ef447705dcc2409c48ecf34178bb30587253b042b",
                     aarch64 = "fdfca2b662987d76c0c22acee8ef0f07cb57e2e3a54d374cf17409bc14778e07",
                 },
+                revision = 1,
+                floor = 0,
             },
         },
         macosx = {
             -- Links libSystem and the system's libz.
-            source = "https://github.com/espressif/esptool/releases/download/v${version}/esptool-v${version}-macos-${arch_alias}.tar.gz",
+            source = {
+                GLOBAL = "https://github.com/espressif/esptool/releases/download/v${version}/esptool-v${version}-macos-${arch_alias}.tar.gz",
+                CN = "https://gitcode.com/xlings-res-3/esptool/releases/download/${version}/esptool-v${version}-macos-${arch_alias}.tar.gz",
+            },
             ["latest"] = { ref = "5.7.0" },
             ["5.7.0"] = {
                 arch_alias = { x86_64 = "amd64", aarch64 = "arm64" },
@@ -60,6 +67,8 @@ package = {
                     x86_64  = "a4774eb68d458e8159e3035fd0c4a18542b7fca5bd06482cf258b33f587a77a9",
                     aarch64 = "91ed98320f1f591ba9c2895bf3b85bdda1a64542447fc314547dbd67cd43623c",
                 },
+                revision = 1,
+                floor = 0,
             },
         },
         windows = {
@@ -68,9 +77,14 @@ package = {
             ["latest"] = { ref = "5.7.0" },
             ["5.7.0"] = {
                 x86_64 = {
-                    url = "https://github.com/espressif/esptool/releases/download/v5.7.0/esptool-v5.7.0-windows-amd64.zip",
+                    url = {
+                        GLOBAL = "https://github.com/espressif/esptool/releases/download/v5.7.0/esptool-v5.7.0-windows-amd64.zip",
+                        CN = "https://gitcode.com/xlings-res-3/esptool/releases/download/5.7.0/esptool-v5.7.0-windows-amd64.zip",
+                    },
                     sha256 = "c97911246149141eab535b3a6dd5367cd3c16ba17098bce27ac6af780708c9e9",
                 },
+                revision = 1,
+                floor = 0,
             },
         },
     },

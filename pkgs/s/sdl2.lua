@@ -8,7 +8,6 @@ package = {
     maintainers = {"https://github.com/conda-forge/sdl2-feedstock"},
     licenses = {"Zlib"},
     repo = "https://github.com/libsdl-org/SDL",
-    ci = { mirror = true },
 
     type = "package",
     archs = {"x86_64", "aarch64"},
@@ -45,13 +44,21 @@ package = {
             ["latest"] = { ref = "2.30.10" },
             ["2.30.10"] = {
                 x86_64 = {
-                    url = "https://conda.anaconda.org/conda-forge/linux-64/sdl2-2.30.10-h63c27ac_1.conda",
+                    url = {
+                        GLOBAL = "https://conda.anaconda.org/conda-forge/linux-64/sdl2-2.30.10-h63c27ac_1.conda",
+                        CN = "https://gitcode.com/xlings-res-2/sdl2/releases/download/2.30.10/sdl2-2.30.10-h63c27ac_1.conda",
+                    },
                     sha256 = "685a55d71f4dee5f9ff23dfc063b0499335f073319d1111a36c3a2a056c74d4d",
                 },
                 aarch64 = {
-                    url = "https://conda.anaconda.org/conda-forge/linux-aarch64/sdl2-2.30.10-h93e764a_1.conda",
+                    url = {
+                        GLOBAL = "https://conda.anaconda.org/conda-forge/linux-aarch64/sdl2-2.30.10-h93e764a_1.conda",
+                        CN = "https://gitcode.com/xlings-res-2/sdl2/releases/download/2.30.10/sdl2-2.30.10-h93e764a_1.conda",
+                    },
                     sha256 = "e0c8220d19f611d2c981c122437a809d76e7e9ec8c2ea76484c9cace28cb1e15",
                 },
+                revision = 1,
+                floor = 0,
             },
         },
     },

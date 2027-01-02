@@ -11,7 +11,7 @@ User-mode TCP/IP networking library, `libslirp.so.0`; no command. A dependency o
 
 - Tier: well-known third-party release (conda-forge), as published
 - GLOBAL: `https://conda.anaconda.org/conda-forge/<subdir>/libslirp-4.9.4-<build>.conda`
-- CN: none yet
+- CN: `https://gitcode.com/xlings-res-3/libslirp/releases/download/<version>/libslirp-<version>-<build>.conda` (a GitCode shard org: `xlings-res` is at its project cap, `tools/mirror_orgs.py`); the same bytes
 - Checksums: computed from the downloaded bytes
 - Auto-update: no (conda-forge names a build, not only a version)
 
@@ -36,3 +36,5 @@ aarch64: the build's DT_NEEDED was read; not installed.
 ## Revision log
 
 - 2027-01-02 — added at 4.9.4.
+- 2027-01-02 — CN added on GitCode, each file with its `.sha256`; `ci.mirror` removed;
+  `revision` 1, `floor` 0.
