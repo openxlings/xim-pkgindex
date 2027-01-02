@@ -226,6 +226,10 @@ def matches(paths, patterns):
     return any(fnmatch.fnmatchcase(p, pattern) for p in paths for pattern in patterns)
 
 
+# What a change of the framework installs on every host: a program and a data group.
+SAMPLES = ('pkgs/b/bottom.lua', 'pkgs/t/terminfo.lua')
+
+
 def plan(changed, before, after, profiles, *, force=False):
     changed = sorted(set(changed))
     runtime = [p for p in changed if p.startswith('libs/') or
@@ -237,9 +241,12 @@ def plan(changed, before, after, profiles, *, force=False):
         '.github/scripts/dep-closure-check.sh', '.github/scripts/parse-xpkg-meta.py',
         'tests/lib/*', 'tests/test_ci_architecture.py', 'tools/ci_targets.py'])
     if framework:
-        # Small real payloads exercise desktop layouts and data/group cleanup
-        # on every host. This does not replace affected-package expansion.
-        packages = sorted(set(packages) | {p for p in ('pkgs/e/eden.lua', 'pkgs/e/eden-android.lua') if p in after})
+        # Small real payloads exercise a program and data/group cleanup on
+        # every host. This does not replace affected-package expansion. Their
+        # files are on this index's own mirror or in a release on GitHub: a
+        # host that refuses GitHub's machines (stable.eden-emu.dev, HTTP 403)
+        # kept a green main, and with it the published index, back.
+        packages = sorted(set(packages) | {p for p in SAMPLES if p in after})
     if force:
         packages = sorted(p for p in after if p.startswith('pkgs/'))
     matrix = []
@@ -281,7 +288,7 @@ def plan(changed, before, after, profiles, *, force=False):
             subjects = [p for p in subjects if not p.startswith('.github/workflows/')]
         flags[name] = force or matches(subjects, config['paths'])
     if framework:
-        flags.update(ci_xpkg_test=True, ci_tools=True, eden_smoke=True)
+        flags.update(ci_xpkg_test=True, ci_tools=True)
     if '.github/ci-profiles.json' in changed:
         flags = {name: True for name in profiles}
     flags['ci_candidates'] = force or matches(changed, ['pkgs/*', 'tests/test_autoupdate*',
