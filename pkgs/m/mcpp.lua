@@ -74,7 +74,7 @@ package = {
         -- The release's okb: the images of both architectures in one file, which every system starts (written by mcpp's
         -- release, .github/tools/index_pr.py). The systems read this table beside the versions that are archives of their own.
         openkal = {
-            ["latest"] = { ref = "2026.12.31.2" },
+            ["latest"] = { ref = "2027.1.2.1" },
             ["2026.12.20.1"] = {
                 aarch64 = {
                     url = {
@@ -297,6 +297,22 @@ package = {
                         CN = "https://gitcode.com/xlings-res/mcpp/releases/download/2026.12.31.2/mcpp-2026.12.31.2.okb",
                     },
                     sha256 = "6a82f815148e0cad34046ca7633da6703ae191f34a3b3216d2314d1943d352b9",
+                },
+            },
+            ["2027.1.2.1"] = {
+                aarch64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/mcpp/releases/download/2027.1.2.1/mcpp-2027.1.2.1.okb",
+                        CN = "https://gitcode.com/xlings-res/mcpp/releases/download/2027.1.2.1/mcpp-2027.1.2.1.okb",
+                    },
+                    sha256 = "4acf4f50b6b8b38ac3f00502269e626c5fe564fd1efda771741564a805cce026",
+                },
+                x86_64 = {
+                    url = {
+                        GLOBAL = "https://github.com/xlings-res/mcpp/releases/download/2027.1.2.1/mcpp-2027.1.2.1.okb",
+                        CN = "https://gitcode.com/xlings-res/mcpp/releases/download/2027.1.2.1/mcpp-2027.1.2.1.okb",
+                    },
+                    sha256 = "4acf4f50b6b8b38ac3f00502269e626c5fe564fd1efda771741564a805cce026",
                 },
             },
         },
