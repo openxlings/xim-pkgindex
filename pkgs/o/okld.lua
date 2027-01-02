@@ -34,7 +34,17 @@ package = {
         -- The images of both architectures, for a system that starts images itself; another one has its own program.
         openkal = {
             deps = { runner = "xim:okrun@>=0.10.0" },
-            ["latest"] = { ref = "0.10.13" },
+            ["latest"] = { ref = "0.10.14" },
+            ["0.10.14"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.14/okld-0.10.14-openkal.zip",
+                    CN = "https://gitcode.com/xlings-res/okld/releases/download/0.10.14/okld-0.10.14-openkal.zip",
+                },
+                sha256 = {
+                    ["aarch64"] = "bd749b2dba5c43d7d81c03a6dfc949fe7c2e7bf14a7edecd5c9d9c698efc9c49",
+                    ["x86_64"] = "bd749b2dba5c43d7d81c03a6dfc949fe7c2e7bf14a7edecd5c9d9c698efc9c49",
+                },
+            },
             ["0.10.13"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.13/okld-0.10.13-openkal.zip",
@@ -61,7 +71,17 @@ package = {
                 GLOBAL = "https://github.com/mcpplibs/openkal-image/releases/download/${version}/okld-${version}-linux-${arch}.zip",
                 CN = "https://gitcode.com/xlings-res/okld/releases/download/${version}/okld-${version}-linux-${arch}.zip",
             },
-            ["latest"] = { ref = "0.10.13" },
+            ["latest"] = { ref = "0.10.14" },
+            ["0.10.14"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.14/okld-0.10.14-linux-${arch}.zip",
+                    CN = "https://gitcode.com/xlings-res/okld/releases/download/0.10.14/okld-0.10.14-linux-${arch}.zip",
+                },
+                sha256 = {
+                    ["aarch64"] = "eb0cfc061b91e9eda0a2360edd484c482ae0f4b8546fc42bdd772f8a50467baf",
+                    ["x86_64"] = "c8b1844efebad30959f67feba364bed9e206d5c8e0b6fa7fa97cfd2d1fa7a9d8",
+                },
+            },
             ["0.10.13"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.13/okld-0.10.13-linux-${arch}.zip",
@@ -134,7 +154,16 @@ package = {
                 GLOBAL = "https://github.com/mcpplibs/openkal-image/releases/download/${version}/okld-${version}-macos-${arch}.zip",
                 CN = "https://gitcode.com/xlings-res/okld/releases/download/${version}/okld-${version}-macos-${arch}.zip",
             },
-            ["latest"] = { ref = "0.10.13" },
+            ["latest"] = { ref = "0.10.14" },
+            ["0.10.14"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.14/okld-0.10.14-macos-${arch}.zip",
+                    CN = "https://gitcode.com/xlings-res/okld/releases/download/0.10.14/okld-0.10.14-macos-${arch}.zip",
+                },
+                sha256 = {
+                    ["aarch64"] = "574399486668cdbdc5f3ebf632236ab19c290b7b193e96ff5e3644cc625a441c",
+                },
+            },
             ["0.10.13"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.13/okld-0.10.13-macos-${arch}.zip",
@@ -198,7 +227,17 @@ package = {
                 GLOBAL = "https://github.com/mcpplibs/openkal-image/releases/download/${version}/okld-${version}-windows-${arch}.zip",
                 CN = "https://gitcode.com/xlings-res/okld/releases/download/${version}/okld-${version}-windows-${arch}.zip",
             },
-            ["latest"] = { ref = "0.10.13" },
+            ["latest"] = { ref = "0.10.14" },
+            ["0.10.14"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.14/okld-0.10.14-windows-${arch}.zip",
+                    CN = "https://gitcode.com/xlings-res/okld/releases/download/0.10.14/okld-0.10.14-windows-${arch}.zip",
+                },
+                sha256 = {
+                    ["aarch64"] = "e508b02db220b88837017ccec35face9b52afd83f9ae833de8c69a23a79da13f",
+                    ["x86_64"] = "1a6264b540500c899a6983759b7465b7e52c2921ffb3a2618ecb0ca7edc02f85",
+                },
+            },
             ["0.10.13"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.13/okld-0.10.13-windows-${arch}.zip",
