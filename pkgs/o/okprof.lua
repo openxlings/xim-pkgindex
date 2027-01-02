@@ -34,7 +34,17 @@ package = {
         -- The images of both architectures, for a system that starts images itself; another one has its own program.
         openkal = {
             deps = { runner = "xim:okrun@>=0.10.0" },
-            ["latest"] = { ref = "0.10.10" },
+            ["latest"] = { ref = "0.10.13" },
+            ["0.10.13"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.13/okprof-0.10.13-openkal.zip",
+                    CN = "https://gitcode.com/xlings-res/okprof/releases/download/0.10.13/okprof-0.10.13-openkal.zip",
+                },
+                sha256 = {
+                    ["aarch64"] = "b2b196b1b24b51f203643cae5712627a7a85325418d7466b377182482a02cfd4",
+                    ["x86_64"] = "b2b196b1b24b51f203643cae5712627a7a85325418d7466b377182482a02cfd4",
+                },
+            },
             ["0.10.10"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.10/okprof-0.10.10-openkal.zip",
@@ -51,7 +61,17 @@ package = {
                 GLOBAL = "https://github.com/mcpplibs/openkal-image/releases/download/${version}/okprof-${version}-linux-${arch}.zip",
                 CN = "https://gitcode.com/xlings-res/okprof/releases/download/${version}/okprof-${version}-linux-${arch}.zip",
             },
-            ["latest"] = { ref = "0.10.10" },
+            ["latest"] = { ref = "0.10.13" },
+            ["0.10.13"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.13/okprof-0.10.13-linux-${arch}.zip",
+                    CN = "https://gitcode.com/xlings-res/okprof/releases/download/0.10.13/okprof-0.10.13-linux-${arch}.zip",
+                },
+                sha256 = {
+                    ["aarch64"] = "c61bca79cb920dec16943f363443ce37486df28f7839f214f387aef8f2aa495d",
+                    ["x86_64"] = "b2d19315cf179b6523b475bc50e8b56aa882b03fb823d36bd558435e472ec1b4",
+                },
+            },
             ["0.10.10"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.10/okprof-0.10.10-linux-${arch}.zip",
@@ -96,7 +116,16 @@ package = {
                 GLOBAL = "https://github.com/mcpplibs/openkal-image/releases/download/${version}/okprof-${version}-macos-${arch}.zip",
                 CN = "https://gitcode.com/xlings-res/okprof/releases/download/${version}/okprof-${version}-macos-${arch}.zip",
             },
-            ["latest"] = { ref = "0.10.10" },
+            ["latest"] = { ref = "0.10.13" },
+            ["0.10.13"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.13/okprof-0.10.13-macos-${arch}.zip",
+                    CN = "https://gitcode.com/xlings-res/okprof/releases/download/0.10.13/okprof-0.10.13-macos-${arch}.zip",
+                },
+                sha256 = {
+                    ["aarch64"] = "fe2221c8c5d749ec6dad87d7ac35023b89b1bcf290c1ea189080ef98de8746b8",
+                },
+            },
             ["0.10.10"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.10/okprof-0.10.10-macos-${arch}.zip",
@@ -136,7 +165,17 @@ package = {
                 GLOBAL = "https://github.com/mcpplibs/openkal-image/releases/download/${version}/okprof-${version}-windows-${arch}.zip",
                 CN = "https://gitcode.com/xlings-res/okprof/releases/download/${version}/okprof-${version}-windows-${arch}.zip",
             },
-            ["latest"] = { ref = "0.10.10" },
+            ["latest"] = { ref = "0.10.13" },
+            ["0.10.13"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.13/okprof-0.10.13-windows-${arch}.zip",
+                    CN = "https://gitcode.com/xlings-res/okprof/releases/download/0.10.13/okprof-0.10.13-windows-${arch}.zip",
+                },
+                sha256 = {
+                    ["aarch64"] = "fe2a09da5c2b0cad87a0a164273b94307f16e62c3bae8bce848224ba4621982c",
+                    ["x86_64"] = "f78515415977d6f41ce15a69cd0798a6f9891571a6a48d1f782a8dcfc4d03bf6",
+                },
+            },
             ["0.10.10"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/openkal-image/releases/download/0.10.10/okprof-0.10.10-windows-${arch}.zip",
