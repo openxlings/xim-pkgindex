@@ -28,7 +28,17 @@ package = {
         -- The library of openkal's images, the same on every system that starts or builds them.
         openkal = {
             exports = { runtime = { abi = "openkal-${arch}", libdirs = { "lib/${arch}" } } },
-            ["latest"] = { ref = "1.0.6" },
+            ["latest"] = { ref = "1.0.7" },
+            ["1.0.7"] = {
+                url = {
+                    GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.7/libokrt-1.0.7.tar.gz",
+                    CN = "https://gitcode.com/xlings-res-3/libokrt/releases/download/1.0.7/libokrt-1.0.7.tar.gz",
+                },
+                sha256 = {
+                    ["aarch64"] = "e22d36cad8df45a94c99d741f649de3e12dd93ca2ae459bbc8088ea4d8813ac6",
+                    ["x86_64"] = "e22d36cad8df45a94c99d741f649de3e12dd93ca2ae459bbc8088ea4d8813ac6",
+                },
+            },
             ["1.0.6"] = {
                 url = {
                     GLOBAL = "https://github.com/openkal-org/libokrt/releases/download/1.0.6/libokrt-1.0.6.tar.gz",
