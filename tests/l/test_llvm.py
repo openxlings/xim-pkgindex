@@ -1,4 +1,6 @@
 """测试 llvm 包"""
+import re
+
 import pytest
 from tests.lib.xpkg_parser import parse_xpkg
 from tests.lib.assertions import (
@@ -50,6 +52,15 @@ class TestStatic:
         assert rc.count('["latest"] = { ref = "23.1.3" }') == 4, \
             "linux, macosx, windows and openkal latest must all resolve 23.1.3"
         assert '["latest"] = { ref = "22.1.8" }' not in rc
+
+    @pytest.mark.static
+    def test_the_image_is_named_for_the_tools_a_build_looks_for(self, meta):
+        # A build program finds these beside the compiler: the archiver in its
+        # four forms, and the tool that makes import libraries among them.
+        names = re.search(r"local image_tools = \{(.*?)\}", meta.raw_content, re.S).group(1)
+        for name in ("clang", "clang++", "ld.lld", "wasm-ld", "llvm-ar", "llvm-ranlib", "llvm-lib", "llvm-dlltool",
+                     "llvm-nm", "llvm-objcopy", "llvm-strip"):
+            assert f'"{name}"' in names, f"{name} is not among the image's names"
 
     @pytest.mark.static
     def test_supports_22_1_8(self, meta):

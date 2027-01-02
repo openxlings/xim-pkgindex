@@ -155,3 +155,15 @@ The recipe chooses the branch by the capability probe of xpkg section 6.4
 the old one), not by parsing client versions; `install()` and `config()` branch
 on the payload (`xlings.okb` present or not). Historical platform archives take
 the existing archive branch. The reference is `pkgs/x/xlings.lua`.
+
+## The development kit
+
+`openkal-devkit` is the list of packages that is enough to write, build, run and pack a C++23 program for openkal: the
+compiler, the linker and profiler of images, the standard library for builds, `mcpp`, a shell and the common commands,
+`curl`, `git`, an editor, the CA bundle and the terminal descriptions. It holds no files, and every entry stays a
+package with its own versions. `llvm`, `libokrt-dev` and `mcpp` are stated at one version each, because mcpp's default
+openkal platform names the compiler and the library; a raise of any of them is a new version of the kit.
+
+```bash
+xlings install openkal-devkit
+```

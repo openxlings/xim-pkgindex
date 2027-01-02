@@ -28,6 +28,7 @@ is script 'script one' 'printf "#!/bin/sh\necho script \$1\n" > x.sh; chmod +x x
 is environment '5' 'A=5; export A; sh -c "echo \$A"'
 is background 'first second ' '({ sleep 0.1; echo second; } & echo first; wait) | tr "\n" " "'
 is wait '3' '(exit 3) & wait $!; echo $?'
+is ended '143' 'sleep 9 & sleep 0.3; kill $!; wait $! 2> /dev/null; echo $?'
 is trap 'told' 'sh -c "trap \"echo told\" USR1; kill -USR1 \$\$"'
 is exit 'left' 'trap "echo left" EXIT; exit 0'
 is timeout '143' 'timeout 0.2 sleep 9 2> /dev/null; echo $?'

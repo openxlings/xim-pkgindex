@@ -305,7 +305,11 @@ package = {
         openkal = {
             deps = { runner = "xim:okrun@>=0.10.0" },
             ["latest"] = { ref = "23.1.3" },
+            -- Revision 1: the archive unchanged, and `llvm-dlltool` and `llvm-lib` among the names. A build for Windows makes
+            -- the import libraries of the system with the first, and looks for it beside the compiler.
             ["23.1.3"] = {
+                revision = 1,
+                floor = 1,
                 x86_64 = {
                     url = {
                         GLOBAL = "https://github.com/xlings-res/llvm/releases/download/23.1.3/llvm-23.1.3-openkal-x86_64.tar.gz",
@@ -334,7 +338,7 @@ import("xim.libxpkg.system")
 -- The image is the tool it is started as.
 local image_tools = {
     "clang", "clang++", "clang-cpp", "clang-scan-deps", "lld", "ld.lld", "ld64.lld", "lld-link", "wasm-ld",
-    "llvm-ar", "llvm-ranlib", "llvm-nm", "llvm-objcopy", "llvm-strip",
+    "llvm-ar", "llvm-ranlib", "llvm-lib", "llvm-dlltool", "llvm-nm", "llvm-objcopy", "llvm-strip",
 }
 
 local function is_image() return pkginfo.platform() == "openkal" end

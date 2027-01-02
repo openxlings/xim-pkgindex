@@ -125,3 +125,14 @@ GLOBAL 为上游发布；CN 为 `gitcode.com/xlings-res/<package>` 上的相同�
 配方按 xpkg 第 6.4 节的能力探测选择分支（新客户端上 `import("xim.libxpkg.elf").read` 是函数，旧客户端上是
 table），不解析客户端版本号；`install()` 与 `config()` 按载荷分支（是否存在 `xlings.okb`）。
 历史平台归档走原有归档分支。参照配方是 `pkgs/x/xlings.lua`。
+
+## 开发套件
+
+`openkal-devkit` 是编写、构建、运行并打包一个面向 openkal 的 C++23 程序所需的软件包清单：编译器、映像的链接器与剖析器、
+构建用的标准库、`mcpp`、一个 shell 与常用命令、`curl`、`git`、一个编辑器、CA 证书与终端描述。它不含任何文件，其中每一项仍是
+有自己版本的软件包。`llvm`、`libokrt-dev` 与 `mcpp` 各固定在一个版本，因为 mcpp 默认的 openkal 平台指定了编译器与库；
+其中任何一个升版即是套件的新版本。
+
+```bash
+xlings install openkal-devkit
+```
