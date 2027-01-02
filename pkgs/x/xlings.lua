@@ -39,7 +39,17 @@ package = {
         -- release (openxlings/xlings tools/bump_index.py). The systems read this table beside the versions that are
         -- archives of their own.
         openkal = {
-            ["latest"] = { ref = "2027.1.2.2" },
+            ["latest"] = { ref = "2027.1.2.3" },
+            ["2027.1.2.3"] = {
+                url = {
+                    GLOBAL = "https://github.com/xlings-res/xlings/releases/download/${version}/${name}-${version}.okb",
+                    CN = "https://gitcode.com/xlings-res/xlings/releases/download/${version}/${name}-${version}.okb",
+                },
+                sha256 = {
+                    aarch64 = "70f85ad9742e852fd55d998ef148d576b8eb48c35c804a5f78fd55fff9a900bf",
+                    x86_64 = "70f85ad9742e852fd55d998ef148d576b8eb48c35c804a5f78fd55fff9a900bf",
+                },
+            },
             ["2027.1.2.2"] = {
                 url = {
                     GLOBAL = "https://github.com/xlings-res/xlings/releases/download/${version}/${name}-${version}.okb",
