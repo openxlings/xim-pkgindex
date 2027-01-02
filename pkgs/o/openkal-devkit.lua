@@ -13,8 +13,9 @@
 --   ca-certificates      the roots HTTPS is checked against
 --   terminfo             what the terminal the shell and the editor draw on is described by
 --
--- Three entries are stated at one version, because they fit together: mcpp's default openkal platform names the
--- compiler and the library its images are built with. The other tools are each system's newest.
+-- The compiler, the linker and bundler, the library and mcpp are stated at one version each, because they fit together:
+-- the openkal platform that this mcpp has built in names the releases its images are built with, and asks for these and no
+-- others. They are raised together. The other tools are each system's newest.
 package = {
     spec = "2",
     name = "openkal-devkit",
@@ -38,8 +39,8 @@ package = {
             deps = {
                 runtime = {
                     "xim:llvm@23.1.3",
-                    "xim:okld",
-                    "xim:okprof",
+                    "xim:okld@0.10.10",
+                    "xim:okprof@0.10.10",
                     "xim:libokrt-dev@1.0.5",
                     "xim:mcpp@2027.1.2.1",
                     "xim:busybox",
@@ -50,7 +51,8 @@ package = {
                     "xim:terminfo",
                 },
             },
-            ["latest"] = { ref = "2027.1.2" },
+            ["latest"] = { ref = "2027.1.2.1" },
+            ["2027.1.2.1"] = { },
             ["2027.1.2"] = { },
         },
         linux = { inherits = "openkal" },
