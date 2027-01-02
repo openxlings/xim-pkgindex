@@ -72,10 +72,14 @@ jobs:
           xlings config --add-xpkg pkgs/q/qemu-user-aarch64.lua
           xlings config --add-xpkg pkgs/q/qemu-user-riscv64.lua
           xlings config --add-xpkg pkgs/q/qemu-system.lua
+          # Espressif's two: their tests look for the chips in `-M help`.
+          xlings config --add-xpkg pkgs/q/qemu-riscv-esp.lua
+          xlings config --add-xpkg pkgs/q/qemu-xtensa-esp.lua
           # xlings (2026.9.26.2) does not register a descriptor identical to the
           # published one ("identical to xim:<pkg>; nothing to add"), so an
           # unchanged package is installed under `xim:` instead of `local:`.
-          for p in qemu-riscv picolibc-riscv qemu-user-aarch64 qemu-user-riscv64 qemu-system; do
+          for p in qemu-riscv picolibc-riscv qemu-user-aarch64 qemu-user-riscv64 qemu-system \
+                   qemu-riscv-esp qemu-xtensa-esp; do
             xlings install "local:$p" -y || xlings install "xim:$p" -y
           done
           xlings install xim:llvm -y
