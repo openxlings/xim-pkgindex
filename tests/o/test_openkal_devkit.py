@@ -56,6 +56,16 @@ def test_every_package_of_the_list_is_in_the_index():
 
 
 @pytest.mark.static
+def test_what_fits_together_is_stated_at_a_version():
+    """mcpp's openkal platform asks for these by version: one that follows the index is another than it asks for as soon as
+    the index has a newer one, and is then fetched besides, or not at all where there is no network."""
+    versions = dict(_names())
+    for name in ("llvm", "okld", "okprof", "libokrt-dev", "mcpp"):
+        assert versions[name], name
+    assert versions["okld"] == versions["okprof"]
+
+
+@pytest.mark.static
 def test_every_package_of_the_list_is_there_for_openkal():
     """A system that starts images itself installs from `xpm.openkal` alone."""
     for name, _ in _names():
